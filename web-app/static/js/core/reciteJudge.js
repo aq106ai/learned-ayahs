@@ -113,7 +113,7 @@ export const TUNING = Object.freeze({
   open: OPEN,
   ext: EXT,
   bad: BAD,
-  match: 0.3, // credit for a sound that matches: words said in order outweigh "extra speech"
+  match: 0.1, // credit for a sound that matches: words said in order outweigh "extra speech"
   skipOpen: 1, // leaving out whole words costs this …
   skip: 0.5, // … and this for each of their sounds
   stop: 1, // ending before the ayah does costs this much, once
@@ -122,6 +122,7 @@ export const TUNING = Object.freeze({
   lastDoubt: 0.25, // stricter for the last word said: nothing follows to confirm it
   minConf: 0.5, // below this mean confidence a word is "not sure", right or wrong
   soft: 0.5, // a vowel heard shorter or longer than expected is half a wrong sound
+  tear: 0.5, // extra speech that begins or ends inside a heard word, not at its edge
   pause: 8, // frames (40 ms) without a sound that end a heard word, whether or not marked
   trail: 12, // at most this many stray sounds after the last one lined up
   inPlace: 3, // this many sounds after the last word heard are an attempt at the next one
@@ -231,12 +232,14 @@ export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
   const move = new Uint8Array((n + 1) * W);
   const opened = new Uint8Array((n + 1) * W);
   const leapt = new Uint8Array((n + 1) * W);
+  /** The cost of cutting between sounds `i - 1` and `i` when they were heard as one word. */
+  const torn = (i) => (i > 0 && i < n && heardWord.get(sounds[i - 1]) === heardWord.get(sounds[i]) ? T.tear : 0);
   const lineUp = (a, b) => (a === b ? -T.match : soundCost(a, b, T.soft));
   for (let i = 0; i <= n; i++) {
     for (let j = 0; j <= m; j++) {
       const at = i * W + j;
       if (between[j] && i) {
-        const a = D[at - W] + T.open + T.ext;
+        const a = D[at - W] + T.open + T.ext + torn(i - 1);
         const b = G[at - W] + T.ext;
         G[at] = Math.min(a, b);
         opened[at] = a <= b ? 1 : 0;
@@ -257,7 +260,7 @@ export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
       if (j && D[at - 1] + 1 < best) { best = D[at - 1] + 1; mv = SKIP; }
       if (i && D[at - W] + 1 < best) { best = D[at - W] + 1; mv = STRAY; }
       if (between[j] && L[at] < best) { best = L[at]; mv = LEAP; }
-      if (G[at] < best) { best = G[at]; mv = EXTRA; }
+      if (G[at] + torn(i) < best) { best = G[at] + torn(i); mv = EXTRA; }
       D[at] = best;
       move[at] = mv;
     }
@@ -354,8 +357,9 @@ export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
     const isCut = Math.min(...next.map((_, c) => distance(plain(after), next.slice(0, c + 1), T.soft))) <= after.length * T.repeat;
     if (after.length >= T.inPlace && !isCut) {
       attempt = after;
-      // Like something said before (or the opening words), it may be the student going back.
-      attemptSure = strayShare(plain(after), [...openings, ...target.slice(0, startOf[reached])], T.soft) > T.repeat
+      // Like something said before (or the opening words), it may be the student going back; like the
+      // middle of the word expected, it may be that word, cut at both ends.
+      attemptSure = strayShare(plain(after), next, T.soft) > T.repeat && strayShare(plain(after), [...openings, ...target.slice(0, startOf[reached])], T.soft) > T.repeat
         && confidence(after) >= T.minConf && after.length >= Math.min(next.length, 6) / 2;
     }
   }

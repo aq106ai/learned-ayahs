@@ -131,6 +131,13 @@ test('repeating a phrase, going back and starting again are not mistakes', () =>
   assert.equal(results(j), '✓'.repeat(12) + '·'.repeat(13));
 });
 
+test('stopping inside a word whose beginning was not heard is not a mistake', () => {
+  const words = wordsFor('29:55'); // … وaيaقUلu …
+  const j = judge([...said(words.slice(0, 8)), ...hear('aقUل')], words);
+  assert.equal(results(j).slice(0, 8), '✓'.repeat(8));
+  assert.ok(!j.words.some((w) => w.result === 'mistake'), results(j));
+});
+
 test('going back over a phrase and then stopping is not a mistake', () => {
   for (const [ref, from, to] of [['43:20', 8, 11], ['29:13', 2, 3], ['44:51', 0, 4]]) {
     const words = wordsFor(ref);

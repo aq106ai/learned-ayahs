@@ -440,8 +440,8 @@ function cost(clips, tuning) {
 }
 
 const GRID = {
-  match: [0.2, 0.3, 0.4], bad: [0.45, 0.5, 0.55, 0.6], doubt: [0.2, 0.25, 0.3, 0.35, 0.4], stop: [0.5, 1, 1.5, 2, 3],
-  skipOpen: [0.5, 1, 1.5], skip: [0.4, 0.5, 0.6], lastDoubt: [0.15, 0.2, 0.25, 0.3], minConf: [0.4, 0.5, 0.6, 0.7], trail: [8, 12, 16], repeat: [0.3, 0.35, 0.4, 0.5],
+  match: [0, 0.1, 0.2, 0.3, 0.4], bad: [0.45, 0.5, 0.55, 0.6], doubt: [0.2, 0.25, 0.3, 0.35, 0.4], stop: [0.5, 1, 1.5, 2, 3],
+  skipOpen: [0.5, 1, 1.5, 2], skip: [0.4, 0.5, 0.6, 0.7, 0.8], lastDoubt: [0.15, 0.2, 0.25, 0.3], minConf: [0.3, 0.4, 0.5, 0.6, 0.7], trail: [8, 12, 16], tear: [0, 0.25, 0.5, 1], repeat: [0.3, 0.35, 0.4, 0.5],
 };
 
 /** One value at a time, twice over: coarse on purpose, so that it cannot chase single clips. */

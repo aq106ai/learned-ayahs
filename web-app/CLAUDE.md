@@ -73,7 +73,8 @@ it.** The old coach is on the `archive/recite-review-word-by-word` branch; do no
   original alignment kept as the reference (held to its Python by golden vectors); the app does not
   call it.
 - **Thresholds (`TUNING`) are chosen on one set of ayahs and reported on another**
-  (`tools/recite-engine/bench.mjs` keeps the split). Do not adjust them to make one clip pass.
+  (`tools/recite-engine/bench.mjs` keeps the split; results are in its README). Do not adjust them to
+  make one clip pass.
 - What cannot be recovered: the model sometimes reports the expected word although it was not said.
   The screen and the docs say that it misses mistakes; keep saying so. It does not mark added words.
 - One ayah at a time. Four ayahs are not offered (`UNAVAILABLE`), because the reference divides them

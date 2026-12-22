@@ -26,8 +26,8 @@ in the release notes unless you prefer otherwise.
   requests **no storage permissions** and, since Recite & review was removed from it,
   **no microphone permission**. Anything that reads or writes user files outside the Storage
   Access Framework is a bug.
-- The web app asks the browser for the microphone only when someone turns on Recite & review
-  (beta) in Settings and presses its button. The audio is processed on the device. Audio leaving
+- The web app asks the browser for the microphone only when someone presses the Recite & review
+  button and agrees. The audio is processed on the device. Audio leaving
   the device, or the microphone staying open after the recitation ends, is a bug.
 - That feature needs `'wasm-unsafe-eval'` in the web app's Content-Security-Policy, which allows
   compiling WebAssembly from the app's own origin. `'unsafe-eval'` is not allowed. The downloaded

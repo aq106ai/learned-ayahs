@@ -7,6 +7,8 @@ feature on real recitation. Everything is pinned in `package-lock.json`.
 npm ci --ignore-scripts
 node build.mjs           # rebuild the committed engine files (--check only compares; CI runs that)
 node bench.mjs           # the real models on recorded clips: prints the tables (--tune: thresholds)
+node bench.mjs --live    # the same clips piece by piece: when the app plays a word or goes on
+node bench.mjs --runs    # ayah after ayah without a break: does it keep up, does it stop wrongly?
 node browser.mjs         # after bench.mjs: the whole feature in Chromium, clips as its microphone
 ```
 
@@ -79,3 +81,58 @@ By reciter (reporting ayahs): Maher Al Muaiqly caught 28/36, false 0/109; Mahmou
 Left out, a phrase is repeated: Maher Al Muaiqly 89:15, Maher Al Muaiqly 11:59, Maher Al Muaiqly 38:15, Maher Al Muaiqly 12:72, Maher Al Muaiqly 2:161, Maher Al Muaiqly 18:32, Maher Al Muaiqly 56:70, Maher Al Muaiqly 21:41, Maher Al Muaiqly 40:71, Maher Al Muaiqly 2:155, Maher Al Muaiqly 3:90, Mishary Rashid Alafasy 12:72, Mishary Rashid Alafasy 3:90, Mishary Rashid Alafasy 2:40. Clean clip only, words not heard clearly enough to cut: Maher Al Muaiqly 26:124, Mohamed Siddiq Al-Minshawi (Murattal) 2:224.
 
 By reciter (reporting ayahs): Maher Al Muaiqly caught 28/36, false 0/109; Mahmoud Khalil Al-Husary caught 47/54, false 5/162; Mohamed Siddiq Al-Minshawi (Murattal) caught 47/51, false 0/154; Mishary Rashid Alafasy caught 47/51, false 1/153.
+
+### As it happens (`--live`, reporting ayahs)
+
+What the app does first with each clip. A missed or doubted mistake goes on to the next ayah; a doubt is
+said on screen. "Kept waiting" is right for a student who stopped.
+
+`full` model:
+
+| Clip | Played the planted word | Played another word | Went on to the next ayah | Kept waiting |
+|---|---|---|---|---|
+| Clean ayah |  | 0/65 | 65/65 | 0/65 |
+| Swapped word | 52/64 | 0/64 | 12/64 | 0/64 |
+| Missing word | 61/64 | 1/64 | 2/64 | 0/64 |
+| Wrong last word | 47/64 | 0/64 | 14/64 | 3/64 |
+| Stopped early, between words |  | 0/64 | 0/64 | 64/64 |
+| Stopped early, inside a word |  | 1/64 | 3/64 | 60/64 |
+| Phrase repeated |  | 0/64 | 64/64 | 0/64 |
+| Restarted from the beginning |  | 0/64 | 64/64 | 0/64 |
+| Wrong word, then corrected |  | 3/64 | 61/64 | 0/64 |
+| Isti'adhah first |  | 1/64 | 63/64 | 0/64 |
+| Basmalah first |  | 0/64 | 64/64 | 0/64 |
+| Resumed from a word |  | 3/64 | 61/64 | 0/64 |
+
+`lite` model:
+
+| Clip | Played the planted word | Played another word | Went on to the next ayah | Kept waiting |
+|---|---|---|---|---|
+| Clean ayah |  | 0/66 | 66/66 | 0/66 |
+| Swapped word | 57/64 | 3/64 | 4/64 | 0/64 |
+| Missing word | 60/64 | 2/64 | 2/64 | 0/64 |
+| Wrong last word | 47/64 | 1/64 | 9/64 | 7/64 |
+| Stopped early, between words |  | 0/64 | 0/64 | 64/64 |
+| Stopped early, inside a word |  | 0/64 | 3/64 | 61/64 |
+| Phrase repeated |  | 0/64 | 64/64 | 0/64 |
+| Restarted from the beginning |  | 1/64 | 63/64 | 0/64 |
+| Wrong word, then corrected |  | 4/64 | 60/64 | 0/64 |
+| Isti'adhah first |  | 1/64 | 63/64 | 0/64 |
+| Basmalah first |  | 1/64 | 63/64 | 0/64 |
+| Resumed from a word |  | 2/64 | 62/64 | 0/64 |
+
+### Ayah after ayah (`--runs`, four reciters)
+
+The recordings joined with their own silence removed. These passages were not used to set the rules: an
+earlier set (75, 82, 88) showed that a joined first word loses its beginning, and is not reported.
+
+| Model | Passage | Silence between ayahs | Ayahs gone through | Words "not sure" | On to the next, after the ayah ended (median, latest) | Stopped at |
+|---|---|---|---|---|---|---|
+| full | 74:1-25 | 0.1 s | 100/100 | 4 | 0.3 s, 1.1 s | - |
+| full | 83:1-20 | 0.1 s | 80/80 | 5 | 0.3 s, 1.5 s | - |
+| full | 19:1-12 | 0.7 s | 48/48 | 7 | -0.2 s, 0.5 s | - |
+| full | 89:1-20 | 0 s | 80/80 | 2 | 0.3 s, 0.8 s | - |
+| lite | 74:1-25 | 0.1 s | 100/100 | 3 | 0.3 s, 1.0 s | - |
+| lite | 83:1-20 | 0.1 s | 80/80 | 14 | 0.3 s, 1.5 s | - |
+| lite | 19:1-12 | 0.7 s | 39/48 | 3 | -0.2 s, 0.2 s | 19:4 mistake at word 6 (AL_AFASY) |
+| lite | 89:1-20 | 0 s | 80/80 | 11 | 0.3 s, 1.8 s | - |

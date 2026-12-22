@@ -30,12 +30,13 @@ These rules come from real bugs in this project's history. The reasoning behind 
    not add `READ_EXTERNAL_STORAGE`, `MANAGE_EXTERNAL_STORAGE` or similar.
 5. **Respect the comments in `PlaybackService`.** They document ExoPlayer timing races that were
    fixed on purpose. Don't "simplify" them away.
-6. **Recite & review is a web-only, opt-in beta. Don't bring it to Android, and don't put platform
-   speech recognition behind it.** It was withdrawn from both apps because the phone's or browser's
+6. **Recite & review listens on the student's device, and never through platform speech
+   recognition.** It was withdrawn from both apps because the phone's or browser's
    own recogniser does not reliably return short isolated words of Qur'anic recitation, so a word
-   recited correctly could be marked wrong indefinitely. The owner has since approved a web beta on
-   a different engine, a small model trained on recitation that runs on the student's device. It
-   stays off by default, sends no audio anywhere, never touches the learned list, gives no scores
+   recited correctly could be marked wrong indefinitely. The owner has since approved it for
+   the web app on a different engine, a small model trained on recitation. It is part of the web app
+   and not yet of Android. It downloads nothing and opens no microphone until the student presses its
+   button and agrees, sends no audio anywhere, never touches the learned list, gives no scores
    or tajweed verdicts, and says "not sure" rather than guess. The rules and measurements are in
    [`web-app/CLAUDE.md`](web-app/CLAUDE.md); the Android design notes are on the
    `archive/recite-review-word-by-word` branch.

@@ -1,4 +1,4 @@
-// Recite & review (beta), the page's side: can this browser do it, is the model here, the worker
+// Recite & review, the page's side: can this browser do it, is the model here, the worker
 // that runs it, and the microphone. views/recite.js is the only user. Nothing in this file runs,
 // and nothing is fetched, until the student turns the feature on and presses the microphone.
 
@@ -102,11 +102,14 @@ export function openEngine({ tier, onProgress = () => {} }) {
   worker.postMessage({ type: 'load', tier, base: modelBase() });
   return {
     ready,
-    /** One recitation of one ayah. on: {update, done, error}. */
-    begin({ surah, ayah, from = 0 }, on) {
+    /**
+     * One recitation of one ayah. on: {update, done, error}. `after` (a frame, from the turn
+     * before) carries on listening from there instead of starting afresh.
+     */
+    begin({ surah, ayah, from = 0, after = null }, on) {
       const id = ++turnId;
       handlers = on;
-      worker.postMessage({ type: 'start', id, surah, ayah, from });
+      worker.postMessage({ type: 'start', id, surah, ayah, from, after });
       return {
         push: (samples, rate) => worker.postMessage({ type: 'audio', id, samples, rate }, [samples.buffer]),
         stop: () => worker.postMessage({ type: 'stop', id }),

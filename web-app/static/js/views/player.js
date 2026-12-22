@@ -38,7 +38,7 @@ export function playerView({ store, engine, server, go }) {
   let reader = null;
   let expanded = false;
   let wakeLock = null;
-  // Recite & review (beta): the panel while it is open, and its engine from one ayah to the next.
+  // Recite & review: the panel while it is open, and its engine for the next time.
   let reciting = null;
   const reciteShared = { listener: null };
 
@@ -95,7 +95,7 @@ export function playerView({ store, engine, server, go }) {
   };
   document.addEventListener('click', closeMenus);
   document.addEventListener('keydown', closeMenus);
-  const reciteBtn = h('button', { class: 'btn ghost icon-only', type: 'button', hidden: true, 'aria-label': tx('Recite & review (beta)'), title: tx('Recite & review (beta)'), 'data-testid': 'recite', onClick: () => (reciting ? reciting.close() : startReciting()) }, icon('mic'));
+  const reciteBtn = h('button', { class: 'btn ghost icon-only', type: 'button', hidden: true, 'aria-label': tx('Recite & review'), title: tx('Recite & review'), 'data-testid': 'recite', onClick: () => (reciting ? reciting.close() : startReciting()) }, icon('mic'));
   const head = h('div', { class: 'player-head' },
     h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Browse surahs'), title: tx('Browse surahs'), 'data-testid': 'open-surah-panel', onClick: () => openSurahPanel() }, icon('list')),
     meta,
@@ -371,7 +371,7 @@ export function playerView({ store, engine, server, go }) {
   function renderState() {
     renderMenu();
     const t = engine.track;
-    reciteBtn.hidden = !store.settings.reciteBeta || !t || !offersAyah(t.surah, t.ayah);
+    reciteBtn.hidden = !store.settings.recite || !t || !offersAyah(t.surah, t.ayah);
     const active = engine.isActive;
     playBtn.replaceChildren(icon(active ? 'pause' : 'play', { filled: true }));
     playBtn.setAttribute('aria-label', active ? 'Pause' : 'Play');
@@ -405,11 +405,11 @@ export function playerView({ store, engine, server, go }) {
     if (expanded) renderMore();
   }
 
-  // -- recite & review (beta) --------------------------------------------------------------
+  // -- recite & review ---------------------------------------------------------------------
 
   function startReciting() {
     const t = engine.track;
-    if (!t || reciting || !store.settings.reciteBeta || !offersAyah(t.surah, t.ayah)) return;
+    if (!t || reciting || !store.settings.recite || !offersAyah(t.surah, t.ayah)) return;
     closePanel();
     engine.pause();
     reciting = recite({

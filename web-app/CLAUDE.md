@@ -49,21 +49,21 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
 - `views/contentChoices.js` is the picker the intro and Settings share (Android:
   `ui/settings/ContentChoices.kt`).
 
-## Recite & review (beta): web only, off by default
+## Recite & review: web only so far
 
 **What changed.** The practice coach was removed from both apps, and rule 6 of `CONTRIBUTING.md` said
-not to bring it back. The owner has since approved this one, on the web only, as an opt-in beta,
-because it does not have the fault that killed the other. That one used the browser's Arabic
+not to bring it back. The owner has since approved this one, first as an opt-in beta and then, after
+trying it by voice, as part of the web app, because it does not have the fault that killed the other. That one used the browser's Arabic
 speech recognition, which would not return the word: reciting Al-Ikhlas 112:1 one word at a time it
 answered `والله` for قُلْ هُوَ ٱللَّهُ and never returned قُلْ. Nothing downstream could fix that. This one hears
-*sounds*, through a small model trained on Qur'an recitation, on the device. **Android stays without
-it.** The old coach is on the `archive/recite-review-word-by-word` branch; do not port it, or reach for
+*sounds*, through a small model trained on Qur'an recitation, on the device. **Android does not have
+it yet.** The old coach is on the `archive/recite-review-word-by-word` branch; do not port it, or reach for
 `SpeechRecognition` here.
 
 **The parts.** `views/recite.js` (the panel, in the place of the player's controls) →
 `services/recite.js` (consent size, microphone, worker) → `services/reciteWorker.js` →
 `lib/recite/` (Tilawa + ONNX Runtime: **the ear**) and `core/reciteJudge.js` (**the judge**).
-`settings.reciteBeta` shows the header button.
+`settings.recite` shows the header button; nothing is fetched until it is pressed.
 
 **Rules that are easy to undo by accident:**
 - **Never show a doubtful word as correct.** Tilawa's `position` events showed 15 of 24 skipped words
@@ -77,8 +77,16 @@ it.** The old coach is on the `archive/recite-review-word-by-word` branch; do no
   make one clip pass.
 - What cannot be recovered: the model sometimes reports the expected word although it was not said.
   The screen and the docs say that it misses mistakes; keep saying so. It does not mark added words.
-- One ayah at a time. Four ayahs are not offered (`UNAVAILABLE`), because the reference divides them
-  differently; `reciteJudge.test.js` checks the word counts of all 6236.
+- **The student's flow comes first** (the owner's request). `whatNow()` decides, by the audio's own
+  clock: no mistake → `moveOn()` to the next ayah; a mistake the student has gone past or paused on →
+  `correct()` plays the word and listens again from it, `MAX_REPLAYS` times. Self-corrections are why
+  it does not interrupt at once.
+- **Moving on never restarts the engine**, or words said meanwhile would be lost: the next ayah's turn
+  begins in the same session at `judged.endFrame` (`after` in `begin()`). It waits for the last word's
+  final sound (`ended`), because a long vowel looks like silence.
+- Joined to the ayah before, a first word may lose its beginning, so partly heard it is *not sure*.
+- The judge takes one ayah at a time. Four ayahs are not offered (`UNAVAILABLE`), because the reference
+  divides them differently; `reciteJudge.test.js` checks the word counts of all 6236.
 - **Everything the app plays closes its ears** (`muted` in `openMicrophone`), and the microphone is
   released on finish, close, ayah change and leaving the player.
 - It never touches the learned list, keeps no recording and no history, and gives no score.

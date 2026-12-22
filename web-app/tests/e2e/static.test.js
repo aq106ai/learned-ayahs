@@ -70,7 +70,6 @@ test('Recite & review finds its engine under the sub-path', async () => {
   const { page, context, errors } = await openApp(browser, site, {
     path: 'player',
     query: '?test',
-    settings: { reciteBeta: true },
     setup: async (c) => {
       c.on('response', (r) => { if (/recite/i.test(r.url())) seen.push([r.status(), new URL(r.url()).pathname, r.headers()['content-type']]); });
       await c.route('https://tilawa.dev/v3/**', (r) => r.fulfill({ body: 'not a model', headers: { 'access-control-allow-origin': '*' } }));

@@ -1,4 +1,4 @@
-// Recite & review (beta): decides, word by word, how a recitation compares with the ayah.
+// Recite & review: decides, word by word, how a recitation compares with the ayah.
 //
 // Tilawa (static/js/lib/recite) is only the ear: it reports the sounds it heard. This module is
 // the judge. It lines those sounds up with the ayah's expected sounds and looks at what is left.
@@ -141,6 +141,10 @@ export function wordsOf(ayah) {
   const last = ayah.w.length - 1;
   return ayah.p.split(BOUNDARY).map((p, i) => ({
     p,
+    // Run on from the ayah before, a first word that begins with a joining alef loses its hamza.
+    ...(i === 0 && ayah.w[0].startsWith('ٱ') && p.startsWith('ء') ? { joined: p.slice(2) } : {}),
+    // What the ayah's last word may end on: until that is heard, it is still being said.
+    ...(i === last ? { endings: [...new Set([p, ...(ayah.waqf?.[i] ?? [])].map((f) => f.at(-1)))] } : {}),
     // Stopping on a word for breath, or starting from it, changes its ends; both are correct.
     forms: [...new Set([p, ...(ayah.waqf?.[i] ?? []), ...(ayah.iso?.[i] ?? []), ...(i === last && ayah.we ? [ayah.we] : [])])],
   }));
@@ -180,13 +184,24 @@ const LEAP = 5; // over whole words that were not said
 /**
  * @param {{p: string, conf?: number}[]} heard the engine's sounds in order ("|" is ignored)
  * @param {{p: string, forms?: string[]}[]} words the ayah's expected words (wordsOf)
- * @param {{from?: number}} options from: the word the student resumed from (0-based). Going back
- *   to the beginning of the ayah instead is just as good.
+ * @param {{from?: number, previous?: string}} options from: the word the student resumed from
+ *   (0-based). Going back to the beginning of the ayah instead is just as good. previous: the sounds
+ *   of the ayah recited just before; saying them again first is not a mistake in this one.
  * @returns {{words: ({result: string, reason: string|null, share: number}|null)[], from: number,
  *   reached: number, complete: boolean}} one entry per word (null before the word started from),
- *   `reached`: how many words were got to, `complete`: whether the whole ayah was recited.
+ *   `reached`: how many words were got to, `complete`: whether the whole ayah was recited. Then
+ *   `endFrame` is when its last word ended, `ended` whether its final sound was heard, and `after`
+ *   how many sounds came later.
  */
-export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
+export function judge(heard, words, options = {}) {
+  const { total, ...asWritten } = align(heard, words, options);
+  if (!options.previous || !words[0].joined) return asWritten;
+  const [first, ...rest] = words;
+  const { total: joinedTotal, ...asJoined } = align(heard, [{ ...first, p: first.joined, forms: [first.joined, ...first.forms] }, ...rest], options);
+  return joinedTotal < total ? asJoined : asWritten;
+}
+
+function align(heard, words, { from = 0, previous = '', tuning = TUNING }) {
   const T = tuning;
   // Which heard word each sound belongs to: the engine marks boundaries, and a pause is one too.
   const heardWord = new Map();
@@ -214,10 +229,10 @@ export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
   const notReached = () => ({ result: WordResult.NOT_REACHED, reason: null, share: 0 });
   // Only the isti'adhah or the basmalah so far: the ayah has not begun. In Al-Fatihah 1:1 (and
   // within 27:30) the basmalah is the ayah itself.
-  const openings = strayShare(BASMALAH, target, T.soft) === 0 ? ISTIADHAH : [...ISTIADHAH, ...BASMALAH];
+  const openings = [...ISTIADHAH, ...(strayShare(BASMALAH, target, T.soft) === 0 ? [] : BASMALAH), ...previous];
   const opening = n > 0 && strayShare(h, openings, T.soft);
   const preamble = n > 0 && opening <= T.preamble && opening < strayShare(h, target, T.soft);
-  if (!n || preamble) return { words: words.map((_, k) => (k < from ? null : notReached())), from, reached: from, complete: false };
+  if (!n || preamble) return { words: words.map((_, k) => (k < from ? null : notReached())), from, reached: from, complete: false, endFrame: null, ended: false, after: 0, total: 0 };
 
   // Extra speech (a repeat, a correction, the isti'adhah) may only sit between words.
   const between = new Uint8Array(m + 1);
@@ -341,7 +356,9 @@ export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
     // One stray sound over a boundary does not join two words.
     const said = slice[k].map((x) => heardWord.get(x));
     const same = (x) => said.filter((g) => g === heardWord.get(x)).length >= Math.min(2, said.length);
-    return [...extra[k].filter(same), ...slice[k], ...extra[k + 1].filter(same)];
+    // Run on from the ayah before, the end of that one's last word joins this one's first (112:1-2).
+    const lead = k === 0 && previous ? [] : extra[k].filter(same);
+    return [...lead, ...slice[k], ...extra[k + 1].filter(same)];
   };
   // Stopping on a word drops its last vowel, which looks like stopping just inside it.
   if (reached < count && shareOf(reached) < T.doubt) reached++;
@@ -383,6 +400,8 @@ export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
       const replaced = [...extra[k], ...extra[k + 1]].length >= T.inPlace;
       const reason = matched[k] && share < T.partly ? Reason.PARTLY : got.length || replaced ? Reason.DIFFERENT : Reason.MISSED;
       if (k === 0 && from === 0 && reason === Reason.MISSED) return { result: WordResult.NOT_SURE, reason: Reason.OPENING, share };
+      // Run on from the ayah before, the beginning of a first word is easily lost in the join.
+      if (k === 0 && previous && matched[0]) return { result: WordResult.NOT_SURE, reason: Reason.PARTLY, share };
       if (conf < T.minConf) return { result: WordResult.NOT_SURE, reason: Reason.UNCLEAR, share };
       // One sound out in a two-sound word is half the word, and still only one sound.
       if (share * w.p.length <= 1) return { result: WordResult.NOT_SURE, reason: Reason.PARTLY, share };
@@ -402,7 +421,18 @@ export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
       out.forEach((w, k) => { if (k > settled && w.result === WordResult.MISTAKE) out[k] = { ...w, result: WordResult.NOT_SURE, reason: Reason.LAST }; });
     }
   }
-  return { words: out, from: startWord, reached: attempt ? reached + 1 : reached, complete: reached === count };
+  const complete = reached === count;
+  const final = complete ? slice[count - 1].at(-1) : null;
+  return {
+    words: out,
+    from: startWord,
+    reached: attempt ? reached + 1 : reached,
+    complete,
+    endFrame: final?.end ?? null,
+    ended: Boolean(final) && (words[count - 1].endings ?? [words[count - 1].p.at(-1)]).some((e) => soundCost(final.p, e, T.soft) < 1),
+    after: final ? n - 1 - sounds.indexOf(final) : 0,
+    total,
+  };
 }
 
 // -- while listening --------------------------------------------------------------------------
@@ -421,13 +451,35 @@ export function confirmed(judged, { settled = false } = {}) {
   return out;
 }
 
-export const FINISH_SILENCE_MS = 1200; // after the ayah's last word
+export const NEXT_SILENCE_MS = 700; // after an ayah with every word right: on to the next
+export const FINISH_SILENCE_MS = 1200; // after an ayah with a word in doubt
+export const MISTAKE_SILENCE_MS = 2000; // after a wrong word, or one cut short: time to finish it or put it right
 export const PAUSE_SILENCE_MS = 7000; // stuck partway: long enough to think
 export const NOTHING_HEARD_MS = 20000; // never started
+export const MOVED_ON = 2; // words right after a wrong one: it was not going to be put right
+export const RUN_ON = 4; // sounds after the ayah's last word: the next one has begun
 
-/** Whether listening is over, by the audio's own clock: 'finished' | 'paused' | 'nothing' | null. */
-export function endOfTurn(judged, { silenceMs, elapsedMs, heardAny }) {
-  if (!heardAny) return elapsedMs >= NOTHING_HEARD_MS ? 'nothing' : null;
-  if (judged?.complete && silenceMs >= FINISH_SILENCE_MS) return 'finished';
-  return silenceMs >= PAUSE_SILENCE_MS ? 'paused' : null;
+/**
+ * What to do now, by the audio's own clock:
+ *   {type: 'next'}           the ayah is over and no word of it was wrong
+ *   {type: 'mistake', word}  a word was wrong and is not being put right
+ *   {type: 'paused'}         stuck partway · {type: 'nothing'} never started · null: go on listening
+ */
+export function whatNow(judged, { silenceMs, elapsedMs, heardAny }, { movedOn = MOVED_ON } = {}) {
+  if (!heardAny) return elapsedMs >= NOTHING_HEARD_MS ? { type: 'nothing' } : null;
+  const { words, complete, ended, after } = judged;
+  const wrong = words.findIndex((w) => w?.result === WordResult.MISTAKE);
+  if (wrong >= 0) {
+    // The last word heard may still be under way, so it does not count as gone on to.
+    const since = words.slice(wrong + 1, complete ? undefined : Math.max(judged.reached - 1, 0)).filter((w) => w?.result === WordResult.CORRECT).length;
+    if (since >= movedOn || silenceMs >= MISTAKE_SILENCE_MS || (complete && after >= RUN_ON)) return { type: 'mistake', word: wrong };
+    return null;
+  }
+  if (complete) {
+    const sure = words.every((w) => !w || w.result === WordResult.CORRECT);
+    // A long last vowel is not silence: without the sound that closes it, the word is not over.
+    const enough = !ended ? MISTAKE_SILENCE_MS : sure ? NEXT_SILENCE_MS : FINISH_SILENCE_MS;
+    if (after >= RUN_ON || silenceMs >= enough) return { type: 'next' };
+  }
+  return silenceMs >= PAUSE_SILENCE_MS ? { type: 'paused' } : null;
 }

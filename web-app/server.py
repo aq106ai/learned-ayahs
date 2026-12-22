@@ -73,7 +73,7 @@ PHOTO_FILE = re.compile(r"^[a-z_]+_\d+(_thumb)?\.jpg$")
 AYAH_AUDIO = re.compile(r"^(?P<folder>[A-Za-z0-9_\-]+)/(?P<file>\d{6}\.mp3)$")
 INTRO_AUDIO = re.compile(r"^(audhubillah|bismillah)\.mp3$")
 WORD_AUDIO = re.compile(r"^\d{3}_\d{3}_\d{3}\.mp3$")
-# Where Recite & review (beta) fetches its listening model, and the page's record of it: the browser
+# Where Recite & review fetches its listening model, and the page's record of it: the browser
 # reads the <meta name="recite-models"> in index.html, and the CSP allows that one origin.
 RECITE_MODELS = "https://tilawa.dev/v3/"
 RECITE_META = '<meta name="recite-models" content="{}" />'
@@ -1147,7 +1147,7 @@ def parse_args(argv: Optional[List[str]] = None) -> Config:
         "--recite-models",
         metavar="URL",
         default=env("LA_RECITE_MODELS", RECITE_MODELS),
-        help="where Recite & review (beta) fetches its listening model: a mirror of "
+        help="where Recite & review fetches its listening model: a mirror of "
         f"{RECITE_MODELS}, or a path on this site (default {RECITE_MODELS})",
     )
     a = p.parse_args(argv)

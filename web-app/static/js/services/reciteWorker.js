@@ -1,8 +1,12 @@
-// Recite & review (beta), off the page's thread: runs the engine (lib/recite) on the microphone's
+// Recite & review, off the page's thread: runs the engine (lib/recite) on the microphone's
 // samples and the judge (core/reciteJudge.js) on what it heard, so the page stays responsive.
 //
-// In:  load {tier, base} · start {id, surah, ayah, from} · audio {id, samples, rate} · stop {id} · drop {id}
+// In:  load {tier, base} · start {id, surah, ayah, from, after} · audio {id, samples, rate} · stop {id} · drop {id}
 // Out: progress {loaded, total} · ready · failed {code} · update {id, …} · done {id, judged} · error {id}
+//
+// A student who recites on into the next ayah does not wait for us, so `start` with `after` (the
+// frame in which the ayah before ended) keeps listening in the same session: what the engine hears
+// does not depend on the ayah it was told, and only sounds after that frame belong to the new one.
 //
 // Nothing here sends audio anywhere. The engine's own usage counts are switched off (telemetry).
 
@@ -12,6 +16,8 @@ import { MODEL_CACHE } from '../core/reciteEngine.js';
 
 const asset = (name) => new URL(`../lib/recite/${name}`, import.meta.url).href;
 const FRAME_MS = 40;
+/** The session's passage reaches this many ayahs on, so that its tracker can follow the student. */
+const AHEAD = 9;
 
 let tilawa = null;
 let ayahs = null;
@@ -53,21 +59,40 @@ async function load({ tier, base }) {
   }
 }
 
-const heardSoFar = (session) => session.evidence().flatMap((e) => e.phonemes);
+/** What was heard in this turn. The session's record only grows, so what is settled is skipped. */
+function heardSoFar(mine) {
+  const record = mine.session.evidence();
+  while (mine.past < record.length && record[mine.past].phonemes.every((x) => x.end <= mine.since)) mine.past++;
+  return record.slice(mine.past).flatMap((e) => e.phonemes).filter((x) => x.start > mine.since);
+}
 
-function start({ id, surah, ayah, from }) {
-  drop();
+const judgeTurn = (mine, heard) => judge(heard, mine.words, { from: mine.from, previous: mine.previous });
+
+function start({ id, surah, ayah, from, after = null }) {
   const words = wordsOf(ayahs.get(`${surah}:${ayah}`));
-  const session = tilawa.startMemorization({ surah, fromAyah: ayah, toAyah: ayah });
-  turn = { id, session, words, from, hint: -1, count: -1 };
-  const mine = turn;
-  // Where the engine's tracker thinks the student is. It shows skipped words as recited, so it
-  // only ever says which covered word to mark as "about here".
-  session.subscribe((e) => {
-    if (e.type !== 'position' || e.state !== 'locked') return;
-    const at = e.observed?.[0]?.word;
-    if (at?.surah === surah && at.ayah === ayah) mine.hint = at.word - 1;
-  });
+  const before = after === null ? null : turn;
+  if (!before) drop();
+  let session = before?.session;
+  if (!session) {
+    let toAyah = ayah;
+    while (toAyah < ayah + AHEAD && ayahs.has(`${surah}:${toAyah + 1}`)) toAyah++;
+    session = tilawa.startMemorization({ surah, fromAyah: ayah, toAyah });
+    // Where the engine's tracker thinks the student is. It shows skipped words as recited, so it
+    // only ever says which covered word to mark as "about here".
+    session.subscribe((e) => {
+      if (e.type !== 'position' || e.state !== 'locked' || turn?.session !== session) return;
+      const at = e.observed?.[0]?.word;
+      if (at?.surah === turn.surah && at.ayah === turn.ayah) turn.hint = at.word - 1;
+    });
+  }
+  turn = {
+    id, session, surah, ayah, words, from,
+    since: before ? after : -1, // the frame this turn comes after
+    past: before?.past ?? 0, // how much of the session's record lies before it
+    previous: before ? before.words.map((w) => w.p).join('') : '',
+    hint: -1,
+    count: -1,
+  };
 }
 
 async function audio({ id, samples, rate }) {
@@ -82,13 +107,14 @@ async function audio({ id, samples, rate }) {
 }
 
 function report(mine) {
-  const heard = heardSoFar(mine.session);
-  const elapsedMs = mine.session.now();
+  const heard = heardSoFar(mine);
+  const clockMs = mine.session.now();
+  const elapsedMs = clockMs - (mine.since + 1) * FRAME_MS;
   const sounds = heard.filter((x) => x.p !== '|');
-  const silenceMs = sounds.length ? elapsedMs - (sounds.at(-1).end + 1) * FRAME_MS : elapsedMs;
+  const silenceMs = sounds.length ? clockMs - (sounds.at(-1).end + 1) * FRAME_MS : elapsedMs;
   if (sounds.length !== mine.count) {
     mine.count = sounds.length;
-    mine.judged = judge(heard, mine.words, { from: mine.from });
+    mine.judged = judgeTurn(mine, heard);
   }
   postMessage({
     type: 'update',
@@ -99,6 +125,7 @@ function report(mine) {
     heardAny: sounds.length > 0,
     silenceMs,
     elapsedMs,
+    clockMs,
   });
 }
 
@@ -108,8 +135,8 @@ async function stop({ id }) {
   try {
     await mine.session.end(); // whatever is still queued or half-heard
     if (turn !== mine) return;
-    const heard = heardSoFar(mine.session);
-    postMessage({ type: 'done', id, heardAny: heard.some((x) => x.p !== '|'), judged: judge(heard, mine.words, { from: mine.from }) });
+    const heard = heardSoFar(mine);
+    postMessage({ type: 'done', id, heardAny: heard.some((x) => x.p !== '|'), judged: judgeTurn(mine, heard) });
     drop();
   } catch (err) {
     if (turn === mine) fail(mine, err);

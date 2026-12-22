@@ -1,10 +1,10 @@
-// The judge behind Recite & review (beta): the ported alignment against its Python original, then
+// The judge behind Recite & review: the ported alignment against its Python original, then
 // every case the app must get right. Sounds are ref-v3's; the engine and audio are not involved.
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TUNING, check, confirmed, endOfTurn, judge, wordsOf } from '../../static/js/core/reciteJudge.js';
+import { TUNING, check, confirmed, judge, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
 import { ENGINE_VERSION, MODELS, UNAVAILABLE } from '../../static/js/core/reciteEngine.js';
 import { quranText } from './helpers.js';
 
@@ -243,17 +243,85 @@ test('a word is uncovered only once later speech confirms it', () => {
   assert.deepEqual(confirmed(judge(said(words.filter((_, i) => i !== 1)), words), { settled: true }), [0, 2, 3]);
 });
 
-test('listening ends after the ayah, a long pause, or silence from the start', () => {
+test('goes on after an ayah with no mistake, and stops for a long pause or silence from the start', () => {
   const words = wordsFor('112:1');
   const all = judge(said(words), words);
   const part = judge(said(words.slice(0, 2)), words);
   const heard = { heardAny: true, elapsedMs: 9000 };
-  assert.equal(endOfTurn(all, { ...heard, silenceMs: 300 }), null);
-  assert.equal(endOfTurn(all, { ...heard, silenceMs: 1500 }), 'finished');
-  assert.equal(endOfTurn(part, { ...heard, silenceMs: 1500 }), null);
-  assert.equal(endOfTurn(part, { ...heard, silenceMs: 8000 }), 'paused');
-  assert.equal(endOfTurn(null, { heardAny: false, silenceMs: 9000, elapsedMs: 9000 }), null);
-  assert.equal(endOfTurn(null, { heardAny: false, silenceMs: 21000, elapsedMs: 21000 }), 'nothing');
+  assert.equal(whatNow(all, { ...heard, silenceMs: 300 }), null);
+  assert.equal(whatNow(all, { ...heard, silenceMs: 800 }).type, 'next');
+  assert.equal(whatNow(part, { ...heard, silenceMs: 1500 }), null);
+  assert.equal(whatNow(part, { ...heard, silenceMs: 8000 }).type, 'paused');
+  assert.equal(whatNow(null, { heardAny: false, silenceMs: 9000, elapsedMs: 9000 }), null);
+  assert.equal(whatNow(null, { heardAny: false, silenceMs: 21000, elapsedMs: 21000 }).type, 'nothing');
+  // A word in doubt gets a little longer, in case more of it is on its way.
+  const doubt = judge(said(words).map((x, i) => (i < 4 ? { ...x, conf: 0.1 } : x)), words);
+  assert.equal(doubt.words[0].result, 'notSure');
+  assert.equal(whatNow(doubt, { ...heard, silenceMs: 800 }), null);
+  assert.equal(whatNow(doubt, { ...heard, silenceMs: 1300 }).type, 'next');
+});
+
+test('a last word is not over until its final sound is heard, however long its vowel', () => {
+  const words = wordsFor('67:1'); // … قaدIر
+  const whole = said(words);
+  const held = whole.slice(0, whole.findLastIndex((x) => x.p === 'ر'));
+  const at = (heard, silenceMs) => whatNow(judge(heard, words), { heardAny: true, elapsedMs: 20000, silenceMs });
+  assert.equal(at(held, 1500), null);
+  assert.equal(at(held, 2100).type, 'next');
+  assert.equal(at(whole, 800).type, 'next');
+});
+
+test('an ayah recited straight on into the next is over, and says where', () => {
+  const words = wordsFor('112:1');
+  const own = said(words);
+  const both = said([...words, ...wordsFor('112:2')]);
+  const j = judge(both, words);
+  assert.deepEqual(j.words.map((w) => w.result), Array(4).fill('correct'));
+  assert.equal(j.endFrame, own.filter((x) => x.p !== '|').at(-1).end);
+  assert.ok(j.after >= 4);
+  assert.equal(whatNow(j, { heardAny: true, silenceMs: 0, elapsedMs: 9000 }).type, 'next');
+  assert.equal(judge(said(words.slice(0, 2)), words).endFrame, null);
+});
+
+test('a wrong word is only called out once it is not being put right', () => {
+  const words = wordsFor('3:26');
+  const live = { heardAny: true, elapsedMs: 9000, silenceMs: 100 };
+  const skipping = (to) => judge(said([...words.slice(0, 4), ...words.slice(5, to)]), words);
+  assert.equal(whatNow(skipping(6), live), null, 'one word on: too soon');
+  assert.deepEqual(whatNow(skipping(9), live), { type: 'mistake', word: 4 });
+  assert.deepEqual(whatNow(skipping(6), { ...live, silenceMs: 2500 }), { type: 'mistake', word: 4 }, 'or after a pause');
+  // Put right at once, it is never called out, however far it has got.
+  const put = said([...words.slice(0, 8), { p: 'كaذaبU' }, ...words.slice(8)]);
+  for (let n = 1; n <= put.length; n++) assert.notEqual(whatNow(judge(put.slice(0, n), words), live)?.type, 'mistake', `after ${n} sounds`);
+});
+
+test('saying the ayah before again is not a mistake in this one', () => {
+  const words = wordsFor('112:2');
+  const before = wordsFor('112:1');
+  const previous = before.map((w) => w.p).join('');
+  const again = judge(said(before.slice(2)), words, { previous });
+  assert.equal(results(again), '··');
+  assert.equal(results(judge(said([...before.slice(2), ...words]), words, { previous })), '✓✓');
+});
+
+test('the join between two ayahs is not held against the first word', () => {
+  const words = wordsFor('112:2'); // … ءaحaدun-iلAهu …
+  const previous = wordsFor('112:1').map((w) => w.p).join('');
+  assert.equal(results(judge(hear('iنiلAهu|صaمaد'), words, { previous })), '✓✓');
+});
+
+test('recited straight on, a first word whose beginning was lost is a doubt, another word a mistake', () => {
+  const words = wordsFor('88:26'); // ثuمa …
+  const previous = wordsFor('88:25').map((w) => w.p).join('');
+  const rest = words.slice(1).map((w) => w.p).join('|');
+  assert.equal(judge(hear(`مa|${rest}`), words, { previous }).words[0].result, 'notSure');
+  assert.equal(judge(hear(`قIل|${rest}`), words, { previous }).words[0].result, 'mistake');
+  assert.equal(judge(hear(`مa|${rest}`), words).words[0].result, 'mistake', 'when it was not joined to anything');
+});
+
+test('a first word joined to the ayah before may lose its hamza', () => {
+  const words = wordsFor('1:3'); // ٱلرحمن
+  assert.equal(results(judge(hear('رaحمAنi|رaحIم'), words)), '✓✓');
 });
 
 test('the judge does not change what it is given', () => {

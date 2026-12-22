@@ -39,8 +39,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Gestures
   swipeToNavigate: true,
   tapToAdvance: true,
-  // Recite & review (beta), web only: off until the student turns it on in Settings.
-  reciteBeta: false,
+  // Recite & review, web only: shows the microphone button. Nothing is downloaded, and no
+  // microphone opened, until it is pressed and the student agrees.
+  recite: true,
   // Onboarding
   seenIntro: false,
   // Web only: stream from everyayah.com directly instead of the server's audio cache.

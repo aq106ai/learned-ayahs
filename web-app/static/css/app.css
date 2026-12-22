@@ -1362,7 +1362,7 @@ details.group.current > summary {
   font-size: 0.8rem;
 }
 
-/* ---- Recite & review (beta): views/recite.js ----------------------------------------------- */
+/* ---- Recite & review: views/recite.js ------------------------------------------------------ */
 
 /* The panel takes the place of everything else in the controls. */
 .player.reciting .controls > :not(.recite-host) {
@@ -1435,6 +1435,11 @@ details.group.current > summary {
 }
 .word.covered.here {
   background: var(--highlight);
+}
+/* The word being put right: shown, and marked until it is. */
+.word.fixing {
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--danger) 16%, transparent);
 }
 
 /* Results. Each has its own line as well as its own colour. */

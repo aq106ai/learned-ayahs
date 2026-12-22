@@ -1,10 +1,12 @@
 #!/usr/bin/env node
-// Measures Recite & review (beta) on real recitation, with the real model:
+// Measures Recite & review on real recitation, with the real model:
 //
 //   cd web-app/tools/recite-engine
 //   npm ci --ignore-scripts
 //   node bench.mjs               # both models, four reciters; prints the tables
 //   node bench.mjs --tune        # also searches the judge's thresholds, on the tuning ayahs only
+//   node bench.mjs --live        # the same clips as the app hears them, piece by piece: what it does
+//   node bench.mjs --runs        # ayah after ayah with hardly a breath between, as in a revision
 //
 //   --tiers lite,full   --reciters MAHER_AL_MUAIQLY,AL_HUSARY,…   --ayahs 36   --jobs 4
 //
@@ -32,7 +34,7 @@ import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { TUNING, WordResult, check, judge, wordsOf } from '../../static/js/core/reciteJudge.js';
+import { TUNING, WordResult, check, judge, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
 import { ENGINE_VERSION, UNAVAILABLE } from '../../static/js/core/reciteEngine.js';
 import { RECITERS, REMOTE } from '../../static/js/core/reciters.js';
 
@@ -49,6 +51,9 @@ const { values: args } = parseArgs({
     ayahs: { type: 'string', default: '36' },
     jobs: { type: 'string', default: String(Math.max(1, availableParallelism())) },
     tune: { type: 'boolean', default: false },
+    live: { type: 'boolean', default: false },
+    runs: { type: 'boolean', default: false },
+    run: { type: 'string' },
     listen: { type: 'string' }, // internal: "tier reciter part parts"
   },
 });
@@ -325,11 +330,11 @@ async function pool(jobs, width) {
   return out;
 }
 
-const child = (tier, reciter, part, parts) => new Promise((resolve, reject) => {
-  const proc = spawn(process.execPath, [fileURLToPath(import.meta.url), '--ayahs', args.ayahs, '--listen', `${tier} ${reciter} ${part} ${parts}`], { stdio: ['ignore', 'pipe', 'inherit'] });
+const child = (what) => new Promise((resolve, reject) => {
+  const proc = spawn(process.execPath, [fileURLToPath(import.meta.url), '--ayahs', args.ayahs, ...what], { stdio: ['ignore', 'pipe', 'inherit'] });
   let text = '';
   proc.stdout.on('data', (d) => { text += d; });
-  proc.on('close', (code) => (code ? reject(new Error(`listening failed: ${tier} ${reciter}`)) : resolve(JSON.parse(text))));
+  proc.on('close', (code) => (code ? reject(new Error(`listening failed: ${what.join(' ')}`)) : resolve(JSON.parse(text))));
 });
 
 async function hearEverything(tiers, reciters) {
@@ -363,7 +368,7 @@ async function hearEverything(tiers, reciters) {
         const parts = [];
         for (let part = 0; part < 3; part++) {
           jobs.push(async () => {
-            parts[part] = await child(tier, r.key, part, 3);
+            parts[part] = await child(['--listen', `${tier} ${r.key} ${part} 3`]);
             console.error(`${step}: ${tier} ${r.displayName} ${part + 1}/3`);
             if (parts.filter(Boolean).length < 3) return;
             writeFileSync(path, JSON.stringify(step === 'clean' ? Object.assign({}, ...parts) : parts.flat()));
@@ -409,6 +414,76 @@ function scoreFirst(clip) {
 const scoreOwn = (clip) => ({ caught: clip.own.includes(clip.k), falseMistake: clip.own.some((k) => k !== clip.k) });
 
 const of = (list, test) => `${list.filter(test).length}/${list.length}`;
+// -- as it happens ----------------------------------------------------------------------------
+
+/** What the app does first with a clip: the engine reports in steps, about half a second late. */
+function live(clip) {
+  const words = wordsFor(clip.ref);
+  const end = clip.heard.filter((x) => x.p !== '|').at(-1).end;
+  for (let now = 16; now <= end + 60; now += 8) {
+    const heard = clip.heard.filter((x) => x.end <= now - 12);
+    const last = heard.findLast((x) => x.p !== '|');
+    if (!last) continue;
+    const did = whatNow(judge(heard, words, { from: clip.from ?? 0 }), { heardAny: true, silenceMs: (now - last.end - 1) * 40, elapsedMs: now * 40 });
+    if (did) return did;
+  }
+  return { type: 'waits' };
+}
+
+function liveReport(clips) {
+  const rows = [['Clip', 'Played the planted word', 'Played another word', 'Went on to the next ayah', 'Kept waiting']];
+  for (const [kind, { label, planted }] of Object.entries(KINDS)) {
+    const mine = clips.filter((c) => c.kind === kind).map((c) => ({ ...live(c), k: c.k }));
+    const count = (test) => `${mine.filter(test).length}/${mine.length}`;
+    rows.push([label, planted ? count((d) => d.type === 'mistake' && d.word === d.k) : '', count((d) => d.type === 'mistake' && d.word !== d.k), count((d) => d.type === 'next'), count((d) => d.type === 'waits')]);
+  }
+  return table(rows);
+}
+
+/** Whole passages, [surah, first, last], and the silence between their ayahs in ms. */
+const RUNS = [[74, 1, 25, 100], [83, 1, 20, 100], [19, 1, 12, 700], [89, 1, 20, 0]];
+
+/** The recordings joined up, with the silence at their ends cut away, through the worker's own steps. */
+async function run(tier, reciter, [surah, first, last, gap]) {
+  const { createTilawa } = await import('@tilawa/core/node');
+  const { folder } = RECITERS.find((r) => r.key === reciter);
+  const parts = [silence(500)];
+  const ends = [];
+  for (let ayah = first; ayah <= last; ayah++) {
+    const path = audioPath(folder, file(`${surah}:${ayah}`));
+    await download(`${REMOTE.everyayah}/${folder}/${file(`${surah}:${ayah}`)}`, path);
+    const pcm = await decode(path);
+    const floor = pcm.reduce((m, x) => Math.max(m, Math.abs(x)), 0) * 0.03;
+    parts.push(pcm.slice(Math.max(0, pcm.findIndex((x) => Math.abs(x) > floor) - 400), pcm.findLastIndex((x) => Math.abs(x) > floor) + 400));
+    ends.push((parts.reduce((n, p) => n + p.length, 0) / RATE) * 1000);
+    parts.push(silence(gap));
+  }
+  const audio = join16([...parts, silence(3000)]);
+  const session = (await createTilawa({ ...ENGINE, tier })).startMemorization({ surah, fromAyah: first, toAyah: Math.min(last, first + 9) });
+  const out = { ayahs: last - first + 1, done: 0, unsure: 0, late: [], stopped: null };
+  let ayah = first;
+  let since = -1;
+  let previous = '';
+  for (let i = 0; i < audio.length && ayah <= last; i += 1365) {
+    await session.pushAudio(audio.slice(i, i + 1365), RATE);
+    const heard = session.evidence().flatMap((e) => e.phonemes).filter((x) => x.start > since);
+    const final = heard.findLast((x) => x.p !== '|');
+    if (!final) continue;
+    const words = wordsFor(`${surah}:${ayah}`);
+    const judged = judge(heard, words, { previous });
+    const did = whatNow(judged, { heardAny: true, silenceMs: session.now() - (final.end + 1) * 40, elapsedMs: session.now() - (since + 1) * 40 });
+    if (!did) continue;
+    if (did.type !== 'next') { out.stopped = `${surah}:${ayah} ${did.type}${did.word === undefined ? '' : ` at word ${did.word + 1}`}`; break; }
+    out.done++;
+    out.unsure += judged.words.filter((w) => w.result !== WordResult.CORRECT).length;
+    out.late.push(session.now() - ends[ayah - first]);
+    since = judged.endFrame;
+    previous = words.map((w) => w.p).join('');
+    ayah++;
+  }
+  return out;
+}
+
 const table = (rows) => rows.map((r, i) => `| ${r.join(' | ')} |${i ? '' : `\n|${r.map(() => '---|').join('')}`}`).join('\n');
 
 function report(clips, tuning = TUNING) {
@@ -461,7 +536,24 @@ function tune(clips) {
   console.log(changed.length ? `Better on the tuning ayahs: ${JSON.stringify(Object.fromEntries(changed))}. Change TUNING in core/reciteJudge.js to use it.` : 'Nothing better found: TUNING stays.');
 }
 
-if (args.listen) {
+if (args.run) {
+  const [tier, reciter, n] = args.run.split(' ');
+  const result = await run(tier, reciter, RUNS[Number(n)]);
+  process.stdout.write(JSON.stringify(result), () => process.exit(0));
+} else if (args.runs) {
+  const jobs = args.tiers.split(',').flatMap((tier) => args.reciters.split(',').flatMap((reciter) => RUNS.map((_, n) => ({ tier, reciter, n }))));
+  const done = await pool(jobs.map(({ tier, reciter, n }) => () => child(['--run', `${tier} ${reciter} ${n}`])), Number(args.jobs));
+  const rows = [['Model', 'Passage', 'Silence between ayahs', 'Ayahs gone through', 'Words "not sure"', 'On to the next, after the ayah ended (median, latest)', 'Stopped at']];
+  for (const tier of args.tiers.split(',')) {
+    RUNS.forEach(([surah, first, last, gap], n) => {
+      const mine = done.filter((_, i) => jobs[i].tier === tier && jobs[i].n === n);
+      const sum = (key) => mine.reduce((t, d) => t + d[key], 0);
+      const late = mine.flatMap((d) => d.late).sort((a, b) => a - b);
+      rows.push([tier, `${surah}:${first}-${last}`, `${gap / 1000} s`, `${sum('done')}/${sum('ayahs')}`, sum('unsure'), `${(late[late.length >> 1] / 1000).toFixed(1)} s, ${(late.at(-1) / 1000).toFixed(1)} s`, mine.flatMap((d, i) => (d.stopped ? [`${d.stopped} (${args.reciters.split(',')[i]})`] : [])).join(', ') || '-']);
+    });
+  }
+  console.log(table(rows));
+} else if (args.listen) {
   const [tier, reciter, part, parts] = args.listen.split(' ');
   const result = await listen(tier, reciter, Number(part), Number(parts));
   process.stdout.write(JSON.stringify(result), () => process.exit(0));
@@ -473,6 +565,7 @@ if (args.listen) {
   if (args.tune) tune(tiers.flatMap((tier) => kept(results[tier], 'tune')));
   for (const tier of tiers) {
     const all = results[tier];
+    if (args.live) { console.log(`\n## ${tier} model, as it happens · reporting ayahs only\n\n${liveReport(kept(all, 'report'))}`); continue; }
     const left = (kind) => all.filter((c) => c.kind === kind).map((c) => `${c.reciter} ${c.ref}`);
     console.log(`\n## ${tier} model · ${reciters.length} reciters · reporting ayahs only\n\n${report(kept(all, 'report'))}`);
     console.log(`\nLeft out, a phrase is repeated: ${left('leftOutRepeat').join(', ') || 'none'}. Clean clip only, words not heard clearly enough to cut: ${left('leftOutUnclear').join(', ') || 'none'}.`);

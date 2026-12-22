@@ -60,7 +60,8 @@ export async function createTilawa(options) {
           if (script.crash) throw new Error('stub crash');
           channel.postMessage({ samples: samples.length, rate });
         },
-        evidence: () => [{ phonemes: sounds() }],
+        // As the engine does: a record that only grows, in pieces that do not change.
+        evidence: () => sounds().map((x) => ({ phonemes: [x] })),
         now: () => script.heard.filter((p) => p !== '|').length * 160 + script.pause,
         async end() { channel.postMessage({ session: 'end' }); },
         dispose() { channel.postMessage({ session: 'dispose' }); },

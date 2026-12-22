@@ -36,7 +36,7 @@ try {
       // The clip is a launch flag, so each one gets its own browser (and downloads the model again).
       const browser = await launchBrowser({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream', `--use-file-for-fake-audio-capture=${join(SAMPLES, name)}%noloop`, ...PROXY] });
       const context = await browser.newContext({ serviceWorkers: 'block', permissions: ['microphone'], ...options });
-      await context.addInitScript(() => localStorage.setItem('la:v1:guest', JSON.stringify({ learned: [], bookmarks: [], settings: { seenIntro: true, reciteBeta: true }, progress: {} })));
+      await context.addInitScript(() => localStorage.setItem('la:v1:guest', JSON.stringify({ learned: [], bookmarks: [], settings: { seenIntro: true }, progress: {} })));
       const { page, errors } = await openApp(browser, server, { path: 'player', query: '?test', context });
       const learned = await ids(page, [ref.split('-').map(Number)]);
       await page.evaluate((l) => { window.__app.store.setLearnedIds(l); window.__app.engine.restore(); }, learned);

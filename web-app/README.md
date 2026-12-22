@@ -61,7 +61,7 @@ The table compares the web app with the Android app.
 | Lock screen, headset and car controls | ✓ (MediaSession) | ✓ (Media Session API) |
 | Keep the screen on while revising | ✓ | ✓ (Wake Lock) |
 | Offline: save learned ayahs and word clips | ✓ | ✓ (service worker) |
-| [Recite & review (beta)](#recite--review-beta), off by default: recite an ayah from memory, see each word marked | | ✓ |
+| [Recite & review](#recite--review): recite from memory, ayah after ayah, and see each word marked | | ✓ |
 | Dark / light / system theme, first-run introduction | ✓ | ✓ |
 | **Make a video** of an ayah, a passage or a surah (Shorts, post, square, YouTube shapes) | ✓ (MP4) | ✓ (MP4 in Chrome, Edge, Safari; WebM elsewhere) |
 | Backgrounds behind the player, matched to each ayah: drawn scenes or nature photos | ✓ | ✓ |
@@ -69,11 +69,21 @@ The table compares the web app with the Android app.
 | Share an ayah as a video or an image | ✓ | ✓ (Web Share, or download) |
 | **Accounts, sync across devices, user management** | | ✓ (with `server.py`) |
 
-### Recite & review (beta)
+### Recite & review
 
-Turn it on in **Settings → Recite & review (beta)**. The player's header then has a microphone button
-for the ayah on screen. The ayah is covered while you recite it from memory, and afterwards each word
-is marked **correct**, **mistake**, **not reached** or **not sure**.
+Press the microphone button in the player's header and recite the ayah on screen from memory. It is
+covered, and each word is uncovered as it is heard.
+
+- **It goes on with you.** After an ayah with no mistake it moves to the next by itself, still
+  listening, whether or not you pause between them. If some words were not clear, it says so.
+- **A wrong word is played to you**, once you have gone past it or paused, and it listens again from
+  that word. If you correct yourself first, it says nothing. After playing the same word twice it
+  stops and shows the marks, because it may be mishearing you.
+- **When you stop**, each word is marked **correct**, **mistake**, **not reached** or **not sure**.
+  It also stops at the end of your list, after a long pause, or when nothing is heard.
+
+Settings can hide the button. About the listening itself:
+
 
 - **It runs on the device.** Audio is processed in the browser by
   [Tilawa](https://github.com/yazinsai/tilawa), a small model trained on Qur'an recitation. Nothing is
@@ -141,7 +151,7 @@ Importing only **adds** ayahs and never removes any. The web export also include
 | `--registration open\|closed` | `LA_REGISTRATION` | `open` | initial sign-up policy; changeable in the app |
 | `--no-fetch-audio` | | | serve only audio already in the cache |
 | `--secure-cookies` | | | mark the session cookie `Secure` (behind HTTPS) |
-| `--recite-models URL` | `LA_RECITE_MODELS` | `https://tilawa.dev/v3/` | where Recite & review (beta) fetches its model; also applies to `--export-static` |
+| `--recite-models URL` | `LA_RECITE_MODELS` | `https://tilawa.dev/v3/` | where Recite & review fetches its model; also applies to `--export-static` |
 | `--quiet` | | | don't log requests |
 | `--export-static DIR` | | | write a static copy of the app to `DIR` and exit |
 

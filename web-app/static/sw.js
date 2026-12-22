@@ -5,7 +5,7 @@
 //   /api/        always the network
 // Translations and word meanings downloaded from Quran.com live in la-content-v1, written by
 // services/content.js itself (they are cross-origin, which this worker leaves alone). So does the
-// listening model of Recite & review (beta), in la-recite-v1, written by the engine.
+// listening model of Recite & review, in la-recite-v1, written by the engine.
 //   /js/lib/recite/  that feature's engine files: cached when first used, then served from the
 //                    cache until the service worker's ENGINE changes with a new version
 

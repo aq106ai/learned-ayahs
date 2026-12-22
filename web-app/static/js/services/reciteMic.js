@@ -1,4 +1,4 @@
-// Audio worklet for Recite & review (beta): copies the microphone's samples to the page in blocks
+// Audio worklet for Recite & review: copies the microphone's samples to the page in blocks
 // of about 85 ms (4096 frames at 48 kHz). Its own file because the CSP forbids the blob URL
 // worklets are usually loaded from.
 

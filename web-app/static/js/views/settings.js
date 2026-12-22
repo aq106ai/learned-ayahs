@@ -1,4 +1,4 @@
-// Settings: reading, gestures, playback, Recite & review (beta), offline, your data.
+// Settings: reading, gestures, playback, Recite & review, offline, your data.
 // Port of ui/settings/SettingsScreen.kt, plus web-only options.
 
 import { confirmDialog, h, icon, toast } from '../lib/dom.js';
@@ -132,10 +132,10 @@ export function settingsView({ store, engine, server }) {
         : null,
     ),
     card(
-      tx('Recite & review (beta)'),
-      tx('Recite an ayah from memory and see which words were heard as expected.'),
-      toggle('reciteBeta', tx('Recite & review (beta)'), tx('Adds a microphone button to the player. The first time, it asks before downloading a listening model. Your voice stays on this device.')),
-      h('p', { class: 'small muted' }, tx('This is a beta practice aid. It misses some mistakes and does not judge tajweed. It does not replace reciting to a teacher.')),
+      tx('Recite & review'),
+      tx('Recite from memory, ayah after ayah. It goes on to the next ayah by itself, and plays a word back when it hears a mistake.'),
+      toggle('recite', tx('Show the microphone button'), tx('In the player. The first time, it asks before downloading a listening model. Your voice stays on this device.')),
+      h('p', { class: 'small muted' }, tx('This is a practice aid. It misses some mistakes and does not judge tajweed. It does not replace reciting to a teacher.')),
       h('div', { class: 'row' },
         h('button', {
           class: 'btn small ghost', type: 'button', 'data-testid': 'recite-remove',

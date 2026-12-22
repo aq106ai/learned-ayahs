@@ -2243,29 +2243,45 @@
   "ur": "تلاوت اور جائزہ",
   "ar": "التسميع والمراجعة"
  },
- "Recite & review (beta)": {
-  "ur": "تلاوت اور جائزہ (بیٹا)",
-  "ar": "التسميع والمراجعة (تجريبي)"
+ "This is a practice aid. It misses some mistakes and does not judge tajweed. It does not replace reciting to a teacher.": {
+  "ur": "یہ مشق کے لیے ایک مددگار ہے۔ یہ کچھ غلطیاں نہیں پکڑ پاتا اور تجوید نہیں جانچتا۔ یہ استاد کو سنانے کا بدل نہیں۔",
+  "ar": "هذه أداة تدريب. تفوتها بعض الأخطاء ولا تقيّم التجويد، ولا تغني عن التسميع على معلّم."
+ },
+ "A practice aid: it misses some mistakes and does not judge tajweed.": {
+  "ur": "مشق کا مددگار: یہ کچھ غلطیاں نہیں پکڑ پاتا اور تجوید نہیں جانچتا۔",
+  "ar": "أداة تدريب: تفوتها بعض الأخطاء ولا تقيّم التجويد."
+ },
+ "Recite from memory, ayah after ayah. It goes on to the next ayah by itself, and plays a word back when it hears a mistake.": {
+  "ur": "ایک کے بعد ایک آیت زبانی پڑھیں۔ یہ خود اگلی آیت پر چلا جاتا ہے، اور غلطی سننے پر وہ لفظ سنا دیتا ہے۔",
+  "ar": "سمِّع من حفظك آيةً بعد آية. ينتقل إلى الآية التالية تلقائيًا، ويُسمعك الكلمة عندما يسمع خطأ."
+ },
+ "Show the microphone button": {
+  "ur": "مائیکروفون کا بٹن دکھائیں",
+  "ar": "إظهار زر الميكروفون"
+ },
+ "In the player. The first time, it asks before downloading a listening model. Your voice stays on this device.": {
+  "ur": "پلیئر میں۔ پہلی بار سننے کا ماڈل ڈاؤن لوڈ کرنے سے پہلے پوچھتا ہے۔ آپ کی آواز اسی آلے پر رہتی ہے۔",
+  "ar": "في المشغل. في المرة الأولى يستأذنك قبل تنزيل نموذج الاستماع. يبقى صوتك على هذا الجهاز."
+ },
+ "Listen to this word, then recite from it.": {
+  "ur": "یہ لفظ سنیں، پھر یہیں سے پڑھیں۔",
+  "ar": "استمع إلى هذه الكلمة، ثم اقرأ بدءًا منها."
+ },
+ "Listening. Recite from the marked word.": {
+  "ur": "سنا جا رہا ہے۔ نشان زدہ لفظ سے پڑھیں۔",
+  "ar": "جارٍ الاستماع. اقرأ بدءًا من الكلمة المعلَّمة."
+ },
+ "Mistakes were found and corrected.": {
+  "ur": "غلطیاں ملیں اور درست کر لی گئیں۔",
+  "ar": "وُجدت أخطاء وصُحِّحت."
+ },
+ "Listening has stopped, because nothing was heard for a while.": {
+  "ur": "سننا رک گیا ہے، کیونکہ کچھ دیر سے کچھ سنا نہیں گیا۔",
+  "ar": "توقف الاستماع لأنه لم يُسمع شيء منذ مدة."
  },
  "Recite & review is not available for this ayah.": {
   "ur": "اس آیت کے لیے تلاوت اور جائزہ دستیاب نہیں۔",
   "ar": "التسميع والمراجعة غير متاح لهذه الآية."
- },
- "Recite an ayah from memory and see which words were heard as expected.": {
-  "ur": "ایک آیت زبانی پڑھیں اور دیکھیں کہ کون سے الفاظ توقع کے مطابق سنے گئے۔",
-  "ar": "سمِّع آية من حفظك واطّلع على الكلمات التي سُمعت كما هو متوقَّع."
- },
- "Adds a microphone button to the player. The first time, it asks before downloading a listening model. Your voice stays on this device.": {
-  "ur": "پلیئر میں مائیکروفون کا بٹن شامل کرتا ہے۔ پہلی بار سننے کا ماڈل ڈاؤن لوڈ کرنے سے پہلے پوچھتا ہے۔ آپ کی آواز اسی آلے پر رہتی ہے۔",
-  "ar": "يضيف زر ميكروفون إلى المشغل. في المرة الأولى يستأذنك قبل تنزيل نموذج الاستماع. يبقى صوتك على هذا الجهاز."
- },
- "This is a beta practice aid. It misses some mistakes and does not judge tajweed. It does not replace reciting to a teacher.": {
-  "ur": "یہ مشق کے لیے ایک آزمائشی (بیٹا) مددگار ہے۔ یہ کچھ غلطیاں نہیں پکڑ پاتا اور تجوید نہیں جانچتا۔ یہ استاد کو سنانے کا بدل نہیں۔",
-  "ar": "هذه أداة تدريب تجريبية. تفوتها بعض الأخطاء ولا تقيّم التجويد، ولا تغني عن التسميع على معلّم."
- },
- "A practice aid (beta): it misses some mistakes and does not judge tajweed.": {
-  "ur": "مشق کا مددگار (بیٹا): یہ کچھ غلطیاں نہیں پکڑ پاتا اور تجوید نہیں جانچتا۔",
-  "ar": "أداة تدريب (تجريبية): تفوتها بعض الأخطاء ولا تقيّم التجويد."
  },
  "Remove the listening model": {
   "ur": "سننے کا ماڈل ہٹائیں",

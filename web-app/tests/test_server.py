@@ -438,7 +438,7 @@ class ExportStaticTest(unittest.TestCase):
 
 
 class ReciteTest(unittest.TestCase):
-    """What Recite & review (beta) needs from the server: its engine's files and the page's policy."""
+    """What Recite & review needs from the server: its engine's files and the page's policy."""
 
     def serve(self, *args):
         tmp = tempfile.TemporaryDirectory()

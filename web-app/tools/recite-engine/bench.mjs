@@ -40,6 +40,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const CACHE = join(HERE, '.cache');
 const RECIPE = 1; // raise when the clips change, so that old results are not reused
 const FRAME_MS = 40;
+const ENGINE = { cacheDir: join(CACHE, 'models'), telemetry: false, wordVerifier: false, recordEvidence: true, threads: 1 };
 
 const { values: args } = parseArgs({
   options: {
@@ -223,7 +224,7 @@ function saveSample(name, pcm) {
 async function listen(tier, reciter, part, parts) {
   const { createTilawa } = await import('@tilawa/core/node');
   const { folder } = RECITERS.find((r) => r.key === reciter);
-  const tilawa = await createTilawa({ tier, cacheDir: join(CACHE, 'models'), telemetry: false, wordVerifier: false, recordEvidence: true, threads: 1 });
+  const tilawa = await createTilawa({ ...ENGINE, tier });
 
   async function hear(pcm, ref) {
     const [surah, ayah] = ref.split(':').map(Number);
@@ -328,7 +329,7 @@ const child = (tier, reciter, part, parts) => new Promise((resolve, reject) => {
   const proc = spawn(process.execPath, [fileURLToPath(import.meta.url), '--ayahs', args.ayahs, '--listen', `${tier} ${reciter} ${part} ${parts}`], { stdio: ['ignore', 'pipe', 'inherit'] });
   let text = '';
   proc.stdout.on('data', (d) => { text += d; });
-  proc.on('exit', (code) => (code ? reject(new Error(`listening failed: ${tier} ${reciter}`)) : resolve(JSON.parse(text))));
+  proc.on('close', (code) => (code ? reject(new Error(`listening failed: ${tier} ${reciter}`)) : resolve(JSON.parse(text))));
 });
 
 async function hearEverything(tiers, reciters) {
@@ -339,10 +340,11 @@ async function hearEverything(tiers, reciters) {
   ];
   console.error(`Audio: ${files.length} files`);
   await pool(files.map(([url, path]) => () => download(url, path)), 6);
-  const { loadNodeTier } = await import('@tilawa/core/node');
+  const { createTilawa } = await import('@tilawa/core/node');
   for (const tier of tiers) {
     console.error(`Model: ${tier}`);
-    await loadNodeTier({ tier, cacheDir: join(CACHE, 'models'), threads: 1 }); // once, before the processes share it
+    const tilawa = await createTilawa({ ...ENGINE, tier }); // downloads it once, before the processes share it
+    await tilawa.dispose?.();
   }
 
   const width = Number(args.jobs);

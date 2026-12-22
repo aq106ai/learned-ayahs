@@ -14,7 +14,8 @@ const ayahs = new Map(reference.ayahs.map((a) => [`${a.s}:${a.a}`, a]));
 const wordsFor = (ref) => wordsOf(ayahs.get(ref));
 
 /** What the engine would report for `sounds` ("|" and spaces are ignored), all at one confidence. */
-const hear = (sounds, conf = 0.95) => [...sounds.replace(/[| ]/g, '')].map((p) => ({ p, conf }));
+/** As the engine reports it: a "|" after each word. */
+const hear = (sounds, conf = 0.95) => [...`${sounds.replace(/ /g, '')}|`].map((p, i) => ({ p, conf, start: i, end: i }));
 const said = (words, conf) => hear(words.map((w) => w.p).join('|'), conf);
 const results = (j) => j.words.map((w) => (w ? { correct: '✓', mistake: '✗', notReached: '·', notSure: '?' }[w.result] : '-')).join('');
 
@@ -50,6 +51,19 @@ test('a swapped word is a mistake, and only that word', () => {
   const j = judge(swapped, words);
   assert.equal(results(j), '✓✓✓✓✓✓✓✓✗✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓✓');
   assert.equal(j.words[8].reason, 'different');
+});
+
+test('another word that ends like the right one is not taken for it', () => {
+  const words = wordsFor('112:1'); // the third is لAهu
+  const other = judge(hear('قuل|هuوa|عaبDلAهu|ءaحaد'), words);
+  assert.notEqual(other.words[2].result, 'correct');
+  assert.equal(results(other).replace(/./g, (c, i) => (i === 2 ? '' : c)), '✓✓✓');
+  // The same extra sounds as a word of their own are only something said on the way.
+  assert.equal(results(judge(hear('قuل|هuوa|عaبDa|لAهu|ءaحaد'), words)), '✓✓✓✓');
+  // … and so they are after a pause, marked or not.
+  const paused = hear('قuل|هuوaعaبDلAهu|ءaحaد').filter((x, i) => i !== 7 || x.p !== '|');
+  paused.forEach((x, i) => { if (i >= paused.findIndex((y) => y.p === 'ل' && paused.indexOf(y) > 5)) { x.start += 50; x.end += 50; } });
+  assert.equal(judge(paused, words).words[2].result, 'correct');
 });
 
 test('a skipped word is a mistake with nothing heard in its place', () => {
@@ -115,6 +129,15 @@ test('repeating a phrase, going back and starting again are not mistakes', () =>
   // Going over the last words again and then stopping: the word after them was not attempted.
   const j = judge(said([...words.slice(0, 12), ...words.slice(9, 12)]), words);
   assert.equal(results(j), '✓'.repeat(12) + '·'.repeat(13));
+});
+
+test('going back over a phrase and then stopping is not a mistake', () => {
+  for (const [ref, from, to] of [['43:20', 8, 11], ['29:13', 2, 3], ['44:51', 0, 4]]) {
+    const words = wordsFor(ref);
+    const j = judge(said([...words.slice(0, to), ...words.slice(from, to)]), words);
+    assert.ok(!j.words.some((w) => w.result === 'mistake'), `${ref} ${results(j)}`);
+    assert.equal(results(j).slice(0, to), '✓'.repeat(to));
+  }
 });
 
 test('a self-correction is not a mistake', () => {

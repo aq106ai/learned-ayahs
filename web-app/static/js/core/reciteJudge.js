@@ -122,6 +122,7 @@ export const TUNING = Object.freeze({
   lastDoubt: 0.25, // stricter for the last word said: nothing follows to confirm it
   minConf: 0.5, // below this mean confidence a word is "not sure", right or wrong
   soft: 0.5, // a vowel heard shorter or longer than expected is half a wrong sound
+  pause: 8, // frames (40 ms) without a sound that end a heard word, whether or not marked
   trail: 12, // at most this many stray sounds after the last one lined up
   inPlace: 3, // this many sounds after the last word heard are an attempt at the next one
   preamble: 0.15, // all but this share is isti'adhah or basmalah: the ayah has not begun
@@ -186,7 +187,17 @@ const LEAP = 5; // over whole words that were not said
  */
 export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
   const T = tuning;
-  const sounds = heard.filter((x) => x.p !== BOUNDARY);
+  // Which heard word each sound belongs to: the engine marks boundaries, and a pause is one too.
+  const heardWord = new Map();
+  let group = 0;
+  let before = null;
+  for (const x of heard) {
+    if (x.p === BOUNDARY || (before && x.start - before.end > T.pause)) group++;
+    if (x.p === BOUNDARY) { before = null; continue; }
+    heardWord.set(x, group);
+    before = x;
+  }
+  const sounds = [...heardWord.keys()];
   const h = sounds.map((x) => x.p);
   const plain = (list) => list.map((x) => x.p);
   const count = words.length;
@@ -315,10 +326,19 @@ export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
   // Trailing words matched only by skipping them were not got to either.
   while (reached > startWord && !matched[reached - 1] && !slice[reached - 1].length) reached--;
 
-  const shareOf = (k) => {
-    const got = plain(slice[k]);
+  const shareFor = (k, got) => {
     if (!got.length) return 1;
-    return Math.min(1, ...(words[k].forms ?? [words[k].p]).map((f) => distance(got, [...f], T.soft) / f.length));
+    return Math.min(1, ...(words[k].forms ?? [words[k].p]).map((f) => distance(plain(got), [...f], T.soft) / f.length));
+  };
+  const shareOf = (k) => shareFor(k, slice[k]);
+  // "Extra speech" said in one breath with a word, with no boundary heard between, is part of what
+  // was said for it: another word that happens to begin or end the same.
+  const joined = (k) => {
+    if (!slice[k].length) return slice[k];
+    // One stray sound over a boundary does not join two words.
+    const said = slice[k].map((x) => heardWord.get(x));
+    const same = (x) => said.filter((g) => g === heardWord.get(x)).length >= Math.min(2, said.length);
+    return [...extra[k].filter(same), ...slice[k], ...extra[k + 1].filter(same)];
   };
   // Stopping on a word drops its last vowel, which looks like stopping just inside it.
   if (reached < count && shareOf(reached) < T.doubt) reached++;
@@ -348,7 +368,11 @@ export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
       return { result: attemptSure ? WordResult.MISTAKE : WordResult.NOT_SURE, reason: attemptSure ? Reason.DIFFERENT : Reason.LAST, share: 1 };
     }
     const got = slice[k];
-    const share = shareOf(k);
+    const own = shareOf(k);
+    const whole = shareFor(k, joined(k));
+    // Heard cleanly inside something longer is a doubt; heard poorly there, it is another word.
+    if (own < T.doubt && whole >= T.bad) return { result: WordResult.NOT_SURE, reason: Reason.PARTLY, share: whole };
+    const share = Math.max(own, whole);
     const conf = confidence(slice[k]);
     const isLast = k === reached - 1 && !attempt;
     if (share >= T.bad) {
@@ -365,6 +389,15 @@ export function judge(heard, words, { from = 0, tuning = TUNING } = {}) {
     if (isLast && share >= T.lastDoubt) return { result: WordResult.NOT_SURE, reason: Reason.LAST, share };
     return { result: WordResult.CORRECT, reason: null, share };
   });
+  // Going back over a phrase and then stopping leaves it lined up with the words that come next.
+  // When everything after the last correct word was recited before, that is what it may be.
+  const settled = out.findLastIndex((w) => w?.result === WordResult.CORRECT);
+  if (settled >= startWord && settled < count - 1) {
+    const tail = sounds.slice(sounds.indexOf(slice[settled].at(-1)) + 1);
+    if (tail.length && strayShare(plain(tail), target.slice(0, startOf[settled + 1]), T.soft) <= T.repeat) {
+      out.forEach((w, k) => { if (k > settled && w.result === WordResult.MISTAKE) out[k] = { ...w, result: WordResult.NOT_SURE, reason: Reason.LAST }; });
+    }
+  }
   return { words: out, from: startWord, reached: attempt ? reached + 1 : reached, complete: reached === count };
 }
 

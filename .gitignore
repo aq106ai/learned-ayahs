@@ -22,6 +22,9 @@ quran_library*.json
 /web-app/data/
 /web-app/node_modules/
 /web-app/test-results/
+# Recite & review: build tools, and the reciters' audio and models its benchmark downloads.
+/web-app/tools/recite-engine/node_modules/
+/web-app/tools/recite-engine/.cache/
 
 # ===== Python =====
 __pycache__/

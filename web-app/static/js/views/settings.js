@@ -1,4 +1,4 @@
-// Settings: reciter, reading, gestures, playback, Recite & review, offline, your data.
+// Settings: reading, gestures, playback, Recite & review (beta), offline, your data.
 // Port of ui/settings/SettingsScreen.kt, plus web-only options.
 
 import { confirmDialog, h, icon, toast } from '../lib/dom.js';
@@ -11,6 +11,7 @@ import { sourcesAndDisclaimer } from './terms.js';
 import { contentChoices } from './contentChoices.js';
 import { uiLanguagePicker } from './uiLanguage.js';
 import { clearDownloaded, downloadedCount } from '../services/content.js';
+import { removeModel } from '../services/recite.js';
 
 import { tx } from '../core/i18n.js';
 const VERSION = '1.5.1';
@@ -129,6 +130,17 @@ export function settingsView({ store, engine, server }) {
       server.available
         ? toggle('streamDirect', tx('Stream directly from everyayah.com'), tx("Bypass this server's audio cache. Turn on if the server has no internet access."))
         : null,
+    ),
+    card(
+      tx('Recite & review (beta)'),
+      tx('Recite an ayah from memory and see which words were heard as expected.'),
+      toggle('reciteBeta', tx('Recite & review (beta)'), tx('Adds a microphone button to the player. The first time, it asks before downloading a listening model. Your voice stays on this device.')),
+      h('p', { class: 'small muted' }, tx('This is a beta practice aid. It misses some mistakes and does not judge tajweed. It does not replace reciting to a teacher.')),
+      h('div', { class: 'row' },
+        h('button', {
+          class: 'btn small ghost', type: 'button', 'data-testid': 'recite-remove',
+          onClick: async () => toast(await removeModel().catch(() => false) ? tx('The listening model was removed.') : tx('The listening model is not on this device.')),
+        }, icon('trash'), tx('Remove the listening model'))),
     ),
     card(
       tx('Word audio'),

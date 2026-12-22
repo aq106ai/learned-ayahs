@@ -420,8 +420,87 @@ class ExportStaticTest(unittest.TestCase):
             self.assertTrue((out / "data" / "nature_photos.json").is_file())
             self.assertEqual(len(list((out / "backgrounds" / "nature").glob("*_thumb.jpg"))), 45)
             self.assertTrue((out / "js" / "lib" / "mp4-muxer.mjs").is_file())
+            # Recite & review's engine is there; its model never is.
+            for name in ("tilawa.js", "ort-wasm-simd-threaded.wasm", "ref-v3.json", "LICENSES.txt"):
+                self.assertTrue((out / "js" / "lib" / "recite" / name).is_file(), name)
+            self.assertEqual(list(out.rglob("*.onnx")), [])
+            self.assertIn('content="https://tilawa.dev/v3/"', (out / "index.html").read_text(encoding="utf-8"))
             # Refuses to write into a folder that already has files in it.
             self.assertEqual(server.main(["--export-static", str(out)]), 1)
+
+    def test_names_the_chosen_model_host(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "site"
+            self.assertEqual(server.main(["--export-static", str(out), "--recite-models", "https://models.example/v3"]), 0)
+            page = (out / "index.html").read_text(encoding="utf-8")
+            self.assertIn('<meta name="recite-models" content="https://models.example/v3/" />', page)
+            self.assertNotIn("tilawa.dev", page)
+
+
+class ReciteTest(unittest.TestCase):
+    """What Recite & review (beta) needs from the server: its engine's files and the page's policy."""
+
+    def serve(self, *args):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        config = server.parse_args(["--port", "0", "--quiet", "--no-fetch-audio", "--db", f"{tmp.name}/db.sqlite", *args])
+        httpd = server.make_server(config)
+        threading.Thread(target=httpd.serve_forever, daemon=True).start()
+
+        def stop():
+            httpd.shutdown()
+            httpd.server_close()
+            httpd.app.store.close_current_thread()
+
+        self.addCleanup(stop)
+        return Client(f"http://127.0.0.1:{httpd.server_address[1]}")
+
+    def policy(self, client):
+        header = client.request("GET", "/")[1]["Content-Security-Policy"]
+        return {d.split()[0]: d.split()[1:] for d in header.split(";")}
+
+    def test_policy_allows_webassembly_and_one_model_host_and_no_more(self):
+        csp = self.policy(self.serve())
+        self.assertEqual(csp["script-src"], ["'self'", "'wasm-unsafe-eval'"])
+        self.assertEqual(csp["worker-src"], ["'self'"])
+        self.assertEqual(
+            csp["connect-src"],
+            ["'self'", "https://everyayah.com", "https://audio.qurancdn.com", "https://api.quran.com", "https://tilawa.dev"],
+        )
+        self.assertNotIn("'unsafe-eval'", sum(csp.values(), []))
+
+    def test_engine_files_have_the_types_browsers_insist_on(self):
+        client = self.serve()
+        for name, kind in (
+            ("js/lib/recite/ort-wasm-simd-threaded.wasm", "application/wasm"),
+            ("js/lib/recite/tilawa.js", "text/javascript"),
+            ("js/lib/recite/ref-v3.json", "application/json"),
+            ("js/lib/mp4-muxer.mjs", "text/javascript"),
+        ):
+            status, headers, _ = client.request("GET", f"/{name}", headers={"Accept-Encoding": "gzip"})
+            self.assertEqual(status, 200, name)
+            self.assertTrue(headers["Content-Type"].startswith(kind), name)
+            self.assertEqual(headers.get("Content-Encoding"), "gzip", name)
+
+    def test_model_host_can_be_changed(self):
+        client = self.serve("--recite-models", "https://models.example:8443/tilawa")
+        csp = self.policy(client)
+        self.assertIn("https://models.example:8443", csp["connect-src"])
+        self.assertNotIn("https://tilawa.dev", csp["connect-src"])
+        for path in ("/", "/index.html", "/surah/36"):
+            self.assertIn(b'content="https://models.example:8443/tilawa/"', client.request("GET", path)[2], path)
+
+    def test_model_can_come_from_this_site(self):
+        client = self.serve("--recite-models", "/models/")
+        self.assertEqual(self.policy(client)["connect-src"][-1], "https://api.quran.com")
+        self.assertIn(b'name="recite-models" content="/models/"', client.request("GET", "/")[2])
+
+    def test_refuses_a_model_host_that_could_break_the_header_or_the_page(self):
+        for bad in ("https://a.example; script-src *", 'https://a.example/"><script>', "//a.example/", "ftp://a.example/", "a.example", "https://a.example/\r\nX: y", ""):
+            with self.assertRaises(ValueError, msg=bad):
+                server.recite_models_url(bad)
+        for good in ("https://a.example", "https://a.example/v3", "http://localhost:8000/v3/", "/", "/models"):
+            self.assertEqual(server.recite_models_url(good), good if good.endswith("/") else good + "/")
 
 
 if __name__ == "__main__":

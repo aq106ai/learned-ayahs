@@ -21,6 +21,8 @@ import { wordReader } from './wordReader.js';
 import { playerBackground } from './playerBackground.js';
 import { download } from './video.js';
 import { showTafsir } from './tafsir.js';
+import { closeListener, recite } from './recite.js';
+import { offersAyah } from '../services/recite.js';
 import { photoSubjects, thumbUrl, translation } from '../video/data.js';
 import { ASPECTS, VideoExporter, fileName } from '../video/exporter.js';
 import { currentPalette, setScene } from './sceneColours.js';
@@ -36,6 +38,9 @@ export function playerView({ store, engine, server, go }) {
   let reader = null;
   let expanded = false;
   let wakeLock = null;
+  // Recite & review (beta): the panel while it is open, and its engine from one ayah to the next.
+  let reciting = null;
+  const reciteShared = { listener: null };
 
   // -- header ------------------------------------------------------------------------------
 
@@ -90,9 +95,11 @@ export function playerView({ store, engine, server, go }) {
   };
   document.addEventListener('click', closeMenus);
   document.addEventListener('keydown', closeMenus);
+  const reciteBtn = h('button', { class: 'btn ghost icon-only', type: 'button', hidden: true, 'aria-label': tx('Recite & review (beta)'), title: tx('Recite & review (beta)'), 'data-testid': 'recite', onClick: () => (reciting ? reciting.close() : startReciting()) }, icon('mic'));
   const head = h('div', { class: 'player-head' },
     h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Browse surahs'), title: tx('Browse surahs'), 'data-testid': 'open-surah-panel', onClick: () => openSurahPanel() }, icon('list')),
     meta,
+    reciteBtn,
     h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Playlist'), title: tx('Playlist'), 'data-testid': 'open-playlist', onClick: () => openPlaylistPanel() }, icon('queue')),
     menuEl,
   );
@@ -156,7 +163,7 @@ export function playerView({ store, engine, server, go }) {
 
   const readerKind = () => {
     if (!engine.track) return 'empty';
-    return wordView() ? 'word' : 'whole';
+    return wordView() && !reciting ? 'word' : 'whole'; // reciting covers and marks a whole ayah
   };
   let renderedKind = null;
   let renderedIntro = null;
@@ -174,13 +181,14 @@ export function playerView({ store, engine, server, go }) {
       readerHost.replaceChildren(emptyState());
       return;
     }
-    if (wordView()) {
+    if (renderedKind === 'word') {
       reader = wordReader({ engine, store });
       readerEl.classList.remove('tap');
       readerHost.replaceChildren(reader.el);
     } else {
-      readerEl.classList.toggle('tap', store.settings.tapToAdvance);
+      readerEl.classList.toggle('tap', store.settings.tapToAdvance && !reciting);
       readerHost.replaceChildren(wholeAyah());
+      reciting?.attach(wordEls);
       fitAyah();
       updateHighlight();
     }
@@ -188,7 +196,7 @@ export function playerView({ store, engine, server, go }) {
 
   let lastActive = -2;
   function updateHighlight() {
-    const active = engine.activeWord;
+    const active = reciting ? -1 : engine.activeWord;
     if (active === lastActive) return;
     lastActive = active;
     wordEls.forEach((el, i) => el.classList.toggle('active', i === active));
@@ -233,7 +241,7 @@ export function playerView({ store, engine, server, go }) {
   // uses a halfway threshold. Scrolling vertically or returning a drag is never a tap.
   let ayahDrag = null;
   readerEl.addEventListener('pointerdown', (e) => {
-    if (reader || e.button !== 0 || ayahDrag || e.target.closest('a, button')) return;
+    if (reader || reciting || e.button !== 0 || ayahDrag || e.target.closest('a, button')) return;
     ayahDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
   });
   readerEl.addEventListener('pointermove', (e) => {
@@ -298,12 +306,12 @@ export function playerView({ store, engine, server, go }) {
     errorText,
     h('button', { class: 'btn small', type: 'button', 'data-testid': 'retry', onClick: () => engine.retry() }, icon('refresh'), tx('Retry')));
   const more = h('div', { class: 'more', 'data-testid': 'more-controls' });
-  const reciteCta = h('div', { class: 'recite-cta' });
+  const reciteHost = h('div', { class: 'recite-host', hidden: true });
 
   const controls = h(
     'div',
     { class: 'controls' },
-    reciteCta,
+    reciteHost,
     errorRow,
     h('div', { class: 'now' }, nowTitle, nowMode, moreBtn),
     h('div', { class: 'transport' }, prevAyahBtn, prevBtn, playBtn, nextBtn, nextAyahBtn),
@@ -363,6 +371,7 @@ export function playerView({ store, engine, server, go }) {
   function renderState() {
     renderMenu();
     const t = engine.track;
+    reciteBtn.hidden = !store.settings.reciteBeta || !t || !offersAyah(t.surah, t.ayah);
     const active = engine.isActive;
     playBtn.replaceChildren(icon(active ? 'pause' : 'play', { filled: true }));
     playBtn.setAttribute('aria-label', active ? 'Pause' : 'Play');
@@ -394,6 +403,41 @@ export function playerView({ store, engine, server, go }) {
       meta.textContent = tx('Revise');
     }
     if (expanded) renderMore();
+  }
+
+  // -- recite & review (beta) --------------------------------------------------------------
+
+  function startReciting() {
+    const t = engine.track;
+    if (!t || reciting || !store.settings.reciteBeta || !offersAyah(t.surah, t.ayah)) return;
+    closePanel();
+    engine.pause();
+    reciting = recite({
+      engine,
+      shared: reciteShared,
+      onClose: () => {
+        reciting = null;
+        if (disposed) return;
+        showReciting();
+        if (document.activeElement === document.body) reciteBtn.focus({ preventScroll: true });
+      },
+      onNext: () => {
+        startReciting();
+        if (!reciting) toast(tx('Recite & review is not available for this ayah.'));
+      },
+    });
+    showReciting();
+    reciting?.focus();
+  }
+
+  /** The recite panel takes the controls' place, so nothing below invites a tap that plays. */
+  function showReciting() {
+    el.classList.toggle('reciting', Boolean(reciting));
+    reciteBtn.setAttribute('aria-pressed', String(Boolean(reciting)));
+    reciteHost.hidden = !reciting;
+    reciteHost.replaceChildren(...(reciting ? [reciting.el] : []));
+    renderReader();
+    renderState();
   }
 
   function renderTick() {
@@ -855,6 +899,11 @@ export function playerView({ store, engine, server, go }) {
       closePanel();
       return;
     }
+    if (reciting) {
+      // Only Escape: a stray Space or arrow must not play the ayah or leave it.
+      if (e.key === 'Escape' && !e.target.closest('.dialog-wrap')) reciting.close();
+      return;
+    }
     if (panel || e.target.closest('input, textarea, select, .dialog-wrap') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === ' ') {
       if (e.target.closest('button, a')) return; // the focused control handles its own Space
@@ -898,6 +947,8 @@ export function playerView({ store, engine, server, go }) {
   const offs = [
     engine.on('track', () => {
       lastActive = -2;
+      // Another ayah: let go of the microphone. (New word meanings also say 'track'.)
+      if (reciting && engine.track?.globalId !== reciting.globalId) reciting.close();
       // The word reader follows the engine itself; the whole-ayah view shows the new words.
       if (renderedKind !== 'word' || readerKind() !== 'word') renderReader();
       renderState();
@@ -933,6 +984,8 @@ export function playerView({ store, engine, server, go }) {
       document.removeEventListener('click', closeMenus);
       document.removeEventListener('keydown', closeMenus);
       disposed = true;
+      reciting?.close();
+      closeListener(reciteShared);
       cancelAnimationFrame(fitFrame);
       readerResize.disconnect();
       document.fonts?.removeEventListener('loadingdone', fitAyah);

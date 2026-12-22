@@ -39,6 +39,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Gestures
   swipeToNavigate: true,
   tapToAdvance: true,
+  // Recite & review (beta), web only: off until the student turns it on in Settings.
+  reciteBeta: false,
   // Onboarding
   seenIntro: false,
   // Web only: stream from everyayah.com directly instead of the server's audio cache.

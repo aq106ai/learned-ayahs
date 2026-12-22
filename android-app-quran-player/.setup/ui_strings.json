@@ -2238,5 +2238,241 @@
  "Word meanings are a study aid, not a translation of the Qur'an. Word highlighting is approximate.": {
   "ur": "الفاظ کے معانی مطالعے میں مدد ہیں، قرآن کا ترجمہ نہیں۔ الفاظ کا نمایاں ہونا تخمینی ہے۔",
   "ar": "معاني الكلمات عون على الدراسة وليست ترجمة للقرآن. وإبراز الكلمات تقريبي."
+ },
+ "Recite & review": {
+  "ur": "تلاوت اور جائزہ",
+  "ar": "التسميع والمراجعة"
+ },
+ "Recite & review (beta)": {
+  "ur": "تلاوت اور جائزہ (بیٹا)",
+  "ar": "التسميع والمراجعة (تجريبي)"
+ },
+ "Recite & review is not available for this ayah.": {
+  "ur": "اس آیت کے لیے تلاوت اور جائزہ دستیاب نہیں۔",
+  "ar": "التسميع والمراجعة غير متاح لهذه الآية."
+ },
+ "Recite an ayah from memory and see which words were heard as expected.": {
+  "ur": "ایک آیت زبانی پڑھیں اور دیکھیں کہ کون سے الفاظ توقع کے مطابق سنے گئے۔",
+  "ar": "سمِّع آية من حفظك واطّلع على الكلمات التي سُمعت كما هو متوقَّع."
+ },
+ "Adds a microphone button to the player. The first time, it asks before downloading a listening model. Your voice stays on this device.": {
+  "ur": "پلیئر میں مائیکروفون کا بٹن شامل کرتا ہے۔ پہلی بار سننے کا ماڈل ڈاؤن لوڈ کرنے سے پہلے پوچھتا ہے۔ آپ کی آواز اسی آلے پر رہتی ہے۔",
+  "ar": "يضيف زر ميكروفون إلى المشغل. في المرة الأولى يستأذنك قبل تنزيل نموذج الاستماع. يبقى صوتك على هذا الجهاز."
+ },
+ "This is a beta practice aid. It misses some mistakes and does not judge tajweed. It does not replace reciting to a teacher.": {
+  "ur": "یہ مشق کے لیے ایک آزمائشی (بیٹا) مددگار ہے۔ یہ کچھ غلطیاں نہیں پکڑ پاتا اور تجوید نہیں جانچتا۔ یہ استاد کو سنانے کا بدل نہیں۔",
+  "ar": "هذه أداة تدريب تجريبية. تفوتها بعض الأخطاء ولا تقيّم التجويد، ولا تغني عن التسميع على معلّم."
+ },
+ "A practice aid (beta): it misses some mistakes and does not judge tajweed.": {
+  "ur": "مشق کا مددگار (بیٹا): یہ کچھ غلطیاں نہیں پکڑ پاتا اور تجوید نہیں جانچتا۔",
+  "ar": "أداة تدريب (تجريبية): تفوتها بعض الأخطاء ولا تقيّم التجويد."
+ },
+ "Remove the listening model": {
+  "ur": "سننے کا ماڈل ہٹائیں",
+  "ar": "إزالة نموذج الاستماع"
+ },
+ "The listening model was removed.": {
+  "ur": "سننے کا ماڈل ہٹا دیا گیا۔",
+  "ar": "أُزيل نموذج الاستماع."
+ },
+ "The listening model is not on this device.": {
+  "ur": "سننے کا ماڈل اس آلے پر موجود نہیں۔",
+  "ar": "نموذج الاستماع غير موجود على هذا الجهاز."
+ },
+ "Download the listening model?": {
+  "ur": "سننے کا ماڈل ڈاؤن لوڈ کریں؟",
+  "ar": "تنزيل نموذج الاستماع؟"
+ },
+ "To listen to you recite, the app needs a one-time download of up to {n} MB. It is then kept on this device and works offline.": {
+  "ur": "آپ کی تلاوت سننے کے لیے ایپ کو ایک بار زیادہ سے زیادہ {n} MB ڈاؤن لوڈ کرنے ہوں گے۔ پھر یہ اسی آلے پر رہتا ہے اور انٹرنیٹ کے بغیر چلتا ہے۔",
+  "ar": "للاستماع إلى تلاوتك يحتاج التطبيق إلى تنزيل لمرة واحدة لا يتجاوز {n} م.ب. ثم يُحفظ على هذا الجهاز ويعمل دون اتصال."
+ },
+ "Your voice stays on this device. It is not recorded, saved or sent anywhere.": {
+  "ur": "آپ کی آواز اسی آلے پر رہتی ہے۔ اسے نہ ریکارڈ کیا جاتا ہے، نہ محفوظ، نہ کہیں بھیجا جاتا ہے۔",
+  "ar": "يبقى صوتك على هذا الجهاز. لا يُسجَّل ولا يُحفظ ولا يُرسل إلى أي مكان."
+ },
+ "Not now": {
+  "ur": "ابھی نہیں",
+  "ar": "ليس الآن"
+ },
+ "Downloading the listening model…": {
+  "ur": "سننے کا ماڈل ڈاؤن لوڈ ہو رہا ہے…",
+  "ar": "جارٍ تنزيل نموذج الاستماع…"
+ },
+ "{n} of {total} MB": {
+  "ur": "{total} میں سے {n} MB",
+  "ar": "{n} من {total} م.ب"
+ },
+ "Getting ready…": {
+  "ur": "تیاری ہو رہی ہے…",
+  "ar": "جارٍ التجهيز…"
+ },
+ "Ready. The ayah will be covered while you recite it from memory.": {
+  "ur": "تیار ہے۔ جب آپ آیت زبانی پڑھیں گے تو وہ ڈھکی رہے گی۔",
+  "ar": "جاهز. ستُغطّى الآية أثناء تسميعك لها من حفظك."
+ },
+ "Start reciting": {
+  "ur": "تلاوت شروع کریں",
+  "ar": "ابدأ التسميع"
+ },
+ "Listening. Recite the ayah from memory.": {
+  "ur": "سنا جا رہا ہے۔ آیت زبانی پڑھیں۔",
+  "ar": "جارٍ الاستماع. سمِّع الآية من حفظك."
+ },
+ "Listening. Recite from the first covered word, or from the beginning.": {
+  "ur": "سنا جا رہا ہے۔ پہلے ڈھکے ہوئے لفظ سے یا آیت کے شروع سے پڑھیں۔",
+  "ar": "جارٍ الاستماع. اقرأ من أول كلمة مغطّاة، أو من بداية الآية."
+ },
+ "Not listening while audio plays.": {
+  "ur": "آواز چلنے کے دوران سنا نہیں جاتا۔",
+  "ar": "يتوقف الاستماع أثناء تشغيل الصوت."
+ },
+ "This device is catching up with you…": {
+  "ur": "یہ آلہ آپ کی تلاوت سے کچھ پیچھے ہے…",
+  "ar": "هذا الجهاز متأخر قليلًا عن تلاوتك…"
+ },
+ "Stop": {
+  "ur": "روکیں",
+  "ar": "إيقاف"
+ },
+ "Correct": {
+  "ur": "درست",
+  "ar": "صحيحة"
+ },
+ "Mistake": {
+  "ur": "غلطی",
+  "ar": "خطأ"
+ },
+ "Not reached": {
+  "ur": "یہاں تک نہیں پہنچے",
+  "ar": "لم تصل إليها"
+ },
+ "Not sure": {
+  "ur": "یقینی نہیں",
+  "ar": "غير مؤكَّد"
+ },
+ "What the marks mean": {
+  "ur": "نشانات کا مطلب",
+  "ar": "معنى العلامات"
+ },
+ "This word was heard as expected.": {
+  "ur": "یہ لفظ توقع کے مطابق سنا گیا۔",
+  "ar": "سُمعت هذه الكلمة كما هو متوقَّع."
+ },
+ "You had stopped before this word, or it was not heard.": {
+  "ur": "آپ اس لفظ سے پہلے رک گئے تھے، یا یہ سنا نہیں گیا۔",
+  "ar": "توقفت قبل هذه الكلمة، أو لم تُسمع."
+ },
+ "This word was not heard. It may have been skipped.": {
+  "ur": "یہ لفظ سنا نہیں گیا۔ شاید یہ چھوٹ گیا ہو۔",
+  "ar": "لم تُسمع هذه الكلمة. ربما سقطت من التلاوة."
+ },
+ "Something else was heard in place of this word.": {
+  "ur": "اس لفظ کی جگہ کچھ اور سنا گیا۔",
+  "ar": "سُمع شيء آخر مكان هذه الكلمة."
+ },
+ "Part of this word sounded different from what was expected.": {
+  "ur": "اس لفظ کا کچھ حصہ توقع سے مختلف سنا گیا۔",
+  "ar": "سُمع جزء من هذه الكلمة مختلفًا عن المتوقَّع."
+ },
+ "The first word was not heard. You may have skipped it, or said it just as listening began.": {
+  "ur": "پہلا لفظ سنا نہیں گیا۔ شاید یہ چھوٹ گیا ہو، یا آپ نے اسے عین سننا شروع ہوتے وقت پڑھا ہو۔",
+  "ar": "لم تُسمع الكلمة الأولى. ربما سقطت، أو قرأتها لحظة بدء الاستماع."
+ },
+ "This was the last thing heard, and it was not clear enough to judge.": {
+  "ur": "یہ آخری چیز تھی جو سنی گئی، اور یہ اتنی واضح نہ تھی کہ فیصلہ کیا جا سکے۔",
+  "ar": "كان هذا آخر ما سُمع، ولم يكن واضحًا بما يكفي للحكم عليه."
+ },
+ "Some of this word sounded different, but not enough to call it a mistake.": {
+  "ur": "اس لفظ کا کچھ حصہ مختلف سنا گیا، مگر اتنا نہیں کہ اسے غلطی کہا جائے۔",
+  "ar": "سُمع بعض هذه الكلمة مختلفًا، لكن ليس بما يكفي لعدّه خطأ."
+ },
+ "This word was not heard clearly enough to judge.": {
+  "ur": "یہ لفظ اتنا واضح نہیں سنا گیا کہ فیصلہ کیا جا سکے۔",
+  "ar": "لم تُسمع هذه الكلمة بوضوح يكفي للحكم عليها."
+ },
+ "Some words may need another look.": {
+  "ur": "کچھ الفاظ کو دوبارہ دیکھنے کی ضرورت ہو سکتی ہے۔",
+  "ar": "قد تحتاج بعض الكلمات إلى مراجعة."
+ },
+ "No mistakes were found, but some words were not clear.": {
+  "ur": "کوئی غلطی نہیں ملی، مگر کچھ الفاظ واضح نہیں تھے۔",
+  "ar": "لم يُعثر على أخطاء، لكن بعض الكلمات لم تكن واضحة."
+ },
+ "No mistakes were found in what you recited. You stopped before the end.": {
+  "ur": "آپ نے جو پڑھا اس میں کوئی غلطی نہیں ملی۔ آپ آیت ختم ہونے سے پہلے رک گئے۔",
+  "ar": "لم يُعثر على أخطاء فيما قرأت. توقفت قبل نهاية الآية."
+ },
+ "Every word was heard as expected.": {
+  "ur": "ہر لفظ توقع کے مطابق سنا گیا۔",
+  "ar": "سُمعت كل الكلمات كما هو متوقَّع."
+ },
+ "Hear this word": {
+  "ur": "یہ لفظ سنیں",
+  "ar": "استمع إلى هذه الكلمة"
+ },
+ "Recite from this word": {
+  "ur": "اس لفظ سے پڑھیں",
+  "ar": "اقرأ من هذه الكلمة"
+ },
+ "Choose a word to hear it.": {
+  "ur": "سننے کے لیے کوئی لفظ منتخب کریں۔",
+  "ar": "اختر كلمة للاستماع إليها."
+ },
+ "This is the last ayah here.": {
+  "ur": "یہ یہاں کی آخری آیت ہے۔",
+  "ar": "هذه آخر آية هنا."
+ },
+ "That word's audio could not be loaded.": {
+  "ur": "اس لفظ کی آواز لوڈ نہیں ہو سکی۔",
+  "ar": "تعذّر تحميل صوت هذه الكلمة."
+ },
+ "The microphone needs a secure page. Open this app over HTTPS, or at localhost on this computer.": {
+  "ur": "مائیکروفون کے لیے محفوظ صفحہ درکار ہے۔ یہ ایپ HTTPS پر کھولیں، یا اسی کمپیوٹر پر localhost سے۔",
+  "ar": "يحتاج الميكروفون إلى صفحة آمنة. افتح التطبيق عبر HTTPS، أو عبر localhost على هذا الحاسوب."
+ },
+ "This browser cannot run Recite & review. Try an up-to-date Chrome, Edge, Firefox or Safari.": {
+  "ur": "یہ براؤزر تلاوت اور جائزہ نہیں چلا سکتا۔ تازہ ترین Chrome، Edge، Firefox یا Safari آزمائیں۔",
+  "ar": "لا يستطيع هذا المتصفح تشغيل التسميع والمراجعة. جرّب إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari."
+ },
+ "The microphone is blocked for this site. Allow it in your browser's site settings, then try again.": {
+  "ur": "اس سائٹ کے لیے مائیکروفون بند ہے۔ براؤزر میں سائٹ کی ترتیبات سے اس کی اجازت دیں، پھر دوبارہ کوشش کریں۔",
+  "ar": "الميكروفون محظور لهذا الموقع. اسمح به من إعدادات الموقع في متصفحك، ثم حاول مجددًا."
+ },
+ "No microphone was found. Connect one, then try again.": {
+  "ur": "کوئی مائیکروفون نہیں ملا۔ ایک جوڑیں، پھر دوبارہ کوشش کریں۔",
+  "ar": "لم يُعثر على ميكروفون. صِل واحدًا ثم حاول مجددًا."
+ },
+ "The microphone could not be opened. Another app may be using it.": {
+  "ur": "مائیکروفون نہیں کھل سکا۔ شاید کوئی اور ایپ اسے استعمال کر رہی ہے۔",
+  "ar": "تعذّر فتح الميكروفون. ربما يستخدمه تطبيق آخر."
+ },
+ "The microphone was disconnected.": {
+  "ur": "مائیکروفون کا رابطہ ٹوٹ گیا۔",
+  "ar": "انقطع اتصال الميكروفون."
+ },
+ "You are offline, and the listening model is not on this device yet. Connect to the internet to download it once.": {
+  "ur": "آپ آف لائن ہیں، اور سننے کا ماڈل ابھی اس آلے پر نہیں۔ اسے ایک بار ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ سے جڑیں۔",
+  "ar": "أنت دون اتصال، ونموذج الاستماع ليس على هذا الجهاز بعد. اتصل بالإنترنت لتنزيله مرة واحدة."
+ },
+ "The download did not finish. Check your connection, then try again.": {
+  "ur": "ڈاؤن لوڈ مکمل نہیں ہوا۔ اپنا کنکشن دیکھیں، پھر دوبارہ کوشش کریں۔",
+  "ar": "لم يكتمل التنزيل. تحقق من اتصالك ثم حاول مجددًا."
+ },
+ "The downloaded file was damaged, so it was not kept. Please try again.": {
+  "ur": "ڈاؤن لوڈ شدہ فائل خراب تھی، اس لیے محفوظ نہیں کی گئی۔ براہ کرم دوبارہ کوشش کریں۔",
+  "ar": "كان الملف المنزَّل تالفًا، فلم يُحفظ. يرجى المحاولة مجددًا."
+ },
+ "The listening model could not start on this device.": {
+  "ur": "سننے کا ماڈل اس آلے پر شروع نہیں ہو سکا۔",
+  "ar": "تعذّر تشغيل نموذج الاستماع على هذا الجهاز."
+ },
+ "The ayah was not heard. Check that the right microphone is on and recite a little closer to it.": {
+  "ur": "آیت سنی نہیں گئی۔ دیکھیں کہ درست مائیکروفون چل رہا ہے، اور اس کے کچھ قریب ہو کر پڑھیں۔",
+  "ar": "لم تُسمع الآية. تأكد من تشغيل الميكروفون الصحيح، واقترب منه قليلًا أثناء التلاوة."
+ },
+ "Something went wrong while listening. Please try again.": {
+  "ur": "سننے کے دوران کچھ خرابی ہوئی۔ براہ کرم دوبارہ کوشش کریں۔",
+  "ar": "حدث خطأ أثناء الاستماع. يرجى المحاولة مجددًا."
  }
 }

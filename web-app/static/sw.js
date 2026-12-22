@@ -4,12 +4,21 @@
 //   /audio/      only what "Save for offline" stored; Range requests answered from the cache
 //   /api/        always the network
 // Translations and word meanings downloaded from Quran.com live in la-content-v1, written by
-// services/content.js itself (they are cross-origin, which this worker leaves alone).
+// services/content.js itself (they are cross-origin, which this worker leaves alone). So does the
+// listening model of Recite & review (beta), in la-recite-v1, written by the engine.
+//   /js/lib/recite/  that feature's engine files: cached when first used, then served from the
+//                    cache until the service worker's ENGINE changes with a new version
 
 const SHELL_CACHE = 'la-shell-v1';
 const DATA_CACHE = 'la-data-v1';
 const AUDIO_CACHE = 'la-audio-v1';
 const CONTENT_CACHE = 'la-content-v1';
+// The student agreed to download this (25 to 68 MB): it must outlive every update of this worker.
+const RECITE_CACHE = 'la-recite-v1';
+// Named for its contents, so a new engine is a new cache and activate drops the old one.
+// tests/unit/sw.test.js holds it to core/reciteEngine.js.
+const ENGINE = '2.5.1+ort1.30.0';
+const ENGINE_CACHE = `la-recite-engine-${ENGINE}`;
 
 const SHELL = [
   './',
@@ -32,7 +41,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  const keep = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, CONTENT_CACHE]);
+  const keep = new Set([SHELL_CACHE, DATA_CACHE, AUDIO_CACHE, CONTENT_CACHE, RECITE_CACHE, ENGINE_CACHE]);
   event.waitUntil(
     caches
       .keys()
@@ -96,6 +105,19 @@ self.addEventListener('fetch', (event) => {
           })
           .catch(() => cached);
         return cached || network;
+      }),
+    );
+    return;
+  }
+
+  if (path.includes('/js/lib/recite/')) {
+    event.respondWith(
+      caches.open(ENGINE_CACHE).then(async (cache) => {
+        const cached = await cache.match(request.url);
+        if (cached) return cached;
+        const res = await fetch(request);
+        if (res.ok) await cache.put(request.url, res.clone()).catch(() => {});
+        return res;
       }),
     );
     return;

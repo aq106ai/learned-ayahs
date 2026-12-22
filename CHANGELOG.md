@@ -4,6 +4,12 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the Android app uses
 `versionName` from `android-app-quran-player/app/build.gradle.kts`.
 
+## [Unreleased]
+
+### Added (web)
+- **Recite & review (beta)**, off until you turn it on in Settings. A microphone button in the player's header covers the ayah on screen while you recite it from memory, uncovers each word as it is heard, and then marks every word **correct**, **mistake**, **not reached** or **not sure**, with what was wrong in plain words and the word's own audio. You can recite again from any word, or go on to the next ayah. It replaces the version withdrawn in 1.5.1 and works differently: a small model trained on Qur'an recitation ([Tilawa](https://github.com/yazinsai/tilawa)) runs on your device, so your voice never leaves it. The first use asks before downloading the model, once. It is a practice aid: it misses some mistakes and does not judge tajweed, it gives no scores and it never changes your learned list. Android does not have it.
+- `server.py --recite-models URL` (`LA_RECITE_MODELS`) fetches that model from a copy of your own.
+
 ## [1.5.1] - 2026-11-23
 
 ### Added (both apps)

@@ -12,6 +12,8 @@ captures/
 
 # ===== Large media assets =====
 *.mp3
+# Listening models (web app, Recite & review): downloaded, never committed.
+*.onnx
 
 # ===== Qur'an-app library exports =====
 # Personal (your learned ayahs). The web app can import them; they never belong in the repository.

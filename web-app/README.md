@@ -61,13 +61,38 @@ The table compares the web app with the Android app.
 | Lock screen, headset and car controls | ✓ (MediaSession) | ✓ (Media Session API) |
 | Keep the screen on while revising | ✓ | ✓ (Wake Lock) |
 | Offline: save learned ayahs and word clips | ✓ | ✓ (service worker) |
-| Recite & review (beta): mistake correction, recap | ✓ (Android 13+) | ✓ (Chrome, Edge, Safari) |
+| [Recite & review (beta)](#recite--review-beta), off by default: recite an ayah from memory, see each word marked | | ✓ |
 | Dark / light / system theme, first-run introduction | ✓ | ✓ |
 | **Make a video** of an ayah, a passage or a surah (Shorts, post, square, YouTube shapes) | ✓ (MP4) | ✓ (MP4 in Chrome, Edge, Safari; WebM elsewhere) |
 | Backgrounds behind the player, matched to each ayah: drawn scenes or nature photos | ✓ | ✓ |
 | The whole ayah's translation (Saheeh International) under the Arabic | ✓ | ✓ |
 | Share an ayah as a video or an image | ✓ | ✓ (Web Share, or download) |
 | **Accounts, sync across devices, user management** | | ✓ (with `server.py`) |
+
+### Recite & review (beta)
+
+Turn it on in **Settings → Recite & review (beta)**. The player's header then has a microphone button
+for the ayah on screen. The ayah is covered while you recite it from memory, and afterwards each word
+is marked **correct**, **mistake**, **not reached** or **not sure**.
+
+- **It runs on the device.** Audio is processed in the browser by
+  [Tilawa](https://github.com/yazinsai/tilawa), a small model trained on Qur'an recitation. Nothing is
+  recorded or uploaded.
+- **It is a practice aid and it misses mistakes.** Sometimes the model reports the expected word
+  although another was said, and nothing can recover that. It does not mark words you add, and it does
+  not judge tajweed. It does not replace reciting to a teacher.
+- **The first use downloads the model**, after asking: 25 MB on phones and tablets, 68 MB on computers,
+  plus the engine from this site. The browser keeps it; Settings can remove it.
+- **It is not offered for four ayahs** (2:181, 8:6, 13:37 and 37:130), where the engine's reference and
+  this app divide the ayah into words differently.
+- **It needs a secure context** for the microphone; see
+  [Trying the microphone from a phone](#trying-the-microphone-from-a-phone).
+
+To host the model yourself, copy the two files listed in `static/js/core/reciteEngine.js` from
+<https://tilawa.dev/v3/>, keeping their paths, and start the server or the export with
+`--recite-models https://your.host/path/`. A path on the app's own site (`/models/`) works too. The files
+are checked against the pinned SHA-256 wherever they come from. Another origin must send
+`Access-Control-Allow-Origin`.
 
 ### Accounts and user management
 
@@ -116,6 +141,7 @@ Importing only **adds** ayahs and never removes any. The web export also include
 | `--registration open\|closed` | `LA_REGISTRATION` | `open` | initial sign-up policy; changeable in the app |
 | `--no-fetch-audio` | | | serve only audio already in the cache |
 | `--secure-cookies` | | | mark the session cookie `Secure` (behind HTTPS) |
+| `--recite-models URL` | `LA_RECITE_MODELS` | `https://tilawa.dev/v3/` | where Recite & review (beta) fetches its model; also applies to `--export-static` |
 | `--quiet` | | | don't log requests |
 | `--export-static DIR` | | | write a static copy of the app to `DIR` and exit |
 
@@ -159,6 +185,27 @@ their audio (they send `Access-Control-Allow-Origin: *`), which the video's soun
 - **Close registration** once everyone has an account: **Users → Open registration**, or start
   with `--registration closed`.
 
+### Trying the microphone from a phone
+
+Browsers give a page the microphone only over HTTPS or on `localhost`, so opening
+`http://<this computer's IP>:8080` on a phone cannot work. Either:
+
+- **Use a tunnel** to a server on your computer. With
+  [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/)
+  installed, run `python3 server.py` and, in another terminal:
+
+  ```bash
+  cloudflared tunnel --url http://localhost:8080
+  ```
+
+  Open the `https://….trycloudflare.com` address it prints. **Anyone with that address can reach your
+  server until you stop the tunnel**, so close registration first or use a throwaway database
+  (`--db /tmp/try.db`).
+- **On Android, use a USB cable** and nothing is exposed: turn on USB debugging, open
+  `chrome://inspect/#devices` in Chrome on the computer, add the port forward `8080` →
+  `localhost:8080`, and open `http://localhost:8080` on the phone.
+- **Put it behind HTTPS** as above, or publish the static export to any HTTPS host.
+
 ### Security notes
 
 - **Passwords:** PBKDF2-SHA256, 200,000 iterations, random salt.
@@ -167,7 +214,9 @@ their audio (they send `Access-Control-Allow-Origin: *`), which the video's soun
 - **Requests that change data** must carry a custom header, which blocks cross-site form posts.
 - **Sign-in throttling:** sign-ins are throttled per user and per IP address.
 - **Response headers:** a strict Content-Security-Policy, `X-Content-Type-Options`,
-  `Referrer-Policy` and frame denial.
+  `Referrer-Policy` and frame denial. Scripts come from this origin only. `'wasm-unsafe-eval'` lets
+  Recite & review compile its WebAssembly; `'unsafe-eval'` is not allowed. `connect-src` names the
+  one model host.
 - **Audio proxy:** it fetches only known reciter folders and file names. Responses are checked
   to be audio, then written atomically.
 
@@ -200,7 +249,9 @@ Ayahs are global ids, 1 to 6236 across the whole Qur'an.
 ```
 web-app/
 ├── server.py                 HTTP server, accounts API, audio cache (stdlib only)
-├── tools/sync_video_themes.py  writes static/js/video/themes.js from VideoThemes.kt
+├── tools/
+│   ├── sync_video_themes.py  writes static/js/video/themes.js from VideoThemes.kt
+│   └── recite-engine/        builds static/js/lib/recite/, and measures it on real recitation
 ├── static/
 │   ├── index.html            app shell
 │   ├── sw.js                 service worker (offline shell, data and saved audio)
@@ -213,9 +264,11 @@ web-app/
 │       │   ├── ayahRef.js        "2:255, 36:1-83, Al-Mulk" ⇄ ids
 │       │   ├── learnedExport.js  export/import formats (Android-compatible)
 │       │   ├── wordSync.js       word highlighting from validated timings
-│       │   └── recite/           normaliser, aligner, evaluator, recitation coach
+│       │   ├── reciteJudge.js    Recite & review: compares what was heard with the ayah
+│       │   └── reciteEngine.js   its pinned engine and models (generated)
 │       ├── player/           playback engine (PlaybackService port), word clips
-│       ├── services/         API client, Qur'an data loader, offline, speech
+│       ├── services/         API client, Qur'an data loader, offline; recite* (microphone,
+│       │                     and the worker that runs the engine)
 │       ├── state/store.js    the user's data: local-first, synced to the account
 │       ├── video/            "Make a video" and player backgrounds, ported from the Android
 │       │   │                 app's video/ package
@@ -226,7 +279,8 @@ web-app/
 │       │   ├── renderer.js       draws one frame: background, card, text, highlight
 │       │   ├── exporter.js       decode, mix, encode with WebCodecs, mux (MP4 or WebM)
 │       │   └── data.js           translation, ayah→theme map, nature photos
-│       ├── lib/              dom helpers; mp4-muxer and webm-muxer (MIT, vendored)
+│       ├── lib/              dom helpers; mp4-muxer and webm-muxer (MIT, vendored);
+│       │                     recite/ (Tilawa and ONNX Runtime, prebuilt, loaded on use)
 │       └── views/            player (+ playerBackground), surahs, surah, add, settings,
 │                             recite, video, account, admin
 └── tests/
@@ -244,9 +298,9 @@ python3 tools/sync_video_themes.py --check   # themes.js matches the Android app
 ```
 
 The browser tests need no network. They start `server.py` with a temporary database and an
-audio cache of short generated clips, and Recite & review is driven through a scripted speech
-recogniser. Set `PW_CHROMIUM=/path/to/chrome` to use an already-installed Chromium.
+audio cache of short generated clips, and Recite & review is driven through a stub in its engine's
+place (`tests/e2e/stubs/tilawa.js`). Set `PW_CHROMIUM=/path/to/chrome` to use an already-installed Chromium.
 
-The playback rules, timings policy and recitation gates are ports of the Android app's. Their
+The playback rules and timings policy are ports of the Android app's. Their
 reasoning is in [`android-app-quran-player/CLAUDE.md`](../android-app-quran-player/CLAUDE.md).
 When you change one, keep the two apps in step.

@@ -237,7 +237,10 @@ class PlaybackService : MediaSessionService() {
         if (unitRepeat) {
             if (PlayerSettings.revisionDelaySeconds > 0) parkForRevisionGap() else p.seekTo(0)
         } else {
-            p.seekTo(p.currentMediaItemIndex, p.duration)
+            // Not by way of the item's end when an intro is next: the player is to stop there (see
+            // updatePauseBeforeIntro), and this check would seek it back before it could, for ever.
+            val next = introAhead()
+            if (next != null) beginSurahIntro(next) else p.seekTo(p.currentMediaItemIndex, p.duration)
         }
     }
 
@@ -924,7 +927,9 @@ class PlaybackService : MediaSessionService() {
         val resumingFromGapPark = revisionGapParked
         cancelRevisionGap()
         if (introStep != IntroStep.NONE) {
-            player?.play()
+            // The system can stop the player (its media controls dismissed), and play() alone does
+            // nothing to a stopped one.
+            player?.apply { if (playbackState == Player.STATE_IDLE) prepare(); play() }
             promoteToForeground()
             return
         }

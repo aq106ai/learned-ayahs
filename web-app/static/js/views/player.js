@@ -618,8 +618,9 @@ export function playerView({ store, engine, server, go }) {
           }, icon('check'), tx('Done'))));
     };
     function draw() {
-      list.replaceChildren(...store.mistakes.map(row).filter(Boolean));
-      if (!store.mistakes.length) list.append(h('p', { class: 'muted' }, tx('Nothing to review.')));
+      const rows = store.mistakes.map(row).filter(Boolean);
+      list.replaceChildren(...rows);
+      if (!rows.length) list.append(h('p', { class: 'muted' }, tx('Nothing to review.')));
       clear.hidden = !store.mistakes.length;
     }
     const clear = h('button', {

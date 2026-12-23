@@ -89,7 +89,6 @@ covered, and each word is uncovered as it is heard.
 
 Settings can hide the button. About the listening itself:
 
-
 - **It runs on the device.** Audio is processed in the browser by
   [Tilawa](https://github.com/yazinsai/tilawa), a small model trained on Qur'an recitation. Nothing is
   uploaded or saved: the last two minutes stay in memory until you leave the player.

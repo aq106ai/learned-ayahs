@@ -593,6 +593,8 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     from = start;
     if (!start) words = null;
     newCount();
+    // Mistakes before that word are not being recited again, so they are not noted again.
+    if (start) noted = new Set(words.flatMap((w, i) => (i < start && w?.result === WordResult.MISTAKE ? [i] : [])));
     carried = false;
     lastAyah = '';
     before = null;

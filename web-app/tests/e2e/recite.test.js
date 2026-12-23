@@ -334,6 +334,27 @@ test('every mistake in the results is in the list, and the count follows it', as
   assert.equal(await page.locator('[data-testid=recite-mistakes]').count(), 0);
 });
 
+test('reciting from a later word does not bring back a mistake already dealt with', async () => {
+  const { page } = await player({ refs: [[67, 2]] });
+  const list = () => page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.times]));
+  await listen(page);
+  await say(page, [...sounds('67:2', 0, 1), ...sounds('67:2', 2, 8)]);
+  await page.waitForTimeout(300);
+  await page.click('[data-testid=recite-stop]');
+  await phase(page, 'results');
+  assert.deepEqual(await list(), [[1, 1]]);
+  await page.evaluate(() => window.__app.store.clearMistakes());
+  await page.locator('.word').nth(5).click();
+  await page.click('[data-testid=recite-from]');
+  await phase(page, 'listening');
+  await say(page, sounds('67:2', 5, 8));
+  await page.waitForTimeout(400);
+  await page.click('[data-testid=recite-stop]');
+  await phase(page, 'results');
+  assert.equal((await results(page))[1], 'mistake', 'still marked in the results');
+  assert.deepEqual(await list(), []);
+});
+
 test('only the ayah before, then stopping, is not called a microphone fault', async () => {
   const { page } = await player({ refs: [[67, 1], [67, 2]] });
   await page.evaluate(() => window.__app.engine.stepAyah(1, { resume: false }));

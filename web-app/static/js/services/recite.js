@@ -1,6 +1,6 @@
 // Recite & review, the page's side: can this browser do it, is the model here, the worker
 // that runs it, and the microphone. views/recite.js is the only user. Nothing in this file runs,
-// and nothing is fetched, until the student turns the feature on and presses the microphone.
+// and nothing is fetched, until the student presses the microphone and presses the microphone.
 
 import { ENGINE_BYTES, MODELS, MODEL_CACHE, UNAVAILABLE } from '../core/reciteEngine.js';
 

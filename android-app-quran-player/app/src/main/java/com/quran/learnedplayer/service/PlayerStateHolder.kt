@@ -103,6 +103,22 @@ object PlayerStateHolder {
         snapshot.tracks.getOrNull(safeIndex)?.let { PlayerSettings.lastGlobalId = it.globalId }
     }
 
+    /** Shows [track] without playing it, before or after the service has loaded a queue. */
+    fun moveTo(track: com.quran.learnedplayer.data.AyahTrack) {
+        val running = service?.takeIf { it.hasLoadedQueue }
+        if (running != null) {
+            running.moveTo(track.globalId)
+            return
+        }
+        val index = _uiState.value.tracks.indexOfFirst { it.globalId == track.globalId }
+        if (index >= 0) {
+            updateIndex(index)
+            return
+        }
+        updateMode(com.quran.learnedplayer.player.PlaybackMode.FULL_SURAH, _uiState.value.repeatMode)
+        updateQueue(com.quran.learnedplayer.data.QueueBuilder.surahAllAyahs(track.surah), track.ayah - 1)
+    }
+
     fun updateIndex(index: Int) {
         val tracks = _uiState.value.tracks
         val safeIndex = index.coerceIn(0, (tracks.size - 1).coerceAtLeast(0))

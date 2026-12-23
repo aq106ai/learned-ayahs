@@ -1,0 +1,241 @@
+package com.quran.learnedplayer
+
+import android.content.pm.ActivityInfo
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.lifecycle.Lifecycle
+import androidx.test.espresso.Espresso
+import androidx.test.platform.app.InstrumentationRegistry
+import com.quran.learnedplayer.data.AyahMapping
+import com.quran.learnedplayer.data.LearnedAyahsStore
+import com.quran.learnedplayer.player.PlayerSettings
+import com.quran.learnedplayer.recite.Act
+import com.quran.learnedplayer.recite.AppPlayer
+import com.quran.learnedplayer.recite.FakeClips
+import com.quran.learnedplayer.recite.FakeEngine
+import com.quran.learnedplayer.recite.FakeMicrophone
+import com.quran.learnedplayer.recite.MistakesStore
+import com.quran.learnedplayer.recite.Reason
+import com.quran.learnedplayer.recite.ReciteParts
+import com.quran.learnedplayer.recite.ReciteViewModel
+import com.quran.learnedplayer.service.PlayerStateHolder
+import com.quran.learnedplayer.ui.TAG_FULLSCREEN_NEXT
+import com.quran.learnedplayer.ui.TAG_MISTAKES_MENU
+import com.quran.learnedplayer.ui.TAG_OPEN_ACTIONS_MENU
+import com.quran.learnedplayer.ui.TAG_RECITE
+import com.quran.learnedplayer.ui.recite.TAG_MISTAKES
+import com.quran.learnedplayer.ui.recite.TAG_MISTAKES_CLEAR
+import com.quran.learnedplayer.ui.recite.TAG_MISTAKE_DONE
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_CARD
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_CLOSE
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_DOWNLOAD
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_FROM
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_HEAR
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_NEXT
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_START
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_STATUS
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_STOP
+import com.quran.learnedplayer.ui.recite.reciteCoveredTag
+import com.quran.learnedplayer.ui.recite.reciteWordTag
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** Recite & review on the player's screen, with a stand-in engine: no network, model or microphone. */
+class ReciteTest : BaseAppTest() {
+    private val engines = mutableListOf<FakeEngine>()
+    private val engine get() = engines.last()
+    private val mic = FakeMicrophone()
+    private val clips = FakeClips()
+    @Volatile private var modelHere = true
+    private val mistakes get() = MistakesStore.of(InstrumentationRegistry.getInstrumentation().targetContext)
+
+    private fun id(surah: Int, ayah: Int) = AyahMapping.surahAyahToGlobal(surah, ayah)
+    private val learned = setOf(id(112, 1), id(112, 2), id(112, 3))
+    override fun seedLearnedAyahs() = learned
+
+    override fun beforeLaunch() {
+        PlayerSettings.lastGlobalId = id(112, 1)
+        ReciteViewModel.partsForTest = { app ->
+            ReciteParts(
+                AppPlayer(app), MistakesStore.of(app), clips, mic,
+                newEngine = { FakeEngine().also { engines += it } },
+                supported = { true }, online = { true }, modelIsHere = { modelHere },
+                download = { it(1, 1); modelHere = true },
+            )
+        }
+    }
+
+    @After fun forget() { ReciteViewModel.partsForTest = null }
+
+    private fun exists(tag: String) = composeRule.onAllNodes(hasTestTag(tag), useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
+    private fun tap(tag: String) {
+        awaitTag(tag)
+        composeRule.onNodeWithTag(tag).performClick()
+        composeRule.waitForIdle()
+    }
+    private fun tapInPanel(tag: String) {
+        awaitTag(tag)
+        composeRule.onNodeWithTag(tag).performScrollTo().performClick()
+        composeRule.waitForIdle()
+    }
+    private fun hears(what: FakeEngine.() -> Unit) {
+        composeRule.runOnUiThread { engine.what() }
+        composeRule.waitForIdle()
+    }
+    private fun start() {
+        tap(TAG_RECITE)
+        awaitTag(TAG_RECITE_STOP)
+    }
+    private fun ayahOnScreen() = PlayerStateHolder.uiState.value.currentTrack?.let { it.surah to it.ayah }
+
+    @Test fun covers_the_ayah_without_moving_it_and_uncovers_what_is_heard() {
+        start()
+        assertTrue("nothing to read, for a screen reader either", (0..3).all { exists(reciteCoveredTag(it)) })
+        val text = PlayerStateHolder.uiState.value.ayahWords.first().text
+        assertTrue(composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty())
+        assertFalse("the controls make way", exists(TAG_FULLSCREEN_NEXT))
+        composeRule.onNodeWithTag(TAG_OPEN_ACTIONS_MENU).assertIsNotEnabled()
+        val before = (0..3).map { composeRule.onNodeWithTag(reciteCoveredTag(it)).fetchSemanticsNode().boundsInRoot }
+        hears { update("CC..") }
+        assertEquals(before.take(2), (0..1).map { composeRule.onNodeWithTag(reciteWordTag(it)).fetchSemanticsNode().boundsInRoot })
+        assertTrue(exists(reciteCoveredTag(2)))
+        hears { update("CCMC", Act("mistake", 2)) }
+        composeRule.runOnUiThread { clips.end() }
+        tap(TAG_RECITE_STOP)
+        hears { done("--..") }
+        // The results need a taller panel, so the ayah sits higher, but every word is where it was in it.
+        val after = (0..3).map { composeRule.onNodeWithTag(reciteWordTag(it)).fetchSemanticsNode().boundsInRoot }
+        val up = after[0].top - before[0].top
+        assertEquals(before.map { it.translate(0f, up) }, after)
+        assertEquals(learned, LearnedAyahsStore.learnedIds.value)
+    }
+
+    @Test fun shows_each_words_mark_and_reason_and_says_them_to_a_screen_reader() {
+        start()
+        hears { update("CMCC", Act("mistake", 1)) }
+        awaitTag(TAG_RECITE_CARD)
+        tap(TAG_RECITE_STOP)
+        composeRule.onNodeWithTag(reciteWordTag(1)).assertIsSelected()
+        val said = composeRule.onNodeWithTag(reciteWordTag(1)).fetchSemanticsNode().config[SemanticsProperties.ContentDescription].single()
+        assertTrue(said, said.endsWith(": Mistake"))
+        tapInPanel(TAG_RECITE_HEAR)
+        assertEquals("112:1:1", clips.played.last())
+        composeRule.onNodeWithTag(reciteWordTag(3)).performClick()
+        composeRule.onNodeWithTag(reciteWordTag(3)).assertIsSelected()
+        tapInPanel(TAG_RECITE_FROM)
+        assertEquals(3, engine.turn.from)
+        assertFalse(exists(reciteCoveredTag(2)))
+        assertTrue(exists(reciteCoveredTag(3)))
+    }
+
+    @Test fun goes_on_to_the_next_ayah_by_itself() {
+        start()
+        hears { update("CCCC", Act("next"), endFrame = 60) }
+        assertEquals(112 to 2, ayahOnScreen())
+        assertEquals(60, engine.turn.after)
+        assertEquals(1, mic.opened)
+        composeRule.onNodeWithTag(TAG_RECITE_STATUS).assertTextContains("Ayah 2", substring = true)
+        assertTrue((0..1).all { exists(reciteCoveredTag(it)) })
+        assertNull("nothing plays", PlayerStateHolder.uiState.value.introLabel)
+        assertFalse(PlayerStateHolder.uiState.value.isPlaying)
+    }
+
+    @Test fun next_ayah_from_the_results() {
+        start()
+        tap(TAG_RECITE_STOP)
+        hears { done("CCCC") }
+        tap(TAG_RECITE_NEXT)
+        awaitTag(TAG_RECITE_STOP)
+        assertEquals(112 to 2, ayahOnScreen())
+    }
+
+    @Test fun asks_before_downloading() {
+        modelHere = false
+        tap(TAG_RECITE)
+        awaitTag(TAG_RECITE_DOWNLOAD)
+        assertTrue(composeRule.onAllNodes(hasText("25 MB", substring = true)).fetchSemanticsNodes().isNotEmpty())
+        assertTrue(engines.isEmpty())
+        tap(TAG_RECITE_DOWNLOAD)
+        awaitTag(TAG_RECITE_START)
+        assertEquals(0, mic.opened)
+        tap(TAG_RECITE_START)
+        awaitTag(TAG_RECITE_STOP)
+        assertEquals(1, mic.openNow)
+    }
+
+    @Test fun back_closes_it_and_the_controls_return() {
+        start()
+        Espresso.pressBack()
+        awaitTag(TAG_FULLSCREEN_NEXT)
+        assertFalse(exists(TAG_RECITE_PANEL))
+        assertEquals(0, mic.openNow)
+    }
+
+    @Test fun out_of_sight_the_microphone_is_let_go() {
+        start()
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        assertEquals(0, mic.openNow)
+        assertTrue(engine.turn.stopped)
+        composeRule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+        awaitTag(TAG_RECITE_PANEL)
+        assertEquals("it does not start again by itself", 1, mic.opened)
+    }
+
+    @Test fun a_rotation_loses_nothing() {
+        start()
+        hears { update("CC..") }
+        composeRule.activityRule.scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+        awaitTag(reciteWordTag(1))
+        assertTrue(exists(reciteCoveredTag(2)))
+        assertEquals(1, mic.openNow)
+        assertEquals(1, engines.size)
+        composeRule.onNodeWithTag(TAG_RECITE_STOP).assertIsDisplayed()
+        hears { update("CCC.") }
+        awaitTag(reciteWordTag(2))
+        composeRule.activityRule.scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+    }
+
+    @Test fun the_list_of_mistakes_can_be_heard_done_and_cleared() {
+        composeRule.runOnUiThread {
+            mistakes.note(id(112, 2), 1, Reason.MISSED)
+            mistakes.note(id(112, 1), 0, Reason.FORGOTTEN)
+        }
+        tapMenuItem(TAG_MISTAKES_MENU)
+        awaitTag(TAG_MISTAKES)
+        composeRule.onAllNodes(hasTestTag(TAG_MISTAKE_DONE))[0].performClick()
+        composeRule.waitUntil(5_000) { mistakes.list.value.map { it.id } == listOf(id(112, 2)) }
+        tap(TAG_MISTAKES_CLEAR)
+        assertTrue(mistakes.list.value.isEmpty())
+    }
+
+    @Test fun settings_can_hide_the_button() {
+        awaitTag(TAG_RECITE)
+        composeRule.runOnUiThread { PlayerSettings.recite = false }
+        composeRule.waitForIdle()
+        assertFalse(exists(TAG_RECITE))
+    }
+
+    @Test fun a_word_can_be_chosen_without_touch() {
+        start()
+        tap(TAG_RECITE_STOP)
+        hears { done("CC?C") }
+        val node = composeRule.onNodeWithTag(reciteWordTag(0)).fetchSemanticsNode()
+        assertTrue(SemanticsActions.OnClick in node.config)
+        tap(TAG_RECITE_CLOSE)
+        awaitTag(TAG_FULLSCREEN_NEXT)
+    }
+}

@@ -49,16 +49,19 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
 - `views/contentChoices.js` is the picker the intro and Settings share (Android:
   `ui/settings/ContentChoices.kt`).
 
-## Recite & review: web only so far
+## Recite & review
 
 **What changed.** The practice coach was removed from both apps, and rule 6 of `CONTRIBUTING.md` said
-not to bring it back. The owner has since approved this one, first as an opt-in beta and then, after
-trying it by voice, as part of the web app, because it does not have the fault that killed the other. That one used the browser's Arabic
-speech recognition, which would not return the word: reciting Al-Ikhlas 112:1 one word at a time it
-answered `والله` for قُلْ هُوَ ٱللَّهُ and never returned قُلْ. Nothing downstream could fix that. This one hears
-*sounds*, through a small model trained on Qur'an recitation, on the device. **Android does not have
-it yet.** The old coach is on the `archive/recite-review-word-by-word` branch; do not port it, or reach for
-`SpeechRecognition` here.
+not to bring it back. The owner has since approved this one for both apps, because it does not have the fault
+that killed the other. That one used the browser's Arabic speech recognition, which would not return the
+word: reciting Al-Ikhlas 112:1 one word at a time it answered `والله` for قُلْ هُوَ ٱللَّهُ and never returned قُلْ.
+Nothing downstream could fix that. This one hears *sounds*, through a small model trained on Qur'an
+recitation, on the device. Do not reach for `SpeechRecognition` here.
+
+**Android runs these same files** (`lib/recite/`, `core/reciteJudge.js`, `core/reciteEngine.js`,
+`services/reciteWorker.js`) in a hidden WebView, packaged by its build. A change to the judge, the engine
+or the worker's messages changes both apps: run the Android unit tests too. Its flow is
+`ReciteController.kt`, the counterpart of `views/recite.js`; change both.
 
 **The parts.** `views/recite.js` (the panel, in the place of the player's controls) →
 `services/recite.js` (consent size, microphone, worker) → `services/reciteWorker.js` →

@@ -2542,5 +2542,45 @@
  "Words from Recite & review. The app can mishear, so listen before you trust it. The list stays on this device, and your own voice only until you leave the player.": {
   "ur": "تلاوت اور جائزے کے الفاظ۔ ایپ غلط سن سکتی ہے، اس لیے یقین کرنے سے پہلے خود سن لیں۔ فہرست اسی ڈیوائس پر رہتی ہے، اور آپ کی آواز صرف پلیئر چھوڑنے تک۔",
   "ar": "كلمات من التسميع والمراجعة. قد يخطئ التطبيق في السمع، فاستمع قبل أن تعتمد عليه. تبقى القائمة على هذا الجهاز، ويبقى صوتك فقط إلى أن تغادر المشغّل."
+ },
+ "To listen to you recite, the app needs a one-time download of up to {0} MB. It is then kept on this device and works offline.": {
+  "ur": "آپ کی تلاوت سننے کے لیے ایپ کو ایک بار زیادہ سے زیادہ {0} MB ڈاؤن لوڈ کرنے ہوں گے۔ پھر یہ اسی آلے پر رہتا ہے اور انٹرنیٹ کے بغیر چلتا ہے۔",
+  "ar": "للاستماع إلى تلاوتك يحتاج التطبيق إلى تنزيل لمرة واحدة لا يتجاوز {0} م.ب. ثم يُحفظ على هذا الجهاز ويعمل دون اتصال."
+ },
+ "Mistakes to review ({0})": {
+  "ur": "دہرانے کے لیے غلطیاں ({0})",
+  "ar": "أخطاء للمراجعة ({0})"
+ },
+ "{0} of {1} MB": {
+  "ur": "{1} میں سے {0} MB",
+  "ar": "{0} من {1} م.ب"
+ },
+ "Noted {0} times": {
+  "ur": "{0} بار درج ہوئی",
+  "ar": "سُجِّلت {0} مرات"
+ },
+ "This phone's Android System WebView is too old for Recite & review. Update Android System WebView in the Play Store, then try again.": {
+  "ur": "اس فون کا Android System WebView «تلاوت اور جائزہ» کے لیے بہت پرانا ہے۔ Play Store میں Android System WebView کو اپ ڈیٹ کریں، پھر دوبارہ کوشش کریں۔",
+  "ar": "إصدار Android System WebView على هذا الهاتف قديم جدًا لميزة التسميع والمراجعة. حدّث Android System WebView من متجر Play ثم أعد المحاولة."
+ },
+ "Recite & review needs the microphone to hear you. Allow it, then try again.": {
+  "ur": "آپ کو سننے کے لیے مائیکروفون درکار ہے۔ اس کی اجازت دیں، پھر دوبارہ کوشش کریں۔",
+  "ar": "يحتاج التطبيق إلى الميكروفون ليسمع تلاوتك. اسمح باستخدامه ثم أعد المحاولة."
+ },
+ "The microphone is turned off for this app. Open the app's settings, allow the microphone, then try again.": {
+  "ur": "اس ایپ کے لیے مائیکروفون بند ہے۔ ایپ کی سیٹنگز کھولیں، مائیکروفون کی اجازت دیں، پھر دوبارہ کوشش کریں۔",
+  "ar": "الميكروفون غير مسموح به لهذا التطبيق. افتح إعدادات التطبيق واسمح بالميكروفون ثم أعد المحاولة."
+ },
+ "Listening has stopped, because a call or another app needed the sound.": {
+  "ur": "سننا رک گیا ہے، کیونکہ کسی کال یا دوسری ایپ کو آواز درکار تھی۔",
+  "ar": "توقف الاستماع لأن مكالمة أو تطبيقًا آخر احتاج إلى الصوت."
+ },
+ "There is not enough free space on this phone for the listening model.": {
+  "ur": "اس فون پر سننے والے ماڈل کے لیے کافی خالی جگہ نہیں ہے۔",
+  "ar": "لا توجد مساحة كافية على هذا الهاتف لنموذج الاستماع."
+ },
+ "Open the app's settings": {
+  "ur": "ایپ کی سیٹنگز کھولیں",
+  "ar": "افتح إعدادات التطبيق"
  }
 }

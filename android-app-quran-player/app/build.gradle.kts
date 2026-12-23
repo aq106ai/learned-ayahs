@@ -1,4 +1,5 @@
 import java.util.Properties
+import javax.inject.Inject
 
 plugins {
     id("com.android.application")
@@ -115,6 +116,49 @@ android {
     }
 }
 
+// Recite & review listens with the web app's own engine and judge, so that both apps judge alike.
+// They are packaged from web-app/ at build time; never keep a second copy here.
+abstract class PackageReciteEngine @Inject constructor(private val files: FileSystemOperations) : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val webJs: DirectoryProperty
+
+    @get:OutputDirectory
+    abstract val out: DirectoryProperty
+
+    @TaskAction
+    fun copy() {
+        files.sync {
+            from(webJs) {
+                include("lib/recite/**", "core/reciteJudge.js", "core/reciteEngine.js", "services/reciteWorker.js")
+            }
+            into(out.dir("recite"))
+        }
+    }
+}
+
+val packageReciteEngine = tasks.register<PackageReciteEngine>("packageReciteEngine") {
+    webJs.set(rootProject.layout.projectDirectory.dir("../web-app/static/js"))
+}
+
+// Stand-ins for Recite & review's engine and microphone, for the unit and the instrumented tests.
+listOf("test", "androidTest").forEach { android.sourceSets.getByName(it).java.srcDir("src/sharedTest/java") }
+
+// The device bench for Recite & review (tools/recite-bench/README.md): an activity that plays recorded
+// recitation into the real engine. Only in a preview build made with -PreciteBench, never a shipped one.
+if (project.hasProperty("reciteBench")) {
+    android.sourceSets.getByName("preview") {
+        java.srcDir("src/bench/java")
+        manifest.srcFile("src/bench/AndroidManifest.xml")
+    }
+}
+
+androidComponents {
+    onVariants { variant ->
+        variant.sources.assets?.addGeneratedSourceDirectory(packageReciteEngine, PackageReciteEngine::out)
+    }
+}
+
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.02.00")
     implementation(composeBom)
@@ -134,6 +178,8 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-tooling")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    // The hidden WebView that runs Recite & review's engine: a local origin, and binary messages.
+    implementation("androidx.webkit:webkit:1.14.0")
     implementation("androidx.media3:media3-exoplayer:1.2.1")
     implementation("androidx.media3:media3-session:1.2.1")
     // QR code on the video's closing card. Encode only — no camera.

@@ -80,7 +80,7 @@ echo "sdk.dir=C\:\\Users\\YOUR_USER\\AppData\\Local\\Android\\Sdk" > local.prope
 
 - `bash .setup/build.sh` is a one-shot Linux/CI setup: installs the SDK (platform 36), brings an
   old checkout's Gradle wrapper to 8.11.1, and builds the debug APK. There is no native build:
-  whisper.cpp and the NDK dependency went in 1.8.0 with the Recite & review coach that used them.
+  whisper.cpp and the NDK dependency went in 1.8.0 with an earlier Recite & review coach that used them.
 - APKs are renamed to `LearnedAyahsPlayer-v<versionName>-<buildType>.apk` (see `app/build.gradle.kts`).
 - **`preview` build type: a test APK that installs next to the Play Store app.** A release build
   (R8 and all) with `applicationIdSuffix = ".preview"` (`com.quran.learnedayahs.preview`), the
@@ -426,36 +426,43 @@ that ayah isn't in the learned list.
   recitation is not the voice starting, and a word QUL starts a few hundred ms before the voice
   returns from a pause is slack, not a misfit.
 
-### Recite & review — removed, see `archive/recite-review-word-by-word`
+### Recite & review (`recite/`, `ui/recite/`, `assets/recite/`)
 
-The practice coach (listen to the student recite, correct the word they got wrong) was withdrawn
-from this app. Everything it was — `RecitationViewModel`, `RecitationSpeechManager`,
-`RecitationEvaluator`, `ArabicWordAligner`, `ArabicTextNormalizer`, `RecitationIntroFilter`,
-`WrongAyahDetector`, `DeviceRecognition`, `ui/recitation/`, their tests and the instrumented
-`FullSurahRecitationTest` — is preserved on the `archive/recite-review-word-by-word` branch,
-along with the design notes that used to live in this section. Read that branch before rebuilding
-any of it: the coach logic was sound and well covered, and the notes record a long list of things
-that look like improvements and are not.
+The student recites the ayah on screen from memory; words uncover as they are heard. **The web app is the
+specification**: read "Recite & review" in `web-app/CLAUDE.md` first, whose rules hold here too. An earlier
+coach was removed because Android's `SpeechRecognizer` does not return short Qur'anic words; do not
+reach for it again.
 
-**Why it went.** The coach could only ever be as good as what the platform speech service
-returned, and on short isolated words it did not return them. Reciting Al-Ikhlas 112:1 one word
-at a time, Google's Arabic model answers `والله` for قُلْ هُوَ ٱللَّهُ and never transcribes قُلْ at all —
-the student says the word correctly, over and over, and the card cannot move. No amount of work
-downstream of recognition fixes that, and nothing in the app could measure it either: the only
-instrument was a person with a phone reporting what they saw.
+**Same ear, same judge.** `ReciteEngineHost` keeps a hidden WebView (never attached to a window) that runs
+the web app's own worker, engine and `reciteJudge.js` from a local origin (`WebViewAssetLoader`). Gradle's
+`PackageReciteEngine` copies them from `web-app/static/js/` at build time: **never commit second copies**.
+Only `assets/recite/bridge.*` is Android's. The bridge adds what `whatNow()` decides (`now`) and where the
+student's voice is (`around`), so **no threshold or judgement lives in Kotlin**. A change to the judge
+changes both apps; `ReciteDataTest` checks the pins and the word counts of all 6236 ayahs.
 
-**What this removed from the app.** `RECORD_AUDIO` and the `<queries>` block for
-`android.speech.RecognitionService` are gone from the manifest, so the app no longer asks for the
-microphone at all. The settings that belonged to the coach went with it
-(`reciteBetaEnabled`, `reciteWordByWord`, `autoPlayMistakeAudio`, `autoAdvanceSuccess`,
-`preferOfflineDeviceSpeech`). `WordAudioPlayer` went too — it existed only to play a correction
-clip without disturbing the main queue, and nothing else used it. **The word clips themselves
-stayed**: `WordAudioDownloader` and `WordReciter` serve word-by-word *playback* in the player and
-`PlaybackService`, which is a different feature and still works. The Settings download button
-moved to a "Word audio" section and is labelled for playback now.
+**The parts.** `ReciteController` is the whole flow, testable with `FakeEngine`, `FakeMicrophone` and
+`FakeClips` (`src/sharedTest`); `ReciteEngine` a session; `ReciteMicrophone` `AudioRecord` and audio focus;
+`ReciteClips` its own small ExoPlayer, so the queue is not disturbed; `ReciteModel` the download;
+`MistakesStore` the list. `PlaybackService.moveTo` shows an ayah without playing it.
 
-**Where it is being rebuilt.** The web app (`web-app/static/js/core/recite/`), where recognition
-can be watched in a browser and iterated on in seconds rather than through an APK install.
+**Easy to undo by accident:**
+- Moving on stays in the same engine session, from `endFrame`; after a word is played, a new turn starts.
+- Silence is the audio's clock. A watchdog covers audio that stops arriving.
+- One start at a time, or two microphones open and one is never closed.
+- The microphone is let go on stop, close, leaving, a change of ayah by hand, background, screen off,
+  a call, another app's sound and every error. There is **no microphone foreground service**.
+- What the app plays closes its ears, and for 0.3 s after.
+- The voice stays in memory, "Hear yourself" included (`ByteArrayDataSource`): never a file.
+- The list and the model are in `noBackupFilesDir`. SharedPreferences are backed up to Google, so
+  nothing about mistakes may go there, or into `LearnedAyahsExport`.
+- The consent step is in the panel, not a dialog, partly because Robolectric never settles with one open.
+- Loading takes 7-8 s on a 4 GB phone, so the engine is kept while the player is open, and closed after a
+  minute in the background. The system may kill the WebView's process: that is an error the student can retry.
+
+**Tests.** `ReciteControllerTest` (the rules and past bugs), `ReciteDataTest`, and on a device `ReciteTest`
+(stand-in engine, no network or microphone). `ReciteShots` takes screenshots. `tools/recite-bench/` plays
+real recitation through the real engine on a device and compares its marks with the web's; its activity is
+only in builds made with `-PreciteBench`.
 
 ### Word-by-word reader
 

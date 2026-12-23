@@ -1,0 +1,171 @@
+package com.quran.learnedplayer.ui.recite
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import com.quran.learnedplayer.recite.RecitePhase
+import com.quran.learnedplayer.recite.ReciteTexts
+import com.quran.learnedplayer.recite.ReciteUi
+import com.quran.learnedplayer.recite.WordResult
+import com.quran.learnedplayer.ui.theme.AccentGreen
+import com.quran.learnedplayer.ui.theme.Border
+import com.quran.learnedplayer.ui.theme.TextMuted
+import com.quran.learnedplayer.ui.theme.TextPrimary
+import com.quran.learnedplayer.ui.theme.currentPalette
+import com.quran.learnedplayer.ui.theme.quranArabicStyle
+
+const val TAG_RECITE_READER = "recite_reader"
+fun reciteWordTag(i: Int) = "recite_word_$i"
+fun reciteCoveredTag(i: Int) = "recite_covered_$i"
+
+/** The reader's own size (AyahTextSection.kt). */
+private const val WORD_SIZE = 34f
+
+/** Each result has its own line as well as its own colour. */
+@Composable
+internal fun markColour(result: WordResult): Color = when (result) {
+    WordResult.CORRECT -> AccentGreen
+    WordResult.MISTAKE -> MaterialTheme.colorScheme.error
+    WordResult.NOT_SURE -> if (currentPalette.isLight) Color(0xFF8A5A00) else Color(0xFFF2C14E)
+    WordResult.NOT_REACHED -> TextMuted
+}
+
+/** Drawn over the word's own space, so that marking the words moves none of them. */
+internal fun Modifier.markLine(result: WordResult, colour: Color) = drawBehind {
+    val width = 2.dp.toPx()
+    fun line(y: Float, effect: PathEffect? = null, cap: StrokeCap = StrokeCap.Butt) =
+        drawLine(colour, Offset(0f, y), Offset(size.width, y), width, cap, effect)
+    when (result) {
+        WordResult.CORRECT -> line(size.height - width)
+        WordResult.MISTAKE -> { line(size.height - width); line(size.height - width * 3.2f) }
+        WordResult.NOT_SURE -> line(size.height - width, PathEffect.dashPathEffect(floatArrayOf(width * 4, width * 2.5f)))
+        WordResult.NOT_REACHED -> line(size.height - width, PathEffect.dashPathEffect(floatArrayOf(0.1f, width * 2.5f)), StrokeCap.Round)
+    }
+}
+
+private fun arabicNumber(n: Int) = n.toString().map { '٠' + (it - '0') }.joinToString("")
+
+/**
+ * The ayah while it is recited from memory. Covered words keep their exact place, and nothing of
+ * them can be read, not even by a screen reader. The end-of-ayah mark stays.
+ */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@Composable
+fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+    BoxWithConstraints(modifier.testTag(TAG_RECITE_READER)) {
+        val least = maxHeight
+        key(ui.track.globalId) {
+            val places = remember { List(ui.words.size) { BringIntoViewRequester() } }
+            val sizes = remember { arrayOfNulls<Size>(ui.words.size) }
+            // A long ayah scrolls: keep the word that matters now in sight, with a line around it.
+            LaunchedEffect(ui.focus, least) {
+                val place = places.getOrNull(ui.focus) ?: return@LaunchedEffect
+                val size = sizes[ui.focus]
+                place.bringIntoView(size?.let { Rect(0f, -it.height, it.width, it.height * 2) })
+            }
+            Box(
+                Modifier.verticalScroll(rememberScrollState()).fillMaxWidth().heightIn(min = least).padding(horizontal = 16.dp, vertical = 24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                        ui.words.forEachIndexed { i, word ->
+                            Word(
+                                ui, i, word, onSelect,
+                                Modifier.bringIntoViewRequester(places[i]).drawBehind { sizes[i] = size },
+                            )
+                        }
+                        Text(arabicNumber(ui.track.ayah), color = TextPrimary, style = quranArabicStyle(WORD_SIZE), modifier = Modifier.padding(horizontal = 5.dp))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, place: Modifier) {
+    val covered = i in ui.covered
+    val mark = if (ui.phase == RecitePhase.RESULTS) ui.marks?.getOrNull(i) else null
+    val shape = RoundedCornerShape(8.dp)
+    val error = MaterialTheme.colorScheme.error
+    val colour = mark?.let { markColour(it.result) }
+    val label = mark?.let { "$word: ${ReciteTexts.label(it.result)}" }
+    val fill = when {
+        covered && i == ui.hint -> AccentGreen.copy(alpha = 0.4f)
+        covered -> (if (currentPalette.isLight) TextMuted else Border).copy(alpha = if (currentPalette.isLight) 0.25f else 0.9f)
+        i == ui.fixing -> (if (ui.reminder) AccentGreen else error).copy(alpha = 0.28f)
+        mark?.result == WordResult.MISTAKE -> error.copy(alpha = 0.28f)
+        else -> Color.Transparent
+    }
+    Box(
+        place
+            .padding(horizontal = 2.dp, vertical = 2.dp)
+            .clip(shape)
+            .background(fill)
+            .then(if (mark != null && i == ui.selected) Modifier.border(2.dp, colour!!, shape) else Modifier)
+            .then(
+                when {
+                    covered -> Modifier.clearAndSetSemantics { testTag = reciteCoveredTag(i) }
+                    mark != null ->
+                        Modifier
+                            .selectable(selected = i == ui.selected, role = Role.Button) { onSelect(i) }
+                            .semantics { contentDescription = label!! }
+                            .testTag(reciteWordTag(i))
+                    else -> Modifier.testTag(reciteWordTag(i))
+                },
+            )
+            .then(if (mark != null) Modifier.markLine(mark.result, colour!!) else Modifier)
+            .padding(horizontal = 3.dp),
+    ) {
+        Text(
+            text = word,
+            color = if (mark?.result == WordResult.NOT_REACHED) TextMuted else TextPrimary,
+            style = quranArabicStyle(WORD_SIZE),
+            modifier = Modifier
+                .alpha(if (covered) 0f else 1f)
+                .then(if (label != null) Modifier.clearAndSetSemantics {} else Modifier),
+        )
+    }
+}

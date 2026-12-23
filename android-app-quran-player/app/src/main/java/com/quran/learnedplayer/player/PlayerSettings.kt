@@ -138,6 +138,7 @@ object PlayerSettings {
     private const val KEY_APP_THEME = "app_theme"
     private const val KEY_SWIPE_TO_NAVIGATE = "swipe_to_navigate"
     private const val KEY_TAP_TO_ADVANCE = "tap_to_advance"
+    private const val KEY_RECITE = "recite"
     private const val KEY_PLAYBACK_MODE = "playback_mode"
     private const val KEY_REPEAT_MODE = "repeat_mode"
     private const val KEY_LAST_GLOBAL_ID = "last_global_id"
@@ -174,6 +175,7 @@ object PlayerSettings {
         _appTheme.value = AppTheme.fromKey(prefs?.getString(KEY_APP_THEME, null))
         _swipeToNavigate.value = prefs?.getBoolean(KEY_SWIPE_TO_NAVIGATE, true) ?: true
         _tapToAdvance.value = prefs?.getBoolean(KEY_TAP_TO_ADVANCE, true) ?: true
+        _recite.value = prefs?.getBoolean(KEY_RECITE, true) ?: true
         _mode.value = PlaybackMode.fromKey(prefs?.getString(KEY_PLAYBACK_MODE, null))
         _repeatMode.value = RepeatMode.fromKey(prefs?.getString(KEY_REPEAT_MODE, null))
         _lastGlobalId.value = prefs?.getInt(KEY_LAST_GLOBAL_ID, 0)?.takeIf { it in 1..LearnedAyahsStore.TOTAL_AYAHS } ?: 0
@@ -318,6 +320,17 @@ object PlayerSettings {
         set(value) {
             _swipeToNavigate.value = value
             prefs?.edit()?.putBoolean(KEY_SWIPE_TO_NAVIGATE, value)?.apply()
+        }
+
+    private val _recite = MutableStateFlow(true)
+    val reciteFlow: StateFlow<Boolean> = _recite.asStateFlow()
+
+    /** Whether the player's header shows Recite & review's microphone. Nothing runs until it is pressed. */
+    var recite: Boolean
+        get() = _recite.value
+        set(value) {
+            _recite.value = value
+            prefs?.edit()?.putBoolean(KEY_RECITE, value)?.apply()
         }
 
     private val _tapToAdvance = MutableStateFlow(true)

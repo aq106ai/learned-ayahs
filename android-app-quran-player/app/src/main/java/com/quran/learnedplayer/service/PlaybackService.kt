@@ -995,6 +995,26 @@ class PlaybackService : MediaSessionService() {
         // onMediaItemTransition, so no duplicate handling here.
     }
 
+    /**
+     * Shows [globalId] without playing anything, whatever was going on: a waiting intro clip or
+     * revision gap would otherwise start sounding while the student recites (Recite & review).
+     */
+    fun moveTo(globalId: Int) {
+        pause()
+        val index = tracks.indexOfFirst { it.globalId == globalId }
+        if (index >= 0 && introStep == IntroStep.NONE && !wordPlayback) {
+            player?.seekTo(index, 0L)
+            PlayerStateHolder.updateIndex(index)
+        } else {
+            // Outside this queue, a session in the ayah's own surah, as a bookmark opens.
+            loadForMode(
+                if (index >= 0) mode else PlaybackMode.FULL_SURAH, repeatMode, surahOfGlobal(globalId), globalId,
+                persistMode = false,
+            )
+        }
+        updateNotification()
+    }
+
     fun seekTo(positionMs: Long) {
         cancelRevisionGap()
         if (introStep != IntroStep.NONE) {

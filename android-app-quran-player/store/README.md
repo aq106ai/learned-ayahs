@@ -64,20 +64,27 @@ sharing location and digital purchases. Expect **Everyone / PEGI 3**.
 
 ### Target audience
 **13 and over** is the simple choice. Including children under 13 puts the app under the
-Families policy. The app collects nothing, but Recite & review sends a child's voice to the
-phone's speech service, which that policy treats with extra care.
+Families policy. The app collects nothing: Recite & review listens to a child's voice on the phone
+itself and neither sends nor saves it. It does still ask for the microphone, which that policy looks
+at with care.
+
+### Microphone permission
+The app declares `RECORD_AUDIO` for **Recite & review**, which marks a recitation from memory. It is
+optional, asked for only when the student presses its button and has agreed to the download, and used
+only while the player is on screen: there is no microphone foreground service. The microphone is
+declared as optional hardware, so devices without one can still install the app.
 
 ### Data safety
-Based on what the code does (see `PRIVACY.md`): no SDKs, no analytics, no accounts, and the only
-network traffic is downloading Qur'an audio and text over HTTPS.
+Based on what the code does (see `PRIVACY.md`): no SDKs that report anything, no analytics, no
+accounts, and the only network traffic is downloading Qur'an audio, text and the listening model over
+HTTPS.
 
-- **Does your app collect or share any of the required user data types?** Yes, for one type only:
-  - **Audio → Voice or sound recordings**: *collected*, **not shared**; **processed
-    ephemerally**; **optional** (users choose whether to use it); purpose **App
-    functionality**. This is Recite & review handing microphone audio to the phone's speech
-    recognition service, which may process it online. If you judge that service to be outside
-    your app, you could answer "No" instead; declaring it is the cautious choice, and Google
-    reviews the app against what it does.
+- **Does your app collect or share any of the required user data types?** **No.** Google counts data as
+  collected when it is sent off the device, and data processed only on the device need not be
+  declared. Recite & review processes the voice on the phone, in memory, and sends none of it. (The
+  coach in older versions handed the audio to the phone's speech service, and was declared as
+  *Audio → Voice or sound recordings*. If the Console still shows that answer, change it when a version
+  with this feature replaces those on every track.)
 - **Is all user data encrypted in transit?** Yes.
 - **Do you provide a way for users to request that their data be deleted?** Nothing is kept
   off the phone. Uninstalling, or clearing the app's data, deletes everything.

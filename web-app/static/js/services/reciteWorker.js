@@ -1,7 +1,7 @@
 // Recite & review, off the page's thread: runs the engine (lib/recite) on the microphone's
 // samples and the judge (core/reciteJudge.js) on what it heard, so the page stays responsive.
 //
-// In:  load {tier, base} · start {id, surah, ayah, from, after} · audio {id, samples, rate} · stop {id} · drop {id}
+// In:  load {tier, base, keep} · start {id, surah, ayah, from, after} · audio {id, samples, rate} · stop {id} · drop {id}
 // Out: progress {loaded, total} · ready · failed {code} · update {id, …} · done {id, judged} · error {id}
 //
 // A student who recites on into the next ayah does not wait for us, so `start` with `after` (the
@@ -29,6 +29,8 @@ function modelStorage() {
   return { ...cache, put: (key, bytes) => cache.put(key, bytes).catch(() => {}) };
 }
 
+const noStorage = { get: async () => null, put: async () => {}, delete: async () => {}, keys: async () => [] };
+
 function failureCode(err) {
   const chain = [err, err?.cause, err?.cause?.cause].filter(Boolean);
   if (chain.some((e) => /integrity/i.test(e.name) || /checksum|truncated|larger than/i.test(e.message))) return 'integrity';
@@ -36,7 +38,8 @@ function failureCode(err) {
   return 'engine';
 }
 
-async function load({ tier, base }) {
+/** `keep` false: `base` is already on this device (the Android app), so no second copy is stored. */
+async function load({ tier, base, keep = true }) {
   try {
     const res = await fetch(asset('ref-v3.json'));
     if (!res.ok) throw new Error(`${res.status} fetching the reference`);
@@ -45,7 +48,7 @@ async function load({ tier, base }) {
       tier,
       assetBase: base,
       reference,
-      storage: modelStorage(),
+      storage: keep ? modelStorage() : noStorage,
       wasmPaths: { wasm: asset('ort-wasm-simd-threaded.wasm') },
       wordVerifier: false,
       telemetry: false,

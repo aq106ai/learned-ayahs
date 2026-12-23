@@ -61,7 +61,7 @@ The table compares the web app with the Android app.
 | Lock screen, headset and car controls | ✓ (MediaSession) | ✓ (Media Session API) |
 | Keep the screen on while revising | ✓ | ✓ (Wake Lock) |
 | Offline: save learned ayahs and word clips | ✓ | ✓ (service worker) |
-| [Recite & review](#recite--review): recite from memory, ayah after ayah, and see each word marked | | ✓ |
+| [Recite & review](#recite--review): recite from memory, ayah after ayah, and see each word marked | ✓ | ✓ |
 | Dark / light / system theme, first-run introduction | ✓ | ✓ |
 | **Make a video** of an ayah, a passage or a surah (Shorts, post, square, YouTube shapes) | ✓ (MP4) | ✓ (MP4 in Chrome, Edge, Safari; WebM elsewhere) |
 | Backgrounds behind the player, matched to each ayah: drawn scenes or nature photos | ✓ | ✓ |

@@ -9,6 +9,7 @@ node build.mjs           # rebuild the committed engine files (--check only comp
 node bench.mjs           # the real models on recorded clips: prints the tables (--tune: thresholds)
 node bench.mjs --live    # the same clips piece by piece: when the app plays a word or goes on
 node bench.mjs --runs    # ayah after ayah without a break: does it keep up, does it stop wrongly?
+node bench.mjs --export DIR  # the clips as sound, for the Android bench (see below)
 node browser.mjs         # after bench.mjs: the whole feature in Chromium, clips as its microphone
 ```
 
@@ -16,6 +17,9 @@ node browser.mjs         # after bench.mjs: the whole feature in Chromium, clips
 `.cache/`, which git ignores: **never commit the audio or the models**. How the clips are made, how
 tuning is kept apart from scoring, and what the figures cannot show are at the top of `bench.mjs`.
 Behind a proxy, Node also needs `NODE_USE_ENV_PROXY=1`.
+
+The Android app runs the same engine and judge; `android-app-quran-player/tools/recite-bench/` plays these
+clips through it on a device.
 
 **To update the engine:** change the versions in `package.json`, run `npm install --ignore-scripts`,
 `node build.mjs` and `node bench.mjs`, set `ENGINE` in `static/sw.js` to the new `ENGINE_VERSION`, and

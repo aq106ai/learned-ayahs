@@ -45,15 +45,34 @@ Each queue choice combines with a **repeat** setting: **Off**, **Surah** (loop t
   Abdurrahman As-Sudais, Saud Ash-Shuraym.
 - The app remembers where you left off, even across restarts.
 
-### Recite & review has been removed
+### Recite & review
 
-The practice coach that listened while you recited is no longer in this app, and the app no
-longer asks for the microphone at all. It depended on the phone's general-purpose Arabic speech
-recognition, which does not reliably return short isolated words of Qur'anic Arabic, so it could
-report a mistake on a word you had recited correctly — and keep reporting it.
+Press the microphone button in the player's header and recite the ayah on screen from memory. It is
+covered, and each word is uncovered as it is heard.
 
-The code is kept on the `archive/recite-review-word-by-word` branch. A fresh version is being
-built in the web app first, where recognition can actually be observed and measured.
+- **It goes on with you.** After an ayah with no mistake it moves to the next, still listening, whether
+  or not you pause between them.
+- **A wrong word is played to you** once you have gone past it or paused, and it listens again from that
+  word. If you correct yourself first, it says nothing. After playing a word twice it stops and
+  shows the marks, because it may be mishearing you.
+- **If you are stuck for seven seconds**, the next word is played.
+- **When you stop**, each word is marked **correct**, **mistake**, **not reached** or **not sure**.
+- **Mistakes to review**, in the results and the player's menu, lists the words that were wrong or
+  forgotten. You can hear each one, recite it again and take it off the list.
+
+About the listening:
+
+- **It runs on the phone**, with the same engine and rules as the web app. Your voice is never
+  uploaded or saved. The first use downloads a 25 MB model, after asking; then it works offline.
+- **It is a practice aid and it misses mistakes.** It does not judge tajweed, does not mark words you
+  add, and does not replace reciting to a teacher.
+- **It is not offered for four ayahs** (2:181, 8:6, 13:37 and 37:130), where the engine's reference and
+  this app divide the ayah into words differently.
+- **It needs a recent Android System WebView** (version 97 or later), and says so if the phone's is older.
+- A word is played from Quran.com's word clips, which need the internet unless you have saved them in
+  Settings.
+
+Settings can hide the button and remove the model.
 
 ### Controls and offline use
 

@@ -242,11 +242,104 @@ test('stopping early is not a mistake', async () => {
   assert.match(await page.textContent('[data-testid=recite-status]'), /stopped before the end/);
 });
 
-test('a long pause ends the turn', async () => {
+/** The nth time the engine starts listening afresh. */
+const started = async (page, n) => {
+  await page.waitForFunction((k) => window.__stub.sessions.filter((s) => s === 'start').length === k, n);
+  await phase(page, 'listening');
+};
+
+test('stuck for seven seconds, the next word is played, twice at most, and noted if it helped', async () => {
+  const { page } = await player();
+  await listen(page);
+  await say(page, sounds('112:1', 0, 2), 6500);
+  await page.waitForTimeout(400);
+  assert.equal(await panel(page).getAttribute('data-phase'), 'listening');
+  const clip = page.waitForRequest(/112_001_003\.mp3/);
+  await say(page, sounds('112:1', 0, 2), 7200);
+  await clip;
+  await started(page, 2);
+  assert.deepEqual(await covered(page), [false, false, false, true]);
+  await say(page, sounds('112:1', 2), 800);
+  await ayah(page, 2);
+  assert.match(await page.textContent('[data-testid=recite-note]'), /Ayah 1: No mistakes were found. You were reminded of a word/);
+  assert.deepEqual(await page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.kind])), [[2, 'forgotten']]);
+});
+
+test('a student who has stopped partway is reminded twice, then shown the marks', async () => {
   const { page } = await player();
   await listen(page);
   await say(page, sounds('112:1', 0, 2), 8000);
+  await started(page, 2);
+  await say(page, [], 8000);
+  await started(page, 3);
+  await say(page, [], 8000);
   await phase(page, 'results');
+  assert.deepEqual(await results(page), ['correct', 'correct', 'notReached', 'notReached']);
+  assert.equal(await page.evaluate(() => window.__app.store.mistakes.length), 0, 'stopping is not forgetting');
+  assert.equal(await micOpen(page), false);
+});
+
+test('mistakes are kept to review: heard, recited again, and cleared', async () => {
+  const { page } = await player();
+  await listen(page);
+  await page.waitForFunction(() => window.__stub.samples > 48000);
+  await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)], 2500);
+  await started(page, 2);
+  await page.click('[data-testid=recite-stop]');
+  await phase(page, 'results');
+  // The student's own voice, played from memory.
+  await page.evaluate(() => { const make = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { window.__blob = { type: b.type, size: b.size }; return make(b); }; });
+  await page.click('[data-testid=recite-own]');
+  assert.equal(await page.evaluate(() => window.__blob.type), 'audio/wav');
+  assert.ok(await page.evaluate(() => window.__blob.size) > 10000);
+
+  await page.click('[data-testid=recite-mistakes]');
+  const row = page.locator('[data-mistake="112:1:3"]');
+  assert.match(await row.textContent(), /Ayah 1.*was not heard/);
+  await row.locator('[data-testid=mistake-own]').click();
+  await row.locator('[data-testid=mistake-recite]').click();
+  await started(page, 3);
+  assert.equal(await learnedCount(page), 2);
+  await page.click('[data-testid=recite-close]');
+  assert.equal(await micOpen(page), false);
+
+  // It outlives the page; the voice does not.
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('la:v1:mistakes:guest')).length), 1);
+  await page.reload();
+  await page.click('[data-testid=open-actions-menu]');
+  await page.click('[data-testid=open-mistakes]');
+  await row.waitFor();
+  assert.equal(await row.locator('[data-testid=mistake-own]').count(), 0);
+  await row.locator('[data-testid=mistake-remove]').click();
+  await page.waitForSelector('text=Nothing to review.');
+  assert.equal(await page.evaluate(() => localStorage.getItem('la:v1:mistakes:guest')), null);
+  assert.deepEqual(open.errors, []);
+});
+
+test('only the ayah before, then stopping, is not called a microphone fault', async () => {
+  const { page } = await player({ refs: [[67, 1], [67, 2]] });
+  await page.evaluate(() => window.__app.engine.stepAyah(1, { resume: false }));
+  await listen(page);
+  await say(page, sounds('67:1'));
+  await page.waitForTimeout(400);
+  await page.click('[data-testid=recite-stop]');
+  await problem(page, 'other');
+});
+
+test('a mistake further on is kept when an earlier word is put right', async () => {
+  const { page } = await player({ refs: [[67, 2]] });
+  const but = (k) => [...sounds('67:2', 0, k), ...sounds('67:2', k + 1, k + 3)];
+  await listen(page);
+  await say(page, but(5), 2500);
+  await started(page, 2);
+  await say(page, but(2), 2500);
+  await started(page, 3);
+  await say(page, sounds('67:2', 2, 4));
+  await page.waitForTimeout(400);
+  await page.click('[data-testid=recite-stop]');
+  await phase(page, 'results');
+  assert.equal((await results(page))[5], 'mistake');
+  assert.match(await page.textContent('[data-testid=recite-status]'), /may need another look/);
 });
 
 test('reciting again from a word keeps the earlier results', async () => {
@@ -349,7 +442,12 @@ test('stops by itself when the student has gone', async () => {
   await listen(page);
   await say(page, sounds('112:1'), 800);
   await ayah(page, 2);
-  await say(page, sounds('112:1'), 25000);
+  // Perhaps the beginning of this ayah was forgotten: it is played, twice.
+  await say(page, sounds('112:1'), 8000);
+  for (const n of [2, 3]) {
+    await started(page, n);
+    await say(page, [], 8000);
+  }
   await problem(page, 'idle');
   assert.equal(await micOpen(page), false);
 });

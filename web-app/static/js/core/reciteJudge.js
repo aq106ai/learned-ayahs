@@ -208,7 +208,7 @@ const LEAP = 5; // over whole words that were not said
  *   reached: number, complete: boolean}} one entry per word (null before the word started from),
  *   `reached`: how many words were got to, `complete`: whether the whole ayah was recited. Then
  *   `endFrame` is when its last word ended, `ended` whether its final sound was heard, and `after`
- *   how many sounds came later. `lost`: how many sounds since the last correct word fit nowhere.
+ *   how many sounds came later. `spans`: the first and last frame of each word heard. `lost`: how many sounds since the last correct word fit nowhere.
  */
 export function judge(heard, words, options = {}) {
   const { from = 0, tuning = TUNING } = options;
@@ -260,7 +260,7 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
   const runUp = [...openings, ...preceding];
   const opening = n > 0 && strayShare(h, runUp, T.soft);
   const preamble = n > 0 && opening <= T.preamble && opening < strayShare(h, target, T.soft);
-  if (!n || preamble) return { words: words.map((_, k) => (k < from ? null : notReached())), from, reached: from, complete: false, endFrame: null, ended: false, after: 0, lost: 0, total: 0 };
+  if (!n || preamble) return { words: words.map((_, k) => (k < from ? null : notReached())), from, reached: from, complete: false, endFrame: null, ended: false, after: 0, spans: words.map(() => null), lastFrame: n ? sounds.at(-1).end : 0, lost: 0, total: 0 };
 
   // Extra speech (a repeat, a correction, the isti'adhah) may only sit between words.
   const between = new Uint8Array(m + 1);
@@ -475,9 +475,22 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
     endFrame: final?.end ?? null,
     ended: Boolean(final) && (words[count - 1].endings ?? [words[count - 1].p.at(-1)]).some((e) => soundCost(final.p, e, T.soft) < 1),
     after: final ? n - 1 - sounds.indexOf(final) : 0,
+    spans: slice.map((s) => (s.length ? [s[0].start, s.at(-1).end] : null)),
+    lastFrame: sounds.at(-1).end,
     lost,
     total,
   };
+}
+
+/** The frames to play to hear what was said for word `k`: from the word before it to the one after. */
+export function saidAround({ spans, lastFrame }, k) {
+  const own = spans[k];
+  const before = spans.slice(0, k).findLast(Boolean);
+  const after = spans.slice(k + 1).find(Boolean);
+  const to = after?.[1] ?? lastFrame;
+  const from = before?.[0] ?? own?.[0] ?? after?.[0] ?? 0;
+  // A long search for the word is not worth hearing again: ten seconds at most.
+  return [Math.max(from, to - 250), to];
 }
 
 // -- while listening --------------------------------------------------------------------------
@@ -510,9 +523,12 @@ export const LOST = 30; // sounds, some five seconds, that fit nowhere: another 
  *   {type: 'next'}           the ayah is over and no word of it was wrong
  *   {type: 'mistake', word}  a word was wrong and is not being put right, or the student has gone on
  *                            to something else from here
- *   {type: 'paused'}         stuck partway · {type: 'nothing'} never started · null: go on listening
+ *   {type: 'paused', word}   stuck: that is the word that should come next
+ *   {type: 'nothing'}        never started · null: go on listening
+ * `underWay`: the student was already reciting before this turn, so silence is being stuck too.
  */
-export function whatNow(judged, { silenceMs, elapsedMs, heardAny }, { movedOn = MOVED_ON } = {}) {
+export function whatNow(judged, { silenceMs, elapsedMs, heardAny, underWay = false }, { movedOn = MOVED_ON } = {}) {
+  if (!heardAny && underWay) return elapsedMs >= PAUSE_SILENCE_MS ? { type: 'paused', word: judged.from } : null;
   if (!heardAny) return elapsedMs >= NOTHING_HEARD_MS ? { type: 'nothing' } : null;
   const { words, complete, ended, after, lost } = judged;
   const wrong = words.findIndex((w) => w?.result === WordResult.MISTAKE);
@@ -522,12 +538,13 @@ export function whatNow(judged, { silenceMs, elapsedMs, heardAny }, { movedOn = 
     if (since >= movedOn || silenceMs >= MISTAKE_SILENCE_MS || (complete && after >= RUN_ON)) return { type: 'mistake', word: wrong };
     return lost >= LOST ? { type: 'mistake', word: wrong } : null;
   }
-  if (!complete && lost >= LOST) return { type: 'mistake', word: words.findLastIndex((w) => w === null || w.result === WordResult.CORRECT) + 1 };
+  const next = words.findLastIndex((w) => w === null || w.result === WordResult.CORRECT) + 1;
+  if (!complete && lost >= LOST) return { type: 'mistake', word: next };
   if (complete) {
     const sure = words.every((w) => !w || w.result === WordResult.CORRECT);
     // A long last vowel is not silence: without the sound that closes it, the word is not over.
     const enough = !ended ? MISTAKE_SILENCE_MS : sure ? NEXT_SILENCE_MS : FINISH_SILENCE_MS;
     if (after >= RUN_ON || silenceMs >= enough) return { type: 'next' };
   }
-  return silenceMs >= PAUSE_SILENCE_MS ? { type: 'paused' } : null;
+  return silenceMs >= PAUSE_SILENCE_MS ? { type: 'paused', word: next } : null;
 }

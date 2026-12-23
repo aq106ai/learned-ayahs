@@ -96,7 +96,11 @@ it yet.** The old coach is on the `archive/recite-review-word-by-word` branch; d
 - **Everything the app plays closes its ears** (`muted` in `openMicrophone`), and the microphone is
   released on finish, close, ayah change, leaving the player, anything else playing, and when the
   system stops the sound (a watch in `openMicrophone`: the silence limits run on the audio's clock).
-- It never touches the learned list, keeps no recording and no history, and gives no score.
+- It never touches the learned list and gives no score. The owner asked for a list of mistakes: it is
+  `store.mistakes`, on this device only, never in the account's data. The student's voice stays in memory
+  (`core/recording.js`) and must never be written to disk or sent.
+- Stuck for `PAUSE_SILENCE_MS`, `remind()` plays the next word. It is noted as forgotten only once the
+  student goes on from it, because someone who has simply stopped forgot nothing.
 
 **Engine files.** `static/js/lib/recite/` and `core/reciteEngine.js` are built by
 `tools/recite-engine/build.mjs` from versions pinned in its lockfile (`npm ci --ignore-scripts && node

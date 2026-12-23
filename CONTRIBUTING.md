@@ -36,7 +36,7 @@ These rules come from real bugs in this project's history. The reasoning behind 
    recited correctly could be marked wrong indefinitely. The owner has since approved it for
    the web app on a different engine, a small model trained on recitation. It is part of the web app
    and not yet of Android. It downloads nothing and opens no microphone until the student presses its
-   button and agrees, sends no audio anywhere, never touches the learned list, gives no scores
+   button and agrees, sends no audio anywhere and saves none, never touches the learned list, gives no scores
    or tajweed verdicts, and says "not sure" rather than guess. The rules and measurements are in
    [`web-app/CLAUDE.md`](web-app/CLAUDE.md); the Android design notes are on the
    `archive/recite-review-word-by-word` branch.

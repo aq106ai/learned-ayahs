@@ -48,8 +48,11 @@ it under its own privacy policy. The app sends no identifiers, account details o
 **The web app** uses it only for Recite & review, and only after you press its microphone button:
 
 - **Your voice stays on your device.** The recitation is processed in your browser as you speak. It
-  is not recorded, saved or sent anywhere, and nothing about how you recited is kept after you
-  close it.
+  is never sent anywhere or saved to disk. The last two minutes, and a few seconds around each mistake,
+  are held in memory so that you can hear yourself, and are gone when you leave the player.
+- Words you got wrong, or needed to be reminded of, are kept in a list in your browser for you to
+  review: which word, what was wrong and how often. The list is not part of your account and is not
+  sent anywhere. You can clear it at any time, and signing out removes your account's list.
 - The microphone stays on from ayah to ayah while you recite, including while a word is played to
   you, when nothing it picks up is used. It is turned off when you stop, reach the end of your list,
   close Recite & review, change ayah yourself or leave the player, or when nothing is heard for a

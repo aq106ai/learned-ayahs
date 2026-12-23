@@ -21,8 +21,10 @@ import { wordReader } from './wordReader.js';
 import { playerBackground } from './playerBackground.js';
 import { download } from './video.js';
 import { showTafsir } from './tafsir.js';
-import { closeListener, recite } from './recite.js';
+import { closeListener, explain, recite } from './recite.js';
+import { wordClips } from './wordClip.js';
 import { offersAyah } from '../services/recite.js';
+import { WordResult } from '../core/reciteJudge.js';
 import { photoSubjects, thumbUrl, translation } from '../video/data.js';
 import { ASPECTS, VideoExporter, fileName } from '../video/exporter.js';
 import { currentPalette, setScene } from './sceneColours.js';
@@ -41,6 +43,9 @@ export function playerView({ store, engine, server, go }) {
   // Recite & review: the panel while it is open, and its engine for the next time.
   let reciting = null;
   const reciteShared = { listener: null };
+  // The student's own voice at each mistake: in memory, until the player is left.
+  const ownVoice = new Map();
+  const mistakeKey = (id, word) => `${id}:${word}`;
 
   // -- header ------------------------------------------------------------------------------
 
@@ -79,6 +84,8 @@ export function playerView({ store, engine, server, go }) {
       ),
       menuItem(translated ? tx('Hide Translation') : tx('Show Translation'), 'globe', 'toggle-translation', () => store.setSetting('showAyahTranslation', !translated)),
       menuItem(meanings ? tx('Hide Word Meanings') : tx('Show Word Meanings'), 'layers', 'toggle-word-meanings', () => store.setSetting('showWordTranslations', !meanings)),
+      store.settings.recite && store.mistakes.length
+        ? menuItem(tx('Mistakes to review ({n})', { n: store.mistakes.length }), 'mic', 'open-mistakes', () => openMistakesPanel()) : null,
       h('hr'),
       menuItem(tx('Tafsir'), 'book', 'tafsir', () => { if (engine.track) showTafsir(store, engine.track.surah, engine.track.ayah); }, !engine.track),
       menuItem(tx('Share'), 'share', 'share', () => openShareDialog(), !engine.track),
@@ -417,6 +424,13 @@ export function playerView({ store, engine, server, go }) {
     reciting = recite({
       engine,
       shared: reciteShared,
+      mistakes: () => store.mistakes.length,
+      onMistake: ({ id, word, kind, wav }) => {
+        if (wav) ownVoice.set(mistakeKey(id, word), wav);
+        else ownVoice.delete(mistakeKey(id, word));
+        store.noteMistake({ id, word, kind });
+      },
+      onReview: () => openMistakesPanel(),
       onClose: () => {
         reciting = null;
         if (disposed) return;
@@ -563,6 +577,59 @@ export function playerView({ store, engine, server, go }) {
     body.append(list);
     openPanel('full', tx('Sections'), body);
     body.querySelector('details[open]')?.scrollIntoView({ block: 'start' });
+  }
+
+  /** Words that went wrong in Recite & review, to hear and recite again. The student clears them. */
+  function openMistakesPanel() {
+    // It shows and plays words, which would give away an ayah being recited.
+    if (reciting?.listening) reciting.close();
+    const clips = wordClips(engine);
+    const list = h('div', { class: 'stack' });
+    const row = ({ id, word, kind, times }) => {
+      const [surah, ayah] = globalToSurahAyah(id);
+      const text = h('span', { class: 'arabic', lang: 'ar' });
+      const pick = (words) => { text.textContent = contentWords(words ?? [])[word]?.text ?? ''; };
+      const loaded = wordsSync(surah, ayah);
+      if (loaded?.length) pick(loaded);
+      else ayahWords(surah, ayah).then(pick).catch(() => {});
+      const own = ownVoice.get(mistakeKey(id, word));
+      return h('div', { class: 'recite-word mistake-row', 'data-mistake': `${surah}:${ayah}:${word + 1}` },
+        h('div', { class: 'recite-word-head' }, text, h('span', { class: 'small muted' }, trackTitle(surah, ayah))),
+        h('p', { class: 'small' }, kind === 'forgotten'
+          ? tx('You paused here, and the word was played.')
+          : explain({ result: WordResult.MISTAKE, reason: kind })),
+        times > 1 ? h('p', { class: 'small muted' }, tx('Noted {n} times', { n: times })) : null,
+        h('div', { class: 'row wrap recite-actions' },
+          h('button', { class: 'btn small', type: 'button', 'data-testid': 'mistake-hear', onClick: () => clips.word(surah, ayah, word) }, icon('volume'), tx('Hear this word')),
+          own ? h('button', { class: 'btn small', type: 'button', 'data-testid': 'mistake-own', onClick: () => clips.own(own) }, icon('headphones'), tx('Hear yourself')) : null,
+          h('button', {
+            class: 'btn small', type: 'button', 'data-testid': 'mistake-recite',
+            onClick: () => {
+              closePanel();
+              reciting?.close();
+              engine.playGlobal(id, { autoplay: false });
+              startReciting();
+            },
+          }, icon('mic'), tx('Recite this ayah')),
+          h('button', {
+            class: 'btn small ghost', type: 'button', 'data-testid': 'mistake-remove',
+            onClick: () => { clips.stop(); ownVoice.delete(mistakeKey(id, word)); store.removeMistake(id, word); draw(); },
+          }, icon('check'), tx('Done'))));
+    };
+    function draw() {
+      list.replaceChildren(...store.mistakes.map(row));
+      if (!store.mistakes.length) list.append(h('p', { class: 'muted' }, tx('Nothing to review.')));
+      clear.hidden = !store.mistakes.length;
+    }
+    const clear = h('button', {
+      class: 'btn ghost', type: 'button', 'data-testid': 'mistakes-clear',
+      onClick: () => { clips.stop(); ownVoice.clear(); store.clearMistakes(); draw(); },
+    }, icon('trash'), tx('Clear the list'));
+    draw();
+    openPanel('end', tx('Mistakes to review'), h('div', { class: 'stack', 'data-testid': 'mistakes' },
+      h('p', { class: 'small muted' }, tx('Words from Recite & review. The app can mishear, so listen before you trust it. The list stays on this device, and your own voice only until you leave the player.')),
+      list, clear));
+    panelOff = () => clips.stop();
   }
 
   function openSurahPanel() {
@@ -962,6 +1029,7 @@ export function playerView({ store, engine, server, go }) {
       renderState();
     }),
     engine.on('tick', renderTick),
+    store.on((what) => { if (what === 'mistakes') renderMenu(); }),
     store.on((what) => { if (what === 'settings' || what === 'all') {
       applyBackground();
       markLightScene(); // main.js has already re-applied the colours for a theme change

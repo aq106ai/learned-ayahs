@@ -1442,6 +1442,11 @@ details.group.current > summary {
   background: color-mix(in srgb, var(--danger) 16%, transparent);
 }
 
+/* One the student was reminded of is no mistake. */
+.word.fixing.given {
+  background: color-mix(in srgb, var(--accent-2) 16%, transparent);
+}
+
 /* Results. Each has its own line as well as its own colour. */
 .word[data-result],
 .recite-legend [data-result] {

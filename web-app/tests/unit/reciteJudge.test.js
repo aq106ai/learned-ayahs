@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TUNING, check, confirmed, judge, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
+import { TUNING, check, confirmed, judge, saidAround, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
 import { ENGINE_VERSION, MODELS, UNAVAILABLE } from '../../static/js/core/reciteEngine.js';
 import { quranText } from './helpers.js';
 
@@ -411,4 +411,25 @@ test('run on, only a short first word can have vanished in the join', () => {
   };
   assert.equal(first('88:10', '88:9'), 'notSure'); // fī
   assert.equal(first('110:2', '110:1'), 'mistake'); // wa-ra'ayta
+});
+
+test('stuck: after seven seconds, which word comes next', () => {
+  const words = wordsFor('112:1');
+  const p = words.map((w) => w.p);
+  const now = (heard, silenceMs) => whatNow(judge(hear(heard), words), { heardAny: true, silenceMs, elapsedMs: 9000 });
+  assert.equal(now(p.slice(0, 2).join('|'), 6900), null);
+  assert.deepEqual(now(p.slice(0, 2).join('|'), 7000), { type: 'paused', word: 2 });
+  const silent = (more) => whatNow(judge([], words, { from: 2 }), { heardAny: false, silenceMs: 7000, elapsedMs: 7000, ...more });
+  assert.equal(silent({}), null, 'the microphone may only just have opened');
+  assert.deepEqual(silent({ underWay: true }), { type: 'paused', word: 2 });
+});
+
+test('what was said for a word runs from the word before to the word after', () => {
+  const words = wordsFor('112:1');
+  const p = words.map((w) => w.p);
+  const heard = hear([p[0], p[1], p[3]].join('|'));
+  const judged = judge(heard, words);
+  assert.equal(judged.words[2].result, 'mistake');
+  assert.equal(judged.spans[2], null);
+  assert.deepEqual(saidAround(judged, 2), [judged.spans[1][0], judged.spans[3][1]]);
 });

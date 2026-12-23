@@ -79,8 +79,13 @@ covered, and each word is uncovered as it is heard.
 - **A wrong word is played to you**, once you have gone past it or paused, and it listens again from
   that word. If you correct yourself first, it says nothing. After playing the same word twice it
   stops and shows the marks, because it may be mishearing you.
+- **If you are stuck for seven seconds**, the next word is played, and it listens on from there. After
+  the second time for the same word it stops.
 - **When you stop**, each word is marked **correct**, **mistake**, **not reached** or **not sure**.
-  It also stops at the end of your list, after a long pause, or when nothing is heard.
+  It also stops at the end of your list, or when nothing is heard for a while.
+- **Mistakes to review**, in the results and the player's menu, lists the words that were wrong or
+  forgotten. You can hear each one, hear yourself (until you leave the player), recite the ayah again,
+  and take it off the list. The list stays in this browser.
 
 Settings can hide the button. About the listening itself:
 

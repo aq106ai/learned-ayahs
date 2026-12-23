@@ -131,6 +131,25 @@ class PlaybackService : MediaSessionService() {
     private fun needsSurahIntro(track: AyahTrack?): Boolean =
         !wordPlayback && track?.ayah == 1
 
+    /** The item playback will run on into, when it is an ayah 1 that needs its intro first; else null. */
+    private fun introAhead(): Int? {
+        val p = player ?: return null
+        if (introStep != IntroStep.NONE || unitRepeat) return null
+        return p.nextMediaItemIndex.takeIf {
+            it != C.INDEX_UNSET && it != p.currentMediaItemIndex && needsSurahIntro(tracks.getOrNull(it))
+        }
+    }
+
+    /**
+     * Items run on without a gap, so by the time [Player.Listener.onMediaItemTransition] reports an
+     * ayah 1, its first sound is already at the speaker, heard before A'udhu Billah. So the player
+     * itself stops at the end of the ayah before, and `onPlayWhenReadyChanged` starts the intro.
+     * Set as an item starts, not near its end: ExoPlayer re-seeks if it has read ahead by then.
+     */
+    private fun updatePauseBeforeIntro() {
+        player?.pauseAtEndOfMediaItems = introAhead() != null
+    }
+
     private fun currentTrack(): AyahTrack? =
         if (wordPlayback) {
             tracks.getOrNull(wordAyahIndex)
@@ -249,6 +268,16 @@ class PlaybackService : MediaSessionService() {
         }
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+            if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
+                val next = introAhead()
+                if (next != null) {
+                    beginSurahIntro(next)
+                } else {
+                    // The queue changed at the last moment and there is no intro to wait for.
+                    player?.apply { seekToNextMediaItem(); play() }
+                }
+                return
+            }
             // Headphones unplugged, or another app took the audio for good: ExoPlayer pauses
             // itself. That pause is the user's, so a queued revision-gap resume must not restart
             // playback behind their back (or over the other app).
@@ -326,6 +355,14 @@ class PlaybackService : MediaSessionService() {
         }
 
         override fun onEvents(player: Player, events: Player.Events) {
+            if (events.containsAny(
+                    Player.EVENT_TIMELINE_CHANGED,
+                    Player.EVENT_MEDIA_ITEM_TRANSITION,
+                    Player.EVENT_REPEAT_MODE_CHANGED,
+                )
+            ) {
+                updatePauseBeforeIntro()
+            }
             if (events.containsAny(
                     Player.EVENT_TIMELINE_CHANGED,
                     Player.EVENT_MEDIA_ITEM_TRANSITION,
@@ -761,6 +798,7 @@ class PlaybackService : MediaSessionService() {
         } finally {
             player?.let {
                 it.addListener(playerListener)
+                updatePauseBeforeIntro()
                 pushProgress(it)
                 PlayerStateHolder.updatePlaying(it.isPlaying)
                 if (it.isPlaying) startProgressTicker()
@@ -924,6 +962,7 @@ class PlaybackService : MediaSessionService() {
         cancelRevisionGap()
         introResumeIndex = index.coerceIn(0, (tracks.size - 1).coerceAtLeast(0))
         introStep = IntroStep.AUDHU
+        updatePauseBeforeIntro()
         PlayerStateHolder.updateIndex(introResumeIndex)
         PlayerStateHolder.updateIntroLabel(tx("A'udhu Billah"))
         player?.apply {

@@ -550,6 +550,9 @@ ordinals.
   (except surah 9, `NO_BISMILLAH_SURAH`). This is a small state machine (`IntroStep`) that
   temporarily swaps the player to a single-item playlist — much of the service's subtlety is
   keeping next/previous, the UI index, and the notification correct *while an intro is playing*.
+  Playback running on into an ayah 1 stops at the end of the ayah before it
+  (`pauseAtEndOfMediaItems`, `introAhead`): starting the intro from `onMediaItemTransition` was too
+  late, and the ayah's first sound was heard before A'udhu. `SurahChangeTest` checks it.
 - **Revision gap**: under `RepeatMode.AYAH` with a delay set, the service pauses ~just before the
   ayah loops (`maybeParkBeforeRevisionRepeat` / `parkForRevisionGap`) rather than after, to avoid a
   sliver of the first word replaying. `revisionGapParked`/`revisionGapPending` guard the resume so

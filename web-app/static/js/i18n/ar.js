@@ -212,6 +212,7 @@ export default {
 "Listen to this word, then recite from it.": "استمع إلى هذه الكلمة، ثم اقرأ بدءًا منها.",
 "Listening has stopped, because a call or another app needed the sound.": "توقف الاستماع لأن مكالمة أو تطبيقًا آخر احتاج إلى الصوت.",
 "Listening has stopped, because nothing was heard for a while.": "توقف الاستماع لأنه لم يُسمع شيء منذ مدة.",
+"Listening has stopped, because the phone turned the microphone off. Check the microphone switch in quick settings, and that no other app is using it.": "توقف الاستماع لأن الهاتف أوقف الميكروفون. تحقّق من مفتاح الميكروفون في الإعدادات السريعة، ومن أن أي تطبيق آخر لا يستخدمه.",
 "Listening. Recite from the first covered word, or from the beginning.": "جارٍ الاستماع. اقرأ من أول كلمة مغطّاة، أو من بداية الآية.",
 "Listening. Recite from the marked word.": "جارٍ الاستماع. اقرأ بدءًا من الكلمة المعلَّمة.",
 "Listening. Recite the ayah from memory.": "جارٍ الاستماع. سمِّع الآية من حفظك.",

@@ -137,6 +137,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   let reminder = false; // `fixing` was forgotten, not wrong
   let given = -1; // a word played because the student was stuck; noted once they go on from it
   let noted = new Set(); // words of this ayah already in the list of mistakes
+  let kept = new Set(); // mistakes of an earlier attempt, dealt with then: not noted unless made again
   let carried = false; // this ayah was reached by reciting, not chosen
   let lastAyah = ''; // how the ayah before went
   let before = null; // that ayah and its marks, for a student who stops right after it
@@ -403,6 +404,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   const merged = () => judged.words.map((w, i) => {
     const earlier = words?.[i] ?? null;
     if (!w || (earlier && w.result === WordResult.NOT_REACHED && (i <= from || earlier.result === WordResult.MISTAKE))) return earlier;
+    if (w.result === WordResult.MISTAKE) kept.delete(i);
     return w.result === WordResult.MISTAKE || w.result === WordResult.NOT_SURE ? { ...w, own: said(i) } : w;
   });
 
@@ -443,6 +445,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     help = { corrected: false, reminded: false };
     given = -1;
     noted = new Set();
+    kept = new Set();
   }
 
   function correct(i) {
@@ -474,7 +477,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   }
 
   /** Every mistake about to be shown is in the list too. */
-  const noteAll = () => words.forEach((w, i) => { if (w?.result === WordResult.MISTAKE) note(i, w.reason, w.own); });
+  const noteAll = () => words.forEach((w, i) => { if (w?.result === WordResult.MISTAKE && !kept.has(i)) note(i, w.reason, w.own); });
 
   /** Whether any word of this ayah was recited. */
   const begun = (list) => list.some((w) => w && w.result !== WordResult.NOT_REACHED);
@@ -593,8 +596,8 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     from = start;
     if (!start) words = null;
     newCount();
-    // Mistakes before that word are not being recited again, so they are not noted again.
-    if (start) noted = new Set(words.flatMap((w, i) => (i < start && w?.result === WordResult.MISTAKE ? [i] : [])));
+    // The marks stay, but they are in the list already, or were marked Done: only a new mistake is noted.
+    if (start) kept = new Set(words.flatMap((w, i) => (w?.result === WordResult.MISTAKE ? [i] : [])));
     carried = false;
     lastAyah = '';
     before = null;

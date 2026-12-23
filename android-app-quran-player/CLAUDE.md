@@ -451,6 +451,8 @@ changes both apps; `ReciteDataTest` checks the pins and the word counts of all 6
 - One start at a time, or two microphones open and one is never closed.
 - The microphone is let go on stop, close, leaving, a change of ayah by hand, background, screen off,
   a call, another app's sound and every error. There is **no microphone foreground service**.
+- Its audio focus is not exclusive, or an incoming call would not ring aloud. A ring ends the turn; a
+  message's ping (`CAN_DUCK`) does not.
 - What the app plays closes its ears, and for 0.3 s after.
 - The voice stays in memory, "Hear yourself" included (`ByteArrayDataSource`): never a file.
 - The list and the model are in `noBackupFilesDir`. SharedPreferences are backed up to Google, so

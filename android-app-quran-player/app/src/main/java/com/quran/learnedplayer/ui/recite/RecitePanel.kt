@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.recite.Mark
 import com.quran.learnedplayer.recite.ReciteController
 import com.quran.learnedplayer.recite.ReciteModel
@@ -97,8 +98,11 @@ fun ReciteLifecycle(controller: ReciteController) {
     val owner = LocalLifecycleOwner.current
     val activity = context.findActivity()
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        // Refused, with no reason to explain: the system will not show its question again.
-        val forever = !granted && activity?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == false
+        // After a first refusal Android offers to explain; after a second it no longer does, nor asks.
+        // A question dismissed without an answer looks like the second, but had no refusal before it.
+        val refused = !granted && activity?.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) == true
+        val forever = !granted && !refused && PlayerSettings.microphoneRefused
+        if (granted || refused) PlayerSettings.microphoneRefused = refused
         controller.permissionAnswered(granted, forever)
     }
     LaunchedEffect(controller) {
@@ -266,7 +270,7 @@ private fun Actions(ui: ReciteUi, controller: ReciteController) {
             }
             RecitePhase.MESSAGE -> {
                 if (ui.canRetry) Main(tx("Try again"), TAG_RECITE_RETRY, controller::beginNow)
-                if (ui.problem == "blocked") {
+                if (ui.problem == "blocked" || ui.problem == "denied") {
                     OutlinedButton(
                         onClick = {
                             context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))

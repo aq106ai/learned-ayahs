@@ -139,6 +139,7 @@ object PlayerSettings {
     private const val KEY_SWIPE_TO_NAVIGATE = "swipe_to_navigate"
     private const val KEY_TAP_TO_ADVANCE = "tap_to_advance"
     private const val KEY_RECITE = "recite"
+    private const val KEY_MICROPHONE_REFUSED = "microphone_refused"
     private const val KEY_PLAYBACK_MODE = "playback_mode"
     private const val KEY_REPEAT_MODE = "repeat_mode"
     private const val KEY_LAST_GLOBAL_ID = "last_global_id"
@@ -332,6 +333,11 @@ object PlayerSettings {
             _recite.value = value
             prefs?.edit()?.putBoolean(KEY_RECITE, value)?.apply()
         }
+
+    /** Refused once: when Android then stops asking, it is for good, and not a question merely dismissed. */
+    var microphoneRefused: Boolean
+        get() = prefs?.getBoolean(KEY_MICROPHONE_REFUSED, false) ?: false
+        set(value) { prefs?.edit()?.putBoolean(KEY_MICROPHONE_REFUSED, value)?.apply() }
 
     private val _tapToAdvance = MutableStateFlow(true)
     val tapToAdvanceFlow: StateFlow<Boolean> = _tapToAdvance.asStateFlow()

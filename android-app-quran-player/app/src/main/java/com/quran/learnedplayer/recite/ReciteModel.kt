@@ -35,12 +35,17 @@ class ReciteModel(
     /** Cancelling the caller stops the download. Nothing of an unfinished one is kept. */
     suspend fun download(onProgress: (loaded: Long, total: Long) -> Unit) = withContext(Dispatchers.IO) {
         if (isHere) return@withContext
+        // Asked first: with no room at all, not even an empty file can be made.
+        if (dir.apply { mkdirs() }.usableSpace < bytes) throw ReciteFailure("space")
         file.parentFile?.mkdirs()
         // A name of its own: one just cancelled may still be waiting for its last bytes.
         file.parentFile?.listFiles { f -> f.name.endsWith(".part") && f.lastModified() < System.currentTimeMillis() - 3_600_000 }?.forEach { it.delete() }
-        val part = File.createTempFile("model", ".part", file.parentFile)
+        val part = try {
+            File.createTempFile("model", ".part", file.parentFile)
+        } catch (e: IOException) {
+            throw ReciteFailure("space", e.message ?: "space")
+        }
         try {
-            if (part.parentFile!!.usableSpace < bytes) throw ReciteFailure("space")
             val digest = MessageDigest.getInstance("SHA-256")
             var loaded = 0L
             try {
@@ -62,7 +67,8 @@ class ReciteModel(
             } catch (e: ReciteFailure) {
                 throw e
             } catch (e: IOException) {
-                throw ReciteFailure("network", e.message ?: "network")
+                // Another app may have filled the phone meanwhile.
+                throw ReciteFailure(if (dir.usableSpace < LEAST) "space" else "network", e.message ?: "network")
             }
             if (loaded < bytes) throw ReciteFailure("network", "ended early")
             if (digest.digest().joinToString("") { "%02x".format(it) } != sha256) throw ReciteFailure("integrity")
@@ -80,6 +86,7 @@ class ReciteModel(
         const val PATH = "models/tilawa-v3-lite-c16-l256-int8/1/model.onnx"
         const val BYTES = 24869045L
         const val SHA256 = "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a"
+        private const val LEAST = 256 * 1024L
         val MEGABYTES = Math.round(BYTES / 1e6).toInt()
 
         /** Ayahs the engine's reference divides into words differently: recitation is not offered. */

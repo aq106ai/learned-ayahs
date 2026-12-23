@@ -47,11 +47,16 @@ class PhoneMicrophone(private val context: Context) : Microphone {
         val main = Handler(Looper.getMainLooper())
         val audio = context.getSystemService(AudioManager::class.java)
         val open = OpenMicrophone(main, audio, onSamples, onLost)
-        val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+        // Not GAIN_TRANSIENT_EXCLUSIVE: with it, an incoming call does not ring aloud.
+        val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
             .setAudioAttributes(
                 AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
             )
-            .setOnAudioFocusChangeListener({ if (it < 0) open.lost() }, main)
+            // A message's ping only asks others to be quieter (CAN_DUCK); it does not end a recitation.
+            .setOnAudioFocusChangeListener(
+                { if (it == AudioManager.AUDIOFOCUS_LOSS || it == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) open.lost() },
+                main,
+            )
             .build()
         if (audio.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) throw ReciteFailure("busy")
         open.onRelease = { audio.abandonAudioFocusRequest(focus) }
@@ -126,7 +131,7 @@ class PhoneMicrophone(private val context: Context) : Microphone {
                 { main.post(it) },
                 object : AudioManager.AudioRecordingCallback() {
                     override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>) {
-                        if (configs.any { it.isClientSilenced }) lost()
+                        if (configs.any { it.isClientSilenced }) lost(if (audio.mode in CALLS) "interrupted" else "silenced")
                     }
                 },
             )

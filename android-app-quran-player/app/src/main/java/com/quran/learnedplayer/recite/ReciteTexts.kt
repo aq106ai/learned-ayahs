@@ -11,6 +11,7 @@ object ReciteTexts {
         "busy" -> tx("The microphone could not be opened. Another app may be using it.")
         "lost" -> tx("The microphone was disconnected.")
         "interrupted" -> tx("Listening has stopped, because a call or another app needed the sound.")
+        "silenced" -> tx("Listening has stopped, because the phone turned the microphone off. Check the microphone switch in quick settings, and that no other app is using it.")
         "offline" -> tx("You are offline, and the listening model is not on this device yet. Connect to the internet to download it once.")
         "network" -> tx("The download did not finish. Check your connection, then try again.")
         "space" -> tx("There is not enough free space on this phone for the listening model.")

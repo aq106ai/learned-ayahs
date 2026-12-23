@@ -140,6 +140,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             if (engine !== mine) return
             if (failure == null) engineReady = true else closeEngine()
             whenReady.also { whenReady = null }?.invoke(failure)
+            if (failure == null && !visible) closeEngineLater() // the wait may have ended while it loaded
         }
         mine.open(onReady = { tell(null) }, onFailed = { tell(it) })
     }
@@ -193,9 +194,14 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         visible = false
         current?.hidden()
         parts.clips.stop()
+        closeEngineLater()
+    }
+
+    /** A quarter of a gigabyte is a lot to hold for someone who has gone elsewhere. */
+    private fun closeEngineLater() {
+        idle?.cancel()
         idle = scope.launch {
             delay(IDLE_MS)
-            // A quarter of a gigabyte is a lot to hold for someone who has gone elsewhere.
             if (engineReady && current?.usesEngine != true) closeEngine()
         }
     }
@@ -282,6 +288,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         private var reminder = false // `fixing` was forgotten, not wrong
         private var given = -1 // a word played because the student was stuck; noted once they go on from it
         private val noted = HashSet<Int>() // words of this ayah already in the list of mistakes
+        private val kept = HashSet<Int>() // mistakes of an earlier attempt, dealt with then: not noted unless made again
         private var carried = false // this ayah was reached by reciting, not chosen
         private var lastAyah: String? = null // how the ayah before went
         private var before: Before? = null // that ayah, for a student who stops right after it
@@ -502,7 +509,10 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             when {
                 w == null -> earlier
                 earlier != null && w.result == WordResult.NOT_REACHED && (i <= from || earlier.result == WordResult.MISTAKE) -> earlier
-                w.result == WordResult.MISTAKE || w.result == WordResult.NOT_SURE -> w.copy(own = said(i))
+                w.result == WordResult.MISTAKE || w.result == WordResult.NOT_SURE -> {
+                    if (w.result == WordResult.MISTAKE) kept.remove(i)
+                    w.copy(own = said(i))
+                }
                 else -> w
             }
         }
@@ -549,6 +559,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             help = Help()
             given = -1
             noted.clear()
+            kept.clear()
         }
 
         private fun correct(i: Int) {
@@ -666,7 +677,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
         /** Every mistake about to be shown is in the list too. */
         private fun noteAll() = marks!!.forEachIndexed { i, w ->
-            if (w?.result == WordResult.MISTAKE) note(i, w.reason ?: Reason.DIFFERENT, w.own)
+            if (w?.result == WordResult.MISTAKE && i !in kept) note(i, w.reason ?: Reason.DIFFERENT, w.own)
         }
 
         /** Whether any word of this ayah was recited. */
@@ -695,8 +706,8 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             parts.clips.stop()
             from = start
             newCount()
-            // Mistakes before that word are not being recited again, so they are not noted again.
-            if (start > 0) marks!!.forEachIndexed { i, w -> if (i < start && w?.result == WordResult.MISTAKE) noted.add(i) }
+            // The marks stay, but they are in the list already, or were marked Done: only a new mistake is noted.
+            if (start > 0) marks!!.forEachIndexed { i, w -> if (w?.result == WordResult.MISTAKE) kept.add(i) }
             else marks = null
             carried = false
             lastAyah = null

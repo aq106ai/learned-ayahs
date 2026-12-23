@@ -96,6 +96,18 @@ class ReciteDataTest {
         assertEquals("network", failure { throw IOException("no route") })
     }
 
+    @Test fun no_room_for_the_model_is_said_and_never_a_crash() {
+        fun codeIn(dir: File, bytes: Long) = runBlocking {
+            try {
+                ReciteModel(dir, "https://example.invalid/model", bytes, "") { error("nothing may be fetched") }.download { _, _ -> }
+                "none"
+            } catch (e: ReciteFailure) { e.code }
+        }
+        assertEquals("space", codeIn(folder.root, Long.MAX_VALUE))
+        // A place where nothing can be made stands in for a phone with not one byte left.
+        assertEquals("space", codeIn(folder.newFile("not-a-directory"), 1))
+    }
+
     @Test fun the_model_and_the_list_are_where_no_backup_goes() {
         val safe = context.noBackupFilesDir.canonicalPath + File.separator
         assertTrue(ReciteModel.of(context).file.canonicalPath.startsWith(safe))

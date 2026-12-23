@@ -109,8 +109,8 @@ class WebReciteEngine(private val context: Context, private val model: ReciteMod
                 onReady()
             }
             "failed" -> {
-                // The model comes from this phone, so a model that cannot be read is a damaged one.
-                val damaged = message.optString("code") in setOf("integrity", "network")
+                // Only its checksum says that the model is damaged. Nothing else may cost another download.
+                val damaged = message.optString("code") == "integrity"
                 if (damaged) model.remove()
                 fail(if (damaged) "integrity" else "engine")
             }

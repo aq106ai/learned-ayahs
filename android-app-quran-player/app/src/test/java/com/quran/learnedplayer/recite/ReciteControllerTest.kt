@@ -465,6 +465,35 @@ class ReciteControllerTest {
         assertEquals("the word marked Done stays done", listOf(2), mistakes.list.value.map { it.word })
     }
 
+    @Test fun a_word_marked_done_comes_back_only_if_it_is_wrong_again() {
+        listening()
+        engine.update("CMMC", mistake(1))
+        recite.stop()
+        recite.clearMistakes() // Done, both
+        recite.select(1)
+        recite.reciteFromSelected()
+        recite.stop()
+        engine.done("-...", heardAny = false)
+        assertEquals("CMMC", marks())
+        assertTrue(mistakes.list.value.isEmpty())
+        recite.reciteFromSelected()
+        engine.update("-M..", mistake(1))
+        recite.stop()
+        assertEquals(listOf(1), mistakes.list.value.map { it.word })
+    }
+
+    @Test fun a_later_mistake_not_reached_again_is_not_counted_again() {
+        listening()
+        engine.update("CMMC", mistake(1))
+        recite.stop()
+        recite.select(1)
+        recite.reciteFromSelected()
+        recite.stop()
+        engine.done("-C..")
+        assertEquals("CCM", marks().take(3))
+        assertEquals(1, mistakes.list.value.first { it.word == 2 }.times)
+    }
+
     @Test fun each_attempt_counts_a_mistake_once() {
         listening()
         engine.update("CMCC", mistake(1))
@@ -678,6 +707,18 @@ class ReciteControllerTest {
         scope.advanceTimeBy(ReciteController.IDLE_MS * 2)
         assertFalse(engine.closed)
         recite.hidden()
+        scope.advanceTimeBy(ReciteController.IDLE_MS + 1)
+        assertTrue(engine.closed)
+    }
+
+    @Test fun an_engine_that_is_ready_only_in_the_background_is_given_back_too() {
+        prepareEngine = { answersOpen = false }
+        recite.start(queue[0])
+        recite.hidden()
+        scope.advanceTimeBy(ReciteController.IDLE_MS * 2)
+        engine.ready()
+        assertEquals(RecitePhase.READY, phase)
+        assertEquals(0, mic.opened)
         scope.advanceTimeBy(ReciteController.IDLE_MS + 1)
         assertTrue(engine.closed)
     }

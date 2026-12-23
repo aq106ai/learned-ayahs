@@ -358,12 +358,17 @@ test('plays a wrong word and listens again from it', async () => {
   const { page } = await player();
   const skipping = [...sounds('112:1', 0, 2), ...sounds('112:1', 3)];
   await listen(page);
+  // The clip keeps us waiting, so that there is time to look; then it fails, and we listen again.
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await open.context.route(/112_001_003\.mp3/, async (r) => { await held; await r.abort(); });
   const clip = page.waitForRequest(/112_001_003\.mp3/);
   await say(page, skipping, 2500);
   await clip;
   await phase(page, 'correcting');
   assert.match(await page.textContent('[data-testid=recite-why]'), /was not heard/);
   assert.deepEqual(await covered(page), [false, false, false, true], 'the word is shown while it plays');
+  release();
   await phase(page, 'listening');
   await page.waitForFunction(() => window.__stub.sessions.filter((s) => s === 'start').length === 2);
   assert.equal(await page.evaluate(() => window.__tracks.length), 1, 'the microphone was never closed');
@@ -444,9 +449,8 @@ test('a word wrong again is that word, not the first of the ayah', async () => {
   await listen(page);
   const wrong = [...'لءAخiرi', '|']; // fits the beginning of the ayah no worse
   await say(page, [...sounds('3:8', 0, 7), ...wrong], 2500);
-  await phase(page, 'correcting');
-  await listening(page);
   await page.waitForFunction(() => window.__stub.sessions.filter((s) => s === 'start').length === 2);
+  await listening(page);
   await say(page, wrong, 2500);
   await page.waitForFunction(() => window.__stub.sessions.filter((s) => s === 'start').length === 3);
   await listening(page);
@@ -469,6 +473,52 @@ test('stopping just after an ayah shows the marks of that ayah', async () => {
   await page.click('[data-testid=recite-next]');
   await ayah(page, 2);
   await listening(page);
+});
+
+test('a run-up from the ayah before is not interrupted', async () => {
+  const { page } = await player({ refs: [[67, 1], [67, 2], [67, 3]] });
+  await page.evaluate(() => window.__app.engine.stepAyah(1, { resume: false }));
+  await listen(page);
+  await say(page, sounds('67:1'));
+  await page.waitForTimeout(600);
+  assert.equal(await panel(page).getAttribute('data-phase'), 'listening');
+  await say(page, [...sounds('67:1'), ...sounds('67:2')], 1300);
+  await ayah(page, 3);
+  assert.match(await page.textContent('[data-testid=recite-note]'), /Ayah 2: Every word was heard as expected/);
+});
+
+test('a mistake left standing is not reported as none', async () => {
+  const { page } = await player();
+  await listen(page);
+  await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)]);
+  await page.click('[data-testid=recite-stop]');
+  await phase(page, 'results');
+  assert.equal((await results(page))[2], 'mistake');
+  await page.click('[data-index="3"]');
+  await page.click('[data-testid=recite-from]');
+  await listening(page);
+  await page.waitForFunction(() => window.__stub.sessions.filter((s) => s === 'start').length === 2);
+  await say(page, sounds('112:1', 3), 1300);
+  await ayah(page, 2);
+  assert.match(await page.textContent('[data-testid=recite-note]'), /Ayah 1: Some words may need another look/);
+});
+
+test('in the results of a long ayah, the word tapped stays in sight', async () => {
+  const { page } = await player({ refs: [[2, 282]], settings: { ayahOverflowMode: 'FIT_TO_SCREEN' } });
+  await page.setViewportSize({ width: 412, height: 915 });
+  await listen(page);
+  await say(page, sounds('2:282', 0, 60));
+  await page.waitForSelector('[data-index="58"]:not(.covered)');
+  await page.click('[data-testid=recite-stop]');
+  await phase(page, 'results');
+  await page.locator('[data-index="120"]').click();
+  await page.waitForTimeout(700);
+  const seen = () => page.evaluate(() => { const r = document.querySelector('[data-index="120"]').getBoundingClientRect(); const p = document.querySelector('[data-testid=recite-panel]').getBoundingClientRect(); return r.top >= 0 && r.bottom <= p.top + 1; });
+  assert.ok(await seen());
+  // Drawn again, as when word meanings arrive.
+  await page.evaluate(() => window.__app.engine.emit('track'));
+  await page.waitForTimeout(300);
+  assert.ok(await seen());
 });
 
 test('sound taken away by the system ends the turn', async () => {

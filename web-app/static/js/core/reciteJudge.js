@@ -130,6 +130,7 @@ export const TUNING = Object.freeze({
   repeat: 0.35, // extra speech this close to words already recited is a repeat
   runOn: 50, // frames after the ayah before, within which a first word may have been joined to it
   piece: 10, // speech that fits nowhere is looked for in pieces of this many sounds
+  short: 4, // a first word of at most this many sounds can vanish altogether in such a join
   restart: 2, // words right from the beginning that make it a restart, not a wrong word
 });
 
@@ -180,7 +181,8 @@ function strayShare(part, whole, soft) {
 /** Whether `part` is `whole` with nothing but sounds left out, at least one remaining. */
 function isPartOf(part, whole, soft) {
   let at = 0;
-  for (const c of part) {
+  for (const [i, c] of [...part].entries()) {
+    if (i && LENGTH_PAIRS.has(part[i - 1] + c)) continue; // one vowel, reported as short and then long
     while (at < whole.length && soundCost(c, whole[at], soft) === 1) at++;
     if (at++ >= whole.length) return false;
   }
@@ -197,10 +199,11 @@ const LEAP = 5; // over whole words that were not said
 /**
  * @param {{p: string, conf?: number}[]} heard the engine's sounds in order ("|" is ignored)
  * @param {{p: string, forms?: string[]}[]} words the ayah's expected words (wordsOf)
- * @param {{from?: number, previous?: string, gap?: number}} options from: the word the student
+ * @param {{from?: number, previous?: string, gap?: number, preceding?: string}} options from: the word the student
  *   resumed from (0-based). Going back to the beginning of the ayah instead is just as good.
  *   previous: the sounds of the ayah recited just before; saying them again first is not a mistake
- *   in this one. gap: the frames between that ayah's end and the first sound here.
+ *   in this one. gap: the frames between that ayah's end and the first sound here. preceding: the
+ *   sounds of the ayah that comes before, recited or not: a student may take a run-up from it.
  * @returns {{words: ({result: string, reason: string|null, share: number}|null)[], from: number,
  *   reached: number, complete: boolean}} one entry per word (null before the word started from),
  *   `reached`: how many words were got to, `complete`: whether the whole ayah was recited. Then
@@ -225,7 +228,7 @@ export function judge(heard, words, options = {}) {
   return joinedTotal < total ? asJoined : asWritten;
 }
 
-function align(heard, words, { from = 0, previous = '', gap = 0, restart = true, tuning = TUNING }) {
+function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '', restart = true, tuning = TUNING }) {
   const T = tuning;
   // Which heard word each sound belongs to: the engine marks boundaries, and a pause is one too.
   const heardWord = new Map();
@@ -254,7 +257,8 @@ function align(heard, words, { from = 0, previous = '', gap = 0, restart = true,
   // Only the isti'adhah or the basmalah so far: the ayah has not begun. In Al-Fatihah 1:1 (and
   // within 27:30) the basmalah is the ayah itself.
   const openings = [...ISTIADHAH, ...(strayShare(BASMALAH, target, T.soft) === 0 ? [] : BASMALAH), ...previous];
-  const opening = n > 0 && strayShare(h, openings, T.soft);
+  const runUp = [...openings, ...preceding];
+  const opening = n > 0 && strayShare(h, runUp, T.soft);
   const preamble = n > 0 && opening <= T.preamble && opening < strayShare(h, target, T.soft);
   if (!n || preamble) return { words: words.map((_, k) => (k < from ? null : notReached())), from, reached: from, complete: false, endFrame: null, ended: false, after: 0, lost: 0, total: 0 };
 
@@ -433,7 +437,7 @@ function align(heard, words, { from = 0, previous = '', gap = 0, restart = true,
       if (k === 0 && from === 0 && !previous && reason === Reason.MISSED) return { result: WordResult.NOT_SURE, reason: Reason.OPENING, share };
       // Run on from the ayah before, some of a first word is easily lost in the join, or all of a
       // short one. What is left still belongs to it; other sounds make it another word.
-      if (k === 0 && runOn && reason === Reason.MISSED) return { result: WordResult.NOT_SURE, reason: Reason.UNCLEAR, share };
+      if (k === 0 && runOn && reason === Reason.MISSED && w.p.length <= T.short) return { result: WordResult.NOT_SURE, reason: Reason.UNCLEAR, share };
       if (k === 0 && runOn && isPartOf(plain(sinceJoin(joined(0))), w.p, T.soft)) return { result: WordResult.NOT_SURE, reason: Reason.PARTLY, share };
       if (conf < T.minConf) return { result: WordResult.NOT_SURE, reason: Reason.UNCLEAR, share };
       // One sound out in a two-sound word is half the word, and still only one sound.
@@ -459,7 +463,7 @@ function align(heard, words, { from = 0, previous = '', gap = 0, restart = true,
   // In pieces, because a student may go back more than once.
   let lost = 0;
   for (let at = 0; at + T.piece <= since.length; at += T.piece) {
-    if (strayShare(plain(since.slice(at, at + T.piece)), [...openings, ...target], T.soft) > T.repeat) lost += T.piece;
+    if (strayShare(plain(since.slice(at, at + T.piece)), [...runUp, ...target], T.soft) > T.repeat) lost += T.piece;
   }
   const complete = reached === count;
   const final = complete ? slice[count - 1].at(-1) : null;

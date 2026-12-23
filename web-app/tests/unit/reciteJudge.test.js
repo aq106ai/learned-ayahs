@@ -385,3 +385,30 @@ test('another ayah in place of this one is noticed without waiting for a pause',
   const own = words.slice(0, 2).map((w) => w.p).join('|');
   assert.equal(now(new Array(6).fill(own).join('|')), null);
 });
+
+test('a run-up from the ayah before is not a mistake, nor being lost', () => {
+  const words = wordsFor('67:2');
+  const before = wordsFor('67:1').map((w) => w.p).join('|');
+  const own = words.map((w) => w.p).join('|');
+  const preceding = before.replaceAll('|', '');
+  for (const from of [0, 5]) {
+    for (const heard of [before, `${before}|${own}`]) {
+      const sounds = hear(heard);
+      for (let n = 1; n <= sounds.length; n++) {
+        const now = whatNow(judge(sounds.slice(0, n), words, { from, preceding }), { heardAny: true, silenceMs: 0, elapsedMs: 9000 });
+        assert.notEqual(now?.type, 'mistake', `from ${from}, after ${n} sounds`);
+      }
+    }
+  }
+  assert.ok(judge(hear(`${before}|${own}`), words, { preceding }).words.every((w) => w.result === 'correct'));
+});
+
+test('run on, only a short first word can have vanished in the join', () => {
+  const first = (ref, previous) => {
+    const words = wordsFor(ref);
+    const heard = hear(words.slice(1).map((w) => w.p).join('|'));
+    return judge(heard, words, { previous: wordsFor(previous).map((w) => w.p).join(''), gap: 10 }).words[0].result;
+  };
+  assert.equal(first('88:10', '88:9'), 'notSure'); // fī
+  assert.equal(first('110:2', '110:1'), 'mistake'); // wa-ra'ayta
+});

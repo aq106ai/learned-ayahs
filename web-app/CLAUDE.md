@@ -88,7 +88,8 @@ it yet.** The old coach is on the `archive/recite-review-word-by-word` branch; d
   *not sure* unless other sounds took its place. After a pause it gets no such allowance.
 - Resumed from a word, "back to the beginning" is only believed when words there were right (`restart`);
   otherwise the ayah's first word takes the blame for the one that is wrong again.
-- `lost` counts speech that fits nowhere in the ayah, so a student who left an ayah out hears of it.
+- `lost` counts speech that fits nowhere in the ayah, so a student who left an ayah out hears of it. A
+  run-up from the ayah before (`preceding`) fits: many students recite that way.
 - `begin()` runs once at a time. Two at once open two microphones, and only one is ever closed.
 - The judge takes one ayah at a time. Four ayahs are not offered (`UNAVAILABLE`), because the reference
   divides them differently; `reciteJudge.test.js` checks the word counts of all 6236.

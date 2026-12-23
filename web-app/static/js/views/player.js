@@ -189,6 +189,7 @@ export function playerView({ store, engine, server, go }) {
       readerEl.classList.toggle('tap', store.settings.tapToAdvance && !reciting);
       readerHost.replaceChildren(wholeAyah());
       reciting?.attach(wordEls);
+      reciting?.keepInView();
       fitAyah();
       updateHighlight();
     }

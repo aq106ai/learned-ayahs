@@ -67,10 +67,13 @@ function explain(word) {
   return tx('This word was not heard clearly enough to judge.');
 }
 
-function summary(words, judged) {
+/** `corrected`: some word was wrong at first, and played. */
+function summary(words, judged, corrected) {
   const has = (r) => words.some((w) => w?.result === r);
-  if (has(WordResult.MISTAKE)) return tx('Some words may need another look.');
-  if (has(WordResult.NOT_SURE)) return tx('No mistakes were found, but some words were not clear.');
+  const doubt = has(WordResult.NOT_SURE) || words.includes(null);
+  if (has(WordResult.MISTAKE) || (corrected && doubt)) return tx('Some words may need another look.');
+  if (corrected) return tx('Mistakes were found and corrected.');
+  if (doubt) return tx('No mistakes were found, but some words were not clear.');
   if (has(WordResult.NOT_REACHED) || !judged.complete) return tx('No mistakes were found in what you recited. You stopped before the end.');
   return tx('Every word was heard as expected.');
 }
@@ -207,6 +210,7 @@ export function recite({ engine, shared, onClose, onNext }) {
     selected = i;
     drawResults();
     paint();
+    bringIntoView(i);
   }
 
   // -- phases ------------------------------------------------------------------------------
@@ -385,11 +389,9 @@ export function recite({ engine, shared, onClose, onNext }) {
     const next = engine.following;
     if (!next || !offersAyah(next.surah, next.ayah)) { finish(); return; }
     const all = merged();
-    const said = all.some((w) => w?.result !== WordResult.CORRECT) ? tx('No mistakes were found, but some words were not clear.')
-      : replays.size ? tx('Mistakes were found and corrected.') : tx('Every word was heard as expected.');
-    note = `${tx('Ayah {n}', { n: track.ayah })}: ${said}`;
+    note = `${tx('Ayah {n}', { n: track.ayah })}: ${summary(all, judged, replays.size > 0)}`;
     const after = judged.endFrame;
-    before = { track, words: all, judged };
+    before = { track, words: all, judged, replays };
     track = next; // before the player hears of it, or it would close this panel
     from = 0;
     words = null;
@@ -451,12 +453,11 @@ export function recite({ engine, shared, onClose, onNext }) {
 
   /** Stopped before the next ayah was begun: the marks to show are those of the ayah just recited. */
   function backToBefore() {
-    ({ track, words, judged } = before); // before the player hears of it, as in moveOn()
+    ({ track, words, judged, replays } = before); // before the player hears of it, as in moveOn()
     before = null;
     from = 0;
     carried = false;
     note = '';
-    replays = new Map();
     engine.stepAyah(-1, { resume: false });
     showResults();
   }
@@ -486,7 +487,7 @@ export function recite({ engine, shared, onClose, onNext }) {
     const detail = words[selected] ? wordCard(selected, row(
       button(tx('Hear this word'), 'volume', 'recite-hear', () => hear(selected), 'small'),
       selected > 0 ? button(tx('Recite from this word'), 'mic', 'recite-from', () => again(selected), 'small') : null)) : h('p', { class: 'small muted' }, tx('Choose a word to hear it.'));
-    show(summary(words, judged), legend, detail,
+    show(summary(words, judged, replays.size > 0), legend, detail,
       row(
         button(tx('Try again'), 'refresh', 'recite-again', () => again(0), 'primary'),
         button(tx('Next ayah'), 'next', 'recite-next', nextAyah),

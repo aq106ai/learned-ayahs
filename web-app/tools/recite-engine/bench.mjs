@@ -387,11 +387,16 @@ async function hearEverything(tiers, reciters) {
 
 const wordCache = new Map();
 const wordsFor = (ref) => wordCache.get(ref) ?? wordCache.set(ref, wordsOf(REF.get(ref))).get(ref);
+/** The sounds of the ayah that comes before, as the worker gives them to the judge. */
+const preceding = (ref) => {
+  const [surah, ayah] = ref.split(':').map(Number);
+  return ayah > 1 ? wordsFor(`${surah}:${ayah - 1}`).map((w) => w.p).join('') : '';
+};
 
 /** What our judge says about one clip. */
 function score(clip, tuning) {
   const words = wordsFor(clip.ref);
-  const judged = judge(clip.heard, words, { from: clip.from ?? 0, tuning }).words;
+  const judged = judge(clip.heard, words, { from: clip.from ?? 0, preceding: preceding(clip.ref), tuning }).words;
   const mistakes = judged.flatMap((w, k) => (w?.result === WordResult.MISTAKE ? [k] : []));
   return {
     caught: mistakes.includes(clip.k),
@@ -424,7 +429,7 @@ function live(clip) {
     const heard = clip.heard.filter((x) => x.end <= now - 12);
     const last = heard.findLast((x) => x.p !== '|');
     if (!last) continue;
-    const did = whatNow(judge(heard, words, { from: clip.from ?? 0 }), { heardAny: true, silenceMs: (now - last.end - 1) * 40, elapsedMs: now * 40 });
+    const did = whatNow(judge(heard, words, { from: clip.from ?? 0, preceding: preceding(clip.ref) }), { heardAny: true, silenceMs: (now - last.end - 1) * 40, elapsedMs: now * 40 });
     if (did) return did;
   }
   return { type: 'waits' };
@@ -470,7 +475,7 @@ async function run(tier, reciter, [surah, first, last, gap]) {
     const final = heard.findLast((x) => x.p !== '|');
     if (!final) continue;
     const words = wordsFor(`${surah}:${ayah}`);
-    const judged = judge(heard, words, { previous, gap: heard.find((x) => x.p !== '|').start - since });
+    const judged = judge(heard, words, { previous, preceding: preceding(`${surah}:${ayah}`), gap: heard.find((x) => x.p !== '|').start - since });
     const did = whatNow(judged, { heardAny: true, silenceMs: session.now() - (final.end + 1) * 40, elapsedMs: session.now() - (since + 1) * 40 });
     if (!did) continue;
     if (did.type !== 'next') { out.stopped = `${surah}:${ayah} ${did.type}${did.word === undefined ? '' : ` at word ${did.word + 1}`}`; break; }

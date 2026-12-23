@@ -68,7 +68,7 @@ function heardSoFar(mine) {
 
 function judgeTurn(mine, heard) {
   const first = heard.find((x) => x.p !== '|');
-  return judge(heard, mine.words, { from: mine.from, previous: mine.previous, gap: first ? first.start - mine.since : 0 });
+  return judge(heard, mine.words, { from: mine.from, previous: mine.previous, preceding: mine.preceding, gap: first ? first.start - mine.since : 0 });
 }
 
 function start({ id, surah, ayah, from, after = null }) {
@@ -92,6 +92,7 @@ function start({ id, surah, ayah, from, after = null }) {
     id, session, surah, ayah, words, from,
     since: before ? after : -1, // the frame this turn comes after
     past: before?.past ?? 0, // how much of the session's record lies before it
+    preceding: (ayahs.get(`${surah}:${ayah - 1}`)?.p ?? '').replaceAll('|', ''),
     previous: before ? before.words.map((w) => w.p).join('') : '',
     hint: -1,
     count: -1,

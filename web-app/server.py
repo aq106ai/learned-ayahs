@@ -73,6 +73,10 @@ PHOTO_FILE = re.compile(r"^[a-z_]+_\d+(_thumb)?\.jpg$")
 AYAH_AUDIO = re.compile(r"^(?P<folder>[A-Za-z0-9_\-]+)/(?P<file>\d{6}\.mp3)$")
 INTRO_AUDIO = re.compile(r"^(audhubillah|bismillah)\.mp3$")
 WORD_AUDIO = re.compile(r"^\d{3}_\d{3}_\d{3}\.mp3$")
+# Where Recite & review fetches its listening model, and the page's record of it: the browser
+# reads the <meta name="recite-models"> in index.html, and the CSP allows that one origin.
+RECITE_MODELS = "https://tilawa.dev/v3/"
+RECITE_META = '<meta name="recite-models" content="{}" />'
 USERNAME = re.compile(r"^[A-Za-z0-9_.\-]{3,32}$")
 
 SESSION_COOKIE = "la_session"
@@ -104,6 +108,30 @@ class Config:
     quiet: bool = False
     upstream: Dict[str, str] = field(default_factory=lambda: {"everyayah": EVERYAYAH, "wbw": WORD_CLIPS})
     export_static: Optional[Path] = None
+    recite_models: str = RECITE_MODELS
+
+
+def recite_models_url(value: str) -> str:
+    """Checks --recite-models: an http(s) URL, or a path on this app's own origin ("/models/").
+    It ends up in a response header and in the page, so nothing else is accepted."""
+    if not re.fullmatch(r"https?://[A-Za-z0-9.\-]+(:\d+)?(/[A-Za-z0-9._~/\-]*)?|/([A-Za-z0-9._~\-][A-Za-z0-9._~/\-]*)?", value):
+        raise ValueError(f"not a URL or path: {value!r}")
+    return value if value.endswith("/") else value + "/"
+
+
+def recite_models_origin(url: str) -> str:
+    """The origin the CSP must allow for the model, or "" when it is this app's own."""
+    parts = urlsplit(url)
+    return f"{parts.scheme}://{parts.netloc}" if parts.netloc else ""
+
+
+def index_page(config: Config) -> bytes:
+    """index.html, naming the configured model host."""
+    page = (config.static_dir / "index.html").read_text(encoding="utf-8")
+    default, chosen = RECITE_META.format(RECITE_MODELS), RECITE_META.format(config.recite_models)
+    if default not in page:
+        raise RuntimeError("index.html has no recite-models meta tag")
+    return page.replace(default, chosen).encode("utf-8")
 
 
 # --------------------------------------------------------------------------------------------
@@ -559,6 +587,16 @@ class App:
 
 def make_handler(app: App):
     config = app.config
+    # 'wasm-unsafe-eval' lets Recite & review compile WebAssembly from our own origin. It does not
+    # allow eval() of JavaScript.
+    csp = (
+        "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data: blob:; font-src 'self'; "
+        "media-src 'self' https://everyayah.com https://audio.qurancdn.com blob:; "
+        "connect-src 'self' https://everyayah.com https://audio.qurancdn.com https://api.quran.com"
+        f"{' ' + recite_models_origin(config.recite_models) if recite_models_origin(config.recite_models) else ''}; "
+        "worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'"
+    )
 
     class Handler(BaseHTTPRequestHandler):
         server_version = f"LearnedAyahs/{VERSION}"
@@ -584,14 +622,7 @@ def make_handler(app: App):
             self.send_header("Referrer-Policy", "same-origin")
             self.send_header("X-Frame-Options", "DENY")
             self.send_header("Permissions-Policy", "microphone=(self), camera=(), geolocation=()")
-            self.send_header(
-                "Content-Security-Policy",
-                "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
-                "img-src 'self' data: blob:; font-src 'self'; "
-                "media-src 'self' https://everyayah.com https://audio.qurancdn.com blob:; "
-                "connect-src 'self' https://everyayah.com https://audio.qurancdn.com https://api.quran.com; "
-                "worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'; base-uri 'self'",
-            )
+            self.send_header("Content-Security-Policy", csp)
 
         def send_bytes(self, status: int, body: bytes, content_type: str, headers: Optional[dict] = None):
             self.send_response(status)
@@ -727,8 +758,13 @@ def make_handler(app: App):
                 if "." in Path(rel).name:
                     raise ApiError(404, "not_found", "Not found.")
                 target = config.static_dir / "index.html"
+            if config.recite_models != RECITE_MODELS and target.resolve() == static_root / "index.html":
+                self.send_bytes(200, index_page(config), "text/html; charset=utf-8", {"Cache-Control": "no-cache"})
+                return
             ctype = {
                 ".js": "text/javascript; charset=utf-8",
+                ".mjs": "text/javascript; charset=utf-8",
+                ".wasm": "application/wasm",  # with nosniff, the browser compiles nothing else
                 ".css": "text/css; charset=utf-8",
                 ".html": "text/html; charset=utf-8",
                 ".webmanifest": "application/manifest+json",
@@ -750,7 +786,7 @@ def make_handler(app: App):
                 self.end_headers()
                 return
             headers = {"ETag": etag, "Cache-Control": cache_control, "Vary": "Accept-Encoding"}
-            compressible = ctype.startswith(("text/", "application/json", "application/manifest", "image/svg"))
+            compressible = ctype.startswith(("text/", "application/json", "application/manifest", "application/wasm", "image/svg"))
             if compressible and "gzip" in self.headers.get("Accept-Encoding", ""):
                 headers["Content-Encoding"] = "gzip"
                 self.send_bytes(200, gz, ctype, headers)
@@ -1068,6 +1104,7 @@ def export_static(config: Config, out: Path) -> int:
         print(f"{out} is not empty; choose a new folder.", file=sys.stderr)
         return 1
     shutil.copytree(config.static_dir, out, dirs_exist_ok=True)
+    (out / "index.html").write_bytes(index_page(config))
     (out / "data").mkdir(exist_ok=True)
     copied = 0
     for f in sorted(config.assets_dir.iterdir()):
@@ -1106,6 +1143,13 @@ def parse_args(argv: Optional[List[str]] = None) -> Config:
     p.add_argument("--secure-cookies", action="store_true", help="mark cookies Secure (use behind HTTPS)")
     p.add_argument("--quiet", action="store_true", help="don't log requests")
     p.add_argument("--export-static", metavar="DIR", help="write a static copy of the app (no accounts) to DIR and exit")
+    p.add_argument(
+        "--recite-models",
+        metavar="URL",
+        default=env("LA_RECITE_MODELS", RECITE_MODELS),
+        help="where Recite & review fetches its listening model: a mirror of "
+        f"{RECITE_MODELS}, or a path on this site (default {RECITE_MODELS})",
+    )
     a = p.parse_args(argv)
     cfg = Config(host=a.host, port=a.port, registration_default=a.registration == "open")
     if a.db:
@@ -1114,6 +1158,10 @@ def parse_args(argv: Optional[List[str]] = None) -> Config:
         cfg.audio_cache = Path(a.audio_cache)
     if a.assets:
         cfg.assets_dir = Path(a.assets)
+    try:
+        cfg.recite_models = recite_models_url(a.recite_models)
+    except ValueError as err:
+        p.error(f"--recite-models: {err}")
     cfg.fetch_audio = not a.no_fetch_audio
     cfg.secure_cookies = a.secure_cookies
     cfg.quiet = a.quiet

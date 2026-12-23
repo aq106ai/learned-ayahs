@@ -23,9 +23,15 @@ in the release notes unless you prefer otherwise.
 ## Scope notes
 
 - The Android app requests `INTERNET` and notification/foreground-service permissions. It
-  requests **no storage permissions** and, since Recite & review was removed from both apps,
-  **no microphone permission**; the web app no longer asks the browser for one either. Anything that reads or writes user files outside the Storage Access Framework
-  is a bug.
+  requests **no storage permissions** and, since Recite & review was removed from it,
+  **no microphone permission**. Anything that reads or writes user files outside the Storage
+  Access Framework is a bug.
+- The web app asks the browser for the microphone only when someone presses the Recite & review
+  button and agrees. The audio is processed on the device. Audio leaving
+  the device, or the microphone staying open after the recitation ends, is a bug.
+- That feature needs `'wasm-unsafe-eval'` in the web app's Content-Security-Policy, which allows
+  compiling WebAssembly from the app's own origin. `'unsafe-eval'` is not allowed. The downloaded
+  model is checked against a pinned SHA-256 before it is used.
 - The web player's server binds to `127.0.0.1` only. Exposing it on a network is outside its
   intended use.
 - Recitation audio, word audio, text and timings are fetched from third-party services

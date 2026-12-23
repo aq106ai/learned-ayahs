@@ -49,23 +49,68 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
 - `views/contentChoices.js` is the picker the intro and Settings share (Android:
   `ui/settings/ContentChoices.kt`).
 
-## Recite & review: removed from both apps
+## Recite & review: web only so far
 
-The practice coach (listen to the student recite, correct the word they got wrong) is **gone from
-this app as well as Android**, and so is the `#/lab` instrument that was rebuilding it. Removed
-here: `views/recite.js`, `views/reciteLab.js`, the `recite` and `lab` routes and the Recite tab,
-the player's Recite button, `services/speech.js`, `player/wordPlayer.js`, all of `core/recite/`
-and `core/recite2/`, the three settings behind the beta (`reciteBetaEnabled`,
-`autoPlayMistakeAudio`, `autoAdvanceSuccess`) and their tests.
+**What changed.** The practice coach was removed from both apps, and rule 6 of `CONTRIBUTING.md` said
+not to bring it back. The owner has since approved this one, first as an opt-in beta and then, after
+trying it by voice, as part of the web app, because it does not have the fault that killed the other. That one used the browser's Arabic
+speech recognition, which would not return the word: reciting Al-Ikhlas 112:1 one word at a time it
+answered `والله` for قُلْ هُوَ ٱللَّهُ and never returned قُلْ. Nothing downstream could fix that. This one hears
+*sounds*, through a small model trained on Qur'an recitation, on the device. **Android does not have
+it yet.** The old coach is on the `archive/recite-review-word-by-word` branch; do not port it, or reach for
+`SpeechRecognition` here.
 
-**Why, and read this before rebuilding any of it.** Nothing downstream of the speech engine can
-fix an engine that will not return the word. Reciting Al-Ikhlas 112:1 one word at a time, Google's
-Arabic model answers `والله` for قُلْ هُوَ ٱللَّهُ and never returns قُلْ, so a word recited correctly
-could be marked wrong indefinitely. The Android coach and its design notes are on the
-`archive/recite-review-word-by-word` branch; this app's own attempt — the `recite2` word flow,
-with the three load-bearing decisions it had reached (one utterance at a time with no running
-transcript, utterance ids because partials repeat themselves, and never deciding a word was
-skipped) — is in this repository's history.
+**The parts.** `views/recite.js` (the panel, in the place of the player's controls) →
+`services/recite.js` (consent size, microphone, worker) → `services/reciteWorker.js` →
+`lib/recite/` (Tilawa + ONNX Runtime: **the ear**) and `core/reciteJudge.js` (**the judge**).
+`settings.recite` shows the header button; nothing is fetched until it is pressed.
+
+**Rules that are easy to undo by accident:**
+- **Never show a doubtful word as correct.** Tilawa's `position` events showed 15 of 24 skipped words
+  as recited, so they only mark "about here" on a covered word. Uncovering and marking come from the
+  judge alone.
+- `judge()` answers *not sure* for borderline, low-confidence and doubtful last words. `check()` is the
+  original alignment kept as the reference (held to its Python by golden vectors); the app does not
+  call it.
+- **Thresholds (`TUNING`) are chosen on one set of ayahs and reported on another**
+  (`tools/recite-engine/bench.mjs` keeps the split; results are in its README). Do not adjust them to
+  make one clip pass.
+- What cannot be recovered: the model sometimes reports the expected word although it was not said.
+  The screen and the docs say that it misses mistakes; keep saying so. It does not mark added words.
+- **The student's flow comes first** (the owner's request). `whatNow()` decides, by the audio's own
+  clock: no mistake → `moveOn()` to the next ayah; a mistake the student has gone past or paused on →
+  `correct()` plays the word and listens again from it, `MAX_REPLAYS` times. Self-corrections are why
+  it does not interrupt at once.
+- **Moving on never restarts the engine**, or words said meanwhile would be lost: the next ayah's turn
+  begins in the same session at `judged.endFrame` (`after` in `begin()`). It waits for the last word's
+  final sound (`ended`), because a long vowel looks like silence.
+- Joined to the ayah before (within `runOn` frames), a first word may lose sounds or, if short, vanish:
+  *not sure* unless other sounds took its place. After a pause it gets no such allowance.
+- Resumed from a word, "back to the beginning" is only believed when words there were right (`restart`);
+  otherwise the ayah's first word takes the blame for the one that is wrong again.
+- `lost` counts speech that fits nowhere in the ayah, so a student who left an ayah out hears of it. A
+  run-up from the ayah before (`preceding`) fits: many students recite that way.
+- `begin()` runs once at a time. Two at once open two microphones, and only one is ever closed.
+- The judge takes one ayah at a time. Four ayahs are not offered (`UNAVAILABLE`), because the reference
+  divides them differently; `reciteJudge.test.js` checks the word counts of all 6236.
+- **Everything the app plays closes its ears** (`muted` in `openMicrophone`), and the microphone is
+  released on finish, close, ayah change, leaving the player, anything else playing, and when the
+  system stops the sound (a watch in `openMicrophone`: the silence limits run on the audio's clock).
+- It never touches the learned list and gives no score. The owner asked for a list of mistakes: it is
+  `store.mistakes`, on this device only, never in the account's data. The student's voice stays in memory
+  (`core/recording.js`) and must never be written to disk or sent.
+- Stuck for `PAUSE_SILENCE_MS`, `remind()` plays the next word. It is noted as forgotten only once the
+  student goes on from it, because someone who has simply stopped forgot nothing.
+
+**Engine files.** `static/js/lib/recite/` and `core/reciteEngine.js` are built by
+`tools/recite-engine/build.mjs` from versions pinned in its lockfile (`npm ci --ignore-scripts && node
+build.mjs`; CI runs `--check`). They are committed so the app keeps having no build step. The CSP rules
+out blob workers and inline import maps, which is why the worker and the audio worklet are files.
+The model is **never committed**: it comes from `--recite-models` (default `https://tilawa.dev/v3/`, in
+index.html's `recite-models` meta tag and the CSP) and is checksummed by the engine.
+- `sw.js` keeps `la-recite-v1` (the model) across updates, and names its engine cache after `ENGINE`,
+  which must equal `ENGINE_VERSION` (`tests/unit/sw.test.js`).
+- Tilawa's telemetry is off (`telemetry: false`), and so are its pronunciation mode and word verifier.
 
 **Word clips are a different feature and still work.** They serve word-by-word *playback*
 (`engine.wordPlayback`, `core/wordSync.js`); their Settings download sits in a **Word audio**

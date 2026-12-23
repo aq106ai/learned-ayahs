@@ -22,7 +22,7 @@ before(async () => {
   const res = spawnSync((process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3')), ['server.py', '--export-static', out], { cwd: WEB_APP, encoding: 'utf8' });
   assert.equal(res.status, 0, res.stderr);
   // -u: unbuffered, or the "Serving HTTP on … port N" line never reaches the pipe.
-  proc = spawn((process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3')), ['-u', '-m', 'http.server', '0', '--bind', '127.0.0.1', '--directory', out], { stdio: ['ignore', 'pipe', 'pipe'] });
+  proc = spawn((process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3')), ['-u', '-m', 'http.server', '0', '--bind', '127.0.0.1', '--directory', dir], { stdio: ['ignore', 'pipe', 'pipe'] });
   const port = await new Promise((resolve, reject) => {
     let text = '';
     const timer = setTimeout(() => reject(new Error(`http.server did not start: ${text}`)), 15000);
@@ -38,8 +38,8 @@ before(async () => {
     proc.stderr.on('data', onData);
     proc.on('exit', (code) => reject(new Error(`http.server exited (${code}): ${text}`)));
   });
-  site = { url: `http://127.0.0.1:${port}/` };
-  browser = await launchBrowser();
+  site = { url: `http://127.0.0.1:${port}/site/` }; // under a sub-path, as on GitHub Pages
+  browser = await launchBrowser({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
 });
 
 after(async () => {
@@ -61,6 +61,38 @@ test('the static build runs as a browser-only app', async () => {
   assert.equal(new URL(page.url()).hash, '#/account');
   assert.match(await page.textContent('#view'), /This browser only/);
   // The static server answers /api/* with 404s; those are how the app knows it is alone.
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
+test('Recite & review finds its engine under the sub-path', async () => {
+  const seen = [];
+  const { page, context, errors } = await openApp(browser, site, {
+    path: 'player',
+    query: '?test',
+    setup: async (c) => {
+      c.on('response', (r) => { if (/recite/i.test(r.url())) seen.push([r.status(), new URL(r.url()).pathname, r.headers()['content-type']]); });
+      await c.route('https://tilawa.dev/v3/**', (r) => r.fulfill({ body: 'not a model', headers: { 'access-control-allow-origin': '*' } }));
+    },
+  });
+  await page.evaluate(() => { window.__app.store.setLearnedIds([6222]); window.__app.engine.restore(); });
+  await page.click('[data-testid=recite]');
+  await page.click('.dialog .btn.primary');
+  // The real engine ran, as far as checking the model it was given.
+  await page.waitForSelector('[data-testid=recite-panel][data-problem=integrity]');
+  const paths = seen.map(([, path]) => path);
+  for (const file of ['js/services/reciteWorker.js', 'js/lib/recite/tilawa.js', 'js/lib/recite/ref-v3.json']) assert.ok(paths.includes(`/site/${file}`), file);
+  assert.deepEqual(seen.filter(([status]) => status !== 200), []);
+  // The microphone's worklet and the WebAssembly are there too, with the type browsers insist on.
+  const wasm = await page.evaluate(async () => {
+    const context = new AudioContext();
+    await context.audioWorklet.addModule('js/services/reciteMic.js');
+    const res = await fetch('js/lib/recite/ort-wasm-simd-threaded.wasm');
+    const type = res.headers.get('content-type');
+    await WebAssembly.compileStreaming(res);
+    return type;
+  });
+  assert.equal(wasm, 'application/wasm');
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await context.close();
 });

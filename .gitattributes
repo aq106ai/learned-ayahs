@@ -19,3 +19,7 @@ gradlew    text eol=lf
 
 # Large generated data assets: keep them out of diffs and language statistics.
 android-app-quran-player/app/src/main/assets/*.json   -diff linguist-generated
+
+# Prebuilt by web-app/tools/recite-engine and compared byte for byte: the same on every platform.
+web-app/static/js/lib/recite/**          -text -diff linguist-generated
+web-app/static/js/core/reciteEngine.js   text eol=lf linguist-generated

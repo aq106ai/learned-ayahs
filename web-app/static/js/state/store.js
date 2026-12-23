@@ -39,6 +39,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Gestures
   swipeToNavigate: true,
   tapToAdvance: true,
+  // Recite & review, web only: shows the microphone button. Nothing is downloaded, and no
+  // microphone opened, until it is pressed and the student agrees.
+  recite: true,
   // Onboarding
   seenIntro: false,
   // Web only: stream from everyayah.com directly instead of the server's audio cache.
@@ -49,11 +52,21 @@ export const REVISION_DELAY_CHOICES = [0, 3, 5, 10];
 
 const STORAGE_PREFIX = 'la:v1:';
 const SAVE_DELAY_MS = 600;
+/** Words to look at again after Recite & review; the oldest make room. */
+const MAX_MISTAKES = 200;
 
 function sanitizeIds(values) {
   const out = new Set();
   for (const v of values ?? []) if (isValidGlobalId(v)) out.add(v);
   return out;
+}
+
+function sanitizeMistakes(values) {
+  return (Array.isArray(values) ? values : [])
+    .filter((m) => isValidGlobalId(m?.id) && Number.isInteger(m.word) && m.word >= 0 && typeof m.kind === 'string')
+    .map(({ id, word, kind, times }) => ({ id, word, kind, times: Number.isInteger(times) && times > 0 ? times : 1 }))
+    .filter((m, i, all) => all.findIndex((o) => o.id === m.id && o.word === m.word) === i)
+    .slice(0, MAX_MISTAKES);
 }
 
 function sanitizeSettings(raw) {
@@ -98,6 +111,7 @@ export class Store extends EventTarget {
     this.bookmarks = new Set();
     this.settings = { ...DEFAULT_SETTINGS };
     this.progress = { lastGlobalId: 0 };
+    this.mistakes = []; // newest first; on this device only, never part of an account's data
     this.dirty = new Set();
     this.saveTimer = null;
     this.syncState = 'local'; // local | synced | saving | offline | error
@@ -167,6 +181,7 @@ export class Store extends EventTarget {
     this.bookmarks = sanitizeIds(saved?.bookmarks);
     this.settings = sanitizeSettings(saved?.settings);
     this.progress = { lastGlobalId: 0, ...(saved?.progress ?? {}) };
+    this.loadMistakes();
     this.syncState = this.user ? 'synced' : 'local';
     this.emit('all');
   }
@@ -309,6 +324,38 @@ export class Store extends EventTarget {
     this.touch('bookmarks');
   }
 
+  // -- Recite & review: words to look at again ---------------------------------------------
+
+  get mistakesKey() {
+    return `mistakes:${this.profileKey}`;
+  }
+
+  loadMistakes() {
+    this.mistakes = sanitizeMistakes(readLocal(this.mistakesKey));
+  }
+
+  saveMistakes(list) {
+    this.mistakes = sanitizeMistakes(list);
+    if (this.mistakes.length) writeLocal(this.mistakesKey, this.mistakes);
+    else removeLocal(this.mistakesKey);
+    this.emit('mistakes');
+  }
+
+  /** `kind`: a Reason of core/reciteJudge.js, or 'forgotten' for a word the app had to say. */
+  noteMistake({ id, word, kind }) {
+    const same = (m) => m.id === id && m.word === word;
+    const times = (this.mistakes.find(same)?.times ?? 0) + 1;
+    this.saveMistakes([{ id, word, kind, times }, ...this.mistakes.filter((m) => !same(m))]);
+  }
+
+  removeMistake(id, word) {
+    this.saveMistakes(this.mistakes.filter((m) => m.id !== id || m.word !== word));
+  }
+
+  clearMistakes() {
+    this.saveMistakes([]);
+  }
+
   // -- settings / progress -----------------------------------------------------------------
 
   setSetting(key, value) {
@@ -340,6 +387,7 @@ export class Store extends EventTarget {
     const data = await api('GET', 'data');
     const accountIsNew = data.revision === 0 && !data.updatedAt;
     this.user = res.user;
+    this.loadMistakes();
     this.rememberSession(res.user);
     if (accountIsNew) {
       // A new account starts from what this browser had as a guest: its ayahs, bookmarks and
@@ -375,6 +423,7 @@ export class Store extends EventTarget {
     clearTimeout(this.saveTimer);
     this.dirty.clear();
     removeLocal(this.profileKey);
+    removeLocal(this.mistakesKey);
     this.rememberSession(null);
     this.user = null;
     this.loadLocal();

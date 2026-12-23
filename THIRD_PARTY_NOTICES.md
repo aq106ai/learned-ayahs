@@ -22,6 +22,9 @@ corrected promptly.
 | Background theme for each ayah, for shared videos | `android-app-quran-player/app/src/main/assets/video_themes.json` | Derived by `.setup/make_video_themes.py` from the translation above | Theme numbers only; no text |
 | Per-word timing segments for each reciter | `android-app-quran-player/app/src/main/assets/word_timings_*.json` | [QUL, Quranic Universal Library](https://qul.tarteel.ai/) by Tarteel, cleaned and validated by `.setup/make_timings.py` | See QUL's terms |
 | **mp4-muxer** 5.2.1 and **webm-muxer** 5.1.3 (writing the web app's video files) | `web-app/static/js/lib/mp4-muxer.mjs`, `webm-muxer.mjs` | [Vanilagy/mp4-muxer](https://github.com/Vanilagy/mp4-muxer), [Vanilagy/webm-muxer](https://github.com/Vanilagy/webm-muxer) | MIT License |
+| **Tilawa** (`@tilawa/core` 2.5.1), the listening engine of the web app's Recite & review | `web-app/static/js/lib/recite/tilawa.js` | [yazinsai/tilawa](https://github.com/yazinsai/tilawa) | MIT License. Full text and the project's own notices in [`LICENSES.txt`](web-app/static/js/lib/recite/LICENSES.txt) |
+| **ONNX Runtime Web** 1.30.0, which runs it | `web-app/static/js/lib/recite/tilawa.js`, `ort-wasm-simd-threaded.wasm` | [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | MIT License, in the same `LICENSES.txt` |
+| The expected sounds of every ayah, which it is compared with | `web-app/static/js/lib/recite/ref-v3.json` | From Tilawa. Derived from the [Tanzil](https://tanzil.net/) Uthmani text (© Tanzil Project) with [quran-transcript](https://github.com/obadx/quran-transcript) 0.6.4 | Tanzil: verbatim, with the source cited. quran-transcript: MIT License |
 | Short recitation clips for automated tests (16 kHz WAV) | `android-app-quran-player/app/src/androidTest/assets/recitation/` | Derived from [EveryAyah.com](https://everyayah.com/) recordings by Maher Al Muaiqly, Abdurrahman As-Sudais and Saud Ash-Shuraym. One clip is spliced to contain a deliberate mistake for testing | Used only by the test suite. Not shipped in the app |
 
 ## Downloaded at runtime (not bundled)
@@ -32,7 +35,25 @@ corrected promptly.
 | A'udhu billah and Bismillah clips | [EveryAyah.com](https://everyayah.com/data/) |
 | Isolated word pronunciation MP3s | [Quran.com](https://quran.com/) word audio CDN (`audio.qurancdn.com/wbw`) |
 | Web player only: ayah text and word timings | Quran.com API and QUL API |
+| Web app only: Tilawa's v3 listening model (`tilawa-v3-full-c16-l256-int8` or `tilawa-v3-lite-c16-l256-int8`), once the student has agreed to the download | [tilawa.dev](https://tilawa.dev/). MIT License. See [below](#recite--review-what-its-model-was-trained-on) |
 | Translations other than Saheeh International, word meanings in other languages, and tafsir — only the ones the user chooses, fetched by their device and kept on it | [Quran.com](https://quran.com/) API (`api.quran.com/api/v4`). No licence is published per edition; each is credited by name and source where it is shown. Listed in `android-app-quran-player/app/src/main/assets/content_catalog.json` |
+
+## Recite & review: what its model was trained on
+
+Tilawa's v3 models are released under the MIT License. Tilawa credits these sources for them:
+
+- `tarteel-ai/tlog`, by [Tarteel](https://tarteel.ai/), under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/);
+- `Salama1429/tarteel-ai-everyayah-Quran`, `azizbekphd/ikhlas_recitations`,
+  `obadx/muaalem-annotated-v3`, `obadx/qdat` and `sobolev210/quran-recitation-errors`, under the
+  MIT License;
+- `fawazahmed0/quran-audio`, under CC0 1.0;
+- `rabah2026/Quran-Ayah-Corpus` and `zaibihassan/Quranic-Recitation-Data`, under the Apache
+  License 2.0;
+- recordings by consenting contributors to tilawa.dev.
+
+The model's architecture and export follow [k2-fsa icefall](https://github.com/k2-fsa/icefall)
+(Apache License 2.0). Its reference text comes from [Tanzil](https://tanzil.net/).
 
 ## QR code generation
 

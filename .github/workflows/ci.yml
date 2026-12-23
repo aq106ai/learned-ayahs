@@ -106,6 +106,12 @@ jobs:
       - name: Video themes match the Android app's
         run: python3 tools/sync_video_themes.py --check
 
+      - name: Recite & review's committed engine files match their pinned sources
+        working-directory: web-app/tools/recite-engine
+        run: |
+          npm ci --ignore-scripts
+          node build.mjs --check
+
       - name: Unit tests (ported logic)
         run: npm test
 

@@ -35,6 +35,7 @@ The app connects to the internet only to fetch Qur'an recitation and text:
 | audio.qurancdn.com (Quran.com) | Word-by-word audio |
 | api.qurancdn.com (Quran.com) | Ayah text, if it is missing from the app |
 | raw.githubusercontent.com (this project on GitHub) | Nature photos for video backgrounds, only if you choose them |
+| tilawa.dev (**web app only**) | The listening model for Recite & review, once, only if you press its button and agree to the download |
 
 These requests contain only what is needed to download the file (which ayah or word). Like any
 internet request, they reveal your IP address and the app's name to that service, which handles
@@ -42,11 +43,29 @@ it under its own privacy policy. The app sends no identifiers, account details o
 
 ## Microphone
 
-Neither app uses the microphone, and the Android app does not ask for permission to.
+**The Android app** does not use the microphone and does not ask for permission to.
 
-Earlier versions included Recite & review, an opt-in beta that listened while you recited and
-passed the audio to your device's own speech recognition service — your phone's on Android, your
-browser's on the web. It has been removed from both, and with it the Android `RECORD_AUDIO`
+**The web app** uses it only for Recite & review, and only after you press its microphone button:
+
+- **Your voice stays on your device.** The recitation is processed in your browser as you speak. It
+  is never sent anywhere or saved to disk. The last two minutes, and a few seconds around each mistake,
+  are held in memory so that you can hear yourself, and are gone when you leave the player.
+- Words you got wrong, or needed to be reminded of, are kept in a list in your browser for you to
+  review: which word, what was wrong and how often. The list is not part of your account and is not
+  sent anywhere. You can clear it at any time, and signing out removes your account's list.
+- The microphone stays on from ayah to ayah while you recite, including while a word is played to
+  you, when nothing it picks up is used. It is turned off when you stop, reach the end of your list,
+  close Recite & review, change ayah yourself or leave the player, or when nothing is heard for a
+  while.
+- The first time, after asking you, the app downloads a listening model (about 25 MB on phones and
+  68 MB on computers) from **tilawa.dev**. Like any download, this shows that site your IP address,
+  your browser's name and the web address of the app. The request says nothing about what you
+  recite. The model is then kept in your browser; you can remove it in Settings. Whoever runs a copy
+  of the web app can choose another place for the model.
+- The listening engine can report anonymous usage counts to its makers. The app switches that off.
+
+Earlier versions of both apps included a different Recite & review, which passed the audio to your
+device's own speech recognition service. That was removed, and with it Android's `RECORD_AUDIO`
 permission. If you are upgrading, Android may still list a microphone permission you granted to
 an older version; you can revoke it in Android settings.
 

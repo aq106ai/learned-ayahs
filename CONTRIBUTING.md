@@ -30,10 +30,16 @@ These rules come from real bugs in this project's history. The reasoning behind 
    not add `READ_EXTERNAL_STORAGE`, `MANAGE_EXTERNAL_STORAGE` or similar.
 5. **Respect the comments in `PlaybackService`.** They document ExoPlayer timing races that were
    fixed on purpose. Don't "simplify" them away.
-6. **Don't bring back Recite & review.** It was withdrawn from both apps: platform speech
-   recognition does not reliably return short isolated words of Qur'anic recitation, so a word
-   recited correctly could be marked wrong indefinitely. Read the design notes on the
-   `archive/recite-review-word-by-word` branch before attempting it again.
+6. **Recite & review listens on the student's device, and never through platform speech
+   recognition.** It was withdrawn from both apps because the phone's or browser's
+   own recogniser does not reliably return short isolated words of Qur'anic recitation, so a word
+   recited correctly could be marked wrong indefinitely. The owner has since approved it for
+   the web app on a different engine, a small model trained on recitation. It is part of the web app
+   and not yet of Android. It downloads nothing and opens no microphone until the student presses its
+   button and agrees, sends no audio anywhere and saves none, never touches the learned list, gives no scores
+   or tajweed verdicts, and says "not sure" rather than guess. The rules and measurements are in
+   [`web-app/CLAUDE.md`](web-app/CLAUDE.md); the Android design notes are on the
+   `archive/recite-review-word-by-word` branch.
 7. **Never commit personal data**: your library exports, generated playlists, logs, API keys or
    signing keys. `.gitignore` covers the usual ones, but please check your diff.
 
@@ -65,7 +71,7 @@ python3 server.py          # http://localhost:8080, reload the page to see your 
 ```
 
 There is no build step: edit `static/` and reload. The logic in `static/js/core/` is ported from
-the Android app (playback rules, ayah references, the export format, the recitation coach). When
+the Android app (playback rules, ayah references, the export format). When
 you change behaviour that both apps share, change it in both, and keep their tests in step.
 [`web-app/README.md`](web-app/README.md) describes the layout and the API.
 

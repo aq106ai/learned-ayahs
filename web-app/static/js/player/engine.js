@@ -550,6 +550,14 @@ export class PlayerEngine extends EventTarget {
     return false;
   }
 
+  /** The ayah stepAyah(1) would go to, or null at the end of a list or the Qur'an, looping or not. */
+  get following() {
+    if (this.index + 1 < this.queue.length) return this.queue[this.index + 1];
+    if (this.mode !== PlaybackMode.FULL_SURAH || this.repeat === RepeatMode.SURAH) return null;
+    const next = QueueBuilder.nextSurahAll(this.surah);
+    return next > this.surah ? QueueBuilder.surahAllAyahs(next)[0] : null;
+  }
+
   /** Word mode's "edge pages" and Android's skipAyah. */
   skipAyah(forward) {
     this.stepAyah(forward ? 1 : -1);

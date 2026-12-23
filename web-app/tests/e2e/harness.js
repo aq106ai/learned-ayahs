@@ -107,10 +107,10 @@ export async function startServer({ registration = 'open', audio = DEFAULT_AUDIO
 }
 
 /** Launches Chromium. Set PW_CHROMIUM to use an already-installed browser binary. */
-export function launchBrowser() {
+export function launchBrowser({ args = [] } = {}) {
   return chromium.launch({
     executablePath: process.env.PW_CHROMIUM || undefined,
-    args: ['--autoplay-policy=no-user-gesture-required'],
+    args: ['--autoplay-policy=no-user-gesture-required', ...args],
   });
 }
 

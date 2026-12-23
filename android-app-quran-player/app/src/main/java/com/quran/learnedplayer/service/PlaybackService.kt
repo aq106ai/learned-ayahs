@@ -128,21 +128,37 @@ class PlaybackService : MediaSessionService() {
             )
             .build()
 
-    private fun needsSurahIntro(track: AyahTrack?): Boolean =
-        !wordPlayback && track?.ayah == 1
+    /** A session (the life of this service) opens with A'udhu Billah and Bismillah, once. */
+    private var sessionOpened = false
+
+    /**
+     * The clip that comes before [track], if any. The opening goes before whichever ayah the
+     * session is [starting] with; playback already under way waits for a surah's start to say it.
+     * After that, Bismillah goes before every surah that has one.
+     */
+    private fun introFor(track: AyahTrack?, starting: Boolean = false): IntroStep = when {
+        wordPlayback || track == null -> IntroStep.NONE
+        !sessionOpened && (starting || track.ayah == 1) -> IntroStep.AUDHU
+        track.ayah == 1 && takesBismillah(track) -> IntroStep.BISMILLAH
+        else -> IntroStep.NONE
+    }
+
+    /** At-Tawbah is recited without Bismillah, and 1:1 is the Bismillah: the clip would say it twice. */
+    private fun takesBismillah(track: AyahTrack) =
+        track.surah != QuranConstants.NO_BISMILLAH_SURAH && !(track.surah == 1 && track.ayah == 1)
 
     /** The item playback will run on into, when it is an ayah 1 that needs its intro first; else null. */
     private fun introAhead(): Int? {
         val p = player ?: return null
         if (introStep != IntroStep.NONE || unitRepeat) return null
         return p.nextMediaItemIndex.takeIf {
-            it != C.INDEX_UNSET && it != p.currentMediaItemIndex && needsSurahIntro(tracks.getOrNull(it))
+            it != C.INDEX_UNSET && it != p.currentMediaItemIndex && introFor(tracks.getOrNull(it)) != IntroStep.NONE
         }
     }
 
     /**
      * Items run on without a gap, so by the time [Player.Listener.onMediaItemTransition] reports an
-     * ayah 1, its first sound is already at the speaker, heard before A'udhu Billah. So the player
+     * ayah 1, its first sound is already at the speaker, heard before the intro. So the player
      * itself stops at the end of the ayah before, and `onPlayWhenReadyChanged` starts the intro.
      * Set as an item starts, not near its end: ExoPlayer re-seeks if it has read ahead by then.
      */
@@ -272,13 +288,21 @@ class PlaybackService : MediaSessionService() {
 
         override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
             if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM) {
+                val p = player ?: return
                 val next = introAhead()
-                if (next != null) {
+                val atEnd = p.duration == C.TIME_UNSET || p.currentPosition >= p.duration - PROGRESS_INTERVAL_MS
+                if (next != null && atEnd) {
                     beginSurahIntro(next)
-                } else {
-                    // The queue changed at the last moment and there is no intro to wait for.
-                    player?.apply { seekToNextMediaItem(); play() }
+                    return
                 }
+                // Repeat, word playback or the place in the queue changed as the player was
+                // stopping: carry on as that change asks.
+                when {
+                    wordPlayback -> Unit
+                    unitRepeat -> p.seekTo(0)
+                    atEnd -> p.seekToNextMediaItem()
+                }
+                p.play()
                 return
             }
             // Headphones unplugged, or another app took the audio for good: ExoPlayer pauses
@@ -331,7 +355,7 @@ class PlaybackService : MediaSessionService() {
 
             val track = tracks.getOrNull(index)
             if (
-                needsSurahIntro(track) &&
+                introFor(track) != IntroStep.NONE &&
                 player?.playWhenReady == true &&
                 (
                     reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO ||
@@ -349,8 +373,9 @@ class PlaybackService : MediaSessionService() {
         override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
             if (introStep != IntroStep.NONE) {
                 // Intro clip failed to load (e.g. offline and not cached) — skip it
-                // and play the ayah itself instead of freezing playback.
-                finishIntroAndResume()
+                // and play the ayah itself instead of freezing playback. Loading is retried while
+                // paused too, and a pause must stick.
+                finishIntroAndResume(play = player?.playWhenReady == true)
                 return
             }
             pause()
@@ -384,7 +409,7 @@ class PlaybackService : MediaSessionService() {
                 when (introStep) {
                     IntroStep.AUDHU -> {
                         val track = tracks.getOrNull(introResumeIndex)
-                        if (track != null && track.surah !in QuranConstants.NO_BISMILLAH_INTRO_SURAHS) {
+                        if (track != null && takesBismillah(track)) {
                             startIntroBismillah()
                         } else {
                             finishIntroAndResume()
@@ -691,6 +716,7 @@ class PlaybackService : MediaSessionService() {
     /** See [PlayerStateHolder.forgetLoadedQueue]. */
     internal fun forgetLoadedQueue() {
         hasLoadedQueue = false
+        sessionOpened = false
     }
 
     /**
@@ -706,7 +732,7 @@ class PlaybackService : MediaSessionService() {
         persistMode: Boolean = true,
     ) {
         val oldGlobal = currentGlobalId()
-        val oldWord = if (wordPlayback) {
+        val oldWord = if (introStep != IntroStep.NONE) 0 else if (wordPlayback) { // a clip's position is no word's
             if (wordClips) player?.currentMediaItemIndex ?: 0 else ayahSeekWordIndex
         } else currentTrack()?.let { track ->
             quranData.timingsFor(PlayerSettings.reciter, track.surah, track.ayah)
@@ -729,6 +755,7 @@ class PlaybackService : MediaSessionService() {
         hasLoadedQueue = true
         cancelRevisionGap()
         clearIntroState()
+        endTimings = null // of the last reciter, whose ayah may end elsewhere
         playerErrorBurst = 0
         mode = requestedMode
         repeatMode = requestedRepeat
@@ -870,12 +897,14 @@ class PlaybackService : MediaSessionService() {
             return
         }
         player?.apply {
+            // Held until [play] has seen whether Bismillah comes first.
+            pause()
             setMediaItems(queue.map { it.toMediaItem() }, startIndex, 0L)
             applyLoopConfig()
             prepare()
-            play()
         }
         PlayerStateHolder.updateQueue(queue, startIndex)
+        play()
         updateNotification()
     }
 
@@ -953,9 +982,9 @@ class PlaybackService : MediaSessionService() {
         }
         val track = currentTrack()
         // Only intro when the ayah is starting fresh — resuming a paused ayah 1
-        // mid-way must not replay A'udhu + Bismillah.
+        // mid-way must not replay Bismillah.
         val atAyahStart = p.currentPosition < INTRO_REPLAY_THRESHOLD_MS
-        if (needsSurahIntro(track) && atAyahStart && !resumingFromGapPark) {
+        if (introFor(track, starting = true) != IntroStep.NONE && atAyahStart && !resumingFromGapPark) {
             beginSurahIntro(p.currentMediaItemIndex)
             return
         }
@@ -966,16 +995,17 @@ class PlaybackService : MediaSessionService() {
     private fun beginSurahIntro(index: Int) {
         cancelRevisionGap()
         introResumeIndex = index.coerceIn(0, (tracks.size - 1).coerceAtLeast(0))
-        introStep = IntroStep.AUDHU
+        val audhu = !sessionOpened
+        introStep = if (audhu) IntroStep.AUDHU else IntroStep.BISMILLAH
         updatePauseBeforeIntro()
         PlayerStateHolder.updateIndex(introResumeIndex)
-        PlayerStateHolder.updateIntroLabel(tx("A'udhu Billah"))
+        PlayerStateHolder.updateIntroLabel(if (audhu) tx("A'udhu Billah") else tx("Bismillah"))
         player?.apply {
             // The queue's repeat mode (REPEAT_MODE_ONE in revision, ALL in surah modes)
             // would loop this single intro clip forever and STATE_ENDED would never
-            // fire — so Bismillah and the ayah would never play. Intros never repeat.
+            // fire — so what follows the clip would never play. Intros never repeat.
             repeatMode = Player.REPEAT_MODE_OFF
-            setMediaItem(audhuMediaItem())
+            setMediaItem(if (audhu) audhuMediaItem() else bismillahMediaItem())
             prepare()
             play()
         }
@@ -994,7 +1024,8 @@ class PlaybackService : MediaSessionService() {
         updateNotification()
     }
 
-    private fun finishIntroAndResume() {
+    private fun finishIntroAndResume(play: Boolean = true) {
+        sessionOpened = true // or skipped, or not to be had
         introStep = IntroStep.NONE
         PlayerStateHolder.updateIntroLabel(null)
         PlayerStateHolder.updateProgress(0L, 0L)
@@ -1004,9 +1035,11 @@ class PlaybackService : MediaSessionService() {
         if (master.isEmpty() && mode != PlaybackMode.FULL_SURAH) return
         val resumeGlobal = tracks.getOrNull(introResumeIndex)?.globalId ?: currentGlobalId()
         loadForMode(mode, repeatMode, currentSurah, resumeGlobal)
-        player?.play()
         PlayerStateHolder.updateIndex(introResumeIndex)
-        promoteToForeground()
+        if (play) {
+            player?.play()
+            promoteToForeground()
+        }
         updateNotification()
     }
 
@@ -1022,10 +1055,11 @@ class PlaybackService : MediaSessionService() {
         if (introStep != IntroStep.NONE) {
             // The player is holding an intro clip, not the queue — reload the queue
             // at the requested ayah instead of seeking into a 1-item playlist.
+            val wasPlaying = playbackOngoing()
             clearIntroState()
             val target = tracks.getOrNull(index)?.globalId ?: 0
             loadForMode(mode, repeatMode, currentSurah, target)
-            player?.play()
+            if (wasPlaying) play() // with this ayah's own intro
             return
         }
         if (wordPlayback) {
@@ -1559,7 +1593,9 @@ class PlaybackService : MediaSessionService() {
      *  (the revision gap, the step from A'udhu to Bismillah to the ayah, between words). */
     private fun playbackOngoing(): Boolean {
         val p = player ?: return false
-        if (revisionGapPending || introStep != IntroStep.NONE) return true
+        if (revisionGapPending) return true
+        // From clip to clip to ayah is going on; an intro the user or a call paused is not.
+        if (introStep != IntroStep.NONE) return p.playWhenReady && p.playbackState != Player.STATE_IDLE
         return p.playWhenReady && p.playbackState != Player.STATE_ENDED && p.playbackState != Player.STATE_IDLE
     }
 

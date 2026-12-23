@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.annotation.OptIn
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -82,7 +83,7 @@ class PlayerClips(private val context: Context, private val onFailure: (own: Boo
         p.load()
         p.prepare()
         p.play()
-        if (limitMs > 0) main.postDelayed({ over() }, mine, limitMs)
+        if (limitMs > 0) main.postAtTime({ over() }, mine, SystemClock.uptimeMillis() + limitMs) // postDelayed takes a token from API 28
     }
 
     override fun stop() {

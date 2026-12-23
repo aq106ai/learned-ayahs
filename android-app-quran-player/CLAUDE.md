@@ -546,13 +546,16 @@ ordinals.
 - **Master list** = the full learned playlist in `PlaylistStore.latest`. Active queues are derived
   from it per mode; keep queues ordered and duplicate-free (some logic identifies a queue by its
   first + last global id).
-- **Surah intro**: before ayah 1 of a surah, the service inserts A'udhu Billah + Bismillah clips
-  (except surah 9, `NO_BISMILLAH_SURAH`). This is a small state machine (`IntroStep`) that
+- **Surah intro** (`introFor`; web `engine.introFor`, same rules): a session opens with A'udhu
+  Billah + Bismillah **once** (`sessionOpened`, the life of the service; on the web, of the page),
+  before the first ayah played, whichever it is. After that only Bismillah is said, before ayah 1
+  of each surah, also when Next loads the next surah. Never Bismillah before 1:1 (it *is* the
+  Bismillah) or anywhere in At-Tawbah. This is a small state machine (`IntroStep`) that
   temporarily swaps the player to a single-item playlist — much of the service's subtlety is
   keeping next/previous, the UI index, and the notification correct *while an intro is playing*.
   Playback running on into an ayah 1 stops at the end of the ayah before it
   (`pauseAtEndOfMediaItems`, `introAhead`): starting the intro from `onMediaItemTransition` was too
-  late, and the ayah's first sound was heard before A'udhu. `SurahChangeTest` checks it.
+  late, and the ayah's first sound was heard before the intro. `SurahChangeTest` checks it.
 - **Revision gap**: under `RepeatMode.AYAH` with a delay set, the service pauses ~just before the
   ayah loops (`maybeParkBeforeRevisionRepeat` / `parkForRevisionGap`) rather than after, to avoid a
   sliver of the first word replaying. `revisionGapParked`/`revisionGapPending` guard the resume so

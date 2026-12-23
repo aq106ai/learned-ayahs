@@ -51,7 +51,7 @@ The table compares the web app with the Android app.
 | Import a Qur'an-app library export (`quran_library*.json`) | | ✓ |
 | Revise learned ayahs · Full surah · Word by word | ✓ | ✓ |
 | Repeat off / surah / ayah (word), pause before repeat (0/3/5/10 s) | ✓ | ✓ |
-| A'udhu + Bismillah before ayah 1 (not 1 or 9, never word by word) | ✓ | ✓ |
+| A'udhu + Bismillah once as listening opens, then Bismillah before each surah (not 1 or 9, never word by word) | ✓ | ✓ |
 | Fourteen reciters, validated per-word highlighting (never estimated) | ✓ | ✓ |
 | Translations (124), word meanings in 5 languages, tafsir, mushaf style | ✓ | ✓ |
 | App in English, Urdu or Arabic (right to left) | ✓ | ✓ |

@@ -17,11 +17,8 @@ export const VERSE_COUNTS = [
 export const SURAH_COUNT = 114;
 export const TOTAL_AYAHS = 6236;
 
-/**
- * Surahs whose intro skips the standalone Bismillah clip: surah 9 (At-Tawbah) is recited without
- * it, and surah 1 counts the Bismillah as its own ayah 1, so the clip would say it twice.
- */
-export const NO_BISMILLAH_INTRO_SURAHS = new Set([1, 9]);
+/** At-Tawbah is recited without Bismillah, and 1:1 is the Bismillah: the clip would say it twice. */
+export const takesBismillah = (surah, ayah) => surah !== 9 && !(surah === 1 && ayah === 1);
 
 const SURAH_NAMES = [
   'Al-Fatihah', 'Al-Baqarah', 'Al-Imran', 'An-Nisa', 'Al-Maidah', 'Al-Anam', 'Al-Araf', 'Al-Anfal',

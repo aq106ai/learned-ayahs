@@ -24,8 +24,8 @@ follow word by word, so what you have learned stays with you.
   also add many at once by typing references such as `2:255`, `36:1-83`, `112` or
   `Al-Baqarah 255`, or by pasting a list. Nothing is ever marked for you. A new install starts
   empty.
-- **Revise by listening.** Your learned ayahs play in mushaf order, with A'udhu billah and
-  Bismillah before each new surah.
+- **Revise by listening.** Your learned ayahs play in mushaf order, opening with A'udhu billah
+  and Bismillah, then with Bismillah before each new surah.
   - **Repeat ayah** loops the current ayah, with an optional pause, until you move on.
   - **Repeat surah** loops the surah.
   - **Full surah** plays every ayah of the surah, learned or not.

@@ -51,6 +51,7 @@ class ReciteControllerTest {
         override val following get() = tracks.getOrNull(tracks.indexOf(at) + 1)
         override fun words(surah: Int, ayah: Int) = List(4) { "w$ayah.$it" }
         override fun moveTo(track: AyahTrack) {
+            recite.playerChanged(at.globalId, isPlaying) // an opening clip cut short is told before the ayah changes
             at = track
             recite.playerChanged(track.globalId, isPlaying) // as PlayerStateHolder tells it
         }
@@ -494,6 +495,31 @@ class ReciteControllerTest {
         assertEquals(1, mistakes.list.value.first { it.word == 2 }.times)
     }
 
+    @Test fun playing_from_a_headset_closes_the_results_though_nothing_played_before() {
+        listening()
+        recite.stop()
+        engine.done("CCCC")
+        assertEquals(RecitePhase.RESULTS, phase)
+        recite.playerChanged(player.at.globalId, true)
+        assertNull(recite.ui.value)
+    }
+
+    @Test fun a_clip_from_the_list_stops_the_ayah_that_is_playing() {
+        listening()
+        mic.say(500)
+        engine.update("MCCC", mistake(0))
+        recite.stop()
+        recite.close()
+        val listed = mistakes.list.value.single()
+        val voice = recite.voiceOf(listed)!!
+        player.isPlaying = true
+        recite.hear(listed, queue[0].surah, queue[0].ayah)
+        assertFalse(player.isPlaying)
+        player.isPlaying = true
+        recite.hearVoice(voice)
+        assertFalse(player.isPlaying)
+    }
+
     @Test fun each_attempt_counts_a_mistake_once() {
         listening()
         engine.update("CMCC", mistake(1))
@@ -648,6 +674,7 @@ class ReciteControllerTest {
         assertNull(recite.ui.value)
         assertEquals(0, mic.openNow)
 
+        player.isPlaying = true
         listening()
         recite.playerChanged(player.at.globalId, true) // the pause has not reached the player's state yet
         assertEquals(RecitePhase.LISTENING, phase)

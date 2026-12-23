@@ -37,7 +37,8 @@ reciter. Without clips, repeating a word needs validated timings for that recite
 Each queue choice combines with a **repeat** setting: **Off**, **Surah** (loop the surah) or **Ayah**
 (loop the current ayah, with an optional pause between repeats so you can recite it yourself).
 
-- A'udhu billah and Bismillah play before ayah 1 of each surah. Surah 9 has no Bismillah.
+- A'udhu billah and Bismillah play once, before the first ayah you play after opening the app.
+  After that, Bismillah plays before each new surah, except surah 9, which has none.
 - **Word highlighting** follows the recitation using real per-word timings for the selected
   reciter. Long ayahs auto-scroll or shrink to fit, with scrolling retained when the minimum
   readable size still exceeds the available space.

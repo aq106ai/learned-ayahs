@@ -55,13 +55,13 @@ async function playerWith(refs, settings = {}) {
   return { page, context, errors };
 }
 
-test("revision plays A'udhu, Bismillah, then each learned ayah in order, and stops at the end", async () => {
+test("revision opens with A'udhu and Bismillah, then says only Bismillah before the next surah, and stops at the end", async () => {
   const { page, context, errors } = await playerWith([[112, 1], [112, 2], [112, 3], [113, 1]]);
   await record(page);
   await page.click('[data-testid=play]');
-  await page.waitForFunction(() => window.__heard.length >= 8 || (!window.__app.engine.playing && window.__heard.length > 2), null, { timeout: 20000 });
+  await page.waitForFunction(() => window.__heard.length >= 7 || (!window.__app.engine.playing && window.__heard.length > 2), null, { timeout: 20000 });
   await page.waitForFunction(() => !window.__app.engine.playing, null, { timeout: 10000 });
-  assert.deepEqual(await heard(page), ['AUDHU', 'BISMILLAH', '112:1', '112:2', '112:3', 'AUDHU', 'BISMILLAH', '113:1']);
+  assert.deepEqual(await heard(page), ['AUDHU', 'BISMILLAH', '112:1', '112:2', '112:3', 'BISMILLAH', '113:1']);
   assert.equal((await state(page)).ref, '113:1');
   assert.deepEqual(errors, []);
   await context.close();
@@ -77,6 +77,62 @@ test('Al-Fatihah gets no separate Bismillah; Next during an intro starts the aya
   assert.equal((await state(page)).ref, '1:1');
   await page.waitForFunction(() => window.__heard.includes('1:2'), null, { timeout: 10000 });
   assert.deepEqual((await heard(page)).slice(0, 3), ['AUDHU', '1:1', '1:2']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('a session opens once, on any ayah; Next into another surah then says Bismillah', async () => {
+  const { page, context, errors } = await playerWith([[113, 5]]);
+  await page.evaluate(() => window.__app.engine.setMode('FULL_SURAH'));
+  await record(page);
+  await page.click('[data-testid=play]');
+  await page.waitForFunction(() => window.__heard.at(-1) === '113:5', null, { timeout: 10000 });
+  await page.click('[data-testid=next]');
+  await page.waitForFunction(() => window.__heard.at(-1) === '114:1', null, { timeout: 10000 });
+  await page.click('[data-testid=play]');
+  await page.evaluate(() => { window.__app.engine.audio.currentTime = 0; window.__app.engine.play(); });
+  assert.deepEqual((await heard(page)).slice(0, 5), ['AUDHU', 'BISMILLAH', '113:5', 'BISMILLAH', '114:1']);
+  assert.equal((await heard(page)).filter((x) => x === 'AUDHU').length, 1);
+  // Never before 1:1, which is the Bismillah, nor At-Tawbah, which has none.
+  assert.deepEqual(await page.evaluate(() => {
+    const e = window.__app.engine;
+    const before = (surah, ayah) => e.introFor({ surah, ayah }, true);
+    return [before(1, 1), before(9, 1), before(2, 1), before(2, 5)];
+  }), [null, null, 'BISMILLAH', null]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test("changing the list during A'udhu starts the opening again, and it is not said later", async () => {
+  const { page, context, errors } = await playerWith([[113, 4], [113, 5]]);
+  await page.evaluate(() => {
+    const e = window.__app.engine;
+    e.on('state', () => {
+      if (e.intro !== 'AUDHU' || !e.playing || window.__changed) return;
+      window.__changed = true;
+      setTimeout(() => e.setMode('FULL_SURAH'));
+    });
+  });
+  await record(page);
+  await page.click('[data-testid=play]');
+  await page.waitForFunction(() => window.__heard.at(-1) === '113:5', null, { timeout: 10000 });
+  assert.deepEqual((await heard(page)).slice(-4), ['AUDHU', 'BISMILLAH', '113:4', '113:5']);
+  assert.equal((await state(page)).mode, 'FULL_SURAH');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('an opening that cannot load is skipped, but does not undo a pause', async () => {
+  const { page, context, errors } = await playerWith([[113, 4]]);
+  await page.evaluate(() => {
+    const e = window.__app.engine;
+    e.play();
+    e.pause();
+    e.onError();
+  });
+  await page.waitForTimeout(300);
+  const s = await state(page);
+  assert.deepEqual([s.intro, s.playing, s.ref], [null, false, '113:4']);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -121,7 +177,7 @@ test('Full surah plays every ayah and Next/Previous cross into the neighbouring 
   await context.close();
 });
 
-test('Repeat: Ayah replays the ayah after the chosen pause, without the intro', async () => {
+test('Repeat: Ayah replays the ayah after the chosen pause, without the opening again', async () => {
   const { page, context, errors } = await playerWith([[112, 2]], { repeatMode: 'AYAH', revisionDelaySeconds: 3 });
   await record(page);
   await page.click('[data-testid=play]');
@@ -129,7 +185,7 @@ test('Repeat: Ayah replays the ayah after the chosen pause, without the intro', 
   assert.match(await page.textContent('[data-testid=now-playing]'), /pausing before repeat/);
   // After the pause the same ayah plays again — and no intro (it is a repeat).
   await page.waitForFunction(() => !window.__app.engine.gapPending && window.__app.engine.playing, null, { timeout: 6000 });
-  assert.deepEqual(await heard(page), ['112:2']);
+  assert.deepEqual(await heard(page), ['AUDHU', 'BISMILLAH', '112:2']);
   await page.click('[data-testid=play]'); // pause
   assert.equal((await state(page)).playing, false);
   assert.deepEqual(errors, []);
@@ -406,8 +462,8 @@ test('an ayah whose file runs on past its timings ends with the ayah and moves o
   assert.ok(shown > 1500 && shown < 4000, `the slider spans the ayah, not the file (${shown} ms)`);
   await record(page);
   await page.click('[data-testid=play]');
-  await page.waitForFunction(() => window.__app.engine.track?.ayah === 3, null, { timeout: 6000 });
-  assert.deepEqual(await heard(page), ['114:2', '114:3']);
+  await page.waitForFunction(() => window.__app.engine.track?.ayah === 3, null, { timeout: 8000 });
+  assert.deepEqual(await heard(page), ['AUDHU', 'BISMILLAH', '114:2', '114:3']);
   assert.deepEqual(errors, []);
   await context.close();
 });

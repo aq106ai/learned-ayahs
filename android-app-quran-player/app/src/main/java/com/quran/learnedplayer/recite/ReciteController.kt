@@ -163,8 +163,9 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         val words = parts.player.words(track.surah, track.ayah)
         if (words.isEmpty()) return
         parts.clips.stop()
+        val quiet = !parts.player.isPlaying
         parts.player.pause()
-        current = Recitation(track, words).also { it.begin() }
+        current = Recitation(track, words).also { it.playerWasQuiet = quiet; it.begin() }
     }
 
     fun agree() = current?.download() ?: Unit
@@ -181,9 +182,17 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
     /** [forever]: the system will not ask again, so only its settings can allow it. */
     fun permissionAnswered(granted: Boolean, forever: Boolean) = current?.permissionAnswered(granted, forever) ?: Unit
 
+    private var moving = false
+
+    /** Takes the player along. On its way it may still tell of the ayah it is leaving, which is no one's change. */
+    private fun move(to: AyahTrack) {
+        moving = true
+        try { parts.player.moveTo(to) } finally { moving = false }
+    }
+
     /** The player's ayah, or whether it plays, has changed. Changed by anyone else, the recitation is over. */
     fun playerChanged(globalId: Int?, isPlaying: Boolean) {
-        val now = current ?: return
+        val now = current?.takeIf { !moving } ?: return
         if (!isPlaying) now.playerWasQuiet = true
         if (globalId != now.track.globalId || (isPlaying && now.playerWasQuiet)) now.close()
     }
@@ -230,8 +239,18 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
     }
 
     fun voiceOf(mistake: Mistake): OwnVoice? = voices[mistake.id to mistake.word]
-    fun hear(mistake: Mistake, surah: Int, ayah: Int) = parts.clips.word(surah, ayah, mistake.word)
-    fun hearVoice(voice: OwnVoice) = parts.clips.own(voice)
+
+    /** The list also opens over a playing ayah, which stops: only one thing sounds at a time. */
+    fun hear(mistake: Mistake, surah: Int, ayah: Int) {
+        parts.player.pause()
+        parts.clips.word(surah, ayah, mistake.word)
+    }
+
+    fun hearVoice(voice: OwnVoice) {
+        parts.player.pause()
+        parts.clips.own(voice)
+    }
+
     fun stopClips() = parts.clips.stop()
 
     fun reviewed(mistake: Mistake) {
@@ -550,7 +569,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             newCount()
             carried = true
             freshTurn()
-            parts.player.moveTo(next)
+            move(next)
             hearTurn(after)
         }
 
@@ -671,7 +690,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             from = 0
             carried = false
             lastAyah = null
-            parts.player.moveTo(track)
+            move(track)
             showResults()
         }
 
@@ -723,7 +742,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
                 return
             }
             close()
-            parts.player.moveTo(next)
+            move(next)
             start(next)
         }
 

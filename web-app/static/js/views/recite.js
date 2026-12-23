@@ -110,7 +110,7 @@ export function closeListener(shared) {
  * (closeListener). `onClose()` runs once, after everything else is released; `onNext()` after the
  * student chose the next ayah. `onMistake({id, word, kind, wav})` for each word that was wrong or
  * had to be given; `onReview()` opens the list of them, when `mistakes()` of them are waiting.
- * @returns {{el, globalId, listening, attach(wordEls), focus(), keepInView(), close()}}
+ * @returns {{el, globalId, listening, attach(wordEls), focus(), keepInView(), refresh(), close()}}
  */
 export function recite({ engine, shared, onClose, onNext, onMistake, onReview, mistakes }) {
   let track = engine.track;
@@ -473,6 +473,9 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
       h('div', { class: 'recite-word', 'data-testid': 'recite-word' }, h('span', { class: 'arabic', lang: 'ar' }, engine.contentWords[i]?.text ?? '')));
   }
 
+  /** Every mistake about to be shown is in the list too. */
+  const noteAll = () => words.forEach((w, i) => { if (w?.result === WordResult.MISTAKE) note(i, w.reason, w.own); });
+
   /** Whether any word of this ayah was recited. */
   const begun = (list) => list.some((w) => w && w.result !== WordResult.NOT_REACHED);
 
@@ -517,15 +520,18 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
       return;
     }
     words = merged();
-    judged.words.forEach((w, i) => { if (w?.result === WordResult.MISTAKE) note(i, w.reason, words[i].own); });
+    noteAll();
     showResults();
   }
 
   /** Stopped before saying any more of this ayah: the marks from before, if there are any. */
   function nothingNew(heardAny) {
-    if (words && begun(words)) showResults();
+    if (words && begun(words)) { noteAll(); showResults(); }
     else if (carried && before) backToBefore();
-    else message(heardAny ? 'other' : 'nothing', begin);
+    else {
+      newCount();
+      message(heardAny ? 'other' : 'nothing', begin);
+    }
   }
 
   /** Stopped while a word was being played. */
@@ -579,7 +585,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
         button(tx('Try again'), 'refresh', 'recite-again', () => again(0), 'primary'),
         button(tx('Next ayah'), 'next', 'recite-next', nextAyah),
         h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Close'), title: tx('Close'), 'data-testid': 'recite-close', onClick: close }, icon('x'))),
-      mistakes() ? button(tx('Mistakes to review ({n})', { n: mistakes() }), 'list', 'recite-mistakes', onReview, 'small ghost') : null,
+      mistakes() ? button(tx('Mistakes to review ({n})', { n: mistakes() }), 'list', 'recite-mistakes', () => { clips.stop(); onReview(); }, 'small ghost') : null,
       h('p', { class: 'small muted recite-note' }, tx('A practice aid: it misses some mistakes and does not judge tajweed.')));
   }
 
@@ -649,6 +655,8 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     attach,
     focus,
     keepInView,
+    /** The list of mistakes may have changed. */
+    refresh() { if (phase === 'results') drawResults(); },
     close,
   };
 }

@@ -65,6 +65,7 @@ function sanitizeMistakes(values) {
   return (Array.isArray(values) ? values : [])
     .filter((m) => isValidGlobalId(m?.id) && Number.isInteger(m.word) && m.word >= 0 && typeof m.kind === 'string')
     .map(({ id, word, kind, times }) => ({ id, word, kind, times: Number.isInteger(times) && times > 0 ? times : 1 }))
+    .filter((m, i, all) => all.findIndex((o) => o.id === m.id && o.word === m.word) === i)
     .slice(0, MAX_MISTAKES);
 }
 

@@ -590,6 +590,7 @@ export function playerView({ store, engine, server, go }) {
       const text = h('span', { class: 'arabic', lang: 'ar' });
       const pick = (words) => { text.textContent = contentWords(words ?? [])[word]?.text ?? ''; };
       const loaded = wordsSync(surah, ayah);
+      if (loaded?.length && word >= contentWords(loaded).length) return null; // no such word
       if (loaded?.length) pick(loaded);
       else ayahWords(surah, ayah).then(pick).catch(() => {});
       const own = ownVoice.get(mistakeKey(id, word));
@@ -617,7 +618,7 @@ export function playerView({ store, engine, server, go }) {
           }, icon('check'), tx('Done'))));
     };
     function draw() {
-      list.replaceChildren(...store.mistakes.map(row));
+      list.replaceChildren(...store.mistakes.map(row).filter(Boolean));
       if (!store.mistakes.length) list.append(h('p', { class: 'muted' }, tx('Nothing to review.')));
       clear.hidden = !store.mistakes.length;
     }
@@ -629,7 +630,7 @@ export function playerView({ store, engine, server, go }) {
     openPanel('end', tx('Mistakes to review'), h('div', { class: 'stack', 'data-testid': 'mistakes' },
       h('p', { class: 'small muted' }, tx('Words from Recite & review. The app can mishear, so listen before you trust it. The list stays on this device, and your own voice only until you leave the player.')),
       list, clear));
-    panelOff = () => clips.stop();
+    panelOff = () => { clips.stop(); reciting?.refresh(); };
   }
 
   function openSurahPanel() {

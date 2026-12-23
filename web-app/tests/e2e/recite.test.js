@@ -316,6 +316,24 @@ test('mistakes are kept to review: heard, recited again, and cleared', async () 
   assert.deepEqual(open.errors, []);
 });
 
+test('every mistake in the results is in the list, and the count follows it', async () => {
+  const { page } = await player({ refs: [[67, 2]] });
+  await listen(page);
+  await say(page, [...sounds('67:2', 0, 2), ...sounds('67:2', 3, 5), ...sounds('67:2', 6, 8)], 2500);
+  await started(page, 2);
+  await say(page, sounds('67:2', 2, 4));
+  await page.waitForTimeout(400);
+  await page.click('[data-testid=recite-stop]');
+  await phase(page, 'results');
+  const wrong = (await results(page)).filter((r) => r === 'mistake').length;
+  assert.equal(wrong, 1);
+  assert.match(await page.textContent('[data-testid=recite-mistakes]'), /\(2\)/);
+  await page.click('[data-testid=recite-mistakes]');
+  await page.click('[data-testid=mistakes-clear]');
+  await page.click('.panel-head button');
+  assert.equal(await page.locator('[data-testid=recite-mistakes]').count(), 0);
+});
+
 test('only the ayah before, then stopping, is not called a microphone fault', async () => {
   const { page } = await player({ refs: [[67, 1], [67, 2]] });
   await page.evaluate(() => window.__app.engine.stepAyah(1, { resume: false }));

@@ -433,3 +433,14 @@ test('what was said for a word runs from the word before to the word after', () 
   assert.equal(judged.spans[2], null);
   assert.deepEqual(saidAround(judged, 2), [judged.spans[1][0], judged.spans[3][1]]);
 });
+
+test('another word said in place of the first of a turn is in what is played back', () => {
+  const words = wordsFor('3:8');
+  const p = words.map((w) => w.p);
+  for (const from of [0, 4]) {
+    const heard = hear(['لءAخiرi', ...p.slice(from + 1, from + 4)].join('|'));
+    const judged = judge(heard, words, { from });
+    assert.equal(judged.words[from].result, 'mistake');
+    assert.equal(saidAround(judged, from)[0], heard[0].start);
+  }
+});

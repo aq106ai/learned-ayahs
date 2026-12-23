@@ -92,7 +92,7 @@ Settings can hide the button. About the listening itself:
 
 - **It runs on the device.** Audio is processed in the browser by
   [Tilawa](https://github.com/yazinsai/tilawa), a small model trained on Qur'an recitation. Nothing is
-  recorded or uploaded.
+  uploaded or saved: the last two minutes stay in memory until you leave the player.
 - **It is a practice aid and it misses mistakes.** Sometimes the model reports the expected word
   although another was said, and nothing can recover that. It does not mark words you add, and it does
   not judge tajweed. It does not replace reciting to a teacher.

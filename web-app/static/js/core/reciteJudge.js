@@ -260,7 +260,7 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
   const runUp = [...openings, ...preceding];
   const opening = n > 0 && strayShare(h, runUp, T.soft);
   const preamble = n > 0 && opening <= T.preamble && opening < strayShare(h, target, T.soft);
-  if (!n || preamble) return { words: words.map((_, k) => (k < from ? null : notReached())), from, reached: from, complete: false, endFrame: null, ended: false, after: 0, spans: words.map(() => null), lastFrame: n ? sounds.at(-1).end : 0, lost: 0, total: 0 };
+  if (!n || preamble) return { words: words.map((_, k) => (k < from ? null : notReached())), from, reached: from, complete: false, endFrame: null, ended: false, after: 0, spans: words.map(() => null), firstFrame: n ? sounds[0].start : 0, lastFrame: n ? sounds.at(-1).end : 0, lost: 0, total: 0 };
 
   // Extra speech (a repeat, a correction, the isti'adhah) may only sit between words.
   const between = new Uint8Array(m + 1);
@@ -476,6 +476,7 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
     ended: Boolean(final) && (words[count - 1].endings ?? [words[count - 1].p.at(-1)]).some((e) => soundCost(final.p, e, T.soft) < 1),
     after: final ? n - 1 - sounds.indexOf(final) : 0,
     spans: slice.map((s) => (s.length ? [s[0].start, s.at(-1).end] : null)),
+    firstFrame: sounds[0].start,
     lastFrame: sounds.at(-1).end,
     lost,
     total,
@@ -483,12 +484,12 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
 }
 
 /** The frames to play to hear what was said for word `k`: from the word before it to the one after. */
-export function saidAround({ spans, lastFrame }, k) {
-  const own = spans[k];
+export function saidAround({ spans, firstFrame, lastFrame }, k) {
   const before = spans.slice(0, k).findLast(Boolean);
   const after = spans.slice(k + 1).find(Boolean);
   const to = after?.[1] ?? lastFrame;
-  const from = before?.[0] ?? own?.[0] ?? after?.[0] ?? 0;
+  // What was said instead of a word is in no span: with none before it, begin at the beginning.
+  const from = before?.[0] ?? firstFrame;
   // A long search for the word is not worth hearing again: ten seconds at most.
   return [Math.max(from, to - 250), to];
 }

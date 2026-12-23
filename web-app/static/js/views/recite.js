@@ -99,7 +99,7 @@ export function closeListener(shared) {
  * ayah). `shared.listener` is the engine once it is loaded, which the player keeps for next time
  * (closeListener). `onClose()` runs once, after everything else is released; `onNext()` after the
  * student chose the next ayah.
- * @returns {{el, globalId, attach(wordEls), focus(), close()}}
+ * @returns {{el, globalId, attach(wordEls), focus(), keepInView(), close()}}
  */
 export function recite({ engine, shared, onClose, onNext }) {
   let track = engine.track;
@@ -125,6 +125,8 @@ export function recite({ engine, shared, onClose, onNext }) {
   let replays = new Map(); // how often each word of this ayah was played
   let carried = false; // this ayah was reached by reciting, not chosen
   let note = ''; // how the ayah before went
+  let before = null; // that ayah and its marks, for a student who stops right after it
+  let beginning = false;
 
   const panel = h('section', { class: 'recite-panel', tabindex: '-1', 'aria-label': tx('Recite & review'), 'data-testid': 'recite-panel' });
   const status = h('p', { class: 'recite-status', role: 'status', 'aria-live': 'polite', 'data-testid': 'recite-status' });
@@ -184,6 +186,8 @@ export function recite({ engine, shared, onClose, onNext }) {
     inSight = i;
     wordEls[i].scrollIntoView({ block: 'center', inline: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
+  /** The text was laid out again: the same word, at once. */
+  const keepInView = () => wordEls[inSight]?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'auto' });
 
   function attach(els) {
     wordEls = els;
@@ -219,11 +223,18 @@ export function recite({ engine, shared, onClose, onNext }) {
     turn?.drop();
     turn = null;
     releaseMic();
-    go('message', () => show(problemText(code), row(retry ? button(tx('Try again'), 'refresh', 'recite-retry', retry, 'primary') : null, closeButton())));
+    go('message', () => show(problemText(code), carried && note ? h('p', { class: 'small muted', 'data-testid': 'recite-note' }, note) : null, row(retry ? button(tx('Try again'), 'refresh', 'recite-retry', retry, 'primary') : null, closeButton())));
     panel.dataset.problem = code;
   }
 
+  /** One at a time: a second tap would open a second microphone, and nothing would close the first. */
   async function begin() {
+    if (beginning) return;
+    beginning = true;
+    try { await prepare(); } finally { beginning = false; }
+  }
+
+  async function prepare() {
     // Made now, inside the tap: iOS will not start one later.
     context ??= typeof AudioContext === 'undefined' ? null : prepareAudio();
     delete panel.dataset.problem;
@@ -257,8 +268,10 @@ export function recite({ engine, shared, onClose, onNext }) {
         : tx('Getting ready…');
     });
     // A tap of its own: the one that began this is too long ago to open the microphone on iOS.
-    if (ok) go('ready', () => show(tx('Ready. The ayah will be covered while you recite it from memory.'), row(button(tx('Start reciting'), 'mic', 'recite-start', begin, 'primary'), closeButton())));
+    if (ok) standBy();
   }
+
+  const standBy = () => go('ready', () => show(tx('Ready. The ayah will be covered while you recite it from memory.'), row(button(tx('Start reciting'), 'mic', 'recite-start', begin, 'primary'), closeButton())));
 
   async function load(onProgress) {
     loading = openEngine({ tier, onProgress });
@@ -280,7 +293,11 @@ export function recite({ engine, shared, onClose, onNext }) {
   /** The app must never hear itself: anything it plays closes our ears. */
   const appIsPlaying = () => [...engine.elements, clip].some((a) => a && !a.paused && !a.ended);
 
+  const outOfSight = () => document.visibilityState === 'hidden';
+
   async function listen() {
+    // Never open a microphone in a tab nobody is looking at: wait there for a tap.
+    if (outOfSight()) { releaseMic(); standBy(); return; }
     engine.pause();
     stopClip();
     context ??= prepareAudio();
@@ -310,6 +327,7 @@ export function recite({ engine, shared, onClose, onNext }) {
     }
     if (closed || context !== myContext) { opened.release(); return; }
     mic = opened;
+    if (outOfSight()) { releaseMic(); standBy(); return; }
     hearTurn();
   }
 
@@ -353,8 +371,14 @@ export function recite({ engine, shared, onClose, onNext }) {
     else if (now) finish();
   }
 
-  /** This turn's marks over those of earlier turns at the same ayah. */
-  const merged = () => judged.words.map((w, i) => w ?? words?.[i] ?? null);
+  /**
+   * This turn's marks over those of earlier turns at the same ayah. A student who went back to the
+   * beginning and stopped has not unsaid the words up to the one resumed from.
+   */
+  const merged = () => judged.words.map((w, i) => {
+    const earlier = words?.[i] ?? null;
+    return !w || (i <= from && earlier && w.result === WordResult.NOT_REACHED) ? earlier : w;
+  });
 
   /** The ayah is over without a mistake: on to the next, with no break in the listening. */
   function moveOn() {
@@ -365,6 +389,7 @@ export function recite({ engine, shared, onClose, onNext }) {
       : replays.size ? tx('Mistakes were found and corrected.') : tx('Every word was heard as expected.');
     note = `${tx('Ayah {n}', { n: track.ayah })}: ${said}`;
     const after = judged.endFrame;
+    before = { track, words: all, judged };
     track = next; // before the player hears of it, or it would close this panel
     from = 0;
     words = null;
@@ -416,10 +441,23 @@ export function recite({ engine, shared, onClose, onNext }) {
     judged = data.judged;
     if (!data.heardAny || judged.words.every((w) => !w || w.result === WordResult.NOT_REACHED)) {
       if (words) showResults(); // stopped before putting the word right: the marks from before it
-      else message(carried ? 'idle' : 'nothing', begin);
+      else if (carried && before) backToBefore();
+      else message('nothing', begin);
       return;
     }
     words = merged();
+    showResults();
+  }
+
+  /** Stopped before the next ayah was begun: the marks to show are those of the ayah just recited. */
+  function backToBefore() {
+    ({ track, words, judged } = before); // before the player hears of it, as in moveOn()
+    before = null;
+    from = 0;
+    carried = false;
+    note = '';
+    replays = new Map();
+    engine.stepAyah(-1, { resume: false });
     showResults();
   }
 
@@ -462,6 +500,7 @@ export function recite({ engine, shared, onClose, onNext }) {
     replays = new Map();
     carried = false;
     note = '';
+    before = null;
     begin();
   }
 
@@ -536,7 +575,7 @@ export function recite({ engine, shared, onClose, onNext }) {
 
   // Out of sight, stop listening: what was heard so far is judged.
   const onHidden = () => {
-    if (document.visibilityState !== 'hidden') return;
+    if (!outOfSight()) return;
     if (phase === 'correcting') showResults();
     else finish();
   };
@@ -554,6 +593,7 @@ export function recite({ engine, shared, onClose, onNext }) {
     get globalId() { return track.globalId; },
     attach,
     focus,
+    keepInView,
     close,
   };
 }

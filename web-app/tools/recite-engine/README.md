@@ -124,12 +124,13 @@ said on screen. "Kept waiting" is right for a student who stopped.
 ### Ayah after ayah (`--runs`, four reciters)
 
 The recordings joined with their own silence removed. These passages were not used to set the rules: an
-earlier set (75, 82, 88) showed that a joined first word loses its beginning, and is not reported.
+earlier set (20, 75, 82, 88) showed that a joined first word loses sounds, or vanishes if it is short,
+and is not reported.
 
 | Model | Passage | Silence between ayahs | Ayahs gone through | Words "not sure" | On to the next, after the ayah ended (median, latest) | Stopped at |
 |---|---|---|---|---|---|---|
 | full | 74:1-25 | 0.1 s | 100/100 | 4 | 0.3 s, 1.1 s | - |
-| full | 83:1-20 | 0.1 s | 80/80 | 5 | 0.3 s, 1.5 s | - |
+| full | 83:1-20 | 0.1 s | 74/80 | 3 | 0.3 s, 1.0 s | 83:15 mistake at word 1 (AL_MINSHAWI) |
 | full | 19:1-12 | 0.7 s | 48/48 | 7 | -0.2 s, 0.5 s | - |
 | full | 89:1-20 | 0 s | 80/80 | 2 | 0.3 s, 0.8 s | - |
 | lite | 74:1-25 | 0.1 s | 100/100 | 3 | 0.3 s, 1.0 s | - |

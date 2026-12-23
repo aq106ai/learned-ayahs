@@ -126,6 +126,9 @@ export function openEngine({ tier, onProgress = () => {} }) {
 
 // -- microphone -------------------------------------------------------------------------------
 
+/** No samples for two of these: the system has taken the sound away (a call, another app). */
+const WATCH_MS = 2500;
+
 /** Call inside the tap: iOS only starts an audio context created during one. */
 export function prepareAudio() {
   const context = new AudioContext();
@@ -152,20 +155,27 @@ export async function openMicrophone(context, { onSamples, onLevel = () => {}, o
     throw Object.assign(new Error(err.message), { code: MIC_ERRORS[err.name] ?? 'busy' });
   }
   let released = false;
+  let watch = 0;
   const release = () => {
     if (released) return;
     released = true;
+    clearInterval(watch);
     stream.getTracks().forEach((t) => t.stop());
     context.close().catch(() => {});
   };
   try {
     await context.audioWorklet.addModule(MIC_WORKLET);
-    if (context.state === 'suspended') await context.resume();
+    // It may never answer; the watch below then finds that nothing arrives.
+    if (context.state === 'suspended') await Promise.race([context.resume(), new Promise((r) => { setTimeout(r, WATCH_MS); })]);
     const source = context.createMediaStreamSource(stream);
     const tap = new AudioWorkletNode(context, 'recite-mic');
     let quietUntil = 0;
+    let missed = 0;
+    // The silence limits run on the audio's own clock, which stops with the audio.
+    watch = setInterval(() => { if (++missed > 2) onLost(); }, WATCH_MS);
     tap.port.onmessage = ({ data }) => {
       if (released) return;
+      missed = 0;
       if (muted()) quietUntil = context.currentTime + 0.3; // and the room's echo of it
       if (context.currentTime < quietUntil) { onLevel(0, true); return; }
       let sum = 0;

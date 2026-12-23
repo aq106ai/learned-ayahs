@@ -470,7 +470,7 @@ async function run(tier, reciter, [surah, first, last, gap]) {
     const final = heard.findLast((x) => x.p !== '|');
     if (!final) continue;
     const words = wordsFor(`${surah}:${ayah}`);
-    const judged = judge(heard, words, { previous });
+    const judged = judge(heard, words, { previous, gap: heard.find((x) => x.p !== '|').start - since });
     const did = whatNow(judged, { heardAny: true, silenceMs: session.now() - (final.end + 1) * 40, elapsedMs: session.now() - (since + 1) * 40 });
     if (!did) continue;
     if (did.type !== 'next') { out.stopped = `${surah}:${ayah} ${did.type}${did.word === undefined ? '' : ` at word ${did.word + 1}`}`; break; }

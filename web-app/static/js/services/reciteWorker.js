@@ -66,7 +66,10 @@ function heardSoFar(mine) {
   return record.slice(mine.past).flatMap((e) => e.phonemes).filter((x) => x.start > mine.since);
 }
 
-const judgeTurn = (mine, heard) => judge(heard, mine.words, { from: mine.from, previous: mine.previous });
+function judgeTurn(mine, heard) {
+  const first = heard.find((x) => x.p !== '|');
+  return judge(heard, mine.words, { from: mine.from, previous: mine.previous, gap: first ? first.start - mine.since : 0 });
+}
 
 function start({ id, surah, ayah, from, after = null }) {
   const words = wordsOf(ayahs.get(`${surah}:${ayah}`));
@@ -92,6 +95,8 @@ function start({ id, surah, ayah, from, after = null }) {
     previous: before ? before.words.map((w) => w.p).join('') : '',
     hint: -1,
     count: -1,
+    judged: null,
+    judgeAt: 0,
   };
 }
 
@@ -111,10 +116,16 @@ function report(mine) {
   const clockMs = mine.session.now();
   const elapsedMs = clockMs - (mine.since + 1) * FRAME_MS;
   const sounds = heard.filter((x) => x.p !== '|');
-  const silenceMs = sounds.length ? clockMs - (sounds.at(-1).end + 1) * FRAME_MS : elapsedMs;
+  let silenceMs = sounds.length ? clockMs - (sounds.at(-1).end + 1) * FRAME_MS : elapsedMs;
   if (sounds.length !== mine.count) {
-    mine.count = sounds.length;
-    mine.judged = judgeTurn(mine, heard);
+    const now = performance.now();
+    // A very long ayah takes a while to judge: leave most of the time for listening. Until it has
+    // been judged again, nothing may be decided from the silence.
+    if (!mine.judged || now >= mine.judgeAt) {
+      mine.count = sounds.length;
+      mine.judged = judgeTurn(mine, heard);
+      mine.judgeAt = now + (performance.now() - now) * 4;
+    } else silenceMs = 0;
   }
   postMessage({
     type: 'update',

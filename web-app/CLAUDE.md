@@ -84,11 +84,17 @@ it yet.** The old coach is on the `archive/recite-review-word-by-word` branch; d
 - **Moving on never restarts the engine**, or words said meanwhile would be lost: the next ayah's turn
   begins in the same session at `judged.endFrame` (`after` in `begin()`). It waits for the last word's
   final sound (`ended`), because a long vowel looks like silence.
-- Joined to the ayah before, a first word may lose its beginning, so partly heard it is *not sure*.
+- Joined to the ayah before (within `runOn` frames), a first word may lose sounds or, if short, vanish:
+  *not sure* unless other sounds took its place. After a pause it gets no such allowance.
+- Resumed from a word, "back to the beginning" is only believed when words there were right (`restart`);
+  otherwise the ayah's first word takes the blame for the one that is wrong again.
+- `lost` counts speech that fits nowhere in the ayah, so a student who left an ayah out hears of it.
+- `begin()` runs once at a time. Two at once open two microphones, and only one is ever closed.
 - The judge takes one ayah at a time. Four ayahs are not offered (`UNAVAILABLE`), because the reference
   divides them differently; `reciteJudge.test.js` checks the word counts of all 6236.
 - **Everything the app plays closes its ears** (`muted` in `openMicrophone`), and the microphone is
-  released on finish, close, ayah change and leaving the player.
+  released on finish, close, ayah change, leaving the player, anything else playing, and when the
+  system stops the sound (a watch in `openMicrophone`: the silence limits run on the audio's clock).
 - It never touches the learned list, keeps no recording and no history, and gives no score.
 
 **Engine files.** `static/js/lib/recite/` and `core/reciteEngine.js` are built by

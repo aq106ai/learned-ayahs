@@ -229,7 +229,8 @@ export function playerView({ store, engine, server, go }) {
         readerHost.style.setProperty('--ayah-size', `${size}px`);
       }
       // If translations still exceed the viewport, retain a top-accessible scroll fallback.
-      readerEl.scrollTop = 0;
+      if (reciting) reciting.keepInView();
+      else readerEl.scrollTop = 0;
     });
   }
   const readerResize = new ResizeObserver(fitAyah);
@@ -954,6 +955,8 @@ export function playerView({ store, engine, server, go }) {
       renderState();
     }),
     engine.on('state', () => {
+      // Something was chosen to play, say in the playlist: that is not reciting any more.
+      if (reciting && engine.playing && !engine.audio.paused) reciting.close();
       if (readerKind() !== renderedKind || (renderedKind === 'whole' && engine.introLabel !== renderedIntro)) renderReader();
       renderState();
     }),

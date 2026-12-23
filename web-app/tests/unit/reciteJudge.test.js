@@ -350,3 +350,38 @@ test('the engine and models are the pinned ones', () => {
   assert.deepEqual(Object.keys(MODELS).sort(), ['full', 'lite']);
   for (const m of Object.values(MODELS)) assert.match(m.sha256, /^[0-9a-f]{64}$/);
 });
+
+// -- found in review --------------------------------------------------------------------------
+
+test('resumed from a word, only a real restart is judged from the beginning', () => {
+  const words = wordsFor('3:8');
+  const p = words.map((w) => w.p);
+  const wrong = judge(hear('لءAخiرi'), words, { from: 7 });
+  assert.equal(wrong.from, 7);
+  assert.equal(wrong.words[7].result, 'mistake');
+  const again = judge(hear(p.slice(0, 5).join('|')), words, { from: 7 });
+  assert.equal(again.from, 0);
+  assert.deepEqual(again.words.slice(0, 5).map((w) => w.result), new Array(5).fill('correct'));
+});
+
+test('after a pause, the first word of the next ayah gets no allowance for having been joined', () => {
+  const words = wordsFor('88:26');
+  const previous = wordsFor('88:25').map((w) => w.p).join('');
+  const rest = words.slice(1).map((w) => w.p).join('|');
+  assert.equal(judge(hear(`مa|${rest}`), words, { previous, gap: 10 }).words[0].result, 'notSure');
+  assert.equal(judge(hear(`مa|${rest}`), words, { previous, gap: 90 }).words[0].result, 'mistake');
+  // Left out altogether: a short word can also vanish in the join, but not after a pause.
+  assert.equal(judge(hear(rest), words, { previous, gap: 10 }).words[0].result, 'notSure');
+  assert.equal(judge(hear(rest), words, { previous, gap: 90 }).words[0].result, 'mistake');
+  assert.equal(judge(hear(rest), words).words[0].result, 'notSure', 'or perhaps said before listening began');
+});
+
+test('another ayah in place of this one is noticed without waiting for a pause', () => {
+  const words = wordsFor('78:2');
+  const now = (heard, more = {}) => whatNow(judge(hear(heard), words, { previous: wordsFor('78:1').map((w) => w.p).join('') }), { heardAny: true, silenceMs: 0, elapsedMs: 9000, ...more });
+  const other = [3, 4, 5].map((n) => wordsFor(`78:${n}`).map((w) => w.p).join('|')).join('|');
+  assert.deepEqual(now(other), { type: 'mistake', word: 0 });
+  // Going back over the same words again and again is not another ayah.
+  const own = words.slice(0, 2).map((w) => w.p).join('|');
+  assert.equal(now(new Array(6).fill(own).join('|')), null);
+});

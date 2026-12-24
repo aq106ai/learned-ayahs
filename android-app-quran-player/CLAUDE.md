@@ -166,8 +166,8 @@ single shared state flow.
   `QuranDataRepository` (ayah word text, translations, word-timing segments), `Reciter`,
   `WordReciter` + `WordAudio`, `PlaylistStore` (the loaded master list).
 - **`ui/`** — Compose screens: `home/SurahListScreen` (the browse-and-mark "picker": all 114
-  surahs, search, learned badges, and the always-on "learned ayahs" banner — description, export,
-  import), `surah/SurahDetailScreen` (a pure selection screen — mark ayahs learned, no playback
+  surahs, search, how much is marked), `home/MarkManyScreen` (every way to mark a lot, import included;
+  export is in Settings, as a backup), `surah/SurahDetailScreen` (a pure selection screen — mark ayahs learned, no playback
   controls of its own), `settings/SettingsScreen`, `settings/AddByDescriptionScreen`,
   `PlayerScreen` (the immersive reader — see Navigation below), `PlaylistScreen`, `WordByWordView`.
   `ui/AppNav.kt` is the NavHost.
@@ -195,7 +195,7 @@ and the player's background sheet. **Page 3 ("Read and listen") picks the conten
 (`ui/settings/ContentChoices.kt`, also a Settings section): translation language and edition,
 style, word-meaning language, tafsir and reciter (through `PlayerViewModel.setReciter`).
 **Page 4 marks** (`ui/home/MarkMany.kt`, web `views/markMany.js`): the whole Qur'an in one tap with Undo,
-or juz by juz (`data/Juz.kt`), for a hafiz; the surah list has the same behind a question. **Page 6 shows
+or juz by juz (`data/Juz.kt`), for a hafiz. The same component is the top of "Mark many ayahs at once"; a list in use is asked about first. **Page 6 shows
 Recite & review** (`ui/recite/ReciteDemo.kt`, web `views/reciteDemo.js`): a silent showing that opens no
 microphone and downloads nothing. Settings → About opens the guide again (`PlayerSettings.guideOpen`, not saved, so it is never taken for a first run).
 
@@ -460,6 +460,10 @@ changes both apps; `ReciteDataTest` checks the pins and the word counts of all 6
 - Its audio focus is not exclusive, or an incoming call would not ring aloud. A ring ends the turn; a
   message's ping (`CAN_DUCK`) does not.
 - What the app plays closes its ears, and for 0.3 s after.
+- The page follows the last *confirmed* word, not the first covered one: an unclear word can stay covered,
+  and following it stopped a long ayah from scrolling. Once two later words are right it is uncovered as
+  *not sure* (`unsure`), never as correct, and never noted as a mistake.
+- `peek()` shows the next word at the student's request and notes it (`Reason.PEEKED`) at once, in the same turn.
 - The voice stays in memory, "Hear yourself" included (`ByteArrayDataSource`): never a file.
 - The list and the model are in `noBackupFilesDir`. SharedPreferences are backed up to Google, so
   nothing about mistakes may go there, or into `LearnedAyahsExport`.
@@ -615,8 +619,9 @@ identified by their first/last id — which `DefaultSupplement.merge` used to do
 
 **Ways ayahs get marked** — all of them end at `LearnedAyahsStore.addAll`:
 - tapping the circle in `SurahDetailScreen`;
-- **Add by description** (`ui/settings/AddByDescriptionScreen`) — free-text refs, or JSON pasted
-  from an LLM (the screen copies a prompt; the app itself never calls any API);
+- **the whole Qur'an, or juz by juz** (`ui/home/MarkMany.kt`);
+- **Type the ayahs you know** (`ui/settings/AddByDescriptionScreen`) — free-text refs, or JSON pasted
+  from an AI assistant (the screen copies a prompt; the app itself never calls any API);
 - **Import** an export file (`LearnedAyahsExport`), the sync/backup path.
 
 ### `AyahRef` — the shared reference grammar

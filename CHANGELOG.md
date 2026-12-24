@@ -10,15 +10,21 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - **Recite & review**, as in the web app and with the same engine and rules. A microphone button in the player's header covers the ayah on screen while you recite it from memory, and uncovers each word as it is heard. An ayah with no mistake leads straight to the next, a wrong word is played to you before it listens again from there, and if you are stuck for seven seconds it plays the next word. When you stop, every word is marked **correct**, **mistake**, **not reached** or **not sure**. Words you got wrong or forgot are kept under **Mistakes to review**. It runs on the phone: the voice is never sent or saved, and the first use downloads a 25 MB model after asking. It is a practice aid that misses some mistakes and does not judge tajweed. The app asks for the microphone only when you use this. Settings can hide the button.
 
 ### Added (both apps)
-- **For huffaz**: the welcome can mark the whole Qur'an in one tap, with Undo, or juz by juz. "Learned Ayahs" (Manage learned ayahs on the web) has the same two, and asks before marking or clearing everything. Nothing is ever marked unless you ask.
+- **For huffaz**: the welcome can mark the whole Qur'an in one tap, with Undo, or juz by juz. The same two are under **Mark many ayahs at once**, which asks first if you already have ayahs marked, and before clearing everything. Nothing is ever marked unless you ask.
 - The welcome has a page that shows how Recite & review works, with a short silent demonstration. Settings can open the welcome again.
 - The app in **Indonesian** (Bahasa Indonesia).
 - Once you mark your first ayahs, Play recites your learned ayahs instead of a whole surah. If you later choose Full surah, it stays.
 - When a Recite & review session ends with mistakes to review, a small card offers to open the list.
+- Recite & review: **Show next word** uncovers the next word when you have forgotten it. The word is kept under Mistakes to review.
 
 ### Changed (both apps)
+- **Manage learned ayahs** is simpler: how much you have marked, one button for **Mark many ayahs at once**, and your surahs. The whole Qur'an, juz by juz, typing the ayahs you know and importing a file are together on that new page, and the welcome uses the same design. **Export is now in Settings**, and is offered before you unmark everything.
+- Recite & review: a word that was not clear is now shown, underlined with dashes, once you have recited on past it. It is still not counted as a mistake.
 - Arabic: marking an ayah is now called "تحديد", since the earlier word could be read as "teaching".
 - Listening opens with A'udhu billah and Bismillah once, before the first ayah you play after opening the app, whichever ayah it is. After that only Bismillah is said, before each new surah.
+
+### Fixed (both apps)
+- Recite & review: a long ayah stopped scrolling with your recitation after a word that was not clear.
 
 ### Fixed (Android)
 - When one surah ran on into the next, a sliver of its first word could be heard before its opening.

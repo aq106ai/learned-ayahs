@@ -11,6 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,6 +61,7 @@ import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.player.RepeatMode
 import com.quran.learnedplayer.ui.common.SourcesAndDisclaimerText
+import com.quran.learnedplayer.ui.home.UnmarkAll
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Bg
 import com.quran.learnedplayer.ui.theme.Border
@@ -72,6 +75,8 @@ import com.quran.learnedplayer.data.ContentRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+const val TAG_EXPORT = "export_learned"
+const val TAG_SETTINGS_IMPORT = "settings_import_learned"
 const val TAG_SHOW_INTRO = "settings_show_intro"
 const val TAG_SETTINGS_SCREEN = "settings_screen"
 const val TAG_WORD_TRANSLATIONS_TOGGLE = "word_translations_toggle"
@@ -90,10 +95,13 @@ const val TAG_USE_WORD_CLIPS = "use_word_clips"
 /** The Dark and Light chips, which live in the player's Background and theme sheet. */
 fun appThemeTag(theme: AppTheme) = "app_theme_${theme.name}"
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     viewModel: PlayerViewModel,
     onBack: () -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
     val state by viewModel.uiState.collectAsState()
@@ -302,6 +310,20 @@ fun SettingsScreen(
                     color = if (allCached) AccentGreen else TextMuted,
                     modifier = Modifier.padding(top = 8.dp),
                 )
+            }
+        }
+
+        Section(tx("Your learned ayahs")) {
+            val learned by viewModel.learnedIds.collectAsState()
+            Text(
+                text = tx("Back up your list, or move it to another phone or the web app."),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextMuted,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                OutlinedButton(onClick = onExport, enabled = learned.isNotEmpty(), modifier = Modifier.testTag(TAG_EXPORT)) { Text(tx("Export")) }
+                OutlinedButton(onClick = onImport, modifier = Modifier.testTag(TAG_SETTINGS_IMPORT)) { Text(tx("Import")) }
+                UnmarkAll(learned, viewModel::removeLearned, onExport)
             }
         }
 

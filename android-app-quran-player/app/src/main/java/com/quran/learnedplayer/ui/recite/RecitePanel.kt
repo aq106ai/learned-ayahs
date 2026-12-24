@@ -76,6 +76,7 @@ const val TAG_RECITE_DOWNLOAD = "recite_download"
 const val TAG_RECITE_CANCEL = "recite_cancel"
 const val TAG_RECITE_START = "recite_start"
 const val TAG_RECITE_STOP = "recite_stop"
+const val TAG_RECITE_PEEK = "recite_peek"
 const val TAG_RECITE_CLOSE = "recite_close"
 const val TAG_RECITE_RETRY = "recite_retry"
 const val TAG_RECITE_APP_SETTINGS = "recite_app_settings"
@@ -259,6 +260,9 @@ private fun Actions(ui: ReciteUi, controller: ReciteController) {
                 Close(controller)
             }
             RecitePhase.LISTENING, RecitePhase.CORRECTING -> {
+                if (ui.phase == RecitePhase.LISTENING) {
+                    OutlinedButton(controller::peek, Modifier.testTag(TAG_RECITE_PEEK)) { Text(tx("Show next word"), color = TextPrimary) }
+                }
                 Main(tx("Stop"), TAG_RECITE_STOP, controller::stop)
                 Close(controller)
             }

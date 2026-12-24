@@ -13,12 +13,13 @@ by word.
 ### Mark what you have learned
 
 - Open any surah and tap the circle beside each ayah you have memorised.
-- **Add by description** lets you add many at once with references such as `2:255`, `36:1-83`,
+- **Mark many ayahs at once** marks the whole Qur'an or whole juz.
+- **Type the ayahs you know**, on the same page, takes references such as `2:255`, `36:1-83`,
   `112`, `78-114` or `Al-Baqarah 255`. It can also copy a prompt you can give to any AI
   assistant to turn a description ("the last two pages of Al-Baqarah") into references to paste
   back. The app itself never calls an AI service.
-- **Export / Import** your list as a small JSON file through the system file picker, for backup
-  or moving to a new phone. No storage permissions are needed.
+- **Export / Import** your list in Settings as a small JSON file through the system file picker, for
+  backup or moving to a new phone. No storage permissions are needed.
 - Nothing is ever marked for you: a new install starts with an empty list.
 
 ### Revise
@@ -56,7 +57,8 @@ covered, and each word is uncovered as it is heard.
 - **A wrong word is played to you** once you have gone past it or paused, and it listens again from that
   word. If you correct yourself first, it says nothing. After playing a word twice it stops and
   shows the marks, because it may be mishearing you.
-- **If you are stuck for seven seconds**, the next word is played.
+- **If you are stuck for seven seconds**, the next word is played. **Show next word** shows it at once, and
+  keeps it under Mistakes to review.
 - **When you stop**, each word is marked **correct**, **mistake**, **not reached** or **not sure**.
 - **Mistakes to review**, in the results and the player's menu, lists the words that were wrong or
   forgotten. You can hear each one, recite it again and take it off the list.
@@ -98,8 +100,8 @@ After installing, check **Settings → About** for the version.
 ### First use
 
 1. Open the app. A short intro explains the basics.
-2. Open a surah and mark the ayahs you know, or use **Add by description**, or **Import** a
-   previous export.
+2. Open a surah and mark the ayahs you know, or use **Mark many ayahs at once**, where you can also
+   **Import** a previous export.
 3. Go to the player and press **Play**.
 
 ## Build

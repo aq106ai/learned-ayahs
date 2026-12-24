@@ -123,10 +123,10 @@ export function playerView({ store, engine, server, go }) {
       'div',
       { class: 'empty', 'data-testid': 'player-empty' },
       h('h2', {}, tx('No ayahs marked yet.')),
-      h('p', {}, tx('Open a surah and tick the ayahs you have memorised to add them to your revision. You can also add several at once by description.')),
+      h('p', {}, tx('Open a surah and tick the ayahs you have memorised, or mark many at once.')),
       h('div', { class: 'row', style: { justifyContent: 'center' } },
         h('a', { class: 'btn primary', href: '#/surahs' }, icon('edit'), tx('Browse surahs')),
-        h('a', { class: 'btn', href: '#/add' }, icon('plus'), tx('Add by description')),
+        h('a', { class: 'btn', href: '#/many' }, icon('layers'), tx('Mark many ayahs at once')),
       ),
     );
   }
@@ -426,10 +426,10 @@ export function playerView({ store, engine, server, go }) {
       engine,
       shared: reciteShared,
       mistakes: () => store.mistakes.length,
-      onMistake: ({ id, word, kind, wav }) => {
+      onMistake: ({ id, word, kind, wav, again }) => {
         if (wav) ownVoice.set(mistakeKey(id, word), wav);
         else ownVoice.delete(mistakeKey(id, word));
-        store.noteMistake({ id, word, kind });
+        store.noteMistake({ id, word, kind, again });
       },
       onReview: () => openMistakesPanel(),
       onSession: (on) => offerReview(!on),
@@ -615,9 +615,7 @@ export function playerView({ store, engine, server, go }) {
       const own = ownVoice.get(mistakeKey(id, word));
       return h('div', { class: 'recite-word mistake-row', 'data-mistake': `${surah}:${ayah}:${word + 1}` },
         h('div', { class: 'recite-word-head' }, text, h('span', { class: 'small muted' }, trackTitle(surah, ayah))),
-        h('p', { class: 'small' }, kind === 'forgotten'
-          ? tx('You paused here, and the word was played.')
-          : explain({ result: WordResult.MISTAKE, reason: kind })),
+        h('p', { class: 'small' }, explain({ result: WordResult.MISTAKE, reason: kind })),
         times > 1 ? h('p', { class: 'small muted' }, tx('Noted {n} times', { n: times })) : null,
         h('div', { class: 'row wrap recite-actions' },
           h('button', { class: 'btn small', type: 'button', 'data-testid': 'mistake-hear', onClick: () => clips.word(surah, ayah, word) }, icon('volume'), tx('Hear this word')),

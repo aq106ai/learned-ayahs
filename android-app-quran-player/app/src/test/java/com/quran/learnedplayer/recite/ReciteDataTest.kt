@@ -179,7 +179,7 @@ class ReciteDataTest {
             JSONObject(
                 """{"type":"update","id":1,"confirmed":[1],"hint":2,"heardAny":true,"clockMs":1234.5,
                 "judged":{"words":[null,{"result":"correct"},{"result":"mistake","reason":"missed"},{"result":"notReached"}],"endFrame":31},
-                "around":[null,null,[4,9],null],"now":{"type":"mistake","word":2}}""",
+                "around":[null,null,[4,9],null],"now":{"type":"mistake","word":2},"look":2}""",
             ),
         )
         assertEquals(listOf(null, Mark(WordResult.CORRECT), Mark(WordResult.MISTAKE, "missed"), Mark(WordResult.NOT_REACHED)), heard.judged.marks)
@@ -187,6 +187,7 @@ class ReciteDataTest {
         assertEquals(4..9, heard.judged.around[2])
         assertEquals(Act("mistake", 2), heard.now)
         assertEquals(listOf(1), heard.confirmed)
+        assertEquals(2, heard.look)
         assertNull(ReciteMessages.heard(JSONObject("""{"judged":{"words":[]},"now":null}""")).now)
     }
 

@@ -73,11 +73,9 @@ export function addByDescriptionView({ store }) {
   const el = h(
     'div',
     { class: 'page page-narrow' },
-    h('a', { class: 'btn ghost small', href: '#/surahs' }, icon('chevronLeft'), tx('Surahs')),
-    h('header', { class: 'page-head', style: { marginTop: '12px' } },
-      h('div', {}, h('h1', {}, tx('Add by description')), h('p', { class: 'muted' }, tx('Mark many ayahs at once.')))),
+    h('a', { class: 'btn ghost small', href: '#/many' }, icon('chevronLeft'), tx('Mark many ayahs at once')),
+    h('h1', { style: { margin: '12px 0' } }, tx('Type the ayahs you know')),
     h('section', { class: 'card stack' },
-      current,
       h('div', { class: 'field' },
         h('label', { for: 'refs' }, tx('Ayah references, or JSON from an AI assistant')),
         h('p', { class: 'muted small', style: { margin: 0 } }, tx("Type what you've learned — for example: 36:1-83,  2:255,  Al-Baqarah 1-5,  112,  78-114")),
@@ -86,6 +84,7 @@ export function addByDescriptionView({ store }) {
       preview,
       ignored,
       h('div', { class: 'row' }, add),
+      current,
     ),
     h('section', { class: 'card stack' },
       h('h2', {}, tx('Describe it in your own words')),
@@ -102,5 +101,5 @@ export function addByDescriptionView({ store }) {
       renderPreview();
     }
   });
-  return { el, destroy: off, title: tx('Add by description') };
+  return { el, destroy: off, title: tx('Type the ayahs you know') };
 }

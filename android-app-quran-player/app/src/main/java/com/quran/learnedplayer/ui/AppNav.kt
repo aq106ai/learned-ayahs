@@ -20,6 +20,7 @@ import androidx.navigation.navArgument
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.ui.home.IntroDialog
+import com.quran.learnedplayer.ui.home.MarkManyScreen
 import com.quran.learnedplayer.ui.home.SurahListScreen
 import com.quran.learnedplayer.ui.settings.AddByDescriptionScreen
 import com.quran.learnedplayer.ui.settings.SettingsScreen
@@ -31,6 +32,7 @@ object Routes {
     const val HOME = "home"
     const val PLAYER = "player"
     const val SETTINGS = "settings"
+    const val MARK_MANY = "mark_many"
     const val ADD_BY_DESCRIPTION = "add_by_description"
     const val SURAH = "surah/{surah}"
     const val VIDEO = "video?surah={surah}&ayah={ayah}&fromPlayer={fromPlayer}"
@@ -76,6 +78,7 @@ fun AppNav(
             learned = learned,
             onMark = viewModel::addLearned,
             onUnmark = viewModel::removeLearned,
+            onExport = onExportLearnedAyahs,
             onDismiss = {
                 PlayerSettings.seenIntro = true
                 PlayerSettings.guideOpen.value = false
@@ -92,11 +95,10 @@ fun AppNav(
     var hasReachedPlayer by rememberSaveable { mutableStateOf(startDestination == Routes.PLAYER) }
     val isOnboarding = !hasReachedPlayer
     val backToMain: () -> Unit = {
-        if (hasReachedPlayer) {
-            navController.popBackStack(Routes.PLAYER, inclusive = false)
-        } else {
+        // The system's Back can leave the player for the surah list it was first opened from.
+        if (!hasReachedPlayer || !navController.popBackStack(Routes.PLAYER, inclusive = false)) {
             hasReachedPlayer = true
-            navController.navigate(Routes.PLAYER)
+            navController.navigate(Routes.PLAYER) { launchSingleTop = true }
         }
     }
 
@@ -109,9 +111,7 @@ fun AppNav(
                 SurahListScreen(
                     viewModel = viewModel,
                     onOpenSurah = { navController.navigate(Routes.surah(it)) },
-                    onAddByDescription = { navController.navigate(Routes.ADD_BY_DESCRIPTION) },
-                    onExportLearnedAyahs = onExportLearnedAyahs,
-                    onImportLearnedAyahs = onImportLearnedAyahs,
+                    onMarkMany = { navController.navigate(Routes.MARK_MANY) { launchSingleTop = true } },
                     isOnboarding = isOnboarding,
                     onBackToMain = backToMain,
                 )
@@ -162,6 +162,19 @@ fun AppNav(
                 SettingsScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
+                    onExport = onExportLearnedAyahs,
+                    onImport = onImportLearnedAyahs,
+                )
+            }
+
+            composable(Routes.MARK_MANY) {
+                MarkManyScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onRevise = backToMain,
+                    onType = { navController.navigate(Routes.ADD_BY_DESCRIPTION) { launchSingleTop = true } },
+                    onImport = onImportLearnedAyahs,
+                    onExport = onExportLearnedAyahs,
                 )
             }
 

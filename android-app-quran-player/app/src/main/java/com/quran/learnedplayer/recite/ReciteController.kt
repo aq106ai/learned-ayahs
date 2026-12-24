@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.sqrt
 
 enum class RecitePhase { CONSENT, LOADING, READY, STARTING, LISTENING, CORRECTING, CHECKING, RESULTS, MESSAGE }
@@ -28,6 +29,10 @@ data class ReciteUi(
     val reminder: Boolean = false,
     /** Words that may not be shown. */
     val covered: Set<Int> = emptySet(),
+    /** Words the student asked to see, until they are recited. */
+    val peeked: Set<Int> = emptySet(),
+    /** Words gone past that were not clear: shown, but never as correct. */
+    val unsure: Set<Int> = emptySet(),
     /** About here: where the engine's tracker thinks the student is. Only a hint. */
     val hint: Int = -1,
     /** The word to keep in sight. */
@@ -171,6 +176,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
     fun agree() = current?.download() ?: Unit
     fun beginNow() = current?.begin() ?: Unit
     fun stop() = current?.stop() ?: Unit
+    fun peek() = current?.peek() ?: Unit
     fun close() = current?.close() ?: Unit
     fun select(word: Int) = current?.select(word) ?: Unit
     fun hearWord() = current?.hearSelected() ?: Unit
@@ -294,6 +300,11 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         private var judged: Judged? = null // the latest turn's answer
         private var marks: List<Mark?>? = null // earlier words keep theirs when resuming partway
         private var open = emptySet<Int>() // words uncovered while listening
+        private var unsure = emptySet<Int>() // words the student has gone past that were not clear
+        private var peeked = emptySet<Int>() // words the student asked to see
+        private var quietUntil = 0.0 // see AFTER_PEEK_MS, by the audio sent
+        private var followed = -1 // the word after the last one heard
+        private var prompt = ""
         private var hint = -1
         var selected = -1
             private set
@@ -306,7 +317,9 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         private var help = Help() // what it was played for
         private var reminder = false // `fixing` was forgotten, not wrong
         private var given = -1 // a word played because the student was stuck; noted once they go on from it
-        private val noted = HashSet<Int>() // words of this ayah already in the list of mistakes
+        private var look = 0 // the word the judge would show next
+        private var peekDue = false // a look asked for while the engine was behind
+        private val noted = HashMap<Int, String>() // words of this ayah already in the list of mistakes, and why
         private val kept = HashSet<Int>() // mistakes of an earlier attempt, dealt with then: not noted unless made again
         private var carried = false // this ayah was reached by reciting, not chosen
         private var lastAyah: String? = null // how the ayah before went
@@ -325,7 +338,13 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         }
 
         private fun covered(): Set<Int> =
-            if (phase !in ReciteUi.COVERING) emptySet() else (from until texts.size).filterTo(HashSet()) { it !in open && it != fixing }
+            if (phase !in ReciteUi.COVERING) emptySet() else (from until texts.size).filterTo(HashSet()) { hidden(it) }
+
+        private fun hidden(i: Int) = i >= from && i !in open && i !in unsure && i !in peeked && i != fixing
+
+        /** Not clear, in this turn or before the word this one began from. */
+        private fun unclear(): Set<Int> =
+            unsure + (0 until from).filter { marks?.getOrNull(it)?.result == WordResult.NOT_SURE } - open - fixing
 
         private fun publish() {
             if (closed) return
@@ -338,6 +357,8 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
                 fixing = if (phase in ReciteUi.COVERING && fixing !in open) fixing else -1,
                 reminder = reminder,
                 covered = covered(),
+                peeked = if (phase in ReciteUi.COVERING) peeked - open - unsure else emptySet(),
+                unsure = if (phase in ReciteUi.COVERING) unclear() else emptySet(),
                 hint = hint,
                 focus = focus,
                 marks = marks.takeIf { phase == RecitePhase.RESULTS || (phase == RecitePhase.CORRECTING && !reminder) },
@@ -475,6 +496,12 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
         private fun freshTurn() {
             open = emptySet()
+            unsure = emptySet()
+            peeked = emptySet()
+            peekDue = false
+            look = from
+            quietUntil = 0.0
+            followed = -1
             hint = -1
             judged = null
             behind = false
@@ -490,12 +517,37 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
                 recording = Recording()
             }
             turn = ear.begin(track.surah, track.ayah, from, after, underWay = carried || fixing >= 0, this)
-            val prompt = when {
+            val what = when {
                 fixing >= 0 -> tx("Listening. Recite from the marked word.")
                 from > 0 -> tx("Listening. Recite from the first covered word, or from the beginning.")
                 else -> tx("Listening. Recite the ayah from memory.")
             }
-            go(RecitePhase.LISTENING, if (carried) "${tx("Ayah {0}", track.ayah)} · $prompt" else prompt)
+            prompt = if (carried) "${tx("Ayah {0}", track.ayah)} · $what" else what
+            go(RecitePhase.LISTENING, prompt)
+        }
+
+        /**
+         * A look at the next word, for a student who cannot recall it. Listening goes on undisturbed.
+         * It is in the list at once, unlike a word we chose to play: this student said they needed it.
+         */
+        fun peek() {
+            if (phase != RecitePhase.LISTENING) return
+            // What was said last is not heard yet: showing "the next word" now could show, and note, one just recited.
+            if (behind) {
+                peekDue = true
+                return
+            }
+            var i = look
+            unsure = unsure + (from until i).filter { judged?.marks?.getOrNull(it)?.result == WordResult.NOT_SURE }
+            while (i < texts.size && !hidden(i)) i++
+            if (i >= texts.size) return publish()
+            peeked = peeked + i
+            help = help.copy(reminded = true)
+            quietUntil = sentMs + AFTER_PEEK_MS
+            note(i, Reason.PEEKED)
+            focus = i
+            status = tx("The next word is shown, and added to your mistakes to review.")
+            publish()
         }
 
         override fun onUpdate(heard: Heard) {
@@ -503,18 +555,38 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             judged = heard.judged
             open = open + heard.confirmed
             hint = heard.hint
+            look = heard.look
             behind = sentMs - heard.clockMs >= BEHIND_MS
-            covered().minOrNull()?.let { if (it > from) focus = it }
+            // Not clear, but two words after it were right: nothing is given away by showing it.
+            unsure = unsure + heard.judged.marks.indices.filter { i ->
+                heard.judged.marks[i]?.result == WordResult.NOT_SURE && heard.confirmed.count { it > i } >= MOVED_ON
+            }
+            if (peeked.isNotEmpty() && (open + unsure).containsAll(peeked)) status = prompt
+            // Follow the student, not the first covered word: one that was not clear may stay covered behind them.
+            heard.confirmed.maxOrNull()?.let {
+                val next = min(it + 1, texts.lastIndex)
+                if (next != followed) {
+                    followed = next
+                    focus = next
+                }
+            }
             publish()
             if (given >= 0 && heard.confirmed.isNotEmpty()) {
                 note(given, Reason.FORGOTTEN)
                 given = -1
             }
-            when (heard.now?.type) {
+            if (peekDue && !behind) {
+                peekDue = false
+                peek()
+            }
+            // Someone who has just looked at a word is given time to say it.
+            val now = heard.now
+            if (sentMs < quietUntil && (now?.type == "paused" || now?.type == "nothing" || (now?.type == "mistake" && now.word in peeked))) return
+            when (now?.type) {
                 null -> Unit
-                "mistake" -> correct(heard.now.word)
+                "mistake" -> correct(now.word)
                 "next" -> moveOn()
-                "paused" -> remind(heard.now.word)
+                "paused" -> remind(now.word)
                 else -> finish()
             }
         }
@@ -542,14 +614,19 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             return recording.wav(max(0, frames.first * FRAME_MS - MARGIN_MS), (frames.last + 1) * FRAME_MS + MARGIN_MS)?.let(::OwnVoice)
         }
 
-        /** Into the list of words to look at again, once for each time the ayah is recited. */
+        /**
+         * Into the list of words to look at again, once for each time the ayah is recited. A word looked
+         * at and then recited wrongly says so instead, with the student's voice, and still counts once.
+         */
         private fun note(i: Int, kind: String, own: OwnVoice? = null) {
-            if (!noted.add(i)) return
+            val before = noted[i]
+            if (before != null && (before != Reason.PEEKED || kind == Reason.PEEKED || kind == Reason.FORGOTTEN)) return
+            noted[i] = kind
             val key = track.globalId to i
             voices.remove(key)
             if (own != null) voices[key] = own
             while (voices.size > MAX_VOICES) voices.remove(voices.keys.first())
-            parts.mistakes.note(track.globalId, i, kind)
+            parts.mistakes.note(track.globalId, i, kind, again = before != null)
         }
 
         /** The ayah is over without a mistake: on to the next, with no break in the listening. */
@@ -777,6 +854,12 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
         /** A word is played this often. Wrong again after that, the student decides: we may be mishearing. */
         const val MAX_REPLAYS = 2
+
+        /** After the student has looked at a word: time to go on by themselves before it is also played. */
+        const val AFTER_PEEK_MS = 7000
+
+        /** As in reciteJudge.js: words right after another before the student has gone past it. */
+        const val MOVED_ON = 2
 
         /** Around a stretch of the student's own voice, so that it does not begin or end abruptly. */
         private const val MARGIN_MS = 250

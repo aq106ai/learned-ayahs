@@ -341,10 +341,10 @@ export class Store extends EventTarget {
     this.emit('mistakes');
   }
 
-  /** `kind`: a Reason of core/reciteJudge.js, or 'forgotten' for a word the app had to say. */
-  noteMistake({ id, word, kind }) {
+  /** `kind`: a Reason of core/reciteJudge.js, 'forgotten' for a word the app had to say, or 'peeked' for one the student asked to see. */
+  noteMistake({ id, word, kind, again = false }) {
     const same = (m) => m.id === id && m.word === word;
-    const times = (this.mistakes.find(same)?.times ?? 0) + 1;
+    const times = (this.mistakes.find(same)?.times ?? 0) + (again ? 0 : 1) || 1;
     this.saveMistakes([{ id, word, kind, times }, ...this.mistakes.filter((m) => !same(m))]);
   }
 

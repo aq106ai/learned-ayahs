@@ -4,10 +4,10 @@
 //
 // In:  JSON as reciteWorker.js takes it, except audio: an ArrayBuffer of 16-bit samples at 16 kHz,
 //      for the turn last started. `start` may carry `underWay` (see whatNow).
-// Out: JSON as reciteWorker.js sends it. `update` has `now` added, and it and `done` have `around`:
+// Out: JSON as reciteWorker.js sends it. `update` has `now` and `look` (the word to show next) added, and it and `done` have `around`:
 //      for each wrong or doubtful word, the frames of what was said there ([first, last], or null).
 
-import { WordResult, saidAround, whatNow } from './core/reciteJudge.js';
+import { WordResult, nextToShow, saidAround, whatNow } from './core/reciteJudge.js';
 
 const RATE = 16000;
 
@@ -21,7 +21,10 @@ const around = (judged) => judged.words.map((w, i) => (w?.result === WordResult.
 
 worker.addEventListener('message', ({ data }) => {
   if (data.judged) data.around = around(data.judged);
-  if (data.type === 'update' && data.id === turn.id) data.now = whatNow(data.judged, { ...data, underWay: turn.underWay });
+  if (data.type === 'update' && data.id === turn.id) {
+    data.now = whatNow(data.judged, { ...data, underWay: turn.underWay });
+    data.look = nextToShow(data.judged);
+  }
   send(data);
 });
 worker.addEventListener('error', (e) => {

@@ -45,6 +45,7 @@ object ReciteTexts {
 
     fun mistake(reason: String?) = when (reason) {
         Reason.FORGOTTEN -> tx("You paused here, and the word was played.")
+        Reason.PEEKED -> tx("You looked at this word before reciting it.")
         Reason.MISSED -> tx("This word was not heard. It may have been skipped.")
         Reason.DIFFERENT -> tx("Something else was heard in place of this word.")
         else -> tx("Part of this word sounded different from what was expected.")

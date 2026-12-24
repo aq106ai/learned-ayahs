@@ -1,39 +1,22 @@
-// Browse and mark: all 114 surahs with search, learned badges, mark-all, and the learned-ayahs
-// banner (add by description, export, import). Port of ui/home/SurahListScreen.kt.
+// Browse and mark: how much is marked, the way to mark a lot at once (markMany.js), and all 114
+// surahs with search. Export is in Settings. Port of ui/home/SurahListScreen.kt.
 
 import { h, icon } from '../lib/dom.js';
-import { TOTAL_AYAHS, VERSE_COUNTS, surahAyahToGlobal, surahName } from '../core/quran.js';
-import { juzDialog, markWholeQuran, unmarkEverything } from './markMany.js';
-import { exportFlow, importFlow, learnedCountsBySurah, matchSurahs } from './common.js';
+import { VERSE_COUNTS, surahAyahToGlobal, surahName } from '../core/quran.js';
+import { learnedSummary } from './markMany.js';
+import { learnedCountsBySurah, matchSurahs } from './common.js';
 
 import { tx } from '../core/i18n.js';
 export function surahsView({ store, go }) {
   let query = '';
-  const count = h('span', { class: 'count', 'data-testid': 'learned-count' });
-  const countLabel = h('div', { class: 'muted small' });
+  const summary = learnedSummary(store);
+  const about = h('p', { class: 'muted' }, tx('Mark the ayahs you have memorised. Your revision plays exactly these.'));
+  const hint = h('p', { class: 'small muted', 'data-testid': 'surah-hint' }, tx('Tap a circle to mark the whole surah. Open a surah to mark single ayahs.'));
+  const many = h('a', { class: 'mark-row accent', href: '#/many', 'data-testid': 'mark-many' },
+    h('span', { class: 'mark-icon' }, icon('layers')),
+    h('span', { class: 'meta' }, h('span', { class: 'name' }, tx('Mark many ayahs at once')), h('span', { class: 'sub' }, tx("The whole Qur'an, by juz, or a typed list"))),
+    icon('chevronRight'));
   const list = h('div', { class: 'surah-list', 'data-testid': 'surah-list' });
-  const proceed = h('a', { class: 'btn primary', href: '#/player' }, icon('book'), tx('Revise'));
-
-  const whole = h('button', {
-    class: 'btn', type: 'button', 'data-testid': 'mark-whole-quran',
-    onClick: () => (store.learned.size === TOTAL_AYAHS ? unmarkEverything(store) : markWholeQuran(store)),
-  });
-
-  const banner = h(
-    'section',
-    { class: 'card banner' },
-    h('div', {}, count, countLabel),
-    h('div', { class: 'spacer' }),
-    h(
-      'div',
-      { class: 'row wrap' },
-      whole,
-      h('button', { class: 'btn', type: 'button', onClick: () => juzDialog(store), 'data-testid': 'mark-by-juz' }, icon('layers'), tx('Mark by juz')),
-      h('a', { class: 'btn', href: '#/add', 'data-testid': 'add-by-description' }, icon('plus'), tx('Add by description')),
-      h('button', { class: 'btn', type: 'button', onClick: () => exportFlow(store), 'data-testid': 'export' }, icon('download'), tx('Export')),
-      h('button', { class: 'btn', type: 'button', onClick: () => importFlow(store), 'data-testid': 'import' }, icon('upload'), tx('Import')),
-    ),
-  );
 
   const search = h('input', {
     class: 'input',
@@ -42,19 +25,18 @@ export function surahsView({ store, go }) {
     'aria-label': tx('Search surah'),
     onInput: (e) => {
       query = e.target.value;
+      renderCounts();
       renderList();
     },
   });
 
+  /** The introduction gives way to the count; a search has the page to itself. */
   function renderCounts() {
-    const n = store.learned.size;
-    count.textContent = String(n);
-    const surahs = learnedCountsBySurah(store.learned).size;
-    countLabel.textContent = n
-      ? (surahs === 1 ? tx('ayahs marked learned, in 1 surah') : tx('ayahs marked learned, in {n} surahs', { n: surahs }))
-      : tx('ayahs marked — open a surah and tick the ayahs you know');
-    proceed.hidden = n === 0;
-    whole.replaceChildren(icon(n === TOTAL_AYAHS ? 'x' : 'check'), n === TOTAL_AYAHS ? tx('Unmark all') : tx("Mark the whole Qur'an"));
+    const searching = Boolean(query.trim());
+    summary.draw();
+    about.hidden = store.learned.size > 0;
+    hint.hidden = store.learned.size > 0 || searching;
+    many.hidden = searching;
   }
 
   function renderList() {
@@ -102,14 +84,11 @@ export function surahsView({ store, go }) {
   const el = h(
     'div',
     { class: 'page' },
-    h(
-      'header',
-      { class: 'page-head' },
-      h('div', {}, h('h1', {}, tx('Manage learned ayahs')), h('p', { class: 'muted' }, tx('Mark the ayahs you have memorised. Your revision plays exactly these.'))),
-      proceed,
-    ),
-    banner,
-    h('div', { class: 'search', style: { marginTop: '16px' } }, icon('search'), search),
+    h('h1', {}, tx('Manage learned ayahs')),
+    about,
+    summary.el,
+    h('div', { class: 'manage-tools' }, many, h('div', { class: 'search' }, icon('search'), search)),
+    hint,
     list,
   );
 

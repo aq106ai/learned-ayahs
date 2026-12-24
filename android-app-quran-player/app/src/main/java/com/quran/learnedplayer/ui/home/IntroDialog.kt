@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,7 +68,7 @@ const val TAG_INTRO_CONTENT = "intro_content"
  * Shown once, on first launch: why revising what you have memorised matters, how the app should
  * look (theme and player background, applied as they are picked), what to read beside the Arabic
  * and who recites ([ContentChoices]; all of it also in Settings), then marking
- * ([MarkMany]: the whole Qur'an, juz by juz, or later ayah by ayah), revising, and what Recite &
+ * ([MarkMany]: the whole Qur'an or juz by juz, or surah by surah after the guide), revising, and what Recite &
  * review does ([ReciteDemo]). The revising page links to the sources and disclaimer, which are also
  * always in Settings; nobody is asked to agree to them first. Dismissing at any point (Skip,
  * tapping outside, or Begin on the last page) marks the intro seen: it only reappears
@@ -78,6 +79,7 @@ fun IntroDialog(
     learned: Set<Int>,
     onMark: (Collection<Int>) -> Unit,
     onUnmark: (Collection<Int>) -> Unit,
+    onExport: () -> Unit,
     onDismiss: () -> Unit,
     onReciter: (Reciter) -> Unit = { PlayerSettings.reciter = it },
 ) {
@@ -102,12 +104,13 @@ fun IntroDialog(
             )
         },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            // Each page starts at its top.
+            Column(Modifier.verticalScroll(key(page) { rememberScrollState() })) {
                 when (page) {
                     0 -> HadithPage()
                     1 -> LookPage()
                     2 -> ContentPage(onReciter)
-                    3 -> MarkingPage(learned, onMark, onUnmark)
+                    3 -> MarkingPage(learned, onMark, onUnmark, onExport)
                     4 -> RevisingPage()
                     else -> RecitePage()
                 }
@@ -267,11 +270,15 @@ private fun ContentPage(onReciter: (Reciter) -> Unit) {
 }
 
 @Composable
-private fun MarkingPage(learned: Set<Int>, onMark: (Collection<Int>) -> Unit, onUnmark: (Collection<Int>) -> Unit) {
+private fun MarkingPage(learned: Set<Int>, onMark: (Collection<Int>) -> Unit, onUnmark: (Collection<Int>) -> Unit, onExport: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(tx("Know a lot by heart? Mark it here in one go."), style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
-        MarkMany(learned, onMark, onUnmark)
-        MarkingTips()
+        Text(
+            tx("Know only a few surahs? Press Next, and mark them in the surah list after this guide."),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextMuted,
+        )
+        MarkMany(learned, onMark, onUnmark, onExport)
     }
 }
 
@@ -292,15 +299,6 @@ private fun RecitePage() {
             color = TextMuted,
         )
     }
-}
-
-@Composable
-private fun MarkingTips() {
-    TipList(
-        tx("Open any surah and tap the circle beside an ayah you have memorised."),
-        tx("Adding a lot at once? “Add by description” at the bottom of the surah list takes refs like 2:255, 36:1-83, or whole surahs like 112."),
-        tx("Already used this app? “Import”, beside it, restores an exported backup."),
-    )
 }
 
 @Composable

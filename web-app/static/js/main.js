@@ -13,6 +13,7 @@ import { playerView } from './views/player.js';
 import { surahsView } from './views/surahs.js';
 import { surahView } from './views/surah.js';
 import { addByDescriptionView } from './views/addByDescription.js';
+import { markManyView } from './views/markMany.js';
 import { settingsView } from './views/settings.js';
 import { accountView } from './views/account.js';
 import { adminView } from './views/admin.js';
@@ -25,6 +26,7 @@ const ROUTES = {
   player: playerView,
   surahs: surahsView,
   surah: surahView,
+  many: markManyView,
   add: addByDescriptionView,
   settings: settingsView,
   account: accountView,
@@ -33,7 +35,7 @@ const ROUTES = {
 };
 
 // Views that live under a navigation item without having one of their own.
-const NAV_PARENT = { surah: 'surahs', add: 'surahs', video: 'player' };
+const NAV_PARENT = { surah: 'surahs', many: 'surahs', add: 'surahs', video: 'player' };
 
 const THEME_COLORS = { dark: '#0a1710', light: '#f1f8f3' };
 

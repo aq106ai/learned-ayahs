@@ -104,6 +104,11 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
   (`core/recording.js`) and must never be written to disk or sent.
 - Stuck for `PAUSE_SILENCE_MS`, `remind()` plays the next word. It is noted as forgotten only once the
   student goes on from it, because someone who has simply stopped forgot nothing.
+- `peek()` (Show next word) uncovers the next word at the student's request and notes it at once, in the
+  same turn.
+- The page follows the last *confirmed* word, not the first covered one: an unclear word can stay covered,
+  and following it stopped a long ayah from scrolling. Once two later words are right it is uncovered as
+  *not sure* (`.unsure`), never as correct, and never noted as a mistake.
 
 **Engine files.** `static/js/lib/recite/` and `core/reciteEngine.js` are built by
 `tools/recite-engine/build.mjs` from versions pinned in its lockfile (`npm ci --ignore-scripts && node

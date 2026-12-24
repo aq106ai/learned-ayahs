@@ -510,6 +510,16 @@ export function confirmed(judged, { settled = false } = {}) {
   return out;
 }
 
+/**
+ * The word to show a student who asks for the next one: after the last word that was right. A last
+ * word said but not clear was said, so it is passed over; sounds that were not that word are not.
+ */
+export function nextToShow({ words, from }) {
+  let i = Math.max(from, words.findLastIndex((w) => w?.result === WordResult.CORRECT) + 1);
+  while (words[i]?.result === WordResult.NOT_SURE && words[i].share < BAD) i++;
+  return i;
+}
+
 export const NEXT_SILENCE_MS = 700; // after an ayah with every word right: on to the next
 export const FINISH_SILENCE_MS = 1200; // after an ayah with a word in doubt
 export const MISTAKE_SILENCE_MS = 2000; // after a wrong word, or one cut short: time to finish it or put it right

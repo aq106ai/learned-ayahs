@@ -1,10 +1,12 @@
 package com.quran.learnedplayer
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.quran.learnedplayer.data.Juz
@@ -17,17 +19,24 @@ import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
 import com.quran.learnedplayer.ui.home.TAG_INTRO_DIALOG
 import com.quran.learnedplayer.ui.home.TAG_INTRO_NEXT
-import com.quran.learnedplayer.ui.home.TAG_MARK_BY_JUZ
-import com.quran.learnedplayer.ui.home.TAG_MARK_WHOLE_QURAN
+import com.quran.learnedplayer.ui.home.TAG_LEARNED_COUNT
+import com.quran.learnedplayer.ui.home.TAG_MARK_MANY
+import com.quran.learnedplayer.ui.home.TAG_MARK_MANY_SCREEN
 import com.quran.learnedplayer.ui.home.TAG_MARK_WHOLE_QURAN_CONFIRM
+import com.quran.learnedplayer.ui.home.TAG_REVISE
+import com.quran.learnedplayer.ui.home.TAG_SEARCH_FIELD
+import com.quran.learnedplayer.ui.home.TAG_SURAH_HINT
+import com.quran.learnedplayer.ui.home.TAG_UNMARK_ALL
+import com.quran.learnedplayer.ui.home.TAG_UNMARK_EXPORT
 import com.quran.learnedplayer.ui.home.TAG_WHOLE_QURAN
 import com.quran.learnedplayer.ui.home.TAG_WHOLE_QURAN_UNDO
 import com.quran.learnedplayer.ui.home.juzTag
+import com.quran.learnedplayer.ui.home.surahSelectAllTag
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The whole Qur'an, or a juz, marked in one go: in the welcome and on "Learned Ayahs". */
+/** The whole Qur'an, or a juz, marked in one go: in the welcome and on "Mark many ayahs at once". */
 @RunWith(AndroidJUnit4::class)
 class MarkManyTest : BaseAppTest() {
     private val learned get() = LearnedAyahsStore.learnedIds.value
@@ -60,36 +69,73 @@ class MarkManyTest : BaseAppTest() {
         composeRule.waitUntil(10_000) { PlaylistStore.latest?.tracks?.size == 567 }
     }
 
-    @Test
-    fun the_manager_asks_before_marking_everything_and_before_clearing_it() {
+    private fun openMarkMany() {
         reachHome()
-        composeRule.onNodeWithTag(TAG_MARK_WHOLE_QURAN).performClick()
+        composeRule.onNodeWithTag(TAG_MARK_MANY).performClick()
+        awaitTag(TAG_MARK_MANY_SCREEN)
+    }
+
+    private fun tap(tag: String) {
+        composeRule.onNodeWithTag(tag).performScrollTo().performClick()
+        composeRule.waitForIdle()
+    }
+
+    @Test
+    fun a_list_in_use_is_asked_about_before_marking_everything_and_before_clearing_it() {
+        openMarkMany()
+        tap(juzTag(1))
+        assertEquals(Juz.ids(1).toSet(), learned)
+        tap(TAG_WHOLE_QURAN)
         composeRule.onNodeWithText("Cancel").performClick()
         composeRule.waitForIdle()
-        assertEquals(0, learned.size)
+        assertEquals(148, learned.size)
 
-        composeRule.onNodeWithTag(TAG_MARK_WHOLE_QURAN).performClick()
+        tap(TAG_WHOLE_QURAN)
         composeRule.onNodeWithTag(TAG_MARK_WHOLE_QURAN_CONFIRM).performClick()
         composeRule.waitForIdle()
         assertEquals(6236, learned.size)
-        composeRule.onNodeWithText("6236 ayahs marked").assertIsDisplayed()
+        composeRule.onNodeWithTag(TAG_LEARNED_COUNT).assertTextContains("6236")
+        composeRule.onNodeWithTag(TAG_WHOLE_QURAN_UNDO).assertIsDisplayed()
 
-        composeRule.onNodeWithTag(TAG_MARK_WHOLE_QURAN).performClick()
+        // Undo goes with the page; after that everything can be unmarked, which asks.
+        androidx.test.espresso.Espresso.pressBack()
+        awaitTag(TAG_MARK_MANY)
+        openMarkMany()
+        tap(TAG_UNMARK_ALL)
+        composeRule.onNodeWithTag(TAG_UNMARK_EXPORT).assertIsDisplayed()
         composeRule.onNodeWithTag(TAG_MARK_WHOLE_QURAN_CONFIRM).performClick()
         composeRule.waitForIdle()
+        assertEquals(0, learned.size)
+        // With nothing marked, one tap does it.
+        tap(TAG_WHOLE_QURAN)
+        assertEquals(6236, learned.size)
+        tap(TAG_WHOLE_QURAN_UNDO)
         assertEquals(0, learned.size)
     }
 
     @Test
-    fun the_manager_marks_by_juz() {
-        reachHome()
-        composeRule.onNodeWithTag(TAG_MARK_BY_JUZ).performClick()
-        composeRule.onNodeWithTag(juzTag(1)).performClick()
-        composeRule.waitForIdle()
-        assertEquals(Juz.ids(1).toSet(), learned)
-        composeRule.onNodeWithTag(juzTag(1)).performClick()
-        composeRule.waitForIdle()
+    fun a_second_tap_on_a_juz_unmarks_it() {
+        openMarkMany()
+        tap(juzTag(1))
+        tap(juzTag(1))
         assertEquals(emptySet<Int>(), learned)
+    }
+
+    /** What a beginner needs is there until something is marked, and a search has the page to itself. */
+    @Test
+    fun the_surah_list_explains_itself_only_while_nothing_is_marked() {
+        reachHome()
+        composeRule.onNodeWithTag(TAG_SURAH_HINT).assertIsDisplayed()
+        composeRule.onNodeWithTag(TAG_REVISE).assertDoesNotExist()
+        composeRule.onNodeWithTag(surahSelectAllTag(1)).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(TAG_SURAH_HINT).assertDoesNotExist()
+        composeRule.onNodeWithTag(TAG_LEARNED_COUNT).assertTextContains("ayahs marked learned, in 1 surah")
+        composeRule.onNodeWithTag(TAG_SEARCH_FIELD).performTextInput("ikhlas")
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(TAG_MARK_MANY).assertDoesNotExist()
+        composeRule.onNodeWithTag(TAG_REVISE).performClick()
+        awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
     }
 
     /** All 6236 in one queue: the player must open on it, not freeze or fall over. */

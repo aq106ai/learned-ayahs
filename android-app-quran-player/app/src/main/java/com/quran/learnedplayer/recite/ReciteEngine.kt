@@ -15,7 +15,7 @@ enum class WordResult(val key: String) {
     }
 }
 
-/** Why, as the judge names it; [FORGOTTEN] is a word the app had to give. */
+/** Why, as the judge names it; [FORGOTTEN] is a word the app had to give, [PEEKED] one the student asked to see. */
 object Reason {
     const val MISSED = "missed"
     const val DIFFERENT = "different"
@@ -24,6 +24,7 @@ object Reason {
     const val OPENING = "opening"
     const val LAST = "last"
     const val FORGOTTEN = "forgotten"
+    const val PEEKED = "peeked"
 }
 
 /** The student's own voice as a WAV file, in memory only. */
@@ -47,6 +48,8 @@ data class Heard(
     val heardAny: Boolean = true,
     val clockMs: Double = 0.0,
     val now: Act? = null,
+    /** The word to show a student who asks for the next one: nextToShow() in reciteJudge.js. */
+    val look: Int = 0,
 )
 
 interface TurnListener {
@@ -197,6 +200,7 @@ object ReciteMessages {
             heardAny = m.optBoolean("heardAny"),
             clockMs = m.optDouble("clockMs", 0.0),
             now = m.optJSONObject("now")?.let { Act(it.getString("type"), it.optInt("word", -1)) },
+            look = m.optInt("look", 0),
         )
     }
 }

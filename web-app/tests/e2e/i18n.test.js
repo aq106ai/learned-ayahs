@@ -50,7 +50,7 @@ test('an Indonesian browser gets the app in Indonesian, left to right', async ()
   const { page, errors } = await openApp(browser, server, { path: 'surahs', query: '?test', context });
   const l = await layout(page);
   assert.deepEqual([l.lang, l.dir, l.overflow], ['id', 'ltr', 0]);
-  assert.equal(await page.textContent('[data-testid=mark-whole-quran]'), "Tandai seluruh Al-Qur'an");
+  assert.equal(await page.textContent('[data-testid=mark-many] .name'), 'Tandai banyak ayat sekaligus');
   assert.match(await page.textContent('[data-testid=surah-112]'), /Al-Ikhlas.*4 ayat/);
   assert.deepEqual(errors, []);
   await context.close();

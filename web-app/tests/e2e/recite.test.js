@@ -461,6 +461,54 @@ test('a long ayah scrolls along with the student, and to the word to look at', a
   await inSight(2);
 });
 
+test('a word that was not clear does not stop a long ayah from scrolling, and is shown as not sure', async () => {
+  const { page } = await player({ refs: [[2, 255]] });
+  await page.setViewportSize({ width: 390, height: 700 });
+  await listen(page);
+  await say(page, sounds('2:255', 1, 30)); // the first word may have been said before listening began
+  await page.waitForFunction(() => {
+    const w = document.querySelector('[data-index="29"]').getBoundingClientRect();
+    const r = document.querySelector('[data-testid=reader]').getBoundingClientRect();
+    return w.top >= r.top && w.bottom <= r.bottom;
+  });
+  assert.equal(await page.$eval('[data-index="0"]', (el) => el.className.includes('unsure') && !el.classList.contains('covered')), true);
+  assert.equal((await covered(page))[30], true);
+});
+
+test('a look at the next word shows it, keeps listening, and puts it in the list', async () => {
+  const { page } = await player();
+  await listen(page);
+  await say(page, sounds('112:1', 0, 2), 300);
+  await page.waitForSelector('[data-index="0"]:not(.covered)');
+  await page.click('[data-testid=recite-peek]');
+  assert.equal((await covered(page))[2], false);
+  assert.equal((await covered(page))[3], true);
+  assert.equal(await panel(page).getAttribute('data-phase'), 'listening');
+  assert.match(await page.textContent('[data-testid=recite-status]'), /added to your mistakes to review/);
+  assert.deepEqual(await page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.kind])), [[2, 'peeked']]);
+  assert.equal(await page.evaluate(() => window.__stub.sessions.filter((s) => s === 'start').length), 1, 'the same turn goes on');
+  await say(page, sounds('112:1'), 800);
+  await ayah(page, 2);
+  assert.match(await page.textContent('[data-testid=recite-note]'), /You were reminded of a word/);
+  // At the start of an ayah, the first word; then one more with each press.
+  await page.click('[data-testid=recite-peek]');
+  await page.click('[data-testid=recite-peek]');
+  assert.deepEqual(await covered(page), [false, false]);
+  await page.click('[data-testid=recite-peek]');
+  assert.equal(await page.evaluate(() => window.__app.store.mistakes.length), 3);
+});
+
+test('a word looked at and then recited wrongly is noted as wrong, once, with the voice', async () => {
+  const { page } = await player();
+  await listen(page);
+  await say(page, sounds('112:1', 0, 2), 300);
+  await page.waitForSelector('[data-index="0"]:not(.covered)');
+  await page.click('[data-testid=recite-peek]');
+  await say(page, [...sounds('112:1', 0, 2), ...sounds('112:3', 0, 1), ...sounds('112:1', 3)], 8000);
+  await page.waitForFunction(() => window.__app.store.mistakes[0].kind !== 'peeked');
+  assert.deepEqual(await page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.times])), [[2, 1]]);
+});
+
 test('nothing heard is said plainly, not marked', async () => {
   const { page } = await player();
   await listen(page);

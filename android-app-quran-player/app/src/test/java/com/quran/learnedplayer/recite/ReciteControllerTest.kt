@@ -404,6 +404,100 @@ class ReciteControllerTest {
         assertEquals("Ayah 1: No mistakes were found. You were reminded of a word.", ui.note)
     }
 
+    @Test fun a_look_at_the_next_word_shows_it_notes_it_and_keeps_listening() {
+        listening()
+        engine.update("CC..")
+        recite.peek()
+        assertEquals(RecitePhase.LISTENING, phase)
+        assertEquals(setOf(3), ui.covered)
+        assertEquals(setOf(2), ui.peeked)
+        assertEquals(2, ui.focus)
+        assertEquals(1, engine.turns.size)
+        assertTrue(clips.played.isEmpty())
+        assertEquals(listOf(Mistake(queue[0].globalId, 2, Reason.PEEKED)), mistakes.list.value)
+        engine.update("CC..", paused(2))
+        assertTrue("time to go on before it is also played", clips.played.isEmpty())
+        mic.say(ReciteController.AFTER_PEEK_MS)
+        engine.update("CC..", paused(2))
+        assertEquals(listOf("83:1:2"), clips.played)
+        clips.end()
+        engine.update("--CC", next)
+        assertEquals("Ayah 1: No mistakes were found. You were reminded of a word.", ui.note)
+        assertEquals("counted once", 1, mistakes.list.value.single().times)
+    }
+
+    @Test fun looking_again_shows_one_more_word_and_never_past_the_end() {
+        listening()
+        repeat(6) { recite.peek() }
+        assertTrue(ui.covered.isEmpty())
+        assertEquals(4, mistakes.list.value.size)
+        recite.stop()
+        recite.peek()
+        assertEquals(RecitePhase.CHECKING, phase)
+    }
+
+    @Test fun a_look_after_going_back_to_the_beginning_shows_the_next_covered_word() {
+        listening()
+        engine.update("CCM.", Act("mistake", 2))
+        clips.end()
+        engine.update("C...", confirmed = listOf(0))
+        recite.peek()
+        assertEquals("1 was never covered, and 2 is the marked word", emptySet<Int>(), ui.covered)
+        assertEquals(listOf(3, 2), mistakes.list.value.map { it.word })
+    }
+
+    @Test fun a_word_said_but_not_clear_is_not_the_next_word() {
+        listening()
+        engine.update("C?..")
+        recite.peek()
+        assertEquals(setOf(3), ui.covered)
+        assertEquals(setOf(1), ui.unsure)
+        assertEquals("and is not noted", listOf(2), mistakes.list.value.map { it.word })
+    }
+
+    @Test fun someone_who_has_just_looked_is_given_time() {
+        listening()
+        recite.peek()
+        engine.update("....", Act("nothing"))
+        assertEquals(RecitePhase.LISTENING, phase)
+        engine.update("M...", Act("mistake", 0))
+        assertTrue(clips.played.isEmpty())
+        mic.say(ReciteController.AFTER_PEEK_MS)
+        engine.update("M...", Act("mistake", 0))
+        assertEquals(1, clips.played.size)
+        val noted = mistakes.list.value.single()
+        assertEquals("what was wrong takes the place of the look", Reason.DIFFERENT, noted.kind)
+        assertEquals("and still counts once", 1, noted.times)
+    }
+
+    @Test fun a_look_waits_for_an_engine_that_is_behind() {
+        listening()
+        mic.say(6000)
+        engine.update("C...", clockMs = 500.0)
+        recite.peek()
+        assertTrue(mistakes.list.value.isEmpty())
+        engine.update("CC..", clockMs = 5900.0)
+        assertEquals(listOf(2), mistakes.list.value.map { it.word })
+    }
+
+    @Test fun a_word_that_was_not_clear_still_looks_so_after_a_later_one_is_played() {
+        listening()
+        engine.update("?CCM", Act("mistake", 3))
+        clips.end()
+        assertEquals(setOf(0), ui.unsure)
+    }
+
+    @Test fun a_word_that_was_not_clear_does_not_hold_the_page_back() {
+        listening()
+        engine.update("?CC.", confirmed = listOf(1))
+        assertEquals("one word on is too soon to show it", setOf(0, 2, 3), ui.covered)
+        assertEquals(2, ui.focus)
+        engine.update("?CCC", confirmed = listOf(1, 2))
+        assertEquals(3, ui.focus)
+        assertEquals(setOf(3), ui.covered)
+        assertEquals("shown, but not as correct", setOf(0), ui.unsure)
+    }
+
     @Test fun someone_who_simply_stopped_forgot_nothing() {
         listening()
         engine.update("CC..", paused(2))

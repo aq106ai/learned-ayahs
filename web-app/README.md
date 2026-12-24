@@ -46,7 +46,7 @@ The table compares the web app with the Android app.
 | | Android | Web |
 |---|---|---|
 | Mark ayahs per surah, whole surahs, bookmarks | ✓ | ✓ |
-| Add by description (`2:255, 36:1-83, Al-Mulk, 78-114`) + AI prompt | ✓ | ✓ |
+| Type the ayahs you know (`2:255, 36:1-83, Al-Mulk, 78-114`) + AI prompt | ✓ | ✓ |
 | Export / import the learned list | ✓ | ✓ (**same file format, both ways**) |
 | Import a Qur'an-app library export (`quran_library*.json`) | | ✓ |
 | Revise learned ayahs · Full surah · Word by word | ✓ | ✓ |
@@ -81,7 +81,8 @@ covered, and each word is uncovered as it is heard.
   that word. If you correct yourself first, it says nothing. After playing the same word twice it
   stops and shows the marks, because it may be mishearing you.
 - **If you are stuck for seven seconds**, the next word is played, and it listens on from there. After
-  the second time for the same word it stops.
+  the second time for the same word it stops. **Show next word** shows it at once, and keeps it under
+  Mistakes to review.
 - **When you stop**, each word is marked **correct**, **mistake**, **not reached** or **not sure**.
   It also stops at the end of your list, or when nothing is heard for a while.
 - **Mistakes to review**, in the results and the player's menu, lists the words that were wrong or
@@ -136,8 +137,8 @@ Both apps read and write the same small JSON file:
 ```
 
 - **Android to web:** in the Android app open **Settings → Export**. Then in the web app open
-  **Surahs → Import** (or **Settings → Import**) and choose the file.
-- **Web to Android:** in the web app use **Export**. In the Android app use **Import**.
+  **Settings → Import** (or **Manage → Mark many ayahs at once → Import**) and choose the file.
+- **Web to Android:** in the web app open **Settings → Export**. In the Android app open **Settings → Import**.
 
 Importing only **adds** ayahs and never removes any. The web export also includes your
 `bookmarks`. The Android app ignores that extra field.

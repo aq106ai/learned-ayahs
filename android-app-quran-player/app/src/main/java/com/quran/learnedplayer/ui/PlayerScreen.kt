@@ -613,7 +613,7 @@ private fun EmptyContent(onBrowseSurahs: () -> Unit) {
         textAlign = TextAlign.Center,
     )
     Text(
-        text = tx("Open a surah and tap the circle beside an ayah to add it to your revision. You can also add several at once from Settings."),
+        text = tx("Open a surah and tick the ayahs you have memorised, or mark many at once."),
         color = TextMuted,
         style = MaterialTheme.typography.bodySmall,
         textAlign = TextAlign.Center,

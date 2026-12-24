@@ -55,6 +55,7 @@ class FakeEngine : ReciteEngine {
             marks.map { if (it == 'M' || it == '?') 0..1 else null },
         ),
         confirmed ?: marks.indices.filter { marks[it] == 'C' }, -1, heardAny, clockMs, now,
+        look = marks.indexOfLast { it == 'C' || it == '-' } + 1 + marks.drop(marks.indexOfLast { it == 'C' || it == '-' } + 1).takeWhile { it == '?' }.length,
     )
 
     fun update(marks: String, now: Act? = null, endFrame: Int = 100, confirmed: List<Int>? = null, clockMs: Double = 0.0) =

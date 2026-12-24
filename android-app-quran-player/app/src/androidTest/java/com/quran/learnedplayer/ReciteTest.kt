@@ -45,6 +45,7 @@ import com.quran.learnedplayer.ui.recite.TAG_RECITE_FROM
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_HEAR
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_NEXT
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_PEEK
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_START
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_STATUS
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_STOP
@@ -210,6 +211,17 @@ class ReciteTest : BaseAppTest() {
         hears { update("CCC.") }
         awaitTag(reciteWordTag(2))
         composeRule.activityRule.scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+    }
+
+    @Test fun the_next_word_can_be_looked_at_and_is_then_in_the_list() {
+        start()
+        hears { update("CC..") }
+        tap(TAG_RECITE_PEEK)
+        awaitTag(reciteWordTag(2))
+        assertTrue(exists(reciteCoveredTag(3)))
+        assertTrue(mistakes.list.value.any { it.word == 2 && it.kind == Reason.PEEKED })
+        tap(TAG_RECITE_CLOSE)
+        awaitTag(TAG_REVIEW_POPUP)
     }
 
     /** A small card offers the list as a session ends, however it ends, but never an empty list. */

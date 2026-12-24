@@ -511,8 +511,34 @@ h3 {
   gap: 6px;
 }
 .juz-grid .chip {
-  min-height: 40px;
+  position: relative;
+  min-height: 48px;
   padding: 6px 0;
+  border-radius: 12px;
+  color: var(--text);
+}
+/* A whole juz is filled and ticked; part of one has an outline and a bar as long as the part. */
+.juz-grid .chip[aria-pressed='true'] {
+  color: var(--accent-ink);
+}
+.juz-grid .chip[aria-pressed='true']::before {
+  content: '✓ ';
+  content: '✓ ' / '';
+}
+.juz-grid .chip.partial {
+  border-width: 2px;
+}
+.juz-grid .chip.partial::after {
+  content: '';
+  position: absolute;
+  inset-inline: 25%;
+  bottom: 5px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent-2) calc(var(--part) * 100%), var(--border) 0);
+}
+[dir='rtl'] .juz-grid .chip.partial::after {
+  transform: scaleX(-1);
 }
 
 .field {
@@ -704,18 +730,95 @@ textarea.input:focus {
 
 /* ---- Surah list -------------------------------------------------------------------------- */
 
-.banner {
+.learned-summary {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 16px;
-  flex-wrap: wrap;
-  background: linear-gradient(135deg, var(--panel-2), var(--panel));
+  margin: 8px 0 14px;
 }
-.banner .count {
-  font-size: 2rem;
+.learned-summary .count {
+  font-size: 1.6rem;
   font-weight: 800;
   color: var(--accent-2);
-  line-height: 1;
+  line-height: 1.1;
+}
+.learned-summary .btn {
+  flex: none;
+  min-height: 48px;
+}
+/* The way to mark a lot, and the search: side by side where there is room. */
+.manage-tools {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+}
+.manage-tools .input {
+  min-height: 48px;
+}
+.manage-tools + p {
+  margin: 14px 2px 0;
+}
+/* A choice as wide as the page: what it is, what it is for, and an arrow or a circle. */
+.mark-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  text-align: start;
+  text-decoration: none;
+}
+a.mark-row,
+button.mark-row {
+  cursor: pointer;
+}
+a.mark-row:hover,
+button.mark-row:hover,
+.mark-row.accent {
+  border-color: var(--accent);
+}
+.mark-row.accent,
+.dialog .mark-row {
+  background: var(--panel-2);
+}
+.mark-row .meta {
+  flex: 1;
+  min-width: 0;
+}
+.mark-row .meta > span {
+  display: block;
+}
+.mark-row .name {
+  font-weight: 600;
+}
+.mark-row .sub {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.mark-row > .icon {
+  flex: none;
+  color: var(--muted);
+}
+[dir='rtl'] .mark-row > .icon {
+  transform: scaleX(-1);
+}
+.mark-icon {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--highlight);
+  color: var(--accent-2);
 }
 .surah-list {
   display: grid;
@@ -762,6 +865,15 @@ textarea.input:focus {
 .surah-item .sub {
   color: var(--muted);
   font-size: 0.8rem;
+}
+/* Easier to hit than it looks. */
+.surah-item .check-btn {
+  position: relative;
+}
+.surah-item .check-btn::after {
+  content: '';
+  position: absolute;
+  inset: -9px;
 }
 .check-btn {
   width: 34px;
@@ -1488,6 +1600,18 @@ details.group.current > summary {
   background: color-mix(in srgb, var(--accent-2) 16%, transparent);
 }
 
+/* Not clear, and the student has gone on: shown, with the line it will have in the results. */
+.word.unsure .ar {
+  position: relative;
+}
+.word.unsure .ar::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  border-bottom: 4px dashed var(--warn);
+}
+
 /* Results. Each has its own line as well as its own colour. */
 .word[data-result],
 .recite-legend [data-result] {
@@ -1796,6 +1920,27 @@ details.group.current > summary {
 }
 
 /* -- welcome (views/intro.js) ----------------------------------------------------------------- */
+/* Its Skip and Next stay in sight; only the page between them and the heading scrolls. */
+.dialog.intro {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.intro-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* Too short for that (a sideways phone, a zoomed page): all of it scrolls. */
+@media (max-height: 420px) {
+  .dialog.intro {
+    display: block;
+    overflow-y: auto;
+  }
+  .intro-body {
+    overflow: visible;
+  }
+}
 .plain-swatch {
   display: block;
   width: 100%;

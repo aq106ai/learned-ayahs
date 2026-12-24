@@ -23,8 +23,9 @@ class MistakesStore(private val file: File) {
     private val _list = MutableStateFlow(read())
     val list: StateFlow<List<Mistake>> = _list.asStateFlow()
 
-    fun note(id: Int, word: Int, kind: String) {
-        val times = (_list.value.find { it.id == id && it.word == word }?.times ?: 0) + 1
+    fun note(id: Int, word: Int, kind: String, again: Boolean = false) {
+        val had = _list.value.find { it.id == id && it.word == word }?.times ?: 0
+        val times = if (again && had > 0) had else had + 1
         save(listOf(Mistake(id, word, kind, times)) + _list.value.filterNot { it.id == id && it.word == word })
     }
 

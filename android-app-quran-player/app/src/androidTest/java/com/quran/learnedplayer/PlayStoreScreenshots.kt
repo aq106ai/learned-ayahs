@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.core.view.WindowCompat
@@ -25,6 +26,7 @@ import com.quran.learnedplayer.ui.TAG_OPEN_SETTINGS
 import com.quran.learnedplayer.ui.TAG_TOGGLE_WORD_BY_WORD
 import com.quran.learnedplayer.ui.TAG_WORD_PAGER
 import com.quran.learnedplayer.ui.home.TAG_ADD_BY_DESCRIPTION
+import com.quran.learnedplayer.ui.home.TAG_MARK_MANY
 import com.quran.learnedplayer.ui.home.TAG_SURAH_LIST
 import com.quran.learnedplayer.ui.home.surahRowTag
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_FIELD
@@ -116,7 +118,9 @@ class PlayStoreScreenshots : BaseAppTest() {
     fun shot6_add_by_description() {
         awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
         reachHome()
-        composeRule.onNodeWithTag(TAG_ADD_BY_DESCRIPTION).performClick()
+        composeRule.onNodeWithTag(TAG_MARK_MANY).performClick()
+        awaitTag(TAG_ADD_BY_DESCRIPTION)
+        composeRule.onNodeWithTag(TAG_ADD_BY_DESCRIPTION).performScrollTo().performClick()
         awaitTag(TAG_DESCRIPTION_FIELD)
         composeRule.onNodeWithTag(TAG_DESCRIPTION_FIELD).performTextInput("Al-Kahf, Al-Waqiah, 2:285-286")
         awaitTag(TAG_DESCRIPTION_PREVIEW)

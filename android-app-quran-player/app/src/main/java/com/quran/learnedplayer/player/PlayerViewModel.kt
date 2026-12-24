@@ -4,6 +4,7 @@ import com.quran.learnedplayer.ui.i18n.tx
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.quran.learnedplayer.data.AyahMapping
@@ -294,15 +295,14 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     /** Merges a previously exported selection (this app's own sync format) into the current one. */
     fun importExportedFile(uri: Uri) {
         viewModelScope.launch {
-            PlayerStateHolder.setLoading(tx("Importing your learned ayahs…"))
             repository.readExportedIds(uri)
                 .onSuccess { ids ->
+                    val fresh = ids.count { it !in LearnedAyahsStore.learnedIds.value }
                     LearnedAyahsStore.addAll(ids)
                     refreshPlaylist()
+                    say(tx("Added {0} ayahs.", fresh))
                 }
-                .onFailure { error ->
-                    PlayerStateHolder.setError(error.message ?: tx("Couldn't import that file"))
-                }
+                .onFailure { error -> say(error.message ?: tx("Couldn't import that file")) }
         }
     }
 
@@ -311,16 +311,13 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             val payload = LearnedAyahsExport.export(LearnedAyahsStore.learnedIds.value)
             repository.writeExport(uri, payload)
-                .onSuccess {
-                    PlayerStateHolder.setDownloadProgress(
-                        tx("Exported {0} ayahs", LearnedAyahsStore.learnedIds.value.size),
-                    )
-                }
-                .onFailure { error ->
-                    PlayerStateHolder.setError(error.message ?: tx("Couldn't export"))
-                }
+                .onSuccess { say(tx("Exported {0} ayahs", LearnedAyahsStore.learnedIds.value.size)) }
+                .onFailure { error -> say(error.message ?: tx("Couldn't export")) }
         }
     }
+
+    /** Import and export start from three pages and a dialog; a toast is seen, and read out, over any. */
+    private fun say(message: String) = Toast.makeText(getApplication(), message, Toast.LENGTH_LONG).show()
 
     fun setMode(mode: PlaybackMode) {
         PlayerSettings.playbackMode = mode

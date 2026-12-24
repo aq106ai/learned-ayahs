@@ -117,13 +117,10 @@ const PAGES = [
     h('p', { style: { margin: 0 } }, tx('What to read beside the Arabic, and who recites. All of it can be changed later in Settings.')),
     contentChoices(store, { reciter: true })),
   (store) => h('div', { class: 'stack', 'data-testid': 'intro-mark' },
+    h('h3', { style: { margin: 0 } }, tx('Mark what you know')),
     h('p', { style: { margin: 0 } }, tx('Know a lot by heart? Mark it here in one go.')),
-    markMany(store),
-    tips([
-      tx('Open any surah and tap the circle beside an ayah you have memorised.'),
-      tx('Adding a lot at once? “Add by description” takes refs like 2:255, 36:1-83, or whole surahs like 112.'),
-      tx('Already use the Android app? Export there, then Import here — the files are the same.'),
-    ])),
+    h('p', { class: 'small muted', style: { margin: 0 } }, tx('Know only a few surahs? Press Next, and mark them in the surah list after this guide.')),
+    markMany(store).el),
   () => h('div', { class: 'stack' },
     tips([
       tx('Press play and your learned ayahs recite in order — turn on “Repeat: Ayah” to have each one repeat so it settles in.'),
@@ -159,7 +156,7 @@ export function showIntro(store, onDone) {
   const previous = document.activeElement;
   session((s) => s.setItem(OPEN_KEY, '1'));
   let page = 0;
-  const body = h('div', {});
+  const body = h('div', { class: 'intro-body' });
   const counter = h('span', { class: 'small muted' });
   const next = h('button', { class: 'btn primary', type: 'button', 'data-testid': 'intro-next' });
   const skip = h('button', { class: 'btn ghost', type: 'button', 'data-testid': 'intro-skip' }, tx('Skip'));
@@ -167,7 +164,7 @@ export function showIntro(store, onDone) {
   const onBackground = (value) => paintBackdrop(backdrop, value);
   const wrap = h('div', { class: 'dialog-wrap' },
     backdrop,
-    h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': tx('Welcome'), 'data-testid': 'intro' },
+    h('div', { class: 'dialog intro', role: 'dialog', 'aria-modal': 'true', 'aria-label': tx('Welcome'), 'data-testid': 'intro' },
       h('h2', {}, tx('Welcome to Learned Ayahs')),
       body,
       h('div', { class: 'actions', style: { alignItems: 'center' } }, counter, h('span', { class: 'spacer' }), skip, next)));
@@ -180,6 +177,7 @@ export function showIntro(store, onDone) {
   };
   const draw = () => {
     body.replaceChildren(PAGES[page](store, onBackground));
+    body.scrollTop = 0;
     counter.textContent = `${page + 1} / ${PAGES.length}`;
     next.textContent = page === PAGES.length - 1 ? tx('Begin') : tx('Next');
     skip.hidden = page === PAGES.length - 1;

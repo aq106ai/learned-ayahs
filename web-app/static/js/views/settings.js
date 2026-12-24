@@ -173,7 +173,7 @@ export function settingsView({ store, engine, server }) {
       tx('Your learned ayahs'),
       tx('Back up your list, move it between devices, or bring it in from the Android app. Files are interchangeable with the Android app.'),
       h('div', { class: 'row wrap' },
-        h('button', { class: 'btn', type: 'button', onClick: () => exportFlow(store) }, icon('download'), tx('Export')),
+        h('button', { class: 'btn', type: 'button', 'data-testid': 'export', onClick: () => exportFlow(store) }, icon('download'), tx('Export')),
         h('button', { class: 'btn', type: 'button', onClick: () => importFlow(store) }, icon('upload'), tx('Import')),
         h('button', {
           class: 'btn danger',

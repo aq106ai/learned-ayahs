@@ -135,6 +135,7 @@ private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, pl
     val fill = when {
         covered && i == ui.hint -> AccentGreen.copy(alpha = 0.4f)
         covered -> (if (currentPalette.isLight) TextMuted else Border).copy(alpha = if (currentPalette.isLight) 0.25f else 0.9f)
+        i in ui.peeked -> AccentGreen.copy(alpha = 0.28f)
         i == ui.fixing -> (if (ui.reminder) AccentGreen else error).copy(alpha = 0.28f)
         mark?.result == WordResult.MISTAKE -> error.copy(alpha = 0.28f)
         else -> Color.Transparent
@@ -156,7 +157,13 @@ private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, pl
                     else -> Modifier.testTag(reciteWordTag(i))
                 },
             )
-            .then(if (mark != null) Modifier.markLine(mark.result, colour!!) else Modifier)
+            .then(
+                when {
+                    mark != null -> Modifier.markLine(mark.result, colour!!)
+                    i in ui.unsure -> Modifier.markLine(WordResult.NOT_SURE, markColour(WordResult.NOT_SURE))
+                    else -> Modifier
+                },
+            )
             .padding(horizontal = 3.dp),
     ) {
         Text(

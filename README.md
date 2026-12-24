@@ -56,7 +56,7 @@ follow word by word, so what you have learned stays with you.
 The same revision app in the browser, on any computer or phone, with every feature of the
 Android app listed above:
 
-- marking, add by description, and the three playback modes with every repeat option;
+- marking (ayah, surah, juz, the whole Qur'an or a typed list), and the three playback modes with every repeat option;
 - the reciters and validated word highlighting;
 - the word-by-word reader, offline audio;
 - lock-screen and headset controls.

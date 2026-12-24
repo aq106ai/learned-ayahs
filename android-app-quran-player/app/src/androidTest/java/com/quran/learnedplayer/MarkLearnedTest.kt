@@ -109,7 +109,7 @@ class MarkLearnedTest : BaseAppTest() {
         awaitTag(TAG_SURAH_LIST)
         composeRule.onNodeWithTag(TAG_SURAH_LIST)
             .performScrollToNode(androidx.compose.ui.test.hasTestTag(surahRowTag(112)))
-        composeRule.onNodeWithText("1 learned").assertIsDisplayed()
+        composeRule.onNodeWithText("4 ayahs · 1 learned").assertIsDisplayed()
     }
 
     /** Whole surahs are how people describe what they know; 30 taps to record one is a chore. */

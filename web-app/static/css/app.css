@@ -379,7 +379,11 @@ h3 {
   flex-wrap: wrap;
 }
 /* A long label goes on to a second line rather than wider than a phone. */
-.row.wrap > .btn {
+.row.wrap > .btn,
+.card .stack > .btn,
+.card > .btn,
+.card > p > .btn,
+.card > div > .btn {
   white-space: normal;
 }
 .spacer {

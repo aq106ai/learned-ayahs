@@ -61,6 +61,8 @@ test('Settings does not scroll sideways on the smallest phone, in any language',
     const context = await browser.newContext({ serviceWorkers: 'block', locale, viewport: { width: 320, height: 568 } });
     const { page } = await openApp(browser, server, { path: 'settings', query: '?test', context });
     await page.waitForSelector('[data-testid=save-offline]');
+    // The system font differs: Verdana stands in for the widest.
+    await page.addStyleTag({ content: 'body { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
     assert.equal((await layout(page)).overflow, 0, locale);
     // Nor is anything cut off, or kept in reach only by a page that hides its overflow.
     const out = await page.$$eval('#view .btn, #view .card', (els) => els.filter((e) => e.offsetWidth && (e.getBoundingClientRect().right > innerWidth || e.getBoundingClientRect().left < 0 || e.scrollWidth > e.clientWidth + 1)).map((e) => e.textContent.slice(0, 40)));

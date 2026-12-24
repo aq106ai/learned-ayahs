@@ -56,6 +56,33 @@ test('an Indonesian browser gets the app in Indonesian, left to right', async ()
   await context.close();
 });
 
+test('Settings does not scroll sideways on the smallest phone, in any language', async () => {
+  for (const locale of ['en-GB', 'ur-PK', 'ar-EG', 'id-ID']) {
+    const context = await browser.newContext({ serviceWorkers: 'block', locale, viewport: { width: 320, height: 568 } });
+    const { page } = await openApp(browser, server, { path: 'settings', query: '?test', context });
+    await page.waitForSelector('[data-testid=save-offline]');
+    assert.equal((await layout(page)).overflow, 0, locale);
+    // Nor is anything cut off, or kept in reach only by a page that hides its overflow.
+    const out = await page.$$eval('#view .btn, #view .card', (els) => els.filter((e) => e.offsetWidth && (e.getBoundingClientRect().right > innerWidth || e.getBoundingClientRect().left < 0 || e.scrollWidth > e.clientWidth + 1)).map((e) => e.textContent.slice(0, 40)));
+    assert.deepEqual(out, [], locale);
+    await context.close();
+  }
+});
+
+test('labels made outside the views are translated too', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'block', locale: 'id-ID', viewport: { width: 390, height: 844 } });
+  const { page, errors } = await openApp(browser, server, { path: 'settings', query: '?test', context });
+  assert.ok(await page.getByLabel('Bahasa terjemahan').count());
+  await page.evaluate(() => { location.hash = '#/video/112/1'; });
+  assert.match(await page.textContent('[data-testid=video-aspect-SQUARE]'), /Persegi/);
+  await page.evaluate(() => { location.hash = '#/add'; });
+  await page.fill('[data-testid=description-field]', '112:1, xyz1');
+  assert.equal(await page.textContent('[data-testid=description-preview]'), 'Akan menandai 1 ayat.');
+  assert.ok(await page.getByText('Diabaikan: xyz1').isVisible());
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the browser language is followed until one is chosen, at phone width too', async () => {
   const context = await browser.newContext({ serviceWorkers: 'block', locale: 'ar-EG', viewport: { width: 390, height: 844 } });
   const { page, errors } = await openApp(browser, server, { path: 'player', query: '?test', context: await (async () => {

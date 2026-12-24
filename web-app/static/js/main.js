@@ -214,7 +214,7 @@ async function boot() {
   try {
     await quran.loadText();
   } catch {
-    bootError("The Qur'an text could not be loaded. Check your connection — once loaded it is kept for offline use.");
+    bootError(tx("The Qur'an text could not be loaded. Check your connection — once loaded it is kept for offline use."));
     return;
   }
   // Word meanings are not needed for the first paint; fetch them alongside.
@@ -273,5 +273,5 @@ async function boot() {
 
 boot().catch((err) => {
   console.error(err);
-  bootError(err?.message ?? 'Something went wrong.');
+  bootError(err?.message ?? tx('Something went wrong.'));
 });

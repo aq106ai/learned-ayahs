@@ -122,6 +122,63 @@ test("changing the list during A'udhu starts the opening again, and it is not sa
   await context.close();
 });
 
+test('first marks made while a surah plays count once it is paused, unless something else was chosen since', async () => {
+  const { page, context, errors } = await openApp(browser, server, { path: 'player', query: '?test' });
+  const [known] = await ids(page, [[113, 4]]);
+  const playing = (ref) => page.waitForFunction((r) => {
+    const e = window.__app.engine;
+    return e.playing && !e.intro && `${e.track.surah}:${e.track.ayah}` === r;
+  }, ref, { timeout: 10000 });
+  const first = (surah, id) => page.evaluate(([s, i]) => {
+    const { engine, store } = window.__app;
+    engine.stop();
+    store.setLearnedIds([]);
+    engine.setRepeat('AYAH');
+    engine.playSurahFrom(s, 1);
+    store.addLearned([i]);
+  }, [surah, id]);
+
+  await first(112, known);
+  await playing('112:1');
+  assert.equal((await state(page)).mode, 'FULL_SURAH', 'the surah goes on');
+  await page.evaluate(() => { window.__app.engine.pause(); window.__app.engine.play(); });
+  await playing('113:4');
+  assert.deepEqual([(await state(page)).mode, (await state(page)).queue], ['REVISE', 1]);
+
+  // Paused in the opening.
+  await page.evaluate(() => { window.__app.engine.sessionOpened = false; });
+  await first(112, known);
+  await page.waitForFunction(() => window.__app.engine.intro && window.__app.engine.playing);
+  await page.evaluate(() => { window.__app.engine.pause(); window.__app.engine.play(); });
+  await playing('113:4');
+
+  // A surah, or the mode, chosen after the marks: that is what Play plays.
+  for (const choose of ['playSurahFrom(114, 1)', "setMode('FULL_SURAH')"]) {
+    await first(112, known);
+    await page.evaluate(`window.__app.engine.${choose}`);
+    await page.waitForFunction(() => window.__app.engine.playing && !window.__app.engine.intro);
+    await page.evaluate(() => { window.__app.engine.pause(); window.__app.engine.play(); });
+    assert.equal((await state(page)).mode, 'FULL_SURAH', choose);
+    assert.equal(await page.evaluate(() => window.__app.store.settings.playbackMode), 'FULL_SURAH', choose);
+  }
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('with every ayah unmarked the player goes back to the full surah, on the same ayah', async () => {
+  const { page, context, errors } = await playerWith([[113, 4], [113, 5]], { repeatMode: 'AYAH' });
+  await page.evaluate(() => window.__app.store.setLearnedIds([]));
+  assert.deepEqual([(await state(page)).ref, (await state(page)).mode, (await state(page)).queue], ['113:4', 'FULL_SURAH', 5]);
+  // Also while playing, which goes on.
+  await page.evaluate(async (l) => { window.__app.store.setLearnedIds(l); window.__app.engine.play(); }, await ids(page, [[113, 4]]));
+  await page.waitForFunction(() => window.__app.engine.playing && !window.__app.engine.intro, null, { timeout: 10000 });
+  await page.evaluate(() => window.__app.store.setLearnedIds([]));
+  const s = await state(page);
+  assert.deepEqual([s.ref, s.mode, s.queue, s.playing], ['113:4', 'FULL_SURAH', 5, true]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('an opening that cannot load is skipped, but does not undo a pause', async () => {
   const { page, context, errors } = await playerWith([[113, 4]]);
   await page.evaluate(() => {

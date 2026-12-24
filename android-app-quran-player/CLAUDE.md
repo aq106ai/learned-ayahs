@@ -11,7 +11,10 @@ and plays them back with lock-screen / Bluetooth / Android Auto controls.
 **The learned list is per-user and is the only source.** Nothing is marked on a user's behalf —
 a fresh install starts with an empty playlist (and in Full Surah Mode: `onPlaylistLoaded` switches
 an empty list's REVISE to FULL_SURAH and saves it; the web engine does it for the session only. The
-first marks bring back REVISE, `followFirstMarks` / web `followList`, but never under a surah that is playing),
+first marks bring back REVISE and unmarking the last brings FULL_SURAH, `followList` in both apps, but never
+under a surah that is playing: `PlayerStateHolder.followListOnPlay` makes the change when Play is next pressed.
+**Only `PlayerViewModel` saves the mode a user chose.** `PlaybackService.loadForMode` does not save unless told
+to (`persistMode`), or the opening before a one-off ayah would save Full Surah),
 and browsing plus Surah-loop playback still work
 with nothing marked (`QueueBuilder.surahAllAyahs` doesn't read the master — and
 `PlaybackService.handleCommand` must accept a full-surah load with an empty master; until 1.9.2 it

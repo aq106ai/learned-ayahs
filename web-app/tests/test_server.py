@@ -5,12 +5,15 @@ fake upstream audio host. Run with:  python3 -m unittest discover -s tests -p 't
 from __future__ import annotations
 
 import gzip
+import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
 import threading
 import unittest
+from unittest import mock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
@@ -242,6 +245,27 @@ class ServerTest(unittest.TestCase):
         self.assertEqual(c.json("PUT", "/api/data", {"settings": {"x": "y" * 40000}})[0], 413)
         self.assertEqual(Client(self.base).json("GET", "/api/data")[0], 401)
 
+    def test_two_devices_on_one_account_keep_each_others_changes(self):
+        c = self.new_user("two_devices")
+        put = lambda body: c.json("PUT", "/api/data", body)
+        put({"learned": [1, 2, 3], "bookmarks": [7], "settings": {"theme": "LIGHT", "recite": True}})
+        # Both devices start from that; one marks 10 and unmarks 1, the other marks 20 and unmarks 2.
+        put({"changes": {"learned": {"add": [10], "remove": [1]}, "settings": {"theme": "DARK"}}})
+        status, body = put({"changes": {"learned": {"add": [20], "remove": [2]}, "bookmarks": {"add": [8], "remove": [7]}, "settings": {"recite": False}}})
+        self.assertEqual(status, 200)
+        self.assertEqual(body["learned"], [3, 10, 20])
+        self.assertEqual(body["bookmarks"], [8])
+        self.assertEqual(body["settings"], {"theme": "DARK", "recite": False})
+        # The same change sent again (its answer was lost) changes nothing.
+        self.assertEqual(put({"changes": {"learned": {"add": [20], "remove": [2]}}})[1]["learned"], [3, 10, 20])
+        # An app from before this sends its whole list.
+        self.assertEqual(put({"learned": [3, 4]})[1]["learned"], [3, 4])
+        for bad in ({"changes": []}, {"changes": {}}, {"changes": {"learned": [1]}}, {"changes": {"learned": {"add": [0]}}},
+                    {"changes": {"bookmarks": {"remove": [6237]}}}, {"changes": {"settings": 1}}):
+            self.assertEqual(put(bad)[0], 400, bad)
+        self.assertEqual(put({"changes": {"settings": {"x": "y" * 40000}}})[0], 413)
+        self.assertEqual(put({"changes": {"learned": {"add": list(range(1, 6237))}}})[0], 200, "the whole Qur'an")
+
     def test_users_cannot_see_each_others_data(self):
         a = self.new_user("alice")
         b = self.new_user("bob_the_user")
@@ -406,7 +430,10 @@ class ExportStaticTest(unittest.TestCase):
     def test_writes_app_shell_data_and_font(self):
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp) / "site"
-            self.assertEqual(server.main(["--export-static", str(out)]), 0)
+            model = Path(tmp) / "model"
+            model.write_bytes(b"model")
+            with mock.patch.object(server.ReciteModels, "ensure", return_value=model):  # no network
+                self.assertEqual(server.main(["--export-static", str(out)]), 0)
             self.assertTrue((out / "index.html").is_file())
             self.assertTrue((out / "js" / "main.js").is_file())
             self.assertTrue((out / "sw.js").is_file())
@@ -420,11 +447,12 @@ class ExportStaticTest(unittest.TestCase):
             self.assertTrue((out / "data" / "nature_photos.json").is_file())
             self.assertEqual(len(list((out / "backgrounds" / "nature").glob("*_thumb.jpg"))), 45)
             self.assertTrue((out / "js" / "lib" / "mp4-muxer.mjs").is_file())
-            # Recite & review's engine is there; its model never is.
+            # Recite & review's engine and models are there.
             for name in ("tilawa.js", "ort-wasm-simd-threaded.wasm", "ref-v3.json", "LICENSES.txt"):
                 self.assertTrue((out / "js" / "lib" / "recite" / name).is_file(), name)
-            self.assertEqual(list(out.rglob("*.onnx")), [])
-            self.assertIn('content="https://tilawa.dev/v3/"', (out / "index.html").read_text(encoding="utf-8"))
+            for path in server.RECITE_FILES:
+                self.assertEqual((out / "recite-models" / path).read_bytes(), b"model")
+            self.assertIn('content="recite-models/"', (out / "index.html").read_text(encoding="utf-8"))
             # Refuses to write into a folder that already has files in it.
             self.assertEqual(server.main(["--export-static", str(out)]), 1)
 
@@ -434,16 +462,18 @@ class ExportStaticTest(unittest.TestCase):
             self.assertEqual(server.main(["--export-static", str(out), "--recite-models", "https://models.example/v3"]), 0)
             page = (out / "index.html").read_text(encoding="utf-8")
             self.assertIn('<meta name="recite-models" content="https://models.example/v3/" />', page)
-            self.assertNotIn("tilawa.dev", page)
+            self.assertEqual(list(out.rglob("*.onnx")), [], "the other host has them")
 
 
 class ReciteTest(unittest.TestCase):
     """What Recite & review needs from the server: its engine's files and the page's policy."""
 
-    def serve(self, *args):
+    def serve(self, *args, source=None):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         config = server.parse_args(["--port", "0", "--quiet", "--no-fetch-audio", "--db", f"{tmp.name}/db.sqlite", *args])
+        if source:
+            config.recite_sources = source
         httpd = server.make_server(config)
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
 
@@ -465,7 +495,7 @@ class ReciteTest(unittest.TestCase):
         self.assertEqual(csp["worker-src"], ["'self'"])
         self.assertEqual(
             csp["connect-src"],
-            ["'self'", "https://everyayah.com", "https://audio.qurancdn.com", "https://api.quran.com", "https://tilawa.dev"],
+            ["'self'", "https://everyayah.com", "https://audio.qurancdn.com", "https://api.quran.com"],
         )
         self.assertNotIn("'unsafe-eval'", sum(csp.values(), []))
 
@@ -486,7 +516,7 @@ class ReciteTest(unittest.TestCase):
         client = self.serve("--recite-models", "https://models.example:8443/tilawa")
         csp = self.policy(client)
         self.assertIn("https://models.example:8443", csp["connect-src"])
-        self.assertNotIn("https://tilawa.dev", csp["connect-src"])
+        self.assertEqual(len([o for o in csp["connect-src"] if o.startswith("https://")]), 4)
         for path in ("/", "/index.html", "/surah/36"):
             self.assertIn(b'content="https://models.example:8443/tilawa/"', client.request("GET", path)[2], path)
 
@@ -494,6 +524,35 @@ class ReciteTest(unittest.TestCase):
         client = self.serve("--recite-models", "/models/")
         self.assertEqual(self.policy(client)["connect-src"][-1], "https://api.quran.com")
         self.assertIn(b'name="recite-models" content="/models/"', client.request("GET", "/")[2])
+
+    def test_the_models_are_the_ones_the_page_asks_for(self):
+        engine = (server.HERE / "static" / "js" / "core" / "reciteEngine.js").read_text(encoding="utf-8")
+        for path, (_, size, sha256) in server.RECITE_FILES.items():
+            self.assertRegex(engine, rf'"path": "{re.escape(path)}",[^}}]*"bytes": {size},[^}}]*"sha256": "{sha256}"')
+        self.assertEqual(engine.count('"sha256"'), len(server.RECITE_FILES))
+
+    def test_keeps_its_own_checked_copy_of_a_model(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, kept, path = Path(tmp) / "source", Path(tmp) / "kept", "models/x/1/model.onnx"
+            source.mkdir()
+            body = b"a listening model" * 50_000
+            files = {path: ("x.onnx", len(body), hashlib.sha256(body).hexdigest())}
+            with mock.patch.dict(server.RECITE_FILES, files, clear=True):
+                client = self.serve("--recite-model-files", str(kept), source=((Path(tmp) / "gone").as_uri(), source.as_uri()))
+                ask = lambda rel=path: client.request("GET", f"/recite-models/{rel}")
+                self.assertEqual(ask()[0], 502)  # nothing at either
+                for wrong in (body[:-1], body + b"x", b"x" + body[1:]):
+                    (source / "x.onnx").write_bytes(wrong)
+                    self.assertEqual(ask()[0], 502)
+                    self.assertEqual([p for p in kept.rglob("*") if p.is_file()], [], "nothing of it is kept")
+                (source / "x.onnx").write_bytes(body)
+                status, headers, got = ask()
+                self.assertEqual((status, got), (200, body))
+                self.assertIn("immutable", headers["Cache-Control"])
+                (source / "x.onnx").unlink()
+                self.assertEqual(ask()[2], body, "from its own copy")
+                self.assertEqual(ask("models/y/1/model.onnx")[0], 404)
+                self.assertEqual(ask("../db.sqlite")[0], 404)
 
     def test_refuses_a_model_host_that_could_break_the_header_or_the_page(self):
         for bad in ("https://a.example; script-src *", 'https://a.example/"><script>', "//a.example/", "ftp://a.example/", "a.example", "https://a.example/\r\nX: y", ""):

@@ -43,6 +43,9 @@ object SurahNames {
     /** The transliterated name: for parsing refs ("Al-Baqarah 255") and search. */
     fun latin(surah: Int): String = NAMES.getOrElse(surah - 1) { "Surah $surah" }
 
+    /** The name in Arabic script, whatever the interface: for parsing refs. */
+    fun arabic(surah: Int): String = ARABIC[surah - 1]
+
     /** The name to show: in Arabic script when the interface is Urdu or Arabic. */
     fun name(surah: Int): String = if (UiStrings.isRtl) ARABIC.getOrNull(surah - 1) ?: latin(surah) else latin(surah)
 

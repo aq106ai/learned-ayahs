@@ -184,7 +184,7 @@ internal fun LearnedSummary(learned: Set<Int>, onRevise: () -> Unit, modifier: M
         Column(Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }.testTag(TAG_LEARNED_COUNT)) {
             Text(learned.size.toString(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = AccentGreen)
             Text(
-                if (surahs == 1) tx("ayahs marked learned, in 1 surah") else tx("ayahs marked learned, in {0} surahs", surahs),
+                if (learned.size == 1) tx("ayah marked learned") else if (surahs == 1) tx("ayahs marked learned, in 1 surah") else tx("ayahs marked learned, in {0} surahs", surahs),
                 style = MaterialTheme.typography.bodySmall, color = TextMuted,
             )
         }
@@ -299,7 +299,13 @@ internal fun UnmarkAll(learned: Set<Int>, onUnmark: (Collection<Int>) -> Unit, o
         onDismissRequest = { asking = false },
         containerColor = Panel,
         title = { Text(tx("Unmark every ayah?"), color = TextPrimary) },
-        text = { Text(tx("This clears all {0} learned ayahs on this phone. Export first if you might want them back.", learned.size), color = TextMuted) },
+        text = {
+            Text(
+                if (learned.size == 1) tx("This clears the 1 learned ayah on this phone. Export first if you might want it back.")
+                else tx("This clears all {0} learned ayahs on this phone. Export first if you might want them back.", learned.size),
+                color = TextMuted,
+            )
+        },
         confirmButton = {
             TextButton(onClick = { asking = false; onUnmark(learned.toList()) }, modifier = Modifier.testTag(TAG_MARK_WHOLE_QURAN_CONFIRM)) {
                 Text(tx("Unmark all"), color = MaterialTheme.colorScheme.error)

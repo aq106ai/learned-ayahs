@@ -77,6 +77,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.zIndex
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -277,6 +280,20 @@ fun PlayerScreen(
                     )
                 }
 
+                // Takes no room of its own: it lies over the top of the ayah.
+                if (offerReview && mistakes.isNotEmpty() && !showMistakes) {
+                    Box(
+                        Modifier.zIndex(1f).fillMaxWidth().height(0.dp).wrapContentHeight(Alignment.Top, unbounded = true),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        ReviewPopup(
+                            mistakes.size,
+                            onLater = { offerReview = false },
+                            onReview = { offerReview = false; recite.reviewing(); showMistakes = true },
+                        )
+                    }
+                }
+
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -354,15 +371,6 @@ fun PlayerScreen(
                         chrome = chrome,
                     )
                 }
-            }
-
-            if (offerReview && mistakes.isNotEmpty() && !showMistakes) {
-                ReviewPopup(
-                    mistakes.size,
-                    onLater = { offerReview = false },
-                    onReview = { offerReview = false; recite.reviewing(); showMistakes = true },
-                    modifier = Modifier.align(Alignment.TopCenter),
-                )
             }
 
             SidePanel(

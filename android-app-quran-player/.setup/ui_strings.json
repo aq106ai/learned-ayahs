@@ -2089,16 +2089,6 @@
   "ar": "حاول مجددًا",
   "id": "Coba lagi"
  },
- "Try “Word by word” in the player header — one word at a time with its meaning, and Next/Previous (even on headsets) step word by word.": {
-  "ur": "پلیئر کے اوپر ”لفظ بہ لفظ“ آزمائیں — ایک وقت میں ایک لفظ اس کے معنی کے ساتھ، اور اگلا/پچھلا (ہیڈسیٹ پر بھی) لفظ بہ لفظ چلتا ہے۔",
-  "ar": "جرّب «كلمة بكلمة» في أعلى المشغل — كلمة واحدة في كل مرة مع معناها، ويتنقل «التالي/السابق» (حتى من السماعات) كلمةً كلمة.",
-  "id": "Coba “Kata per kata” di bagian atas pemutar — satu kata demi satu beserta artinya, dan Berikutnya/Sebelumnya (juga di headset) berpindah kata demi kata."
- },
- "Try “Word by word”: one word at a time with its meaning. Next and Previous — even on headphones — step word by word.": {
-  "ur": "”لفظ بہ لفظ“ آزمائیں: ایک وقت میں ایک لفظ اس کے معنی کے ساتھ۔ اگلا اور پچھلا — ہیڈفون پر بھی — لفظ بہ لفظ چلتے ہیں۔",
-  "ar": "جرّب «كلمة بكلمة»: كلمة واحدة في كل مرة مع معناها. ويتنقل «التالي» و«السابق» — حتى من السماعات — كلمةً كلمة.",
-  "id": "Coba “Kata per kata”: satu kata demi satu beserta artinya. Berikutnya dan Sebelumnya — juga di headphone — berpindah kata demi kata."
- },
  "Turn on": {
   "ur": "آن کریں",
   "ar": "تفعيل",
@@ -3348,5 +3338,260 @@
   "ur": "آپ نے یہ لفظ پڑھنے سے پہلے دیکھ لیا تھا۔",
   "ar": "نظرتَ إلى هذه الكلمة قبل أن تتلوها.",
   "id": "Anda melihat kata ini sebelum membacanya."
+ },
+ "1 ayah + intro clips saved for offline playback": {
+  "ur": "1 آیت اور ابتدائی کلپس آف لائن چلانے کے لیے محفوظ",
+  "ar": "حُفظت آية واحدة ومقاطع الافتتاح للتشغيل دون اتصال",
+  "id": "1 ayat + klip pembuka disimpan untuk diputar offline"
+ },
+ "1 ayah saved · intro clips need connection": {
+  "ur": "1 آیت محفوظ · ابتدائی کلپس کے لیے انٹرنیٹ درکار ہے",
+  "ar": "حُفظت آية واحدة · مقاطع الافتتاح تحتاج إلى اتصال",
+  "id": "1 ayat disimpan · klip pembuka perlu koneksi"
+ },
+ "1 ayah, already marked.": {
+  "ur": "1 آیت، پہلے سے نشان زد۔",
+  "ar": "آية واحدة، محدَّدة مسبقًا.",
+  "id": "1 ayat, sudah ditandai."
+ },
+ "1 ayah, not marked yet.": {
+  "ur": "1 آیت، ابھی نشان زد نہیں۔",
+  "ar": "آية واحدة، غير محدَّدة بعد.",
+  "id": "1 ayat, belum ditandai."
+ },
+ "Account created.": {
+  "ur": "اکاؤنٹ بن گیا۔",
+  "ar": "أُنشئ الحساب.",
+  "id": "Akun dibuat."
+ },
+ "Add 1 ayah": {
+  "ur": "1 آیت شامل کریں",
+  "ar": "إضافة آية واحدة",
+  "id": "Tambah 1 ayat"
+ },
+ "Added 1 ayah.": {
+  "ur": "1 آیت شامل کر دی گئی۔",
+  "ar": "أُضيفت آية واحدة.",
+  "id": "1 ayat ditambahkan."
+ },
+ "Already marked · 1 ayah": {
+  "ur": "پہلے سے نشان زد · 1 آیت",
+  "ar": "محدَّدة مسبقًا · آية واحدة",
+  "id": "Sudah ditandai · 1 ayat"
+ },
+ "Anyone can now create an account.": {
+  "ur": "اب کوئی بھی اکاؤنٹ بنا سکتا ہے۔",
+  "ar": "يمكن لأي شخص الآن إنشاء حساب.",
+  "id": "Sekarang siapa pun dapat membuat akun."
+ },
+ "Before signing in you had marked 1 ayah in this browser, which is not in your account. Add it to your account?": {
+  "ur": "سائن ان سے پہلے آپ نے اس براؤزر میں 1 آیت نشان زد کی تھی جو آپ کے اکاؤنٹ میں نہیں ہے۔ اسے اکاؤنٹ میں شامل کریں؟",
+  "ar": "قبل تسجيل الدخول حدَّدت آية واحدة في هذا المتصفح، وهي ليست في حسابك. هل تضيفها إلى حسابك؟",
+  "id": "Sebelum masuk, Anda telah menandai 1 ayat di browser ini yang belum ada di akun Anda. Tambahkan ke akun Anda?"
+ },
+ "Couldn't read that file — it may have moved. Pick it again.": {
+  "ur": "یہ فائل پڑھی نہیں جا سکی — شاید اپنی جگہ سے ہٹ گئی ہے۔ اسے دوبارہ چنیں۔",
+  "ar": "تعذّرت قراءة هذا الملف — ربما نُقل من مكانه. اختره مرة أخرى.",
+  "id": "Berkas itu tidak dapat dibaca — mungkin sudah dipindahkan. Pilih lagi."
+ },
+ "Couldn't write to the chosen file.": {
+  "ur": "منتخب فائل میں لکھا نہیں جا سکا۔",
+  "ar": "تعذّرت الكتابة في الملف المختار.",
+  "id": "Tidak dapat menulis ke berkas yang dipilih."
+ },
+ "Created {name}.": {
+  "ur": "{name} بنا دیا گیا۔",
+  "ar": "أُنشئ {name}.",
+  "id": "{name} dibuat."
+ },
+ "Delete {name}": {
+  "ur": "{name} کو حذف کریں",
+  "ar": "حذف {name}",
+  "id": "Hapus {name}"
+ },
+ "Delete {name}?": {
+  "ur": "{name} کو حذف کریں؟",
+  "ar": "هل تريد حذف {name}؟",
+  "id": "Hapus {name}?"
+ },
+ "Disabled and signed out.": {
+  "ur": "غیر فعال کر کے سائن آؤٹ کر دیا گیا۔",
+  "ar": "عُطِّل الحساب وسُجِّل خروجه.",
+  "id": "Dinonaktifkan dan dikeluarkan."
+ },
+ "Enabled.": {
+  "ur": "فعال کر دیا گیا۔",
+  "ar": "فُعِّل الحساب.",
+  "id": "Diaktifkan."
+ },
+ "Exported 1 ayah.": {
+  "ur": "1 آیت ایکسپورٹ ہو گئی۔",
+  "ar": "صُدِّرت آية واحدة.",
+  "id": "1 ayat diekspor."
+ },
+ "Joined": {
+  "ur": "شمولیت",
+  "ar": "تاريخ الانضمام",
+  "id": "Bergabung"
+ },
+ "Last sign-in": {
+  "ur": "آخری سائن ان",
+  "ar": "آخر تسجيل دخول",
+  "id": "Terakhir masuk"
+ },
+ "Learned": {
+  "ur": "یاد کی ہوئی",
+  "ar": "المحفوظ",
+  "id": "Hafalan"
+ },
+ "Name": {
+  "ur": "نام",
+  "ar": "الاسم",
+  "id": "Nama"
+ },
+ "No file picker is available on this device.": {
+  "ur": "اس ڈیوائس پر فائل چننے کی کوئی ایپ موجود نہیں۔",
+  "ar": "لا يوجد منتقي ملفات على هذا الجهاز.",
+  "id": "Tidak ada pemilih berkas di perangkat ini."
+ },
+ "No permission to write to the chosen file.": {
+  "ur": "منتخب فائل میں لکھنے کی اجازت نہیں۔",
+  "ar": "لا إذن بالكتابة في الملف المختار.",
+  "id": "Tidak ada izin untuk menulis ke berkas yang dipilih."
+ },
+ "Nothing to play yet": {
+  "ur": "ابھی چلانے کے لیے کچھ نہیں",
+  "ar": "لا شيء للتشغيل بعد",
+  "id": "Belum ada yang dapat diputar"
+ },
+ "Password reset; their devices were signed out.": {
+  "ur": "پاس ورڈ بدل دیا گیا؛ ان کی ڈیوائسز سائن آؤٹ ہو گئیں۔",
+  "ar": "أُعيد تعيين كلمة المرور، وسُجِّل الخروج من أجهزة المستخدم.",
+  "id": "Kata sandi diatur ulang; perangkat mereka dikeluarkan."
+ },
+ "Plus 1 bookmark.": {
+  "ur": "اور 1 بک مارک۔",
+  "ar": "وآية واحدة في المفضلة.",
+  "id": "Ditambah 1 markah."
+ },
+ "Plus {n} bookmarks.": {
+  "ur": "اور {n} بک مارکس۔",
+  "ar": "وفي المفضلة: {n}.",
+  "id": "Ditambah {n} markah."
+ },
+ "Registration closed.": {
+  "ur": "رجسٹریشن بند کر دی گئی۔",
+  "ar": "أُغلق التسجيل.",
+  "id": "Pendaftaran ditutup."
+ },
+ "Role": {
+  "ur": "کردار",
+  "ar": "الدور",
+  "id": "Peran"
+ },
+ "Role updated.": {
+  "ur": "کردار بدل دیا گیا۔",
+  "ar": "حُدِّث الدور.",
+  "id": "Peran diperbarui."
+ },
+ "Saved as MP4.": {
+  "ur": "MP4 کے طور پر محفوظ ہوگی۔",
+  "ar": "يُحفظ بصيغة MP4.",
+  "id": "Disimpan sebagai MP4."
+ },
+ "Saved as WebM (this browser can’t write MP4; YouTube and most players take WebM).": {
+  "ur": "WebM کے طور پر محفوظ ہوگی (یہ براؤزر MP4 نہیں بنا سکتا؛ YouTube اور اکثر پلیئر WebM چلاتے ہیں)۔",
+  "ar": "يُحفظ بصيغة WebM (لا يستطيع هذا المتصفح إنشاء MP4؛ ويقبل YouTube ومعظم المشغلات WebM).",
+  "id": "Disimpan sebagai WebM (browser ini tidak dapat membuat MP4; YouTube dan kebanyakan pemutar menerima WebM)."
+ },
+ "Something went wrong.": {
+  "ur": "کچھ غلط ہو گیا۔",
+  "ar": "حدث خطأ ما.",
+  "id": "Terjadi kesalahan."
+ },
+ "The Qur'an text could not be loaded. Check your connection — once loaded it is kept for offline use.": {
+  "ur": "قرآن کا متن لوڈ نہیں ہو سکا۔ اپنا انٹرنیٹ دیکھیں — ایک بار لوڈ ہونے کے بعد یہ آف لائن استعمال کے لیے محفوظ رہتا ہے۔",
+  "ar": "تعذّر تحميل نص القرآن. تحقّق من اتصالك — وبعد تحميله مرة يبقى محفوظًا للاستخدام دون اتصال.",
+  "id": "Teks Al-Qur'an tidak dapat dimuat. Periksa koneksi Anda — setelah dimuat, teks disimpan untuk penggunaan offline."
+ },
+ "The download failed ({0}). Check your connection and try again.": {
+  "ur": "ڈاؤن لوڈ نہیں ہو سکا ({0})۔ اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔",
+  "ar": "فشل التنزيل ({0}). تحقّق من اتصالك وحاول مرة أخرى.",
+  "id": "Unduhan gagal ({0}). Periksa koneksi Anda dan coba lagi."
+ },
+ "The video couldn't be made in this browser.": {
+  "ur": "اس براؤزر میں ویڈیو نہیں بن سکی۔",
+  "ar": "تعذّر إنشاء الفيديو في هذا المتصفح.",
+  "id": "Video tidak dapat dibuat di browser ini."
+ },
+ "This clears the 1 learned ayah in this browser. Export first if you might want it back.": {
+  "ur": "یہ اس براؤزر سے 1 یاد کی ہوئی آیت صاف کر دے گا۔ اگر بعد میں واپس چاہیے تو پہلے ایکسپورٹ کر لیں۔",
+  "ar": "سيمحو هذا الآية المحفوظة الوحيدة في هذا المتصفح. صدِّرها أولًا إن كنت قد تحتاج إليها لاحقًا.",
+  "id": "Ini menghapus tanda 1 ayat hafalan di browser ini. Ekspor dahulu jika Anda mungkin membutuhkannya lagi."
+ },
+ "This clears the 1 learned ayah in your account. Export first if you might want it back.": {
+  "ur": "یہ آپ کے اکاؤنٹ سے 1 یاد کی ہوئی آیت صاف کر دے گا۔ اگر بعد میں واپس چاہیے تو پہلے ایکسپورٹ کر لیں۔",
+  "ar": "سيمحو هذا الآية المحفوظة الوحيدة في حسابك. صدِّرها أولًا إن كنت قد تحتاج إليها لاحقًا.",
+  "id": "Ini menghapus tanda 1 ayat hafalan dari akun Anda. Ekspor dahulu jika Anda mungkin membutuhkannya lagi."
+ },
+ "This clears the 1 learned ayah on this phone. Export first if you might want it back.": {
+  "ur": "یہ اس فون سے 1 یاد کی ہوئی آیت صاف کر دے گا۔ اگر بعد میں واپس چاہیے تو پہلے ایکسپورٹ کر لیں۔",
+  "ar": "سيمحو هذا الآية المحفوظة الوحيدة في هذا الهاتف. صدِّرها أولًا إن كنت قد تحتاج إليها لاحقًا.",
+  "id": "Ini menghapus tanda 1 ayat hafalan di ponsel ini. Ekspor dahulu jika Anda mungkin membutuhkannya lagi."
+ },
+ "Try “Word by word”, in the player’s three-dot menu: one word at a time with its meaning. Next and Previous, even on headphones, step word by word.": {
+  "ur": "پلیئر کے تین نقطوں والے مینو میں ”لفظ بہ لفظ“ آزمائیں: ایک وقت میں ایک لفظ اس کے معنی کے ساتھ۔ اگلا اور پچھلا، ہیڈفون پر بھی، لفظ بہ لفظ چلتے ہیں۔",
+  "ar": "جرّب «كلمة بكلمة» من قائمة النقاط الثلاث في المشغل: كلمة واحدة في كل مرة مع معناها. ويتنقل «التالي» و«السابق»، حتى من السماعات، كلمةً كلمة.",
+  "id": "Coba “Kata per kata” di menu tiga titik pemutar: satu kata demi satu beserta artinya. Berikutnya dan Sebelumnya, juga di headphone, berpindah kata demi kata."
+ },
+ "User deleted.": {
+  "ur": "صارف حذف کر دیا گیا۔",
+  "ar": "حُذف المستخدم.",
+  "id": "Pengguna dihapus."
+ },
+ "Will mark 1 ayah.": {
+  "ur": "1 آیت نشان زد ہوگی۔",
+  "ar": "ستُحدَّد آية واحدة.",
+  "id": "Akan menandai 1 ayat."
+ },
+ "ayah marked learned": {
+  "ur": "آیت یاد کے طور پر نشان زد",
+  "ar": "آية محدَّدة كمحفوظة",
+  "id": "ayat ditandai hafal"
+ },
+ "username": {
+  "ur": "صارف نام",
+  "ar": "اسم المستخدم",
+  "id": "nama pengguna"
+ },
+ "word {n}": {
+  "ur": "لفظ {n}",
+  "ar": "الكلمة {n}",
+  "id": "kata {n}"
+ },
+ "{name} is a JSON list.": {
+  "ur": "{name} ایک JSON فہرست ہے۔",
+  "ar": "{name}: قائمة JSON.",
+  "id": "{name} adalah daftar JSON."
+ },
+ "{name} is a Learned Ayahs export.": {
+  "ur": "{name} Learned Ayahs کی ایکسپورٹ فائل ہے۔",
+  "ar": "{name}: ملف تصدير من Learned Ayahs.",
+  "id": "{name} adalah berkas ekspor Learned Ayahs."
+ },
+ "{name} is a Qur’an app library export (its \"Every Learned Ayah\" folders).": {
+  "ur": "{name} ایک قرآن ایپ کی لائبریری ایکسپورٹ ہے (اس کے \"Every Learned Ayah\" فولڈر)۔",
+  "ar": "{name}: تصدير مكتبة من تطبيق قرآن (مجلدات \"Every Learned Ayah\" فيه).",
+  "id": "{name} adalah ekspor pustaka aplikasi Al-Qur'an (folder \"Every Learned Ayah\"-nya)."
+ },
+ "{name} is a list of ayahs.": {
+  "ur": "{name} آیات کی فہرست ہے۔",
+  "ar": "{name}: قائمة آيات.",
+  "id": "{name} adalah daftar ayat."
+ },
+ "{name} is a list of references.": {
+  "ur": "{name} حوالوں کی فہرست ہے۔",
+  "ar": "{name}: قائمة مراجع آيات.",
+  "id": "{name} adalah daftar rujukan ayat."
  }
 }

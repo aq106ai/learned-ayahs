@@ -27,7 +27,7 @@ let browser;
 before(async () => {
   dir = mkdtempSync(join(tmpdir(), 'la-static-'));
   const out = join(dir, 'site');
-  const res = spawnSync((process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3')), ['server.py', '--export-static', out], { cwd: WEB_APP, encoding: 'utf8' });
+  const res = spawnSync((process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3')), ['server.py', '--export-static', out, '--recite-models', '/site/recite-models/'], { cwd: WEB_APP, encoding: 'utf8' });
   assert.equal(res.status, 0, res.stderr);
   // -u: unbuffered, or the "Serving HTTP on … port N" line never reaches the pipe.
   proc = spawn((process.env.PYTHON || (process.platform === 'win32' ? 'python' : 'python3')), ['-u', '-c', SERVE, dir], { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -80,7 +80,7 @@ test('Recite & review finds its engine under the sub-path', async () => {
     query: '?test',
     setup: async (c) => {
       c.on('response', (r) => { if (/recite/i.test(r.url())) seen.push([r.status(), new URL(r.url()).pathname, r.headers()['content-type']]); });
-      await c.route('https://tilawa.dev/v3/**', (r) => r.fulfill({ body: 'not a model', headers: { 'access-control-allow-origin': '*' } }));
+      await c.route('**/recite-models/**', (r) => r.fulfill({ body: 'not a model', headers: { 'access-control-allow-origin': '*' } }));
     },
   });
   await page.evaluate(() => { window.__app.store.setLearnedIds([6222]); window.__app.engine.restore(); });

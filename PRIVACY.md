@@ -37,7 +37,7 @@ The app connects to the internet only to fetch Qur'an recitation and text:
 | audio.qurancdn.com (Quran.com) | Word-by-word audio |
 | api.qurancdn.com (Quran.com) | Ayah text, if it is missing from the app |
 | raw.githubusercontent.com (this project on GitHub) | Nature photos for video backgrounds, only if you choose them |
-| tilawa.dev | The listening model for Recite & review, once, only if you press its button and agree to the download |
+| github.com (**Android app only**) | The listening model for Recite & review, once, only if you press its button and agree to the download. The web app has its own copy |
 
 These requests contain only what is needed to download the file (which ayah or word). Like any
 internet request, they reveal your IP address and the app's name to that service, which handles
@@ -59,10 +59,10 @@ Both apps use the microphone only for Recite & review, and only after you press 
   close Recite & review, change ayah yourself or leave the player, or when nothing is heard for a
   while. The Android app also turns it off when you leave the app, the screen goes off, or a call or
   another app takes the sound.
-- The first time, after asking you, the app downloads a listening model from **tilawa.dev** (about 25 MB
-  on phones and 68 MB in a browser on a computer). Like any download, this shows that site your IP
-  address and your browser's name and the web app's address, or a general description of your phone. The
-  request says nothing about what you recite. The model is then kept on your device; you can remove
+- The first time, after asking you, the app downloads a listening model (about 25 MB on phones and 68 MB in
+  a browser on a computer): the Android app from **github.com**, where a copy is kept, and the web app
+  from the site you are using. Like any download, this shows that site your IP address and your browser's
+  name, or a general description of your phone. The request says nothing about what you recite. The model is then kept on your device; you can remove
   it in Settings. Whoever runs a copy of the web app can choose another place for the model.
 - The listening engine can report anonymous usage counts to its makers. Both apps switch that off.
 

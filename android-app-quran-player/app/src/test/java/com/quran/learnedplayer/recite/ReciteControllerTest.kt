@@ -325,6 +325,59 @@ class ReciteControllerTest {
         assertEquals("Ayah 1: Mistakes were found and corrected.", ui.note)
     }
 
+    @Test fun mistakes_already_heard_are_kept_however_it_ends() {
+        val ways = mapOf<String, () -> Unit>(
+            "another ayah" to { recite.playerChanged(queue[2].globalId, false) },
+            "something played" to { recite.playerChanged(player.at.globalId, true) },
+            "the player left" to { recite.leave() },
+            "the engine failed" to { engine.turn.on.onError() },
+        )
+        for ((way, end) in ways) {
+            mistakes.clear()
+            listening()
+            mic.say(200)
+            engine.update("CMC?") // not clear: no mistake
+            end()
+            assertEquals(way, listOf(Mistake(queue[0].globalId, 1, Reason.DIFFERENT)), mistakes.list.value)
+            recite.close()
+            assertEquals("$way, then closed", 1, mistakes.list.value.single().times)
+        }
+        // While a word is played, with another mistake beyond it.
+        mistakes.clear()
+        listening()
+        engine.update("MCMC", mistake(0))
+        recite.playerChanged(queue[2].globalId, false)
+        assertEquals(setOf(0, 2), mistakes.list.value.map { it.word }.toSet())
+        assertTrue(mistakes.list.value.all { it.times == 1 })
+        // The last thing heard may have been cut short.
+        mistakes.clear()
+        listening()
+        engine.update("CM..")
+        recite.close()
+        assertTrue(mistakes.list.value.isEmpty())
+    }
+
+    @Test fun a_last_word_that_had_to_be_given_is_noted_when_the_student_recites_on() {
+        listening()
+        engine.update("CCC.", paused(3))
+        clips.end()
+        engine.update("---C", next, confirmed = emptyList()) // straight on into the next ayah
+        assertEquals(2, ui.track.ayah)
+        assertEquals(listOf(Mistake(queue[0].globalId, 3, Reason.FORGOTTEN)), mistakes.list.value)
+        recite.close()
+        // The same at Finish; and not if it was not said, or not clearly.
+        for ((last, noted) in listOf("---C" to 1, "---?" to 0, "...." to 0)) {
+            mistakes.clear()
+            listening()
+            engine.update("CCC.", paused(3))
+            clips.end()
+            recite.stop()
+            engine.done(last)
+            assertEquals(last, noted, mistakes.list.value.size)
+            recite.close()
+        }
+    }
+
     @Test fun the_judge_alone_decides_so_a_quick_self_correction_is_left_alone() {
         listening()
         engine.update("CM..", now = null)

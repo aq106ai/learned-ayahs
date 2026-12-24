@@ -38,7 +38,7 @@ const FRAME_MS = 40;
 /** Tapped again sooner than this it is a double tap, not a wish for one more word. */
 const DOUBLE_TAP_MS = 700;
 /** Buttons change under the finger: a second tap on one is not a choice of the next. */
-const SETTLE_MS = 600;
+export const SETTLE_MS = 600;
 /** How to see the next word is said this many times, or until the student has done it. */
 const TIP_TIMES = 3;
 const TIP_KEY = 'la.reciteTips';
@@ -304,6 +304,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, o
   }
 
   function message(code, retry) {
+    keepMistakes();
     turn?.drop();
     turn = null;
     releaseMic();
@@ -557,6 +558,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, o
     if (!next || !offersAyah(next.surah, next.ayah)) { finish(); return; }
     const all = merged();
     lastAyah = `${tx('Ayah {n}', { n: track.ayah })}: ${summary(all, help)}`;
+    noteGiven();
     const after = judged.endFrame;
     before = { track, words: all, help };
     track = next; // before the player hears of it, or it would close this panel
@@ -610,6 +612,27 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, o
   /** Every mistake about to be shown is in the list too. */
   const noteAll = () => words.forEach((w, i) => { if (w?.result === WordResult.MISTAKE && !kept.has(i)) note(i, w.reason, w.own); });
 
+  /**
+   * Ended without the marks (the ayah changed, something was played, the engine failed): what was already
+   * heard to be wrong is in the list all the same. The last thing heard is left out unless the student
+   * had finished, because it may have been cut short.
+   */
+  function keepMistakes() {
+    if (!['listening', 'correcting', 'checking'].includes(phase)) return;
+    if (!judged || !begun(judged.words)) { if (words && begun(words)) noteAll(); return; }
+    noteGiven();
+    const last = phase === 'checking' ? Infinity : judged.words.findLastIndex((w) => w && w.result !== WordResult.NOT_REACHED);
+    merged().forEach((w, i) => {
+      if (w?.result === WordResult.MISTAKE && !kept.has(i) && (judged.words[i]?.result !== WordResult.MISTAKE || i < last)) note(i, w.reason, w.own);
+    });
+  }
+
+  /** The word given to a student who was stuck, if they have recited it since: they had forgotten it. */
+  function noteGiven() {
+    if (given >= 0 && judged?.words[given]?.result === WordResult.CORRECT) note(given, 'forgotten');
+    given = -1;
+  }
+
   /** Whether any word of this ayah was recited. */
   const begun = (list) => list.some((w) => w && w.result !== WordResult.NOT_REACHED);
 
@@ -636,7 +659,6 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, o
   function finish() {
     if (phase !== 'listening') return;
     const current = turn;
-    given = -1;
     releaseMic();
     go('checking', () => show(tx('Checking…'), [], reciteButtons(null)));
     current.stop();
@@ -646,6 +668,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, o
     if (phase !== 'checking') return;
     turn = null;
     judged = data.judged;
+    noteGiven();
     if (!begun(judged.words)) {
       nothingNew(data.heardAny);
       return;
@@ -765,8 +788,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, o
 
   function close() {
     if (closed) return;
-    // Left before the marks came: its mistakes are kept all the same.
-    if (phase === 'checking' && judged && begun(judged.words)) { words = merged(); noteAll(); }
+    keepMistakes();
     closed = true;
     document.removeEventListener('visibilitychange', onHidden);
     window.removeEventListener('pagehide', close);

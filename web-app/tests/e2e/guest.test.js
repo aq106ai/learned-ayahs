@@ -165,7 +165,7 @@ test('marking many at once: a juz, then everything once asked, plays all of it, 
   await page.click('.dialog .btn.danger');
   await page.waitForFunction(() => window.__app.store.learned.size === 0);
   assert.equal(await page.evaluate(() => window.__app.engine.mode), 'FULL_SURAH');
-  // A surah already being listened to is left to play; the marks count from the next visit.
+  // A surah already being listened to is left to play; the marks count once it is paused (player.test.js).
   const during = await page.evaluate(() => {
     const { engine, store } = window.__app;
     engine.playSurahFrom(2, 1);

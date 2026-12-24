@@ -64,14 +64,14 @@ export function accountView({ store, server, go }) {
             register: mode === 'register',
             displayName: display.value.trim(),
           });
-          toast(mode === 'register' ? 'Account created.' : tx('Welcome back, {name}.', { name: store.user.displayName }));
+          toast(mode === 'register' ? tx('Account created.') : tx('Welcome back, {name}.', { name: store.user.displayName }));
           if (!result.accountIsNew && result.guestLearned.size) {
             const fresh = [...result.guestLearned].filter((id) => !store.learned.has(id));
             if (fresh.length) {
               const merge = await dialog({
                 title: tx('Add this browser’s ayahs?'),
-                content: h('p', { class: 'muted' }, tx('Before signing in you had marked {count} ayahs in this browser; {fresh} of them are not in your account. Add them to your account?', { count: guestCount, fresh: fresh.length })),
-                actions: [{ label: tx('Keep account as is'), value: false }, { label: `Add ${fresh.length} ayahs`, value: true, primary: true }],
+                content: h('p', { class: 'muted' }, guestCount === 1 ? tx('Before signing in you had marked 1 ayah in this browser, which is not in your account. Add it to your account?') : tx('Before signing in you had marked {count} ayahs in this browser; {fresh} of them are not in your account. Add them to your account?', { count: guestCount, fresh: fresh.length })),
+                actions: [{ label: tx('Keep account as is'), value: false }, { label: fresh.length === 1 ? tx('Add 1 ayah') : tx('Add {n} ayahs', { n: fresh.length }), value: true, primary: true }],
               });
               if (merge) store.mergeLearned(fresh);
             }
@@ -107,7 +107,7 @@ export function accountView({ store, server, go }) {
     const displayInput = h('input', { class: 'input', value: u.displayName, maxlength: '64' });
     const profile = h('section', { class: 'card stack' },
       h('div', { class: 'row' }, icon('user'), h('h2', {}, u.displayName), h('span', { class: 'spacer' }), u.role === 'admin' ? h('span', { class: 'badge ok' }, tx('Administrator')) : null),
-      h('p', { class: 'muted small', style: { margin: 0 } }, `${tx('Signed in as {name}', { name: u.username })} · ${tx('{n} learned ayahs', { n: store.learned.size })} · `, sync),
+      h('p', { class: 'muted small', style: { margin: 0 } }, `${tx('Signed in as {name}', { name: u.username })} · ${store.learned.size === 1 ? tx('1 learned ayah') : tx('{n} learned ayahs', { n: store.learned.size })} · `, sync),
       field(tx('Display name'), displayInput),
       h('div', { class: 'row wrap' },
         h('button', {

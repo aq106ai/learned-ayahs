@@ -1,5 +1,6 @@
 package com.quran.learnedplayer.ui.recite
 
+import android.os.SystemClock
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -66,24 +68,30 @@ internal fun ReviewOffer(phase: RecitePhase?, offer: (Boolean) -> Unit) {
 }
 
 /**
- * A session is over and there are mistakes to review: over the bar at the top, like a notification,
- * so that the ayah keeps its room and the results stay in reach. It goes by itself, since the microphone
- * is under it; the list stays in the menu.
+ * A session is over and there are mistakes to review: over the top of the ayah, which keeps its room.
+ * Not over the bar above it, whose microphone may be about to be pressed, nor the results. It goes by
+ * itself, but not while it has the keyboard's focus; the list stays in the menu. It comes up as the
+ * session ends, so a press just after that is not an answer to it.
  */
 @Composable
 internal fun ReviewPopup(count: Int, onLater: () -> Unit, onReview: () -> Unit, modifier: Modifier = Modifier) {
     val later by rememberUpdatedState(onLater)
+    var focused by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         delay(REVIEW_POPUP_MS)
+        while (focused) delay(1_000)
         later()
     }
+    val since = remember { SystemClock.uptimeMillis() }
+    fun settled(go: () -> Unit): () -> Unit = { if (SystemClock.uptimeMillis() - since >= SETTLE_MS) go() }
     val roomy = LocalConfiguration.current.let { it.screenHeightDp >= 600 && it.screenWidthDp >= 360 && it.fontScale < 1.3f }
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = Panel,
         border = BorderStroke(1.dp, Border),
         shadowElevation = 8.dp,
-        modifier = modifier.padding(horizontal = 12.dp, vertical = 6.dp).widthIn(max = 560.dp).fillMaxWidth().testTag(TAG_REVIEW_POPUP),
+        modifier = modifier.padding(horizontal = 12.dp, vertical = 6.dp).widthIn(max = 560.dp).fillMaxWidth()
+            .onFocusChanged { focused = it.hasFocus }.testTag(TAG_REVIEW_POPUP),
     ) {
         Row(Modifier.padding(start = 14.dp, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
@@ -96,11 +104,11 @@ internal fun ReviewPopup(count: Int, onLater: () -> Unit, onReview: () -> Unit, 
                 }
             }
             Button(
-                onClick = onReview,
+                onClick = settled(onReview),
                 colors = ButtonDefaults.buttonColors(containerColor = AccentGreen, contentColor = OnAccentGreen),
                 modifier = Modifier.padding(start = 8.dp).testTag(TAG_REVIEW_NOW),
             ) { Text(tx("Review")) }
-            IconButton(onClick = onLater, modifier = Modifier.testTag(TAG_REVIEW_LATER)) {
+            IconButton(onClick = settled(onLater), modifier = Modifier.testTag(TAG_REVIEW_LATER)) {
                 Icon(Icons.Filled.Close, contentDescription = tx("Close"), tint = TextMuted)
             }
         }

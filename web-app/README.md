@@ -104,11 +104,14 @@ Settings can hide the button. About the listening itself:
 - **It needs a secure context** for the microphone; see
   [Trying the microphone from a phone](#trying-the-microphone-from-a-phone).
 
-To host the model yourself, copy the two files listed in `static/js/core/reciteEngine.js` from
-<https://tilawa.dev/v3/>, keeping their paths, and start the server or the export with
-`--recite-models https://your.host/path/`. A path on the app's own site (`/models/`) works too. The files
-are checked against the pinned SHA-256 wherever they come from. Another origin must send
-`Access-Control-Allow-Origin`.
+**The models come from your own site.** The first time one is asked for, `server.py` fetches it from this
+repository's `recite-models-v3` release (or Tilawa's), checks it and keeps it in `data/recite-models/`; `--export-static` puts both (93 MB) in the
+export. Tilawa's own site drops a model when it has a newer one, so do not point the app there.
+
+To serve them from a storage bucket or CDN instead, such as Amazon S3, copy the two files listed in
+`static/js/core/reciteEngine.js` to it, keeping their paths, and start the server or the export with
+`--recite-models https://your.host/path/`. It must send `Access-Control-Allow-Origin` for the app's origin.
+Browsers check the files against the pinned SHA-256 wherever they come from.
 
 ### Accounts and user management
 
@@ -157,7 +160,8 @@ Importing only **adds** ayahs and never removes any. The web export also include
 | `--registration open\|closed` | `LA_REGISTRATION` | `open` | initial sign-up policy; changeable in the app |
 | `--no-fetch-audio` | | | serve only audio already in the cache |
 | `--secure-cookies` | | | mark the session cookie `Secure` (behind HTTPS) |
-| `--recite-models URL` | `LA_RECITE_MODELS` | `https://tilawa.dev/v3/` | where Recite & review fetches its model; also applies to `--export-static` |
+| `--recite-models URL` | `LA_RECITE_MODELS` | this server | where browsers fetch Recite & review's models; also applies to `--export-static` |
+| `--recite-model-files DIR` | `LA_RECITE_MODEL_FILES` | `data/recite-models` | where the server keeps its copy of them |
 | `--quiet` | | | don't log requests |
 | `--export-static DIR` | | | write a static copy of the app to `DIR` and exit |
 
@@ -251,7 +255,7 @@ All endpoints are JSON under `/api/`. Requests that change data need the header
 | `PATCH /api/account` | `{displayName}` |
 | `POST /api/account/password` | `{currentPassword, newPassword}` |
 | `DELETE /api/account` | `{password}` |
-| `GET /api/data` · `PUT /api/data` | `{learned, bookmarks, settings, progress}`; `PUT` takes any subset |
+| `GET /api/data` · `PUT /api/data` | `{learned, bookmarks, settings, progress}`; `PUT` takes any subset, or `changes`: `{learned: {add, remove}, bookmarks: {add, remove}, settings: {…}}`, applied to what is there now, and answers with the result |
 | `GET /api/admin/users` · `POST /api/admin/users` | list / create `{username, password, role}` |
 | `PATCH /api/admin/users/{id}` · `DELETE /api/admin/users/{id}` | `{role, disabled, displayName, password}` |
 | `GET /api/admin/settings` · `PATCH /api/admin/settings` | `{registrationOpen}` |

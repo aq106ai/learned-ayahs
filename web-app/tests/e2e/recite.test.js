@@ -10,7 +10,7 @@ import { ids, launchBrowser, openApp, startServer } from './harness.js';
 const here = (path) => new URL(path, import.meta.url);
 const STUB = readFileSync(here('stubs/tilawa.js'), 'utf8');
 const REF = new Map(JSON.parse(readFileSync(here('../../static/js/lib/recite/ref-v3.json'), 'utf8')).ayahs.map((a) => [`${a.s}:${a.a}`, a]));
-const MODEL = 'https://tilawa.dev/v3/**';
+const MODEL = '**/recite-models/**';
 const FAKE_MIC = ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'];
 
 /** The sounds of some words (0-based) of an ayah, as the engine reports them. */
@@ -44,7 +44,7 @@ async function player({ settings = {}, cached = true, model, on = browser, stub 
     settings,
     setup: async (context) => {
       if (permission) await context.grantPermissions(['microphone']);
-      context.on('request', (r) => { if (/lib\/recite|tilawa|reciteWorker|reciteMic/.test(r.url())) requests.push(r.url()); });
+      context.on('request', (r) => { if (/lib\/recite|recite-models|tilawa|github|reciteWorker|reciteMic/.test(r.url())) requests.push(r.url()); });
       if (stub) await context.route('**/js/lib/recite/tilawa.js', (r) => r.fulfill({ contentType: 'text/javascript', body: STUB }));
       await context.route(MODEL, model ?? ((r) => r.fulfill({ body: 'x'.repeat(1000), headers: { 'access-control-allow-origin': '*' } })));
       await context.addInitScript(() => {
@@ -106,14 +106,14 @@ test('nothing of it is fetched until its button is pressed, and Settings hides t
   await page.evaluate((list) => { window.__app.store.setLearnedIds(list); window.__app.engine.restore(); }, learned);
   await page.waitForFunction(() => window.__app.engine.track?.surah === 112);
   await page.waitForSelector('[data-testid=recite]:visible');
-  assert.deepEqual(context.asked.filter((u) => /lib\/recite|tilawa|reciteWorker|reciteMic/.test(u)), []);
+  assert.deepEqual(context.asked.filter((u) => /lib\/recite|recite-models|tilawa|github|reciteWorker|reciteMic/.test(u)), []);
 
   await page.click('[data-testid=nav-settings]');
   await page.click('[data-testid=setting-recite]');
   await page.click('[data-testid=nav-player]');
   await page.waitForSelector('[data-testid=ayah-text]');
   assert.equal(await page.isVisible('[data-testid=recite]'), false);
-  assert.deepEqual(context.asked.filter((u) => /lib\/recite|tilawa|reciteWorker|reciteMic/.test(u)), []);
+  assert.deepEqual(context.asked.filter((u) => /lib\/recite|recite-models|tilawa|github|reciteWorker|reciteMic/.test(u)), []);
 });
 
 test('asks before the first download, shows progress, and is then ready', async () => {
@@ -299,7 +299,7 @@ test('mistakes are kept to review: heard, recited again, and cleared', async () 
 
   // A small card offers the list as the session ends, and goes once it is answered.
   assert.match(await page.textContent('[data-testid=review-popup]'), /Mistakes to review \(1\)/);
-  await page.click('[data-testid=review-now]');
+  await choose(page, 'review-now');
   assert.equal(await page.locator('[data-testid=review-popup]').count(), 0);
   const row = page.locator('[data-mistake="112:1:3"]');
   assert.match(await row.textContent(), /Ayah 1.*was not heard/);
@@ -310,7 +310,7 @@ test('mistakes are kept to review: heard, recited again, and cleared', async () 
   assert.equal(await learnedCount(page), 2);
   await page.click('[data-testid=recite]');
   // Closed without results: the card still comes, and × sends it away.
-  await page.click('[data-testid=review-later]');
+  await choose(page, 'review-later');
   assert.equal(await page.locator('[data-testid=review-popup]').count(), 0);
   assert.equal(await micOpen(page), false);
 
@@ -343,7 +343,7 @@ test('every mistake in the results is in the list, and the count follows it', as
   await page.click('[data-testid=mistakes-clear]');
   await page.click('.panel-head button');
   assert.equal(await page.locator('[data-testid=recite-mistakes]').count(), 0);
-  // Left alone, the card goes by itself: the microphone is under it.
+  // Left alone, the card goes by itself.
   await page.evaluate(() => window.__app.store.noteMistake({ id: 5243, word: 1, kind: 'missed' }));
   await choose(page, 'recite-again');
   await started(page, 3);
@@ -356,6 +356,81 @@ test('every mistake in the results is in the list, and the count follows it', as
   await page.click('[data-testid=recite]');
   // With nothing to review, a session ends without the card.
   assert.equal(await page.locator('[data-testid=review-popup]').count(), 0);
+});
+
+test('the card to review them hides neither the microphone nor the results, and answers no stray press', async () => {
+  const { page } = await player();
+  const clear = () => page.evaluate(() => {
+    const box = (s) => document.querySelector(s).getBoundingClientRect();
+    const card = box('[data-testid=review-popup]');
+    const apart = (b) => b.bottom <= card.top || b.top >= card.bottom || b.right <= card.left || b.left >= card.right;
+    return ['[data-testid=recite]', '[data-testid=open-actions-menu]', '[data-testid=recite-panel]'].filter((s) => document.querySelector(s) && !apart(box(s)));
+  });
+  for (const [width, height] of [[390, 844], [320, 568], [740, 360]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => window.__app.store.noteMistake({ id: window.__app.engine.track.globalId, word: 1, kind: 'missed' }));
+    // Left without results: the next press on the microphone still reaches it.
+    await page.click('[data-testid=recite]');
+    await listening(page);
+    await page.click('[data-testid=recite]');
+    await page.waitForSelector('[data-testid=review-popup]');
+    assert.deepEqual(await clear(), [], `${width}x${height}, left`);
+    // Pressed as it comes up, it does nothing (both presses in the page, so that no slow machine is late).
+    await choose(page, 'review-later');
+    await page.click('[data-testid=recite]');
+    await listening(page);
+    await page.evaluate(() => {
+      window.__stray = null;
+      new MutationObserver((_, seen) => {
+        const now = document.querySelector('[data-testid=review-now]');
+        if (!now) return;
+        seen.disconnect();
+        now.click();
+        document.querySelector('[data-testid=review-later]').click();
+        window.__stray = Boolean(document.querySelector('[data-testid=review-popup]')) && !document.querySelector('[data-testid=mistakes-clear]');
+      }).observe(document.body, { childList: true, subtree: true });
+    });
+    await say(page, [...sounds('112:1', 0, 1), ...sounds('112:1', 2)]);
+    await page.waitForTimeout(300);
+    await choose(page, 'recite-stop');
+    await phase(page, 'results');
+    assert.equal(await page.evaluate(() => window.__stray), true, 'a stray press is no answer');
+    assert.deepEqual(await clear(), [], `${width}x${height}, results`);
+    await choose(page, 'review-later');
+    await page.click('[data-testid=recite-close]');
+    await page.waitForSelector('[data-testid=recite-panel]', { state: 'detached' });
+  }
+  // Not taken from under the keyboard.
+  await page.click('[data-testid=recite]');
+  await listening(page);
+  await page.click('[data-testid=recite]');
+  await page.focus('[data-testid=review-now]');
+  await page.waitForTimeout(10500);
+  assert.equal(await page.locator('[data-testid=review-popup]').count(), 1);
+  await page.focus('[data-testid=recite]');
+  await page.waitForSelector('[data-testid=review-popup]', { state: 'detached', timeout: 5000 });
+});
+
+test('covered words can be seen on a light page, plain or over a scene', async () => {
+  for (const playerBackground of ['plain', 'matched']) {
+    const { page, context } = await player({ settings: { theme: 'LIGHT', playerBackground } });
+    await listen(page);
+    const contrast = await page.evaluate(() => {
+      const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+      const word = document.querySelector('.word.covered');
+      const paint = (...colours) => {
+        for (const c of colours) { ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); }
+        const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const [page, line] = getComputedStyle(word).boxShadow.match(/(?:rgba?|color)\([^)]*\)/g);
+      const a = paint(page);
+      const b = paint(page, line);
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    });
+    assert.ok(contrast >= 3, `${playerBackground}: ${contrast}`);
+    await context.close();
+  }
 });
 
 test('reciting from a later word does not bring back a mistake already dealt with', async () => {
@@ -538,10 +613,23 @@ test('Finish stays in its place, and tapping it twice chooses nothing in the res
   const before = await covered(page);
   await page.locator('[data-testid=ayah-text] .covered').first().click();
   assert.deepEqual(await covered(page), before, 'tapping waits until the word has played');
+  // The second tap lands on whatever has come up: in the page, because on a slow machine a click sent from
+  // here can come after the moment in which it is ignored, and is then a choice.
+  await page.evaluate(() => {
+    window.__stray = 0;
+    new MutationObserver((_, seen) => {
+      const buttons = ['recite-again', 'recite-next'].map((id) => document.querySelector(`[data-testid=${id}]`));
+      if (!buttons.every(Boolean)) return;
+      seen.disconnect();
+      for (const b of buttons) { b.click(); window.__stray++; }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  // Finish too is ignored for a moment after it comes up.
+  await page.waitForTimeout(650);
   await page.dblclick('[data-testid=recite-stop]');
   await phase(page, 'results');
-  await page.click('[data-testid=recite-again]');
-  await page.click('[data-testid=recite-next]');
+  assert.equal(await page.evaluate(() => window.__stray), 2);
+  await page.waitForTimeout(100);
   assert.equal(await panel(page).getAttribute('data-phase'), 'results');
   await choose(page, 'recite-again');
   await phase(page, 'listening');
@@ -619,6 +707,39 @@ test('Next ayah goes on to the next one; at the end of the list it says so', asy
 });
 
 const ayah = (page, n) => page.waitForFunction((a) => window.__app.engine.track.ayah === a && document.querySelector('.ayah-caption')?.textContent.includes(`Ayah ${a}`), n);
+
+test('a word given at the very end is noted when the student recites straight on', async () => {
+  const { page } = await player();
+  await listen(page);
+  const clip = page.waitForRequest(/112_001_004\.mp3/);
+  await say(page, sounds('112:1', 0, 3), 7200);
+  await clip;
+  await started(page, 2);
+  await say(page, sounds('112:1', 3), 800);
+  await ayah(page, 2);
+  assert.deepEqual(await page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.kind])), [[3, 'forgotten']]);
+});
+
+test('mistakes already heard are kept however it ends, but not the last word heard', async () => {
+  const ways = {
+    'another ayah': (page) => page.evaluate(() => window.__app.engine.playGlobal(window.__app.engine.track.globalId + 1)),
+    'another page': (page) => page.click('[data-testid=nav-settings]'),
+    'the engine failing': (page) => page.evaluate(() => window.__channel.postMessage({ crash: true })),
+  };
+  for (const [name, end] of Object.entries(ways)) {
+    const { page, context } = await player();
+    await listen(page);
+    // The second word is left out; the last heard ends in the middle, so it is not judged.
+    await say(page, [...sounds('112:1', 0, 1), ...sounds('112:1', 2, 3), ...sounds('112:1', 3).slice(0, 1)]);
+    await page.waitForTimeout(500);
+    assert.deepEqual(await page.evaluate(() => window.__app.store.mistakes), [], `${name}: heard, and nothing done about it yet`);
+    await end(page);
+    await page.waitForFunction(() => window.__app.store.mistakes.length, null, { timeout: 5000 }).catch(() => assert.fail(`${name}: nothing was kept`));
+    await page.waitForTimeout(300);
+    assert.deepEqual(await page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.kind])), [[1, 'missed']], name);
+    await context.close();
+  }
+});
 
 test('goes on by itself, listening all the while, until the end of the list', async () => {
   const { page } = await player({ refs: [[112, 1], [112, 2], [112, 3]] });
@@ -962,8 +1083,8 @@ test('the real engine loads under the page\'s policy, and a damaged model is ref
   await page.click('[data-testid=recite]');
   await page.click('.dialog .btn.primary');
   await problem(page, 'integrity');
-  assert.ok(requests.some((u) => u.startsWith('https://tilawa.dev/v3/models/')));
-  assert.deepEqual(requests.filter((u) => !u.startsWith(server.url) && !u.startsWith('https://tilawa.dev/v3/')), [], 'and nowhere else');
+  assert.ok(requests.some((u) => u.startsWith(new URL('recite-models/models/', server.url).href)));
+  assert.deepEqual(requests.filter((u) => !u.startsWith(server.url)), [], 'and nowhere else');
   assert.equal(await page.evaluate(async () => (await (await caches.open('la-recite-v1')).keys()).length), 0);
   // The WebAssembly itself compiles, and evaluating JavaScript text stays forbidden.
   const policy = await page.evaluate(async () => {
@@ -992,6 +1113,8 @@ for (const [name, view] of Object.entries({ phone: { width: 390, height: 844 }, 
       await page.waitForSelector('[data-testid=recite]:visible');
       assert.equal(await page.evaluate(() => document.documentElement.dir || 'ltr'), lang === 'ur' ? 'rtl' : 'ltr');
       await listen(page);
+      // Letters as wide as some systems' own font has (Linux, say), which this computer's may not have.
+      if (zoom !== '100%') await page.addStyleTag({ content: 'body { letter-spacing: 0.06em; }' });
       await page.evaluate((z) => { document.querySelector('[data-testid=recite-panel]').closest('.controls').style.fontSize = z; document.documentElement.style.fontSize = z; }, zoom);
       const fits = () => page.evaluate(() => {
         const inside = (el) => { const b = el.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; };

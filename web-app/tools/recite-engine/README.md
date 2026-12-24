@@ -13,7 +13,7 @@ node bench.mjs --export DIR  # the clips as sound, for the Android bench (see be
 node browser.mjs         # after bench.mjs: the whole feature in Chromium, clips as its microphone
 ```
 
-`bench.mjs` and `browser.mjs` need `everyayah.com` and `tilawa.dev`. They keep what they download in
+`bench.mjs` and `browser.mjs` need `everyayah.com` and `github.com` (Tilawa's releases). They keep what they download in
 `.cache/`, which git ignores: **never commit the audio or the models**. How the clips are made, how
 tuning is kept apart from scoring, and what the figures cannot show are at the top of `bench.mjs`.
 Behind a proxy, Node also needs `NODE_USE_ENV_PROXY=1`.

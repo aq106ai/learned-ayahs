@@ -114,6 +114,27 @@ class AyahRefTest {
     }
 
     @Test
+    fun reads_what_an_arabic_or_urdu_keyboard_writes() {
+        fun same(text: String, latin: String) {
+            val r = AyahRef.parse(text)
+            assertEquals(text, emptyList<String>(), r.unparsed)
+            assertEquals(text, AyahRef.parse(latin).ids, r.ids)
+        }
+        val example = "36:1-83, 2:255, 2:1-5, 112, 78-114"
+        same("\u206636:1-83\u2069،  2:255،  البقرہ \u20661-5\u2069،  112،  \u206678-114\u2069", example)
+        same("\u206636:1-83\u2069،  2:255،  البقرة \u20661-5\u2069،  112،  \u206678-114\u2069", example)
+        same("٣٦:١-٨٣؛ ۲:۲۵۵", "36:1-83, 2:255")
+        same("36:1–83, 78—114", "36:1-83, 78-114")
+        same("\u200F2:255\u200E, \u202B112\u202C", "2:255, 112")
+        same("سورة الملك، الملک، سورۃ یٰسٓ ١-٥، آلِ عِمْرَان ١٠۔", "67, 36:1-5, 3:10")
+        same("ص، ق، طٰہٰ، الإخلاص، اخلاص، اللہب، النبأ", "38, 50, 20, 112, 111, 78")
+        // Every name the app itself shows, and never half of one.
+        for (s in 1..114) same(SurahNames.arabic(s), "$s")
+        same("المؤمن", "40")
+        assertEquals(listOf("المؤ", "كلام"), AyahRef.parse("المؤ، كلام").unparsed)
+    }
+
+    @Test
     fun json_from_an_llm_can_be_pasted_whole() {
         val reply = """
             {

@@ -111,6 +111,11 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
   owner's choice), only one that a keyboard or a screen reader reaches. How to do it is said (`.recite-tip`)
   in the first `TIP_TIMES` visits, until it has been done once. A double tap shows one word, and the results'
   buttons, which come up where Finish was, ignore the first `SETTLE_MS`.
+- **Whichever way it ends, `keepMistakes()`** puts what was already heard to be wrong in the list (`close()`,
+  `message()`), but not the last word heard, which may have been cut short. `noteGiven()` does the same for a
+  word that was given: it runs before every `given = -1`.
+- The card that offers the list lies over the top of the ayah, never over the header (its microphone is the
+  way out) or the results.
 - `peek()` uncovers the next word at the student's request and notes it at once, in the
   same turn.
 - The page follows the last *confirmed* word, not the first covered one: an unclear word can stay covered,
@@ -121,8 +126,13 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
 `tools/recite-engine/build.mjs` from versions pinned in its lockfile (`npm ci --ignore-scripts && node
 build.mjs`; CI runs `--check`). They are committed so the app keeps having no build step. The CSP rules
 out blob workers and inline import maps, which is why the worker and the audio worklet are files.
-The model is **never committed**: it comes from `--recite-models` (default `https://tilawa.dev/v3/`, in
-index.html's `recite-models` meta tag and the CSP) and is checksummed by the engine.
+The model is **never committed**. `server.py` keeps its own copy (`ReciteModels`, `RECITE_FILES`: the same paths,
+sizes and checksums as `reciteEngine.js`), from our `recite-models-v3` release
+(`.github/workflows/recite-models.yml` made it), then Tilawa's; `--recite-models` names another host
+instead, in index.html's meta tag and the CSP. The engine checks its checksum again.
+- **Never fetch from tilawa.dev, and never follow its latest model**: on 24 December 2026 it removed the v3 models
+  the day v6 came out, and nobody could start. Browsers cannot read a GitHub release (no CORS header);
+  Android can, and does (`ReciteModel.DOWNLOADS`). A new model is adopted only after `bench.mjs` favours it.
 - `sw.js` keeps `la-recite-v1` (the model) across updates, and names its engine cache after `ENGINE`,
   which must equal `ENGINE_VERSION` (`tests/unit/sw.test.js`).
 - Tilawa's telemetry is off (`telemetry: false`), and so are its pronunciation mode and word verifier.
@@ -130,6 +140,18 @@ index.html's `recite-models` meta tag and the CSP) and is checksummed by the eng
 **Word clips are a different feature and still work.** They serve word-by-word *playback*
 (`engine.wordPlayback`, `core/wordSync.js`); their Settings download sits in a **Word audio**
 section, named for playback, as it does on Android.
+
+## The account's data
+
+`state/store.js` keeps `base`, the account's data as this browser last saw it, and sends the server only
+what differs from it (`PUT /api/data` `changes`: ayahs and bookmarks added and removed, settings set).
+**Never send a whole list again**: it undoes what another device did since. What comes back, from a save
+or a `pull()`, becomes the new `base` with the changes not yet saved put on top. `server.py` still takes
+whole fields, for older pages. One save runs at a time.
+
+**Play follows the list** (`engine.js followList`): the first marks bring Learned ayahs mode, the last one
+gone brings Full Surah. A surah being listened to plays on, and `followOnPlay` makes the change when Play is
+next pressed, unless a mode or surah was chosen meanwhile.
 
 ## Player: views, word playback and colours
 

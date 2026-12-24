@@ -125,7 +125,7 @@ const PAGES = [
     tips([
       tx('Press play and your learned ayahs recite in order — turn on “Repeat: Ayah” to have each one repeat so it settles in.'),
       tx('The player reads along with you: each word lights up as it is recited. Swipe or tap to move between ayahs.'),
-      tx('Try “Word by word”: one word at a time with its meaning. Next and Previous — even on headphones — step word by word.'),
+      tx('Try “Word by word”, in the player’s three-dot menu: one word at a time with its meaning. Next and Previous, even on headphones, step word by word.'),
     ]),
     h('p', { class: 'small muted', style: { margin: 0 } },
       tx('The Qur\'an text, meanings and recitations come from public sources. '),

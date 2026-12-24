@@ -129,10 +129,11 @@ fun AddByDescriptionScreen(
                     .testTag(TAG_DESCRIPTION_PREVIEW),
             ) {
                 Text(
-                    text = applied?.let { tx("Added {0} ayahs.", it) }
+                    text = applied?.let { if (it == 1) tx("Added 1 ayah.") else tx("Added {0} ayahs.", it) }
                         ?: when {
                             input.isBlank() -> tx("Nothing entered yet.")
                             parsed.ids.isEmpty() -> tx("Couldn't read any ayahs from that.")
+                            parsed.ids.size == 1 -> if (newCount == 1) tx("Will mark 1 ayah.") else tx("1 ayah, already marked.")
                             else -> tx("Will mark {0} ayahs · {1} new.", parsed.ids.size, newCount)
                         },
                     style = MaterialTheme.typography.bodyMedium,
@@ -198,7 +199,9 @@ fun AddByDescriptionScreen(
                         .testTag(TAG_CURRENT_SELECTION),
                 ) {
                     Text(
-                        text = if (currentSurahCount == 1) {
+                        text = if (learnedIds.size == 1) {
+                            tx("Already marked · 1 ayah")
+                        } else if (currentSurahCount == 1) {
                             tx("Already marked · {0} ayahs in 1 surah", learnedIds.size)
                         } else {
                             tx("Already marked · {0} ayahs in {1} surahs", learnedIds.size, currentSurahCount)

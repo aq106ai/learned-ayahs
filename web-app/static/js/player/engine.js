@@ -82,6 +82,7 @@ export class PlayerEngine extends EventTarget {
     this.playing = false;
     this.intro = null; // 'AUDHU' | 'BISMILLAH'
     this.sessionOpened = false;
+    this.followOnPlay = false; // see followList
     this.gapTimer = null;
     this.gapPending = false;
     this.words = [];
@@ -253,16 +254,27 @@ export class PlayerEngine extends EventTarget {
   /**
    * The first ayahs marked: play those from now on. With nothing marked only Full Surah Mode could
    * play, so it was no choice. A list that comes with an account brings its own saved mode, and a
-   * surah being listened to is left to play: the change then waits for the next visit.
+   * surah being listened to is left to play: the change then waits for Play to be pressed after a
+   * pause, unless the user has chosen a mode, a surah or an ayah by then. With the last mark gone it is
+   * Full Surah Mode again, for this session, from the ayah on screen.
    */
   followList(what) {
-    const listening = this.isActive || Boolean(this.intro);
+    this.followOnPlay = false;
     if (!this.master.length) {
-      if (!listening && this.mode === PlaybackMode.REVISE) this.mode = PlaybackMode.FULL_SURAH;
+      if (this.mode === PlaybackMode.REVISE) this.mode = PlaybackMode.FULL_SURAH;
       return;
     }
     if (what === 'learned') this.store.setSetting('playbackMode', PlaybackMode.REVISE);
-    if (listening) return;
+    // Playing, or about to: the sound asked for may still be on its way.
+    if (this.isActive || (this.wantPlay && !this.audio.paused && !this.audio.ended)) {
+      this.followOnPlay = true;
+      return;
+    }
+    this.useSavedMode();
+  }
+
+  useSavedMode() {
+    this.followOnPlay = false;
     this.mode = PlaybackMode[this.store.settings.playbackMode] ?? PlaybackMode.REVISE;
     if (this.mode === PlaybackMode.REVISE && !this.master.some((t) => t.surah === this.surah)) this.surah = this.master[0].surah;
   }
@@ -277,14 +289,17 @@ export class PlayerEngine extends EventTarget {
       this.emit('state');
       return;
     }
-    const before = this.track;
-    this.rebuildQueue(current ?? this.master[0]?.globalId ?? 1);
-    if (this.track?.globalId !== before?.globalId) {
-      const wasPlaying = this.playing;
-      if (this.track) this.loadIndex(this.index, { autoplay: wasPlaying });
-      else this.stop();
-    }
+    this.keepAyah(current);
     this.emit('state');
+  }
+
+  /** The queue again, going on at this ayah where it was if it is still there, else at the next one. */
+  keepAyah(current) {
+    this.rebuildQueue(current ?? this.master[0]?.globalId ?? 1);
+    if (this.track?.globalId === current) return;
+    const wasPlaying = this.playing;
+    if (this.track) this.loadIndex(this.index, { autoplay: wasPlaying });
+    else this.stop();
   }
 
   onSettingsChanged() {
@@ -484,6 +499,11 @@ export class PlayerEngine extends EventTarget {
   // -- transport ---------------------------------------------------------------------------
 
   play() {
+    if (this.followOnPlay && !this.isActive) {
+      const current = this.track?.globalId;
+      this.useSavedMode();
+      this.keepAyah(current);
+    }
     if (!this.track) return;
     this.error = null;
     this.triedRemote = false;
@@ -603,6 +623,7 @@ export class PlayerEngine extends EventTarget {
 
   /** Jumps to an ayah of the current queue (or loads its surah in FULL_SURAH) and plays. */
   playGlobal(globalId, { autoplay = true } = {}) {
+    this.followOnPlay = false;
     let i = this.queue.findIndex((t) => t.globalId === globalId);
     if (i < 0) {
       const [surah] = globalToSurahAyah(globalId);
@@ -625,6 +646,7 @@ export class PlayerEngine extends EventTarget {
   }
 
   jumpToSurah(surah) {
+    this.followOnPlay = false;
     const wasPlaying = this.isActive;
     this.surah = surah;
     if (this.mode === PlaybackMode.FULL_SURAH || this.repeat === RepeatMode.SURAH) {
@@ -637,12 +659,16 @@ export class PlayerEngine extends EventTarget {
   }
 
   setModeInternal(mode) {
+    this.followOnPlay = false;
     this.mode = mode;
     this.store.setSetting('playbackMode', mode);
   }
 
   setMode(mode) {
-    if (mode === this.mode) return;
+    if (mode === this.mode) {
+      this.setModeInternal(mode); // chosen now, whatever is saved
+      return;
+    }
     const current = this.track?.globalId ?? this.master[0]?.globalId ?? 1;
     const wasPlaying = this.isActive;
     this.setModeInternal(mode);
@@ -925,7 +951,7 @@ export class PlayerEngine extends EventTarget {
     if (!t) return;
     let title = trackTitle(t.surah, t.ayah);
     if (this.introLabel) title = `${this.introLabel} · ${title}`;
-    if (this.wordPlayback) title += ` · word ${this.wordIndex + 1}`;
+    if (this.wordPlayback) title += ` · ${tx('word {n}', { n: this.wordIndex + 1 })}`;
     navigator.mediaSession.metadata = new MediaMetadata({
       title,
       artist: this.reciter.displayName,

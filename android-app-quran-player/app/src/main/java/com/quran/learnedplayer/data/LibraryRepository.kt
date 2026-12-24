@@ -2,6 +2,7 @@ package com.quran.learnedplayer.data
 
 import android.content.Context
 import android.net.Uri
+import com.quran.learnedplayer.ui.i18n.tx
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.BufferedReader
@@ -55,11 +56,11 @@ class LibraryRepository(context: Context) {
         try {
             appContext.contentResolver.openInputStream(uri)?.use { stream ->
                 BufferedReader(InputStreamReader(stream)).readText()
-            } ?: error(CANNOT_READ)
+            } ?: error(cannotRead())
         } catch (e: IOException) {
-            error(CANNOT_READ)
+            error(cannotRead())
         } catch (e: SecurityException) {
-            error(CANNOT_READ)
+            error(cannotRead())
         }
 
     /** Learned ayah ids from an exported [uri] in this app's own sync format. */
@@ -67,7 +68,7 @@ class LibraryRepository(context: Context) {
         runCatching {
             val result = LearnedAyahsExport.parse(readDocument(uri))
             if (result.ids.isEmpty()) {
-                error("No ayahs found in that file. Is it a Learned Ayahs export?")
+                error(tx("No ayahs found in that file. Is it a Learned Ayahs export?"))
             }
             result.ids
         }
@@ -80,11 +81,11 @@ class LibraryRepository(context: Context) {
                 try {
                     appContext.contentResolver.openOutputStream(uri)?.use { stream ->
                         stream.write(contents.toByteArray())
-                    } ?: error("Couldn't write to the chosen file.")
+                    } ?: error(tx("Couldn't write to the chosen file."))
                 } catch (e: IOException) {
-                    error("Couldn't write to the chosen file.")
+                    error(tx("Couldn't write to the chosen file."))
                 } catch (e: SecurityException) {
-                    error("No permission to write to the chosen file.")
+                    error(tx("No permission to write to the chosen file."))
                 }
             }
         }
@@ -112,7 +113,6 @@ class LibraryRepository(context: Context) {
 
     companion object {
         const val LOCAL_SOURCE_NAME = "My learned ayahs"
-        private const val CANNOT_READ =
-            "Couldn't read that file — it may have moved. Pick it again."
+        private fun cannotRead() = tx("Couldn't read that file — it may have moved. Pick it again.")
     }
 }

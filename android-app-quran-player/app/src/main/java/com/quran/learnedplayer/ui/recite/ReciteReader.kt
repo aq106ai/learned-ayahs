@@ -52,6 +52,7 @@ import com.quran.learnedplayer.recite.WordResult
 import com.quran.learnedplayer.ui.i18n.tx
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Border
+import com.quran.learnedplayer.ui.theme.Palette
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
 import com.quran.learnedplayer.ui.theme.currentPalette
@@ -63,6 +64,20 @@ fun reciteCoveredTag(i: Int) = "recite_covered_$i"
 
 /** The reader's own size (AyahTextSection.kt). */
 private const val WORD_SIZE = 34f
+
+/**
+ * Where to scroll so that a word ([top], [height]) is in sight, or null if it is: with a line above and
+ * below it, or, in a [view] too short for those, in the middle.
+ */
+internal fun scrollToSee(top: Int, height: Int, now: Int, view: Int): Int? = when {
+    view < height * 3 -> top - ((view - height) / 2).coerceAtLeast(0)
+    top - height < now -> top - height
+    top + height * 2 > now + view -> top + height * 2 - view
+    else -> now
+}.takeIf { it != now }
+
+/** On a light page a light fill hardly shows: the covered words have a line round them too. */
+internal fun coveredLine(palette: Palette): Color? = if (palette.isLight) palette.textMuted else null
 
 /** Each result has its own line as well as its own colour. */
 @Composable
@@ -102,22 +117,15 @@ fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, onPeek: () -> Unit, modi
             val scroll = rememberScrollState()
             val page = remember { arrayOfNulls<LayoutCoordinates>(1) }
             val places = remember { arrayOfNulls<LayoutCoordinates>(ui.words.size) }
-            // A long ayah scrolls: keep the word that matters now in sight, with a line around it. Not with
+            // A long ayah scrolls: keep the word that matters now in sight ([scrollToSee]). Not with
             // BringIntoViewRequester, which crashes ("uncancelled requests present") when the room for the
             // ayah changes while it scrolls, as it does when the results come up.
             LaunchedEffect(ui.focus, least) {
                 withFrameNanos {} // laid out in the room there is now
                 val content = page[0]?.takeIf { it.isAttached } ?: return@LaunchedEffect
                 val word = places.getOrNull(ui.focus)?.takeIf { it.isAttached } ?: return@LaunchedEffect
-                val line = word.size.height
-                val top = content.localPositionOf(word, Offset.Zero).y.toInt() - line
-                val bottom = top + line * 3
-                val to = when {
-                    top < scroll.value -> top
-                    bottom > scroll.value + scroll.viewportSize -> bottom - scroll.viewportSize
-                    else -> return@LaunchedEffect
-                }
-                scroll.animateScrollTo(to.coerceIn(0, scroll.maxValue))
+                val to = scrollToSee(content.localPositionOf(word, Offset.Zero).y.toInt(), word.size.height, scroll.value, scroll.viewportSize)
+                if (to != null) scroll.animateScrollTo(to.coerceIn(0, scroll.maxValue))
             }
             Box(
                 Modifier.verticalScroll(scroll).onPlaced { page[0] = it }.fillMaxWidth().heightIn(min = least).padding(horizontal = 16.dp, vertical = 24.dp),
@@ -161,6 +169,7 @@ private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, on
             .padding(horizontal = 2.dp, vertical = 2.dp)
             .clip(shape)
             .background(fill)
+            .then(if (covered) coveredLine(currentPalette)?.let { Modifier.border(1.dp, it, shape) } ?: Modifier else Modifier)
             .then(if (mark != null && i == ui.selected) Modifier.border(2.dp, colour!!, shape) else Modifier)
             .then(
                 when {

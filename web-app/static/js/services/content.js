@@ -8,6 +8,7 @@
 import * as catalogRules from '../core/catalog.js';
 import { tafsirBlocks } from '../core/tafsirText.js';
 import { surahAyahToGlobal, verseCount } from '../core/quran.js';
+import { tx } from '../core/i18n.js';
 import { loadData, loadText, rawAyah } from './quranData.js';
 
 export const CONTENT_CACHE = 'la-content-v1';
@@ -67,7 +68,7 @@ async function stored(key, build) {
 
 async function getJson(url) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`The download failed (${res.status}). Check your connection and try again.`);
+  if (!res.ok) throw new Error(tx('The download failed ({0}). Check your connection and try again.', { 0: res.status }));
   return res.json();
 }
 

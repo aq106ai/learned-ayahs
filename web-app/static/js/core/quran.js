@@ -53,6 +53,8 @@ const SURAH_NAMES_ARABIC = ["الفاتحة", "البقرة", "آل عمران",
 
 /** The transliterated name: for parsing refs ("Al-Baqarah 255"), search and file names. */
 export const surahNameLatin = (surah) => SURAH_NAMES[surah - 1] ?? `Surah ${surah}`;
+export const surahNameArabic = (surah) => SURAH_NAMES_ARABIC[surah - 1];
+
 /** The name to show: in Arabic script when the interface is Urdu or Arabic. */
 export const surahName = (surah) => (isRtlUi() ? SURAH_NAMES_ARABIC[surah - 1] : null) ?? surahNameLatin(surah);
 export const surahLabel = (surah) => `${surah} · ${surahName(surah)}`;

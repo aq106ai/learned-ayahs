@@ -259,9 +259,16 @@ class ReciteTest : BaseAppTest() {
         start()
         assertFalse("not while reciting", exists(TAG_REVIEW_POPUP))
         tap(TAG_RECITE)
-        tap(TAG_REVIEW_LATER)
+        awaitTag(TAG_REVIEW_POPUP)
+        // It covers neither the microphone nor the panel, and a tap just as it comes is not an answer.
+        fun bounds(tag: String) = composeRule.onNodeWithTag(tag).fetchSemanticsNode().boundsInRoot
+        assertFalse(bounds(TAG_REVIEW_POPUP).overlaps(bounds(TAG_RECITE)))
+        composeRule.onNodeWithTag(TAG_REVIEW_LATER).performClick()
+        composeRule.waitForIdle()
+        assertTrue(exists(TAG_REVIEW_POPUP))
+        choose(TAG_REVIEW_LATER)
         assertFalse(exists(TAG_REVIEW_POPUP))
-        // Left alone it goes by itself: the microphone is under it.
+        // Left alone it goes by itself.
         start()
         tap(TAG_RECITE)
         awaitTag(TAG_REVIEW_POPUP)
@@ -270,7 +277,16 @@ class ReciteTest : BaseAppTest() {
         hears { update("CCCC") }
         tap(TAG_RECITE_STOP)
         hears { done("CC..") }
-        tap(TAG_REVIEW_NOW)
+        awaitTag(TAG_REVIEW_POPUP)
+        for (way in listOf(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)) {
+            composeRule.activityRule.scenario.onActivity { it.requestedOrientation = way }
+            composeRule.waitForIdle()
+            awaitTag(TAG_REVIEW_POPUP)
+            assertFalse(bounds(TAG_REVIEW_POPUP).overlaps(bounds(TAG_RECITE)))
+            assertFalse(bounds(TAG_REVIEW_POPUP).overlaps(bounds(TAG_RECITE_AGAIN)))
+        }
+        composeRule.activityRule.scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+        choose(TAG_REVIEW_NOW)
         awaitTag(TAG_MISTAKES)
         tap(TAG_MISTAKES_CLEAR)
         assertFalse(exists(TAG_REVIEW_POPUP))

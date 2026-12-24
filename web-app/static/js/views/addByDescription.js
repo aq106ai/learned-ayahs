@@ -4,7 +4,7 @@
 import { append, clear, h, icon, toast } from '../lib/dom.js';
 import { formatRefs } from '../core/ayahRef.js';
 import { llmPrompt, parseLearned } from '../core/learnedExport.js';
-import { learnedCountsBySurah } from './common.js';
+import { addedText, learnedCountsBySurah } from './common.js';
 
 import { tx } from '../core/i18n.js';
 export function addByDescriptionView({ store }) {
@@ -24,7 +24,7 @@ export function addByDescriptionView({ store }) {
     const ids = store.learned;
     const surahs = learnedCountsBySurah(ids).size;
     append(clear(current), [
-      h('strong', {}, surahs === 1 ? tx('Already marked · {n} ayahs in 1 surah', { n: ids.size }) : tx('Already marked · {n} ayahs in {surahs} surahs', { n: ids.size, surahs })),
+      h('strong', {}, ids.size === 1 ? tx('Already marked · 1 ayah') : surahs === 1 ? tx('Already marked · {n} ayahs in 1 surah', { n: ids.size }) : tx('Already marked · {n} ayahs in {surahs} surahs', { n: ids.size, surahs })),
       ids.size ? h('div', { class: 'muted', style: { marginTop: '6px', wordBreak: 'break-word' } }, formatRefs(ids).join(', ')) : null,
     ]);
   }
@@ -33,12 +33,13 @@ export function addByDescriptionView({ store }) {
     const text = input.value;
     const parsed = parseLearned(text);
     const fresh = [...parsed.ids].filter((id) => !store.learned.has(id)).length;
-    if (applied != null) preview.textContent = tx('Added {n} ayahs.', { n: applied });
+    if (applied != null) preview.textContent = addedText(applied);
     else if (!text.trim()) preview.textContent = tx('Nothing entered yet.');
     else if (!parsed.ids.size) preview.textContent = tx("Couldn't read any ayahs from that.");
+    else if (parsed.ids.size === 1) preview.textContent = fresh ? tx('Will mark 1 ayah.') : tx('1 ayah, already marked.');
     else preview.textContent = tx('Will mark {n} ayahs · {fresh} new.', { n: parsed.ids.size, fresh });
     ignored.hidden = !parsed.unparsed.length;
-    ignored.textContent = parsed.unparsed.length ? `Ignored: ${parsed.unparsed.join(', ')}` : '';
+    ignored.textContent = parsed.unparsed.length ? tx('Ignored: {0}', { 0: parsed.unparsed.join(', ') }) : '';
     add.disabled = !parsed.ids.size;
   }
 
@@ -51,7 +52,7 @@ export function addByDescriptionView({ store }) {
     applied = store.addLearned(parsed.ids);
     input.value = '';
     renderPreview();
-    toast(tx('Added {n} ayahs.', { n: applied }));
+    toast(addedText(applied));
   });
 
   const copy = h('button', {

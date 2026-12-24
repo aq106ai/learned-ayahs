@@ -96,9 +96,10 @@ const askToMarkAll = () => confirmDialog(tx("Mark the whole Qur'an as learned?")
 
 /** Asks first, and offers the export it speaks of. True if everything was cleared. */
 export async function unmarkEverything(store) {
+  const one = store.learned.size === 1;
   const message = store.user
-    ? tx('This clears all {n} learned ayahs from your account. Export first if you might want them back.', { n: store.learned.size })
-    : tx('This clears all {n} learned ayahs in this browser. Export first if you might want them back.', { n: store.learned.size });
+    ? one ? tx('This clears the 1 learned ayah in your account. Export first if you might want it back.') : tx('This clears all {n} learned ayahs from your account. Export first if you might want them back.', { n: store.learned.size })
+    : one ? tx('This clears the 1 learned ayah in this browser. Export first if you might want it back.') : tx('This clears all {n} learned ayahs in this browser. Export first if you might want them back.', { n: store.learned.size });
   const yes = await dialog({
     title: tx('Unmark every ayah?'),
     content: h('p', { class: 'muted' }, message),
@@ -148,7 +149,7 @@ export function learnedSummary(store) {
     const n = store.learned.size;
     const surahs = learnedCountsBySurah(store.learned).size;
     count.textContent = String(n);
-    label.textContent = surahs === 1 ? tx('ayahs marked learned, in 1 surah') : tx('ayahs marked learned, in {n} surahs', { n: surahs });
+    label.textContent = n === 1 ? tx('ayah marked learned') : surahs === 1 ? tx('ayahs marked learned, in 1 surah') : tx('ayahs marked learned, in {n} surahs', { n: surahs });
     el.hidden = n === 0;
   }
   draw();

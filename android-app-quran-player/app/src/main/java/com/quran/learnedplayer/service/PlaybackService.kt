@@ -681,8 +681,8 @@ class PlaybackService : MediaSessionService() {
                 // Full surah builds its queue from the surah, not the learned list, so it plays
                 // for someone who has marked nothing yet — tapping an ayah to hear its surah.
                 if (master.isNotEmpty() || requestedMode == PlaybackMode.FULL_SURAH) {
-                    loadForMode(requestedMode, requestedRepeat, requestedSurah, startGlobal)
-                    if (autoPlay) play()
+                    loadForMode(requestedMode, requestedRepeat, requestedSurah, startGlobal, persistMode = true)
+                    if (autoPlay) startPlaying()
                 }
             }
             ACTION_SET_MODE -> {
@@ -696,8 +696,9 @@ class PlaybackService : MediaSessionService() {
                 loadForMode(
                     requestedMode, requestedRepeat, requestedSurah, startGlobal,
                     persistMode = persistMode,
+                    keepPosition = intent.getBooleanExtra(EXTRA_KEEP_POSITION, false),
                 )
-                if (wasPlaying || autoPlay) play()
+                if (wasPlaying || autoPlay) startPlaying()
             }
             ACTION_NOTIF_PREV -> skipPrevious()
             ACTION_NOTIF_NEXT -> skipNext()
@@ -729,14 +730,21 @@ class PlaybackService : MediaSessionService() {
      * Builds and loads the queue for [requestedMode]/[requestedRepeat]. [requestedSurah] selects
      * the surah for surah-scoped queues (0 = derive from [startGlobal] / current ayah). Playback
      * starts at [startGlobal] if that ayah exists in the queue, otherwise at the first item.
+     * [persistMode] saves the mode as the user's choice, so only a command from the app may ask for it:
+     * the service's own reloads can be of a surah opened once. [keepPosition] goes on within the ayah
+     * that was there, for a queue that changed around it.
      */
     private fun loadForMode(
         requestedMode: PlaybackMode,
         requestedRepeat: RepeatMode,
         requestedSurah: Int,
         startGlobal: Int,
-        persistMode: Boolean = true,
+        persistMode: Boolean = false,
+        keepPosition: Boolean = false,
     ) {
+        val keptMs = player?.takeIf {
+            keepPosition && introStep == IntroStep.NONE && !wordPlayback && it.playbackState != Player.STATE_ENDED
+        }?.currentPosition ?: 0L
         val oldGlobal = currentGlobalId()
         val oldWord = if (introStep != IntroStep.NONE) 0 else if (wordPlayback) { // a clip's position is no word's
             if (wordClips) player?.currentMediaItemIndex ?: 0 else ayahSeekWordIndex
@@ -824,7 +832,13 @@ class PlaybackService : MediaSessionService() {
         }
 
         current?.apply {
-            setMediaItems(queue.map { it.toMediaItem() }, startIndex, if (wasWordPlayback && oldGlobal == startGlobal) resumeMs else 0L)
+            val sameAyah = queue[startIndex].globalId == oldGlobal
+            val startMs = when {
+                wasWordPlayback && oldGlobal == startGlobal -> resumeMs
+                sameAyah -> keptMs
+                else -> 0L
+            }
+            setMediaItems(queue.map { it.toMediaItem() }, startIndex, startMs)
             applyLoopConfig()
             prepare()
         }
@@ -903,14 +917,14 @@ class PlaybackService : MediaSessionService() {
             return
         }
         player?.apply {
-            // Held until [play] has seen whether Bismillah comes first.
+            // Held until [startPlaying] has seen whether Bismillah comes first.
             pause()
             setMediaItems(queue.map { it.toMediaItem() }, startIndex, 0L)
             applyLoopConfig()
             prepare()
         }
         PlayerStateHolder.updateQueue(queue, startIndex)
-        play()
+        startPlaying()
         updateNotification()
     }
 
@@ -953,7 +967,16 @@ class PlaybackService : MediaSessionService() {
         return RepeatMode.entries.firstOrNull { it.name == name } ?: PlayerSettings.repeatMode
     }
 
+    /** Play, as the user presses it. The service's own way on is [startPlaying]. */
     fun play() {
+        if (PlayerStateHolder.followListOnPlay && !playbackOngoing()) {
+            PlayerStateHolder.followListOnPlay = false
+            loadForMode(PlayerSettings.playbackMode, repeatMode, 0, currentGlobalId(), keepPosition = true)
+        }
+        startPlaying()
+    }
+
+    private fun startPlaying() {
         if (wordUnavailable) return
         // Capture before cancelRevisionGap() clears it — a manual Play tap while
         // parked in the revision gap must resume the ayah directly, not replay
@@ -1065,7 +1088,7 @@ class PlaybackService : MediaSessionService() {
             clearIntroState()
             val target = tracks.getOrNull(index)?.globalId ?: 0
             loadForMode(mode, repeatMode, currentSurah, target)
-            if (wasPlaying) play() // with this ayah's own intro
+            if (wasPlaying) startPlaying() // with this ayah's own intro
             return
         }
         if (wordPlayback) {
@@ -1093,7 +1116,6 @@ class PlaybackService : MediaSessionService() {
             // Outside this queue, a session in the ayah's own surah, as a bookmark opens.
             loadForMode(
                 if (index >= 0) mode else PlaybackMode.FULL_SURAH, repeatMode, surahOfGlobal(globalId), globalId,
-                persistMode = false,
             )
         }
         updateNotification()
@@ -1143,7 +1165,7 @@ class PlaybackService : MediaSessionService() {
             reloadSurah()
         } else {
             stepMediaItem(forward = true)
-            if (resumeAfterGap) play()
+            if (resumeAfterGap) startPlaying()
             updateNotification()
         }
     }
@@ -1169,7 +1191,7 @@ class PlaybackService : MediaSessionService() {
             reloadSurah(startAtEnd = true)
         } else {
             stepMediaItem(forward = false)
-            if (resumeAfterGap) play()
+            if (resumeAfterGap) startPlaying()
             updateNotification()
         }
     }
@@ -1251,16 +1273,16 @@ class PlaybackService : MediaSessionService() {
             // press that crosses into the next ayah must carry on playing there, as one within
             // the ayah does, rather than leave the new ayah loaded and silent.
             forward && atEnd -> {
-                if (!advanceWordAyah(forward = true)) player?.pause() else if (resumeAfterGap) play()
+                if (!advanceWordAyah(forward = true)) player?.pause() else if (resumeAfterGap) startPlaying()
             }
             !forward && atStart -> {
-                if (!advanceWordAyah(forward = false)) player?.pause() else if (resumeAfterGap) play()
+                if (!advanceWordAyah(forward = false)) player?.pause() else if (resumeAfterGap) startPlaying()
             }
             else -> {
                 val target = if (forward) current + 1 else current - 1
                 player?.seekTo(target, 0L)
                 PlayerStateHolder.updateWordIndex(target, wordItems.size)
-                if (resumeAfterGap) play()
+                if (resumeAfterGap) startPlaying()
                 updateNotification()
             }
         }
@@ -1274,17 +1296,17 @@ class PlaybackService : MediaSessionService() {
         val atStart = ayahSeekWordIndex <= 0
         when {
             forward && atEnd -> {
-                if (!advanceWordAyah(forward = true)) player?.pause() else if (resumeAfterGap) play()
+                if (!advanceWordAyah(forward = true)) player?.pause() else if (resumeAfterGap) startPlaying()
             }
             !forward && atStart -> {
-                if (!advanceWordAyah(forward = false)) player?.pause() else if (resumeAfterGap) play()
+                if (!advanceWordAyah(forward = false)) player?.pause() else if (resumeAfterGap) startPlaying()
             }
             else -> {
                 playAyahSeekWord(
                     if (forward) ayahSeekWordIndex + 1 else ayahSeekWordIndex - 1,
                     play = true,
                 )
-                if (resumeAfterGap) play()
+                if (resumeAfterGap) startPlaying()
             }
         }
     }
@@ -1694,6 +1716,9 @@ class PlaybackService : MediaSessionService() {
         /** False for a queue load that borrows a mode for one jump (see
          *  `PlayerViewModel.playBookmark`) — the session switches, the saved choice doesn't. */
         const val EXTRA_PERSIST_MODE = "extra_persist_mode"
+
+        /** The queue changed around the ayah on screen: go on within it (see [loadForMode]). */
+        const val EXTRA_KEEP_POSITION = "extra_keep_position"
         const val EXTRA_SURAH = "extra_surah"
         const val EXTRA_START_GLOBAL = "extra_start_global"
 

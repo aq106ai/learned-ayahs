@@ -398,6 +398,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         // -- getting ready ----------------------------------------------------------------------
 
         private fun message(code: String) {
+            keepMistakes()
             turn?.drop()
             turn = null
             parts.clips.stop()
@@ -671,6 +672,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             if (next == null || words.isEmpty()) return finish()
             val all = merged()
             lastAyah = "${tx("Ayah {0}", track.ayah)}: ${ReciteTexts.summary(all, help)}"
+            noteGiven()
             val after = judged!!.endFrame
             before = Before(track, texts, all, help)
             track = next // before the player hears of it, or it would close this
@@ -760,7 +762,6 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
         private fun finish() {
             if (phase != RecitePhase.LISTENING) return
-            given = -1
             releaseMic()
             go(RecitePhase.CHECKING, tx("Checking…"))
             turn?.stop()
@@ -770,6 +771,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             if (phase != RecitePhase.CHECKING) return
             turn = null
             judged = heard.judged
+            noteGiven()
             if (!begun(heard.judged.marks)) return nothingNew(heard.heardAny)
             marks = merged()
             noteAll()
@@ -816,6 +818,33 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         /** Every mistake about to be shown is in the list too. */
         private fun noteAll() = marks!!.forEachIndexed { i, w ->
             if (w?.result == WordResult.MISTAKE && i !in kept) note(i, w.reason ?: Reason.DIFFERENT, w.own)
+        }
+
+        /**
+         * Ended without the marks (the ayah changed, something was played, the engine failed): what was
+         * already heard to be wrong is in the list all the same. The last thing heard is left out unless
+         * the student had finished, because it may have been cut short.
+         */
+        private fun keepMistakes() {
+            if (phase != RecitePhase.LISTENING && phase != RecitePhase.CORRECTING && phase != RecitePhase.CHECKING) return
+            val heard = judged?.marks?.takeIf(::begun)
+            if (heard == null) {
+                if (marks?.let(::begun) == true) noteAll()
+                return
+            }
+            noteGiven()
+            val last = if (phase == RecitePhase.CHECKING) texts.size else heard.indexOfLast { it != null && it.result != WordResult.NOT_REACHED }
+            merged().forEachIndexed { i, w ->
+                if (w?.result == WordResult.MISTAKE && i !in kept && (heard.getOrNull(i)?.result != WordResult.MISTAKE || i < last)) {
+                    note(i, w.reason ?: Reason.DIFFERENT, w.own)
+                }
+            }
+        }
+
+        /** The word given to a student who was stuck, if they have recited it since: they had forgotten it. */
+        private fun noteGiven() {
+            if (given >= 0 && judged?.marks?.getOrNull(given)?.result == WordResult.CORRECT) note(given, Reason.FORGOTTEN)
+            given = -1
         }
 
         /** Whether any word of this ayah was recited. */
@@ -876,11 +905,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
         fun close() {
             if (closed) return
-            // Left before the marks came: its mistakes are kept all the same.
-            if (phase == RecitePhase.CHECKING && judged?.marks?.let(::begun) == true) {
-                marks = merged()
-                noteAll()
-            }
+            keepMistakes()
             closed = true
             turn?.drop()
             turn = null

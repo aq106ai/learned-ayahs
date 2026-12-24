@@ -42,7 +42,7 @@ language-aware pickers. Do not promise every translation or recording worldwide.
 - [ ] Have fluent Urdu, Arabic and Indonesian readers review the translations (written for this change), and
   check the Android screens right to left on a device or emulator (only the web was looked at).
 - [ ] More app languages: add a code to UI_LANGUAGES / UiStrings.languages and a column to
-  ui_strings.json; Indonesian, Bengali, Turkish and Persian would match the content languages.
+  ui_strings.json; Bengali, Turkish and Persian would match the content languages.
 - [ ] Server error messages (web `services/api.js`, server.py) are still English.
 - [x] Tafsir reader: the player's Tafsir button opens a popup (web `views/tafsir.js`) / bottom
   sheet (Android `ui/player/TafsirSheet.kt`) with the chosen edition, its name, author and source,

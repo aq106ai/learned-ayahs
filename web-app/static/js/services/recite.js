@@ -6,7 +6,7 @@ import { ENGINE_BYTES, MODELS, MODEL_CACHE, UNAVAILABLE } from '../core/reciteEn
 
 /** Where the model comes from: index.html's <meta name="recite-models">, set by server.py. */
 export function modelBase() {
-  const base = document.querySelector('meta[name="recite-models"]')?.content || 'https://tilawa.dev/v3/';
+  const base = document.querySelector('meta[name="recite-models"]')?.content || 'recite-models/';
   return new URL(base, document.baseURI).href;
 }
 

@@ -35,7 +35,7 @@ corrected promptly.
 | A'udhu billah and Bismillah clips | [EveryAyah.com](https://everyayah.com/data/) |
 | Isolated word pronunciation MP3s | [Quran.com](https://quran.com/) word audio CDN (`audio.qurancdn.com/wbw`) |
 | Web player only: ayah text and word timings | Quran.com API and QUL API |
-| Tilawa's v3 listening model (`tilawa-v3-lite-c16-l256-int8`; on computers the web app uses `tilawa-v3-full-c16-l256-int8`), once the student has agreed to the download | [tilawa.dev](https://tilawa.dev/). MIT License. See [below](#recite--review-what-its-model-was-trained-on) |
+| Tilawa's v3 listening model (`tilawa-v3-lite-c16-l256-int8`; on computers the web app uses `tilawa-v3-full-c16-l256-int8`), once the student has agreed to the download | [Tilawa's `models-v3` release](https://github.com/yazinsai/tilawa/releases/tag/models-v3), of which this repository's `recite-models-v3` release and the web app's server and static export carry an unchanged copy. MIT License. See [below](#recite--review-what-its-model-was-trained-on) |
 | Translations other than Saheeh International, word meanings in other languages, and tafsir — only the ones the user chooses, fetched by their device and kept on it | [Quran.com](https://quran.com/) API (`api.quran.com/api/v4`). No licence is published per edition; each is credited by name and source where it is shown. Listed in `android-app-quran-player/app/src/main/assets/content_catalog.json` |
 
 ## Recite & review: what its model was trained on

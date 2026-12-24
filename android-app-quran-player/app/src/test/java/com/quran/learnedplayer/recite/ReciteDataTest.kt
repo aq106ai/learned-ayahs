@@ -60,7 +60,7 @@ class ReciteDataTest {
 
     private val good = ByteArray(200_000) { (it * 7).toByte() }
     private fun model(input: () -> InputStream) = ReciteModel(
-        folder.root, "https://example.invalid/model", good.size.toLong(),
+        folder.root, listOf("https://example.invalid/model"), good.size.toLong(),
         MessageDigest.getInstance("SHA-256").digest(good).joinToString("") { "%02x".format(it) },
     ) { input() }
 
@@ -96,10 +96,25 @@ class ReciteDataTest {
         assertEquals("network", failure { throw IOException("no route") })
     }
 
+    @Test fun the_second_copy_is_fetched_when_the_first_is_gone_or_damaged() {
+        for (first in listOf<() -> InputStream>({ throw IOException("404") }, { ByteArrayInputStream(good + 1) }, { ByteArrayInputStream(good.copyOf(1000)) })) {
+            val asked = mutableListOf<String>()
+            val model = ReciteModel(
+                folder.root, listOf("ours", "theirs"), good.size.toLong(),
+                MessageDigest.getInstance("SHA-256").digest(good).joinToString("") { "%02x".format(it) },
+            ) { url -> asked += url; if (url == "ours") first() else ByteArrayInputStream(good) }
+            runBlocking { model.download { _, _ -> } }
+            assertEquals(listOf("ours", "theirs"), asked)
+            assertTrue(good.contentEquals(model.file.readBytes()))
+            assertEquals(1, files().size)
+            model.remove()
+        }
+    }
+
     @Test fun no_room_for_the_model_is_said_and_never_a_crash() {
         fun codeIn(dir: File, bytes: Long) = runBlocking {
             try {
-                ReciteModel(dir, "https://example.invalid/model", bytes, "") { error("nothing may be fetched") }.download { _, _ -> }
+                ReciteModel(dir, listOf("https://example.invalid/model"), bytes, "") { error("nothing may be fetched") }.download { _, _ -> }
                 "none"
             } catch (e: ReciteFailure) { e.code }
         }

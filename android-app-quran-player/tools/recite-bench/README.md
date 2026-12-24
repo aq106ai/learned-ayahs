@@ -14,7 +14,7 @@ node tools/recite-bench/bench.mjs --serial SERIAL                 # --reciters A
 ```
 
 Keep the screen on and the app in front. The first run downloads the reciters' audio from everyayah.com
-and the model from tilawa.dev to the computer, into `web-app/tools/recite-engine/.cache/`, which git
+and the model from Tilawa's GitHub release to the computer, into `web-app/tools/recite-engine/.cache/`, which git
 ignores: **never commit either**. What is copied to the device is removed at the end.
 
 The bench is an exported activity, so it is only in builds made with `-PreciteBench`. Never give such

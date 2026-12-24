@@ -2,6 +2,7 @@ package com.quran.learnedplayer.recite
 
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -23,7 +24,7 @@ class ReciteFailure(val code: String, message: String = code) : IOException(mess
  */
 class ReciteModel(
     private val dir: File,
-    private val url: String = BASE + PATH,
+    private val urls: List<String> = DOWNLOADS,
     private val bytes: Long = BYTES,
     private val sha256: String = SHA256,
     private val open: (String) -> InputStream = ::fetch,
@@ -46,43 +47,64 @@ class ReciteModel(
             throw ReciteFailure("space", e.message ?: "space")
         }
         try {
-            val digest = MessageDigest.getInstance("SHA-256")
-            var loaded = 0L
-            try {
-                open(url).use { input ->
-                    part.outputStream().use { out ->
-                        val buffer = ByteArray(64 * 1024)
-                        while (true) {
-                            ensureActive()
-                            val n = input.read(buffer)
-                            if (n < 0) break
-                            loaded += n
-                            if (loaded > bytes) throw ReciteFailure("integrity")
-                            digest.update(buffer, 0, n)
-                            out.write(buffer, 0, n)
-                            onProgress(loaded, bytes)
-                        }
-                    }
+            for ((i, url) in urls.withIndex()) {
+                try {
+                    fetchInto(part, url, onProgress)
+                    break
+                } catch (e: ReciteFailure) {
+                    if (e.code == "space" || i == urls.lastIndex) throw e
                 }
-            } catch (e: ReciteFailure) {
-                throw e
-            } catch (e: IOException) {
-                // Another app may have filled the phone meanwhile.
-                throw ReciteFailure(if (dir.usableSpace < LEAST) "space" else "network", e.message ?: "network")
             }
-            if (loaded < bytes) throw ReciteFailure("network", "ended early")
-            if (digest.digest().joinToString("") { "%02x".format(it) } != sha256) throw ReciteFailure("integrity")
             if (!part.renameTo(file)) throw ReciteFailure("network", "could not be saved")
         } finally {
             part.delete()
         }
     }
 
+    /** The whole model from [url], checked, or a [ReciteFailure]. */
+    private suspend fun fetchInto(part: File, url: String, onProgress: (loaded: Long, total: Long) -> Unit) {
+        val digest = MessageDigest.getInstance("SHA-256")
+        var loaded = 0L
+        try {
+            open(url).use { input ->
+                part.outputStream().use { out ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val n = input.read(buffer)
+                        if (n < 0) break
+                        loaded += n
+                        if (loaded > bytes) throw ReciteFailure("integrity")
+                        digest.update(buffer, 0, n)
+                        out.write(buffer, 0, n)
+                        onProgress(loaded, bytes)
+                    }
+                }
+            }
+        } catch (e: ReciteFailure) {
+            throw e
+        } catch (e: IOException) {
+            // Another app may have filled the phone meanwhile.
+            throw ReciteFailure(if (dir.usableSpace < LEAST) "space" else "network", e.message ?: "network")
+        }
+        if (loaded < bytes) throw ReciteFailure("network", "ended early")
+        if (digest.digest().joinToString("") { "%02x".format(it) } != sha256) throw ReciteFailure("integrity")
+    }
+
     /** False when it was not on this phone. */
     fun remove(): Boolean = file.delete()
 
     companion object {
-        const val BASE = "https://tilawa.dev/v3/"
+        private const val NAME = "tilawa-v3-lite-c16-l256-int8-1.onnx"
+
+        /**
+         * Our own copy (.github/workflows/recite-models.yml), then Tilawa's release of the same file. Its
+         * own site drops a model once there is a newer one, so that is never asked.
+         */
+        val DOWNLOADS = listOf(
+            "https://github.com/aq106ai/learned-ayahs/releases/download/recite-models-v3/$NAME",
+            "https://github.com/yazinsai/tilawa/releases/download/models-v3/$NAME",
+        )
         const val PATH = "models/tilawa-v3-lite-c16-l256-int8/1/model.onnx"
         const val BYTES = 24869045L
         const val SHA256 = "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a"

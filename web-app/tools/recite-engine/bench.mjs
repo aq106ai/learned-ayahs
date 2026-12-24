@@ -12,7 +12,7 @@
 //
 //   --tiers lite,full   --reciters MAHER_AL_MUAIQLY,AL_HUSARY,…   --ayahs 36   --jobs 4
 //
-// It downloads the reciters' public audio from everyayah.com and the models from tilawa.dev into
+// It downloads the reciters' public audio from everyayah.com and the models from Tilawa's GitHub release into
 // .cache/ (ignored by git; never commit either). What the model heard is kept there too, so a change
 // to the judge is measured again in seconds. Delete .cache/heard to listen afresh.
 //
@@ -37,7 +37,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { TUNING, WordResult, check, judge, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
-import { ENGINE_VERSION, UNAVAILABLE } from '../../static/js/core/reciteEngine.js';
+import { ENGINE_VERSION, MODELS, UNAVAILABLE } from '../../static/js/core/reciteEngine.js';
 import { RECITERS, REMOTE } from '../../static/js/core/reciters.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -351,6 +351,9 @@ async function hearEverything(tiers, reciters) {
   const { createTilawa } = await import('@tilawa/core/node');
   for (const tier of tiers) {
     console.error(`Model: ${tier}`);
+    // From Tilawa's release: its own site only has its newest model. Kept where the engine looks for it.
+    const [id, version] = MODELS[tier].path.split('/').slice(1, 3);
+    await download(`https://github.com/yazinsai/tilawa/releases/download/models-v3/${id}-${version}.onnx`, join(ENGINE.cacheDir, `${id}@${version}`, 'model.onnx'));
     const tilawa = await createTilawa({ ...ENGINE, tier }); // downloads it once, before the processes share it
     await tilawa.dispose?.();
   }

@@ -266,30 +266,45 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             val before = PlaylistStore.latest
             val snapshot = repository.buildLocalSnapshot(LearnedAyahsStore.learnedIds.value)
             PlaylistStore.latest = snapshot
-            followFirstMarks(before, snapshot)
+            val modeChanged = followList(before, snapshot)
+            // A surah opened once, a bookmark say, is not in the list and stays as it is.
+            val mode = PlayerStateHolder.uiState.value.mode
+            val openedOnce = mode == PlaybackMode.FULL_SURAH && PlayerSettings.playbackMode == PlaybackMode.REVISE
             if (!PlayerStateHolder.isServiceReady()) {
-                rebuildPreview()
+                if (!openedOnce) rebuildPreview()
                 return@launch
             }
             // The service plays the queue it loaded, so it needs the new list too, or Play would keep to
             // the old one. Not while it is playing, and once for a run of quick taps.
             delay(LIST_SETTLE_MS)
-            val state = uiState.value
-            if (!PlayerStateHolder.isListening() && PlayerSettings.playbackMode == PlaybackMode.REVISE) {
-                sendModeIntent(PlaybackMode.REVISE, state.repeatMode, state.currentTrack?.surah ?: 0, state.currentTrack?.globalId ?: 0)
+            val state = PlayerStateHolder.uiState.value
+            if (!PlayerStateHolder.isListening() && (modeChanged || state.mode == PlaybackMode.REVISE)) {
+                sendModeIntent(
+                    state.mode, state.repeatMode, state.currentTrack?.surah ?: 0, state.currentTrack?.globalId ?: 0,
+                    persistMode = false, keepPosition = true,
+                )
             }
         }
     }
 
     /**
      * The first ayahs marked: play those from now on. With nothing marked only Full Surah Mode could
-     * play, so it was no choice. A surah being listened to is left to play: the change then waits for
-     * the next time a queue is loaded.
+     * play, so it was no choice; with the last mark gone it is that again. A surah being listened to is
+     * left to play: the change then waits for Play to be pressed after a pause
+     * ([PlayerStateHolder.followListOnPlay]). True when the session is to change mode now.
      */
-    private fun followFirstMarks(before: PlaylistSnapshot?, now: PlaylistSnapshot) {
-        if (before == null || before.tracks.isNotEmpty() || now.tracks.isEmpty()) return
-        PlayerSettings.playbackMode = PlaybackMode.REVISE
-        if (!PlayerStateHolder.isListening()) PlayerStateHolder.updateMode(PlaybackMode.REVISE, PlayerSettings.repeatMode)
+    private fun followList(before: PlaylistSnapshot?, now: PlaylistSnapshot): Boolean {
+        if (before == null || before.tracks.isEmpty() == now.tracks.isEmpty()) return false
+        PlayerStateHolder.followListOnPlay = false
+        val mode = if (now.tracks.isEmpty()) PlaybackMode.FULL_SURAH else PlaybackMode.REVISE
+        PlayerSettings.playbackMode = mode
+        if (PlayerStateHolder.uiState.value.mode == mode) return false
+        if (PlayerStateHolder.isListening()) {
+            PlayerStateHolder.followListOnPlay = true
+            return false
+        }
+        PlayerStateHolder.updateMode(mode, PlayerSettings.repeatMode)
+        return true
     }
 
     /** Merges a previously exported selection (this app's own sync format) into the current one. */
@@ -298,9 +313,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             repository.readExportedIds(uri)
                 .onSuccess { ids ->
                     val fresh = ids.count { it !in LearnedAyahsStore.learnedIds.value }
-                    LearnedAyahsStore.addAll(ids)
-                    refreshPlaylist()
-                    say(tx("Added {0} ayahs.", fresh))
+                    addLearned(ids) // as marking them does, so that a surah being listened to plays on
+                    say(if (fresh == 1) tx("Added 1 ayah.") else tx("Added {0} ayahs.", fresh))
                 }
                 .onFailure { error -> say(error.message ?: tx("Couldn't import that file")) }
         }
@@ -311,7 +325,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             val payload = LearnedAyahsExport.export(LearnedAyahsStore.learnedIds.value)
             repository.writeExport(uri, payload)
-                .onSuccess { say(tx("Exported {0} ayahs", LearnedAyahsStore.learnedIds.value.size)) }
+                .onSuccess { say(LearnedAyahsStore.learnedIds.value.size.let { if (it == 1) tx("Exported 1 ayah.") else tx("Exported {0} ayahs", it) }) }
                 .onFailure { error -> say(error.message ?: tx("Couldn't export")) }
         }
     }
@@ -320,6 +334,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private fun say(message: String) = Toast.makeText(getApplication(), message, Toast.LENGTH_LONG).show()
 
     fun setMode(mode: PlaybackMode) {
+        PlayerStateHolder.followListOnPlay = false
         PlayerSettings.playbackMode = mode
         applyModeChange(mode, PlayerSettings.repeatMode)
     }
@@ -342,7 +357,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         if (PlayerStateHolder.isServiceReady()) {
             // The service rebuilds the queue and pushes it to the UI — updating it
             // here as well would double-swap the list.
-            sendModeIntent(mode, repeat, surah, current?.globalId ?: 0)
+            // Not saved here: [setMode] has, and the other choices are not one of mode.
+            sendModeIntent(mode, repeat, surah, current?.globalId ?: 0, persistMode = false)
         } else {
             rebuildPreview()
         }
@@ -414,9 +430,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             PlayerStateHolder.setDownloadProgress(
                 when {
                     failed == 0 && audhuOk && bismillahOk ->
-                        tx("{0} ayahs + intro clips saved for offline playback", done)
+                        if (done == 1) tx("1 ayah + intro clips saved for offline playback") else tx("{0} ayahs + intro clips saved for offline playback", done)
                     failed == 0 ->
-                        tx("{0} ayahs saved · intro clips need connection", done)
+                        if (done == 1) tx("1 ayah saved · intro clips need connection") else tx("{0} ayahs saved · intro clips need connection", done)
                     audhuOk && bismillahOk ->
                         tx("{0} saved · {1} failed · intro clips saved", done, failed)
                     else ->
@@ -451,9 +467,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun onPlaylistLoaded(snapshot: PlaylistSnapshot, autoPlay: Boolean) {
-        val before = PlaylistStore.latest
         PlaylistStore.latest = snapshot
-        followFirstMarks(before, snapshot) // an import into an empty list
         // Nothing marked yet: the learned list is empty, so start in Full Surah Mode, which plays
         // every ayah of a surah without needing any marks. Saved, so the menu offers the way back.
         if (snapshot.tracks.isEmpty() && PlayerSettings.playbackMode == PlaybackMode.REVISE) {
@@ -712,6 +726,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun seekTo(index: Int) {
+        PlayerStateHolder.followListOnPlay = false
         if (PlayerStateHolder.isServiceReady()) {
             PlayerStateHolder.seekTo(index)
             return
@@ -817,6 +832,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         startPlayback: Boolean = true,
     ) {
         val master = PlaylistStore.latest?.tracks ?: return
+        PlayerStateHolder.followListOnPlay = false
 
         if (mode == PlaybackMode.FULL_SURAH || mode == PlaybackMode.WORD_BY_WORD ||
             repeat == RepeatMode.SURAH
@@ -881,6 +897,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         startGlobal: Int,
         autoPlay: Boolean = false,
         persistMode: Boolean = true,
+        keepPosition: Boolean = false,
     ) {
         val context = getApplication<Application>()
         val intent = Intent(context, PlaybackService::class.java).apply {
@@ -891,6 +908,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             putExtra(PlaybackService.EXTRA_START_GLOBAL, startGlobal)
             putExtra(PlaybackService.EXTRA_AUTO_PLAY, autoPlay)
             putExtra(PlaybackService.EXTRA_PERSIST_MODE, persistMode)
+            putExtra(PlaybackService.EXTRA_KEEP_POSITION, keepPosition)
         }
         startServiceCompat(context, intent)
     }

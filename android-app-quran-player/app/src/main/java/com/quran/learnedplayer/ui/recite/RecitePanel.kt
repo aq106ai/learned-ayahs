@@ -359,7 +359,7 @@ private fun Actions(ui: ReciteUi, controller: ReciteController) {
     }
 }
 
-private const val SETTLE_MS = 600L
+internal const val SETTLE_MS = 600L
 
 private val Alone = Modifier.widthIn(min = 180.dp)
 

@@ -1,6 +1,5 @@
 package com.quran.learnedplayer.ui.recite
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,8 +11,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,17 +22,18 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -95,22 +93,34 @@ private fun arabicNumber(n: Int) = n.toString().map { '٠' + (it - '0') }.joinTo
  * them can be read, not even by a screen reader. The end-of-ayah mark stays. Tapping any of them
  * shows the next word; a screen reader finds one button for that, where the first of them is.
  */
-@OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, onPeek: () -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.testTag(TAG_RECITE_READER)) {
         val least = maxHeight
         key(ui.track.globalId) {
-            val places = remember { List(ui.words.size) { BringIntoViewRequester() } }
-            val sizes = remember { arrayOfNulls<Size>(ui.words.size) }
-            // A long ayah scrolls: keep the word that matters now in sight, with a line around it.
+            val scroll = rememberScrollState()
+            val page = remember { arrayOfNulls<LayoutCoordinates>(1) }
+            val places = remember { arrayOfNulls<LayoutCoordinates>(ui.words.size) }
+            // A long ayah scrolls: keep the word that matters now in sight, with a line around it. Not with
+            // BringIntoViewRequester, which crashes ("uncancelled requests present") when the room for the
+            // ayah changes while it scrolls, as it does when the results come up.
             LaunchedEffect(ui.focus, least) {
-                val place = places.getOrNull(ui.focus) ?: return@LaunchedEffect
-                val size = sizes[ui.focus]
-                place.bringIntoView(size?.let { Rect(0f, -it.height, it.width, it.height * 2) })
+                withFrameNanos {} // laid out in the room there is now
+                val content = page[0]?.takeIf { it.isAttached } ?: return@LaunchedEffect
+                val word = places.getOrNull(ui.focus)?.takeIf { it.isAttached } ?: return@LaunchedEffect
+                val line = word.size.height
+                val top = content.localPositionOf(word, Offset.Zero).y.toInt() - line
+                val bottom = top + line * 3
+                val to = when {
+                    top < scroll.value -> top
+                    bottom > scroll.value + scroll.viewportSize -> bottom - scroll.viewportSize
+                    else -> return@LaunchedEffect
+                }
+                scroll.animateScrollTo(to.coerceIn(0, scroll.maxValue))
             }
             Box(
-                Modifier.verticalScroll(rememberScrollState()).fillMaxWidth().heightIn(min = least).padding(horizontal = 16.dp, vertical = 24.dp),
+                Modifier.verticalScroll(scroll).onPlaced { page[0] = it }.fillMaxWidth().heightIn(min = least).padding(horizontal = 16.dp, vertical = 24.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
@@ -118,7 +128,7 @@ fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, onPeek: () -> Unit, modi
                         ui.words.forEachIndexed { i, word ->
                             Word(
                                 ui, i, word, onSelect, onPeek,
-                                Modifier.bringIntoViewRequester(places[i]).drawBehind { sizes[i] = size },
+                                Modifier.onPlaced { places[i] = it },
                             )
                         }
                         Text(arabicNumber(ui.track.ayah), color = TextPrimary, style = quranArabicStyle(WORD_SIZE), modifier = Modifier.padding(horizontal = 5.dp))

@@ -77,7 +77,7 @@ internal fun ReviewPopup(count: Int, onLater: () -> Unit, onReview: () -> Unit, 
         delay(REVIEW_POPUP_MS)
         later()
     }
-    val roomy = LocalConfiguration.current.let { it.screenHeightDp >= 600 && it.screenWidthDp >= 360 }
+    val roomy = LocalConfiguration.current.let { it.screenHeightDp >= 600 && it.screenWidthDp >= 360 && it.fontScale < 1.3f }
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = Panel,

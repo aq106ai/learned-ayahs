@@ -122,7 +122,7 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
     }
 
     @Test
-    fun the_first_run_guide_walks_five_pages_and_then_never_shows_again() {
+    fun the_first_run_guide_walks_six_pages_and_then_never_shows_again() {
         // BaseAppTest pre-dismisses the intro for every other test; opt back in here.
         PlayerSettings.seenIntro = false
         composeRule.activityRule.scenario.recreate()
@@ -147,6 +147,11 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
         composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Revise and read").assertIsDisplayed()
+
+        composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Recite & review").assertIsDisplayed()
+        composeRule.onNodeWithTag(com.quran.learnedplayer.ui.recite.TAG_RECITE_DEMO).assertIsDisplayed()
 
         composeRule.onNodeWithTag(TAG_INTRO_DISMISS).performClick()
         composeRule.waitForIdle()
@@ -226,6 +231,8 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
         // Closing the sources leaves the guide where it was.
         composeRule.onNodeWithText("Revise and read").assertIsDisplayed()
 
+        composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag(TAG_INTRO_DISMISS).performClick()
         composeRule.activityRule.scenario.recreate()
         awaitTag(TAG_EMPTY_BROWSE)

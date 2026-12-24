@@ -177,7 +177,7 @@ single shared state flow.
 
 `ui/common/SourcesAndDisclaimer.kt` lists where every piece of Qur'an content comes from and
 holds the disclaimer. It is always in Settings (Sources and disclaimer) and a tap away from the
-intro's last page (`SourcesDialog`). The web app shows the same text
+intro's revising page (`SourcesDialog`). The web app shows the same text
 (`web-app/static/js/views/terms.js`): change both together.
 
 **Nothing has to be agreed to before using the app.** Until 1.12.0 a `TermsDialog` blocked the
@@ -193,6 +193,10 @@ background, applied as they are picked). Both are ordinary settings, changeable 
 and the player's background sheet. **Page 3 ("Read and listen") picks the content**
 (`ui/settings/ContentChoices.kt`, also a Settings section): translation language and edition,
 style, word-meaning language, tafsir and reciter (through `PlayerViewModel.setReciter`).
+**Page 4 marks** (`ui/home/MarkMany.kt`, web `views/markMany.js`): the whole Qur'an in one tap with Undo,
+or juz by juz (`data/Juz.kt`), for a hafiz; the surah list has the same behind a question. **Page 6 shows
+Recite & review** (`ui/recite/ReciteDemo.kt`, web `views/reciteDemo.js`): a silent showing that opens no
+microphone and downloads nothing. Settings → About opens the guide again (`PlayerSettings.guideOpen`, not saved, so it is never taken for a first run).
 
 ### Translations, word meanings and tafsir (`data/ContentCatalog.kt`, `data/ContentRepository.kt`)
 
@@ -244,7 +248,8 @@ style, word-meaning language, tafsir and reciter (through `PlayerViewModel.setRe
   holding text must be getters (`val x get() =`), since a language change recreates the Activity
   in the same process. `MainActivity.attachBaseContext` applies the locale, so Compose's
   LayoutDirection is RTL for Urdu/Arabic; the reader's header stays LTR on purpose.
-  `SurahNames.name` is Arabic script in those languages; parsing and search use `SurahNames.latin`.
+  Indonesian is `id`, but `Locale.language` still says `in` on most Android versions: `resolve` takes both.
+  `SurahNames.name` is Arabic script in Urdu and Arabic; parsing and search use `SurahNames.latin`.
 - **JVM tests**: `ContentCatalogTest`, `ContentRepositoryTest` (stubbed `ContentRepository.fetcher`,
   no network) and `ContentChoicesTest` (Compose on Robolectric). **Robolectric never settles
   with a Compose `Dialog` open** ("Compose did not get idle"), so the picker's list dialogs are

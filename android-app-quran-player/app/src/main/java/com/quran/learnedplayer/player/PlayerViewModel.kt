@@ -251,8 +251,12 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         if (learned) addLearned(ids) else removeLearned(ids)
     }
 
+    private var masterJob: Job? = null
+
     private fun rebuildMaster() {
-        viewModelScope.launch {
+        // Only the newest list may land: two quick taps, or marking everything and undoing it, build two.
+        masterJob?.cancel()
+        masterJob = viewModelScope.launch {
             PlaylistStore.latest = repository.buildLocalSnapshot(LearnedAyahsStore.learnedIds.value)
             if (!PlayerStateHolder.isServiceReady()) rebuildPreview()
         }
@@ -809,6 +813,13 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         val masterIndex = master.indexOfFirst { it.globalId == track.globalId }
         if (masterIndex < 0) return
         if (PlayerStateHolder.isServiceReady()) {
+            // The service still holds the queue it loaded. If ayahs were marked or unmarked since, the
+            // same index is another ayah there, so it loads the present list at this ayah instead.
+            val loaded = uiState.value.tracks
+            if (loaded.size != master.size || loaded.indices.any { loaded[it].globalId != master[it].globalId }) {
+                sendModeIntent(mode, repeat, track.surah, track.globalId, autoPlay = startPlayback, persistMode = persistMode)
+                return
+            }
             PlayerStateHolder.seekTo(masterIndex)
             if (startPlayback) PlayerStateHolder.play()
         } else {

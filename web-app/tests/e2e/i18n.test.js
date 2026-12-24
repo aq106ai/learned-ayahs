@@ -45,6 +45,17 @@ test('choosing Urdu in Settings reloads the app in Urdu, right to left, without 
   await context.close();
 });
 
+test('an Indonesian browser gets the app in Indonesian, left to right', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'block', locale: 'id-ID', viewport: { width: 360, height: 740 } });
+  const { page, errors } = await openApp(browser, server, { path: 'surahs', query: '?test', context });
+  const l = await layout(page);
+  assert.deepEqual([l.lang, l.dir, l.overflow], ['id', 'ltr', 0]);
+  assert.equal(await page.textContent('[data-testid=mark-whole-quran]'), "Tandai seluruh Al-Qur'an");
+  assert.match(await page.textContent('[data-testid=surah-112]'), /Al-Ikhlas.*4 ayat/);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('the browser language is followed until one is chosen, at phone width too', async () => {
   const context = await browser.newContext({ serviceWorkers: 'block', locale: 'ar-EG', viewport: { width: 390, height: 844 } });
   const { page, errors } = await openApp(browser, server, { path: 'player', query: '?test', context: await (async () => {

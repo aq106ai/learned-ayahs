@@ -73,15 +73,15 @@ export function surahView({ store, engine, go, params }) {
       if (isLearned) learned++;
       r.row.classList.toggle('learned', isLearned);
       r.learnedBtn.setAttribute('aria-pressed', String(isLearned));
-      r.learnedBtn.setAttribute('aria-label', isLearned ? 'Marked learned' : 'Mark learned');
+      r.learnedBtn.setAttribute('aria-label', isLearned ? tx('Marked learned') : tx('Mark learned'));
       const marked = store.bookmarks.has(id);
       r.star.setAttribute('aria-pressed', String(marked));
-      r.star.setAttribute('aria-label', marked ? 'Remove bookmark' : 'Bookmark this ayah');
+      r.star.setAttribute('aria-label', marked ? tx('Remove bookmark') : tx('Bookmark this ayah'));
     }
     if (!rows.size) learned = ids.filter((id) => store.learned.has(id)).length;
     summary.textContent = tx('{n} ayahs · {learned} learned', { n: total, learned });
     const all = learned === total;
-    markAll.replaceChildren(icon('check'), all ? 'Unmark all ayahs' : 'Mark all ayahs learned');
+    markAll.replaceChildren(icon('check'), all ? tx('Unmark all ayahs') : tx('Mark all ayahs learned'));
   }
 
   async function load() {

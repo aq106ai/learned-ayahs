@@ -383,7 +383,7 @@ export function playerView({ store, engine, server, go }) {
     reciteBtn.hidden = !store.settings.recite || !t || !offersAyah(t.surah, t.ayah);
     const active = engine.isActive;
     playBtn.replaceChildren(icon(active ? 'pause' : 'play', { filled: true }));
-    playBtn.setAttribute('aria-label', active ? 'Pause' : 'Play');
+    playBtn.setAttribute('aria-label', active ? tx('Pause') : tx('Play'));
     playBtn.disabled = !t;
     prevBtn.disabled = !t;
     nextBtn.disabled = !t;

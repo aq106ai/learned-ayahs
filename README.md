@@ -35,7 +35,7 @@ follow word by word, so what you have learned stays with you.
   Al-Tunaiji, each with checked word timings.
 - **Translations, tafsir and app languages.** 124 translations from Quran.com, word meanings in
   English, Urdu, Indonesian, Bengali or Persian, tafsir on the current ayah, and the app itself in
-  English, Urdu or Arabic. Saheeh International and English meanings work offline from the start.
+  English, Urdu, Arabic or Indonesian. Saheeh International and English meanings work offline from the start.
 - **Word-by-word highlighting.** It uses real per-word timings for each reciter's exact
   recording. There are no estimated timings: if an ayah has no validated timings, it simply
   isn't highlighted.

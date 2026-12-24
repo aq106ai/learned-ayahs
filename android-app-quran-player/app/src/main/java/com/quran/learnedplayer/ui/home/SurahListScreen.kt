@@ -156,7 +156,9 @@ fun SurahListScreen(
         )
 
         Box(modifier = Modifier.weight(1f)) {
-            SurahList(query, countsBySurah, onOpenSurah, viewModel::setSurahLearned)
+            SurahList(query, countsBySurah, onOpenSurah, viewModel::setSurahLearned) {
+                MarkManyButtons(learnedIds, viewModel::addLearned, viewModel::removeLearned)
+            }
         }
 
         LearnedAyahsBanner(
@@ -230,6 +232,7 @@ private fun SurahList(
     countsBySurah: Map<Int, Int>,
     onOpenSurah: (Int) -> Unit,
     onSetSurahLearned: (Int, Boolean) -> Unit,
+    markMany: @Composable () -> Unit,
 ) {
     val surahs = remember(query) {
         (1..114).filter { matchesSurah(it, query) }
@@ -241,6 +244,8 @@ private fun SurahList(
         ),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
+        // It scrolls away with the list, so a small or sideways screen keeps its room.
+        if (query.isBlank()) item(key = "mark_many") { markMany() }
         items(surahs, key = { it }) { surah ->
             SurahRow(
                 surah = surah,

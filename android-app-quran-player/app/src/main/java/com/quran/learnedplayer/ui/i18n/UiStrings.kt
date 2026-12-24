@@ -28,6 +28,7 @@ object UiStrings {
         Language("en", "English", "English", rtl = false),
         Language("ur", "Urdu", "اردو", rtl = true),
         Language("ar", "Arabic", "العربية", rtl = true),
+        Language("id", "Indonesian", "Bahasa Indonesia", rtl = false),
     )
 
     @Volatile private var table: Map<String, String> = emptyMap()
@@ -40,7 +41,8 @@ object UiStrings {
     fun resolve(choice: String?, phone: List<Locale>): String {
         val codes = languages.map { it.code }
         if (choice in codes) return choice!!
-        return phone.map { it.language }.firstOrNull { it in codes } ?: "en"
+        // Locale.language is still "in", Indonesian's old code, on most Android versions.
+        return phone.map { if (it.language == "in") "id" else it.language }.firstOrNull { it in codes } ?: "en"
     }
 
     /** Loads the table for [code] (call when the app starts and when the choice changes). */

@@ -72,6 +72,7 @@ import com.quran.learnedplayer.data.ContentRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+const val TAG_SHOW_INTRO = "settings_show_intro"
 const val TAG_SETTINGS_SCREEN = "settings_screen"
 const val TAG_WORD_TRANSLATIONS_TOGGLE = "word_translations_toggle"
 const val TAG_SETTINGS_AYAH_TRANSLATION = "settings_ayah_translation_toggle"
@@ -315,6 +316,9 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMuted,
             )
+            TextButton(onClick = { PlayerSettings.guideOpen.value = true }, modifier = Modifier.testTag(TAG_SHOW_INTRO)) {
+                Text(tx("See the welcome guide again"), color = AccentGreen)
+            }
         }
 
         Section(tx("Sources and disclaimer")) {

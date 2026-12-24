@@ -54,7 +54,7 @@ The table compares the web app with the Android app.
 | A'udhu + Bismillah once as listening opens, then Bismillah before each surah (not 1 or 9, never word by word) | ✓ | ✓ |
 | Fourteen reciters, validated per-word highlighting (never estimated) | ✓ | ✓ |
 | Translations (124), word meanings in 5 languages, tafsir, mushaf style | ✓ | ✓ |
-| App in English, Urdu or Arabic (right to left) | ✓ | ✓ |
+| App in English, Urdu, Arabic (both right to left) or Indonesian | ✓ | ✓ |
 | Word-by-word reader and overlay, word clips or cut from the ayah | ✓ | ✓ |
 | Surah navigator and playlist panels | ✓ | ✓ |
 | Swipe / tap to navigate, auto-scroll or fit long ayahs | ✓ | ✓ |
@@ -63,6 +63,7 @@ The table compares the web app with the Android app.
 | Offline: save learned ayahs and word clips | ✓ | ✓ (service worker) |
 | [Recite & review](#recite--review): recite from memory, ayah after ayah, and see each word marked | ✓ | ✓ |
 | Dark / light / system theme, first-run introduction | ✓ | ✓ |
+| Mark the whole Qur'an, or juz by juz, in one tap | ✓ | ✓ |
 | **Make a video** of an ayah, a passage or a surah (Shorts, post, square, YouTube shapes) | ✓ (MP4) | ✓ (MP4 in Chrome, Edge, Safari; WebM elsewhere) |
 | Backgrounds behind the player, matched to each ayah: drawn scenes or nature photos | ✓ | ✓ |
 | The whole ayah's translation (Saheeh International) under the Arabic | ✓ | ✓ |

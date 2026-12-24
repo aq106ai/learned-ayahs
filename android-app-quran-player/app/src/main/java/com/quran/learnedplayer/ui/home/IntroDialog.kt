@@ -37,6 +37,7 @@ import com.quran.learnedplayer.ui.settings.ContentChoices
 import com.quran.learnedplayer.ui.settings.UiLanguagePicker
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.ui.common.SourcesDialog
+import com.quran.learnedplayer.ui.recite.ReciteDemo
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Border
 import com.quran.learnedplayer.ui.theme.Panel
@@ -59,19 +60,27 @@ const val TAG_INTRO_SOURCES = "intro_sources"
 fun introThemeTag(theme: AppTheme) = "intro_theme_${theme.name}"
 fun introBackgroundTag(choice: String) = "intro_background_$choice"
 
-private const val PAGE_COUNT = 5
+private const val PAGE_COUNT = 6
 const val TAG_INTRO_CONTENT = "intro_content"
 
 /**
  * Shown once, on first launch: why revising what you have memorised matters, how the app should
  * look (theme and player background, applied as they are picked), what to read beside the Arabic
- * and who recites ([ContentChoices]; all of it also in Settings), then a short guide to marking
- * ayahs and to revising them. The last page links to the sources and disclaimer, which are also
+ * and who recites ([ContentChoices]; all of it also in Settings), then marking
+ * ([MarkMany]: the whole Qur'an, juz by juz, or later ayah by ayah), revising, and what Recite &
+ * review does ([ReciteDemo]). The revising page links to the sources and disclaimer, which are also
  * always in Settings; nobody is asked to agree to them first. Dismissing at any point (Skip,
- * tapping outside, or Begin on the last page) marks the intro seen — it never reappears.
+ * tapping outside, or Begin on the last page) marks the intro seen: it only reappears
+ * when asked for in Settings.
  */
 @Composable
-fun IntroDialog(onDismiss: () -> Unit, onReciter: (Reciter) -> Unit = { PlayerSettings.reciter = it }) {
+fun IntroDialog(
+    learned: Set<Int>,
+    onMark: (Collection<Int>) -> Unit,
+    onUnmark: (Collection<Int>) -> Unit,
+    onDismiss: () -> Unit,
+    onReciter: (Reciter) -> Unit = { PlayerSettings.reciter = it },
+) {
     var page by rememberSaveable { mutableIntStateOf(0) }
 
     AlertDialog(
@@ -85,7 +94,8 @@ fun IntroDialog(onDismiss: () -> Unit, onReciter: (Reciter) -> Unit = { PlayerSe
                     1 -> tx("Make it yours")
                     2 -> tx("Read and listen")
                     3 -> tx("Mark what you know")
-                    else -> tx("Revise and read")
+                    4 -> tx("Revise and read")
+                    else -> tx("Recite & review")
                 },
                 style = MaterialTheme.typography.titleMedium,
                 color = TextPrimary,
@@ -97,8 +107,9 @@ fun IntroDialog(onDismiss: () -> Unit, onReciter: (Reciter) -> Unit = { PlayerSe
                     0 -> HadithPage()
                     1 -> LookPage()
                     2 -> ContentPage(onReciter)
-                    3 -> MarkingPage()
-                    else -> RevisingPage()
+                    3 -> MarkingPage(learned, onMark, onUnmark)
+                    4 -> RevisingPage()
+                    else -> RecitePage()
                 }
                 Text(
                     text = "${page + 1} / $PAGE_COUNT",
@@ -256,7 +267,35 @@ private fun ContentPage(onReciter: (Reciter) -> Unit) {
 }
 
 @Composable
-private fun MarkingPage() {
+private fun MarkingPage(learned: Set<Int>, onMark: (Collection<Int>) -> Unit, onUnmark: (Collection<Int>) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(tx("Know a lot by heart? Mark it here in one go."), style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+        MarkMany(learned, onMark, onUnmark)
+        MarkingTips()
+    }
+}
+
+/** What Recite & review does, shown rather than only told. */
+@Composable
+private fun RecitePage() {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(tx("Recite from memory while the app listens. This is what you will see:"), style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+        ReciteDemo()
+        TipList(
+            tx("To begin, press the microphone at the top of the player."),
+            tx("If you stop for a few seconds, the next word is played to help you."),
+            tx("The first time, it asks before downloading a listening model. Your voice stays on this device."),
+        )
+        Text(
+            tx("This is a practice aid. It misses some mistakes and does not judge tajweed. It does not replace reciting to a teacher."),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextMuted,
+        )
+    }
+}
+
+@Composable
+private fun MarkingTips() {
     TipList(
         tx("Open any surah and tap the circle beside an ayah you have memorised."),
         tx("Adding a lot at once? “Add by description” at the bottom of the surah list takes refs like 2:255, 36:1-83, or whole surahs like 112."),

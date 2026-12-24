@@ -15,14 +15,16 @@
 
 import ur from '../i18n/ur.js';
 import ar from '../i18n/ar.js';
+import id from '../i18n/id.js';
 
 export const UI_LANGUAGES = Object.freeze([
   { code: 'en', name: 'English', nativeName: 'English', rtl: false },
   { code: 'ur', name: 'Urdu', nativeName: 'اردو', rtl: true },
   { code: 'ar', name: 'Arabic', nativeName: 'العربية', rtl: true },
+  { code: 'id', name: 'Indonesian', nativeName: 'Bahasa Indonesia', rtl: false },
 ]);
 
-const TABLES = { ur, ar };
+const TABLES = { ur, ar, id };
 export const UI_LANGUAGE_KEY = 'la.uiLanguage';
 
 function saved() {
@@ -41,7 +43,8 @@ export function resolveLanguage(choice, preferred = []) {
   const codes = UI_LANGUAGES.map((l) => l.code);
   if (codes.includes(choice)) return choice;
   for (const tag of preferred) {
-    const base = String(tag).toLowerCase().split('-')[0];
+    let base = String(tag).toLowerCase().split('-')[0];
+    if (base === 'in') base = 'id'; // Indonesian's old code, still sent by some browsers
     if (codes.includes(base)) return base;
   }
   return 'en';

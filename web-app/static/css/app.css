@@ -501,6 +501,20 @@ h3 {
   color: var(--on-accent, #fff);
 }
 
+.chip.partial {
+  border-color: var(--accent);
+  color: var(--accent-2);
+}
+.juz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(48px, 1fr));
+  gap: 6px;
+}
+.juz-grid .chip {
+  min-height: 40px;
+  padding: 6px 0;
+}
+
 .field {
   display: flex;
   flex-direction: column;
@@ -1421,6 +1435,33 @@ details.group.current > summary {
 }
 .muted-mic .recite-muted {
   visibility: visible;
+}
+
+/* Read by a screen reader only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* The welcome's silent showing of it (views/reciteDemo.js). */
+.recite-demo .arabic {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  font-size: 1.8rem;
+  text-align: center;
+}
+.recite-demo .word {
+  padding: 0 6px;
+  border-radius: 8px;
+}
+/* Room for the longest caption, so that nothing below moves as they change. */
+.recite-demo [data-testid='recite-demo-caption'] {
+  min-height: 4.5em;
+  text-align: center;
 }
 
 /* Covered: the words keep their exact place, and nothing of them can be read, not even by a

@@ -263,6 +263,9 @@ object PlayerSettings {
             prefs?.edit()?.putInt(KEY_REVISION_DELAY, clamped)?.apply()
         }
 
+    /** The welcome guide opened again from Settings. Not saved: it is not a first run. */
+    val guideOpen = MutableStateFlow(false)
+
     private val _seenIntro = MutableStateFlow(false)
     val seenIntroFlow: StateFlow<Boolean> = _seenIntro.asStateFlow()
 
@@ -465,7 +468,7 @@ object PlayerSettings {
     val uiLanguageFlow: StateFlow<String> = _uiLanguage.asStateFlow()
 
     /**
-     * The interface language (`ui/i18n/UiStrings.kt`): "" follows the phone, else "en", "ur", "ar".
+     * The interface language (`ui/i18n/UiStrings.kt`): "" follows the phone, else "en", "ur", "ar", "id".
      * Set it through [com.quran.learnedplayer.ui.i18n.UiStrings] callers that recreate the Activity.
      */
     var uiLanguage: String

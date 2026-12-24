@@ -1,6 +1,8 @@
 // Tiny DOM helpers: an element builder, icons, toasts and dialogs. No framework, no innerHTML
 // with untrusted data — text always goes in as text nodes.
 
+import { tx } from '../core/i18n.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
@@ -262,7 +264,7 @@ export function confirmDialog(title, message, { confirm = 'Confirm', danger = fa
     title,
     content: h('p', { class: 'muted' }, message),
     actions: [
-      { label: 'Cancel', value: false },
+      { label: tx('Cancel'), value: false },
       { label: confirm, value: true, primary: !danger, danger },
     ],
   });

@@ -62,8 +62,11 @@ jobs:
           # hide_error_dialogs: a busy emulator can ANR its own launcher, and the "isn't
           # responding" dialog then holds window focus, so every Espresso call (pressBack,
           # closeSoftKeyboard) in the tests after it times out waiting for the app's window.
+          # immersive_mode_confirmations: a new device's one-time "Viewing full screen" tip holds
+          # the focus the same way until "Got it" is tapped.
           script: |
             adb shell settings put global hide_error_dialogs 1
+            adb shell settings put secure immersive_mode_confirmations confirmed
             adb shell settings put system screen_off_timeout 2147483647
             adb shell svc power stayon true
             ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.notClass=com.quran.learnedplayer.PlayStoreScreenshots,com.quran.learnedplayer.PlayStoreFgsVideo,com.quran.learnedplayer.VideoSamples,com.quran.learnedplayer.PlayerBackgroundShots,com.quran.learnedplayer.ReciteShots || touch "$RUNNER_TEMP/instrumented-failed"

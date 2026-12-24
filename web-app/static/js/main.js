@@ -17,7 +17,7 @@ import { settingsView } from './views/settings.js';
 import { accountView } from './views/account.js';
 import { adminView } from './views/admin.js';
 import { videoView } from './views/video.js';
-import { showIntro } from './views/intro.js';
+import { introWasOpen, showIntro } from './views/intro.js';
 import { applySceneColours } from './views/sceneColours.js';
 
 import { applyDocumentLanguage, tx } from './core/i18n.js';
@@ -165,7 +165,7 @@ function applySidebar(collapsed) {
   document.getElementById('app').classList.toggle('collapsed', collapsed);
   sidebarToggle.replaceChildren(icon('sidebar'), h('span', {}, collapsed ? tx('Expand') : tx('Collapse')));
   sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
-  sidebarToggle.setAttribute('aria-label', collapsed ? 'Expand the sidebar' : 'Collapse the sidebar');
+  sidebarToggle.setAttribute('aria-label', collapsed ? tx('Expand the sidebar') : tx('Collapse the sidebar'));
   sidebarToggle.title = collapsed ? tx('Expand the sidebar') : tx('Collapse the sidebar');
 }
 
@@ -260,7 +260,12 @@ async function boot() {
   // Automated tests (?test) inspect the app's state through this handle.
   if (new URLSearchParams(location.search).has('test')) window.__app = { store, engine, server, go };
 
-  if (!store.settings.seenIntro) showIntro(store, () => store.setSetting('seenIntro', true));
+  if (!store.settings.seenIntro || introWasOpen()) {
+    showIntro(store, () => {
+      store.setSetting('seenIntro', true);
+      remount(); // Settings may be underneath, showing what the guide has just changed
+    });
+  }
   registerServiceWorker();
 }
 

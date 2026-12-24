@@ -2,7 +2,8 @@
 // banner (add by description, export, import). Port of ui/home/SurahListScreen.kt.
 
 import { h, icon } from '../lib/dom.js';
-import { VERSE_COUNTS, surahAyahToGlobal, surahName } from '../core/quran.js';
+import { TOTAL_AYAHS, VERSE_COUNTS, surahAyahToGlobal, surahName } from '../core/quran.js';
+import { juzDialog, markWholeQuran, unmarkEverything } from './markMany.js';
 import { exportFlow, importFlow, learnedCountsBySurah, matchSurahs } from './common.js';
 
 import { tx } from '../core/i18n.js';
@@ -13,6 +14,11 @@ export function surahsView({ store, go }) {
   const list = h('div', { class: 'surah-list', 'data-testid': 'surah-list' });
   const proceed = h('a', { class: 'btn primary', href: '#/player' }, icon('book'), tx('Revise'));
 
+  const whole = h('button', {
+    class: 'btn', type: 'button', 'data-testid': 'mark-whole-quran',
+    onClick: () => (store.learned.size === TOTAL_AYAHS ? unmarkEverything(store) : markWholeQuran(store)),
+  });
+
   const banner = h(
     'section',
     { class: 'card banner' },
@@ -21,6 +27,8 @@ export function surahsView({ store, go }) {
     h(
       'div',
       { class: 'row wrap' },
+      whole,
+      h('button', { class: 'btn', type: 'button', onClick: () => juzDialog(store), 'data-testid': 'mark-by-juz' }, icon('layers'), tx('Mark by juz')),
       h('a', { class: 'btn', href: '#/add', 'data-testid': 'add-by-description' }, icon('plus'), tx('Add by description')),
       h('button', { class: 'btn', type: 'button', onClick: () => exportFlow(store), 'data-testid': 'export' }, icon('download'), tx('Export')),
       h('button', { class: 'btn', type: 'button', onClick: () => importFlow(store), 'data-testid': 'import' }, icon('upload'), tx('Import')),
@@ -46,6 +54,7 @@ export function surahsView({ store, go }) {
       ? (surahs === 1 ? tx('ayahs marked learned, in 1 surah') : tx('ayahs marked learned, in {n} surahs', { n: surahs }))
       : tx('ayahs marked — open a surah and tick the ayahs you know');
     proceed.hidden = n === 0;
+    whole.replaceChildren(icon(n === TOTAL_AYAHS ? 'x' : 'check'), n === TOTAL_AYAHS ? tx('Unmark all') : tx("Mark the whole Qur'an"));
   }
 
   function renderList() {

@@ -104,7 +104,14 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
   (`core/recording.js`) and must never be written to disk or sent.
 - Stuck for `PAUSE_SILENCE_MS`, `remind()` plays the next word. It is noted as forgotten only once the
   student goes on from it, because someone who has simply stopped forgot nothing.
-- `peek()` (Show next word) uncovers the next word at the student's request and notes it at once, in the
+- **One way to end: Finish.** While reciting there is no Close: `back()` (Escape, the header's microphone;
+  on Android also Back) shows the marks first, or a mistake not yet acted on would be lost. A second press
+  leaves, and so does the first when nothing was recited.
+- Tapping any covered word asks for the next one (`askToPeek`): there is no visible button for it (the
+  owner's choice), only one that a keyboard or a screen reader reaches. How to do it is said (`.recite-tip`)
+  in the first `TIP_TIMES` visits, until it has been done once. A double tap shows one word, and the results'
+  buttons, which come up where Finish was, ignore the first `SETTLE_MS`.
+- `peek()` uncovers the next word at the student's request and notes it at once, in the
   same turn.
 - The page follows the last *confirmed* word, not the first covered one: an unclear word can stay covered,
   and following it stopped a long ayah from scrolling. Once two later words are right it is uncovered as

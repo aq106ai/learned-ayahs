@@ -101,8 +101,9 @@ export function playerView({ store, engine, server, go }) {
     } else if (event.type === 'click' && !menuEl.contains(event.target)) menuEl.open = false;
   };
   document.addEventListener('click', closeMenus);
+  menuSummary.addEventListener('click', (e) => { if (menuSummary.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
   document.addEventListener('keydown', closeMenus);
-  const reciteBtn = h('button', { class: 'btn ghost icon-only', type: 'button', hidden: true, 'aria-label': tx('Recite & review'), title: tx('Recite & review'), 'data-testid': 'recite', onClick: () => (reciting ? reciting.close() : startReciting()) }, icon('mic'));
+  const reciteBtn = h('button', { class: 'btn ghost icon-only', type: 'button', hidden: true, 'aria-label': tx('Recite & review'), title: tx('Recite & review'), 'data-testid': 'recite', onClick: () => (reciting ? reciting.back() : startReciting()) }, icon('mic'));
   const head = h('div', { class: 'player-head' },
     h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Browse surahs'), title: tx('Browse surahs'), 'data-testid': 'open-surah-panel', onClick: () => openSurahPanel() }, icon('list')),
     meta,
@@ -432,7 +433,11 @@ export function playerView({ store, engine, server, go }) {
         store.noteMistake({ id, word, kind, again });
       },
       onReview: () => openMistakesPanel(),
-      onSession: (on) => offerReview(!on),
+      onSession: (on) => {
+        // Its items show or play the ayah, or leave it, which would give it away or lose its marks.
+        menuSummary.setAttribute('aria-disabled', String(on));
+        offerReview(!on);
+      },
       onClose: () => {
         reciting = null;
         if (disposed) return;
@@ -989,7 +994,7 @@ export function playerView({ store, engine, server, go }) {
     }
     if (reciting) {
       // Only Escape: a stray Space or arrow must not play the ayah or leave it.
-      if (e.key === 'Escape' && !e.target.closest('.dialog-wrap')) reciting.close();
+      if (e.key === 'Escape' && !e.repeat && !e.target.closest('.dialog-wrap')) reciting.back();
       return;
     }
     if (panel || e.target.closest('input, textarea, select, .dialog-wrap') || e.metaKey || e.ctrlKey || e.altKey) return;

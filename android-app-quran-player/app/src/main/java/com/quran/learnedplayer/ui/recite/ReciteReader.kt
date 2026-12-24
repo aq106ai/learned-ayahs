@@ -3,6 +3,7 @@ package com.quran.learnedplayer.ui.recite
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -40,6 +41,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.LayoutDirection
@@ -48,6 +51,7 @@ import com.quran.learnedplayer.recite.RecitePhase
 import com.quran.learnedplayer.recite.ReciteTexts
 import com.quran.learnedplayer.recite.ReciteUi
 import com.quran.learnedplayer.recite.WordResult
+import com.quran.learnedplayer.ui.i18n.tx
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Border
 import com.quran.learnedplayer.ui.theme.TextMuted
@@ -88,11 +92,12 @@ private fun arabicNumber(n: Int) = n.toString().map { '٠' + (it - '0') }.joinTo
 
 /**
  * The ayah while it is recited from memory. Covered words keep their exact place, and nothing of
- * them can be read, not even by a screen reader. The end-of-ayah mark stays.
+ * them can be read, not even by a screen reader. The end-of-ayah mark stays. Tapping any of them
+ * shows the next word; a screen reader finds one button for that, where the first of them is.
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
 @Composable
-fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, onPeek: () -> Unit, modifier: Modifier = Modifier) {
     BoxWithConstraints(modifier.testTag(TAG_RECITE_READER)) {
         val least = maxHeight
         key(ui.track.globalId) {
@@ -112,7 +117,7 @@ fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, modifier: Modifier = Mod
                     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                         ui.words.forEachIndexed { i, word ->
                             Word(
-                                ui, i, word, onSelect,
+                                ui, i, word, onSelect, onPeek,
                                 Modifier.bringIntoViewRequester(places[i]).drawBehind { sizes[i] = size },
                             )
                         }
@@ -125,10 +130,11 @@ fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, modifier: Modifier = Mod
 }
 
 @Composable
-private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, place: Modifier) {
+private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, onPeek: () -> Unit, place: Modifier) {
     val covered = i in ui.covered
     val mark = if (ui.phase == RecitePhase.RESULTS) ui.marks?.getOrNull(i) else null
     val shape = RoundedCornerShape(8.dp)
+    val peekLabel = if (covered && ui.canPeek && i == ui.covered.min()) tx("Show next word") else null
     val error = MaterialTheme.colorScheme.error
     val colour = mark?.let { markColour(it.result) }
     val label = mark?.let { "$word: ${ReciteTexts.label(it.result)}" }
@@ -148,7 +154,17 @@ private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, pl
             .then(if (mark != null && i == ui.selected) Modifier.border(2.dp, colour!!, shape) else Modifier)
             .then(
                 when {
-                    covered -> Modifier.clearAndSetSemantics { testTag = reciteCoveredTag(i) }
+                    covered ->
+                        Modifier
+                            .clearAndSetSemantics {
+                                testTag = reciteCoveredTag(i)
+                                if (peekLabel != null) {
+                                    contentDescription = peekLabel
+                                    role = Role.Button
+                                    onClick { onPeek(); true }
+                                }
+                            }
+                            .clickable(enabled = ui.canPeek, onClick = onPeek)
                     mark != null ->
                         Modifier
                             .selectable(selected = i == ui.selected, role = Role.Button) { onSelect(i) }

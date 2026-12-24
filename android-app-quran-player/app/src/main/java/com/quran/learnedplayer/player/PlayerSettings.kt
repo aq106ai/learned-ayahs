@@ -140,6 +140,7 @@ object PlayerSettings {
     private const val KEY_TAP_TO_ADVANCE = "tap_to_advance"
     private const val KEY_RECITE = "recite"
     private const val KEY_MICROPHONE_REFUSED = "microphone_refused"
+    private const val KEY_RECITE_TIPS = "recite_tips"
     private const val KEY_PLAYBACK_MODE = "playback_mode"
     private const val KEY_REPEAT_MODE = "repeat_mode"
     private const val KEY_LAST_GLOBAL_ID = "last_global_id"
@@ -336,6 +337,11 @@ object PlayerSettings {
             _recite.value = value
             prefs?.edit()?.putBoolean(KEY_RECITE, value)?.apply()
         }
+
+    /** How often Recite & review has said how to see the next word (ReciteController). */
+    var reciteTips: Int
+        get() = prefs?.getInt(KEY_RECITE_TIPS, 0) ?: 0
+        set(value) { prefs?.edit()?.putInt(KEY_RECITE_TIPS, value)?.apply() }
 
     /** Refused once: when Android then stops asking, it is for good, and not a question merely dismissed. */
     var microphoneRefused: Boolean

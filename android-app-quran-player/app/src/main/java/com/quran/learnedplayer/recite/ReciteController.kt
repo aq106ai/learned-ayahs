@@ -1,6 +1,7 @@
 package com.quran.learnedplayer.recite
 
 import com.quran.learnedplayer.data.AyahTrack
+import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.ui.i18n.tx
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -13,8 +14,12 @@ import kotlinx.coroutines.launch
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
+import kotlin.reflect.KMutableProperty0
 
 enum class RecitePhase { CONSENT, LOADING, READY, STARTING, LISTENING, CORRECTING, CHECKING, RESULTS, MESSAGE }
+
+/** How to see the next word, said to those who have not done it yet. [DONE] keeps its room, so that nothing moves. */
+enum class Tip { NONE, SHOWN, DONE }
 
 /** Everything the screen shows of a recitation. */
 data class ReciteUi(
@@ -43,9 +48,13 @@ data class ReciteUi(
     val problem: String? = null,
     val canRetry: Boolean = false,
     val behind: Boolean = false,
+    val tip: Tip = Tip.NONE,
 ) {
     /** While true nothing of the ayah may be shown but the words already recited. */
     val covering get() = phase in COVERING
+
+    /** Tapping the covered words shows the next one. */
+    val canPeek get() = phase == RecitePhase.LISTENING && covered.isNotEmpty()
 
     val card: Mark? get() = marks?.getOrNull(if (phase == RecitePhase.RESULTS) selected else fixing)
 
@@ -82,6 +91,8 @@ class ReciteParts(
     val online: () -> Boolean,
     val modelIsHere: () -> Boolean,
     val download: suspend (onProgress: (Long, Long) -> Unit) -> Unit,
+    /** How often the student has been told how to see the next word. */
+    val tipsSeen: KMutableProperty0<Int> = PlayerSettings::reciteTips,
 )
 
 /**
@@ -125,6 +136,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
     private var current: Recitation? = null
     private var visible = true
+    private var tip: Tip? = null // decided once for each visit to the player
 
     private val voices = LinkedHashMap<Pair<Int, Int>, OwnVoice>()
 
@@ -170,13 +182,17 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         parts.clips.stop()
         val quiet = !parts.player.isPlaying
         parts.player.pause()
+        if (tip == Tip.DONE) tip = Tip.NONE
         current = Recitation(track, words).also { it.playerWasQuiet = quiet; it.begin() }
     }
 
     fun agree() = current?.download() ?: Unit
     fun beginNow() = current?.begin() ?: Unit
     fun stop() = current?.stop() ?: Unit
-    fun peek() = current?.peek() ?: Unit
+    /** The covered words were tapped: show the next one. */
+    fun peek() = current?.askToPeek() ?: Unit
+    /** Back, or the microphone button. */
+    fun back() = current?.back() ?: Unit
     fun close() = current?.close() ?: Unit
     fun select(word: Int) = current?.select(word) ?: Unit
     fun hearWord() = current?.hearSelected() ?: Unit
@@ -229,6 +245,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
     /** The player is left: the microphone, the engine's memory and the student's voice all go. */
     fun leave() {
         current?.close()
+        tip = null
         parts.clips.release()
         whenReady = null
         closeEngine()
@@ -319,6 +336,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         private var given = -1 // a word played because the student was stuck; noted once they go on from it
         private var look = 0 // the word the judge would show next
         private var peekDue = false // a look asked for while the engine was behind
+        private var tapped = Double.NEGATIVE_INFINITY // when a look was last asked for, by the audio sent
         private val noted = HashMap<Int, String>() // words of this ayah already in the list of mistakes, and why
         private val kept = HashSet<Int>() // mistakes of an earlier attempt, dealt with then: not noted unless made again
         private var carried = false // this ayah was reached by reciting, not chosen
@@ -366,6 +384,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
                 problem = problem.takeIf { phase == RecitePhase.MESSAGE },
                 canRetry = phase == RecitePhase.MESSAGE && problem != "unsupported",
                 behind = behind && phase == RecitePhase.LISTENING,
+                tip = tip?.takeIf { phase == RecitePhase.LISTENING } ?: Tip.NONE,
             )
         }
 
@@ -514,7 +533,13 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             focus = from
             if (after == null) {
                 sentMs = 0.0
+                tapped = Double.NEGATIVE_INFINITY
                 recording = Recording()
+            }
+            if (tip == null) {
+                val seen = parts.tipsSeen.get()
+                tip = if (seen < TIP_TIMES) Tip.SHOWN else Tip.NONE
+                if (seen < TIP_TIMES) parts.tipsSeen.set(seen + 1)
             }
             turn = ear.begin(track.surah, track.ayah, from, after, underWay = carried || fixing >= 0, this)
             val what = when {
@@ -526,11 +551,21 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             go(RecitePhase.LISTENING, prompt)
         }
 
+        /** The covered words were tapped: a double tap shows one word, not two. */
+        fun askToPeek() {
+            if (phase != RecitePhase.LISTENING || sentMs - tapped < DOUBLE_TAP_MS) return
+            tapped = sentMs
+            if (tip == Tip.SHOWN) tip = Tip.DONE
+            parts.tipsSeen.set(TIP_TIMES)
+            peek()
+            publish()
+        }
+
         /**
          * A look at the next word, for a student who cannot recall it. Listening goes on undisturbed.
          * It is in the list at once, unlike a word we chose to play: this student said they needed it.
          */
-        fun peek() {
+        private fun peek() {
             if (phase != RecitePhase.LISTENING) return
             // What was said last is not heard yet: showing "the next word" now could show, and note, one just recited.
             if (behind) {
@@ -646,6 +681,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             newCount()
             carried = true
             freshTurn()
+            tapped = sentMs // a tap meant for the ayah before is not one for this
             move(next)
             hearTurn(after)
         }
@@ -715,6 +751,12 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         }
 
         fun hidden() = stop()
+
+        /** While reciting, first the marks, as Finish. With nothing to mark, or pressed again, out. */
+        fun back() {
+            val something = judged?.marks?.let(::begun) == true || marks?.let(::begun) == true || (carried && before != null) || behind
+            if (something && (phase == RecitePhase.LISTENING || phase == RecitePhase.CORRECTING)) stop() else close()
+        }
 
         private fun finish() {
             if (phase != RecitePhase.LISTENING) return
@@ -834,6 +876,11 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
         fun close() {
             if (closed) return
+            // Left before the marks came: its mistakes are kept all the same.
+            if (phase == RecitePhase.CHECKING && judged?.marks?.let(::begun) == true) {
+                marks = merged()
+                noteAll()
+            }
             closed = true
             turn?.drop()
             turn = null
@@ -857,6 +904,12 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
         /** After the student has looked at a word: time to go on by themselves before it is also played. */
         const val AFTER_PEEK_MS = 7000
+
+        /** Tapped again sooner than this it is a double tap, not a wish for one more word. */
+        const val DOUBLE_TAP_MS = 700
+
+        /** How to see the next word is said this many times, or until the student has done it. */
+        const val TIP_TIMES = 3
 
         /** As in reciteJudge.js: words right after another before the student has gone past it. */
         const val MOVED_ON = 2

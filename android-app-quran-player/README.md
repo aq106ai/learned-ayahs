@@ -57,9 +57,9 @@ covered, and each word is uncovered as it is heard.
 - **A wrong word is played to you** once you have gone past it or paused, and it listens again from that
   word. If you correct yourself first, it says nothing. After playing a word twice it stops and
   shows the marks, because it may be mishearing you.
-- **If you are stuck for seven seconds**, the next word is played. **Show next word** shows it at once, and
-  keeps it under Mistakes to review.
-- **When you stop**, each word is marked **correct**, **mistake**, **not reached** or **not sure**.
+- **If you are stuck for seven seconds**, the next word is played. To see it sooner, tap the
+  covered words. It is kept under Mistakes to review.
+- **When you press Finish**, each word is marked **correct**, **mistake**, **not reached** or **not sure**.
 - **Mistakes to review**, in the results and the player's menu, lists the words that were wrong or
   forgotten. You can hear each one, recite it again and take it off the list.
 

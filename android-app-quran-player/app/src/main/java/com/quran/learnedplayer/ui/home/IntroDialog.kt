@@ -290,7 +290,7 @@ private fun RecitePage() {
         ReciteDemo()
         TipList(
             tx("To begin, press the microphone at the top of the player."),
-            tx("If you stop for a few seconds, the next word is played to help you."),
+            tx("If you stop for a few seconds, the next word is played to help you. To see it sooner, tap the covered words."),
             tx("The first time, it asks before downloading a listening model. Your voice stays on this device."),
         )
         Text(

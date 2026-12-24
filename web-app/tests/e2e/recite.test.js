@@ -79,6 +79,10 @@ const say = (page, heard, pause = 0) => page.evaluate((m) => window.__channel.po
 const covered = (page) => page.$$eval('[data-testid=ayah-text] [data-index]', (els) => els.map((el) => el.classList.contains('covered')));
 const results = (page) => page.$$eval('[data-testid=ayah-text] [data-index]', (els) => els.map((el) => el.dataset.result ?? null));
 const micOpen = (page) => page.evaluate(() => window.__tracks.some((t) => t.readyState === 'live'));
+/** Tapping any covered word shows the next one. */
+const tapCovered = (page) => page.locator('[data-testid=ayah-text] .covered').last().click();
+/** In the results' two buttons a tap counts only once they have been there a moment. */
+const choose = async (page, testid) => { await page.waitForTimeout(650); await page.click(`[data-testid=${testid}]`); };
 const learnedCount = (page) => page.evaluate(() => window.__app.store.learned.size);
 
 /** Listening, and the engine has begun this turn: what the stub is told before then is dropped. */
@@ -166,7 +170,7 @@ test('a download can be cancelled, and a failed one retried', async () => {
   await page.click('.dialog .btn.primary');
   await problem(page, 'network');
   mode = 'work';
-  await page.click('[data-testid=recite-retry]');
+  await choose(page, 'recite-retry');
   await page.click('.dialog .btn.primary');
   await phase(page, 'ready');
 });
@@ -212,7 +216,7 @@ test('a skipped word is a mistake, with the reason and its audio', async () => {
   await listen(page);
   await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)]);
   await page.waitForTimeout(300);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   const marks = await results(page);
   assert.equal(marks[2], 'mistake');
@@ -234,7 +238,7 @@ test('stopping early is not a mistake', async () => {
   await listen(page);
   await say(page, sounds('112:1', 0, 2));
   await page.waitForSelector('[data-index="0"]:not(.covered)');
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   const marks = await results(page);
   assert.deepEqual(marks.slice(2), ['notReached', 'notReached']);
@@ -285,7 +289,7 @@ test('mistakes are kept to review: heard, recited again, and cleared', async () 
   await page.waitForFunction(() => window.__stub.samples > 48000);
   await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)], 2500);
   await started(page, 2);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   // The student's own voice, played from memory.
   await page.evaluate(() => { const make = URL.createObjectURL.bind(URL); URL.createObjectURL = (b) => { window.__blob = { type: b.type, size: b.size }; return make(b); }; });
@@ -304,7 +308,7 @@ test('mistakes are kept to review: heard, recited again, and cleared', async () 
   await started(page, 3);
   assert.equal(await page.locator('[data-testid=review-popup]').count(), 0, 'not while reciting');
   assert.equal(await learnedCount(page), 2);
-  await page.click('[data-testid=recite-close]');
+  await page.click('[data-testid=recite]');
   // Closed without results: the card still comes, and × sends it away.
   await page.click('[data-testid=review-later]');
   assert.equal(await page.locator('[data-testid=review-popup]').count(), 0);
@@ -330,7 +334,7 @@ test('every mistake in the results is in the list, and the count follows it', as
   await started(page, 2);
   await say(page, sounds('67:2', 2, 4));
   await page.waitForTimeout(400);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   const wrong = (await results(page)).filter((r) => r === 'mistake').length;
   assert.equal(wrong, 1);
@@ -341,15 +345,15 @@ test('every mistake in the results is in the list, and the count follows it', as
   assert.equal(await page.locator('[data-testid=recite-mistakes]').count(), 0);
   // Left alone, the card goes by itself: the microphone is under it.
   await page.evaluate(() => window.__app.store.noteMistake({ id: 5243, word: 1, kind: 'missed' }));
-  await page.click('[data-testid=recite-again]');
+  await choose(page, 'recite-again');
   await started(page, 3);
-  await page.click('[data-testid=recite-close]');
+  await page.click('[data-testid=recite]');
   await page.waitForSelector('[data-testid=review-popup]');
   await page.waitForSelector('[data-testid=review-popup]', { state: 'detached', timeout: 15000 });
   await page.evaluate(() => window.__app.store.clearMistakes());
   await page.click('[data-testid=recite]');
   await started(page, 4);
-  await page.click('[data-testid=recite-close]');
+  await page.click('[data-testid=recite]');
   // With nothing to review, a session ends without the card.
   assert.equal(await page.locator('[data-testid=review-popup]').count(), 0);
 });
@@ -360,7 +364,7 @@ test('reciting from a later word does not bring back a mistake already dealt wit
   await listen(page);
   await say(page, [...sounds('67:2', 0, 1), ...sounds('67:2', 2, 8)]);
   await page.waitForTimeout(300);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   assert.deepEqual(await list(), [[1, 1]]);
   await page.evaluate(() => window.__app.store.clearMistakes());
@@ -369,7 +373,7 @@ test('reciting from a later word does not bring back a mistake already dealt wit
   await phase(page, 'listening');
   await say(page, sounds('67:2', 5, 8));
   await page.waitForTimeout(400);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   assert.equal((await results(page))[1], 'mistake', 'still marked in the results');
   assert.deepEqual(await list(), []);
@@ -382,13 +386,13 @@ test('a mistake dealt with does not come back by reciting from it, unless it is 
   await listen(page);
   await wrong();
   await page.waitForTimeout(300);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   await page.evaluate(() => window.__app.store.clearMistakes());
   await page.locator('.word').nth(1).click();
   await page.click('[data-testid=recite-from]');
   await phase(page, 'listening');
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   assert.equal((await results(page))[1], 'mistake', 'still marked in the results');
   assert.deepEqual(await list(), []);
@@ -396,7 +400,7 @@ test('a mistake dealt with does not come back by reciting from it, unless it is 
   await phase(page, 'listening');
   await wrong();
   await page.waitForTimeout(300);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   assert.deepEqual(await list(), [[1, 1]]);
 });
@@ -407,7 +411,7 @@ test('only the ayah before, then stopping, is not called a microphone fault', as
   await listen(page);
   await say(page, sounds('67:1'));
   await page.waitForTimeout(400);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await problem(page, 'other');
 });
 
@@ -421,7 +425,7 @@ test('a mistake further on is kept when an earlier word is put right', async () 
   await started(page, 3);
   await say(page, sounds('67:2', 2, 4));
   await page.waitForTimeout(400);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   assert.equal((await results(page))[5], 'mistake');
   assert.match(await page.textContent('[data-testid=recite-status]'), /may need another look/);
@@ -432,7 +436,7 @@ test('reciting again from a word keeps the earlier results', async () => {
   await listen(page);
   await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)]);
   await page.waitForTimeout(300);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   await page.click('[data-testid=recite-from]');
   await listening(page);
@@ -455,7 +459,7 @@ test('a long ayah scrolls along with the student, and to the word to look at', a
   await inSight(29);
   await say(page, [...sounds('2:255', 0, 2), ...sounds('2:255', 3, 30)]);
   await page.waitForTimeout(300);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   assert.equal((await results(page))[2], 'mistake');
   await inSight(2);
@@ -475,12 +479,82 @@ test('a word that was not clear does not stop a long ayah from scrolling, and is
   assert.equal((await covered(page))[30], true);
 });
 
+/** Whether it says how to see the next word. */
+const tip = async (page) => page.locator('[data-testid=recite-tip]').isVisible();
+
+test('how to see the next word is said three times, then no more', async () => {
+  const { page } = await player();
+  for (const said of [true, true, true, false]) {
+    await listen(page);
+    assert.equal(await tip(page), said);
+    await page.reload();
+    await page.waitForSelector('[data-testid=recite]:visible');
+  }
+});
+
+test('leaving while reciting shows the marks first, and leaves when pressed again', async () => {
+  const { page } = await player();
+  const gone = () => panel(page).waitFor({ state: 'detached' });
+  assert.equal(await page.locator('[data-testid=recite-close]').count(), 0);
+  for (const leave of [() => page.keyboard.press('Escape'), () => page.click('[data-testid=recite]')]) {
+    await listen(page);
+    assert.equal(await page.isVisible('[data-testid=recite-close]'), false, 'only Finish, while reciting');
+    // The last thing said is wrong, and the student leaves before the app has acted on it.
+    await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)]);
+    await page.waitForSelector('[data-index="0"]:not(.covered)');
+    await leave();
+    await phase(page, 'results');
+    assert.equal((await results(page))[2], 'mistake');
+    assert.equal(await page.evaluate(() => window.__app.store.mistakes.some((m) => m.word === 2)), true);
+    assert.equal(await micOpen(page), false);
+    await leave();
+    await gone();
+  }
+  // Pressed again before the marks have come: the mistake is kept all the same.
+  await page.evaluate(() => window.__app.store.clearMistakes());
+  await listen(page);
+  assert.equal(await page.getAttribute('[data-testid=open-actions-menu]', 'aria-disabled'), 'true');
+  await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)]);
+  await page.waitForSelector('[data-index="0"]:not(.covered)');
+  await page.evaluate(() => { for (let i = 0; i < 2; i++) document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+  await gone();
+  assert.deepEqual(await page.evaluate(() => window.__app.store.mistakes.map((m) => m.word)), [2]);
+  assert.equal(await page.getAttribute('[data-testid=open-actions-menu]', 'aria-disabled'), 'false');
+  // Nothing recited, though a word was looked at: out at once.
+  await listen(page);
+  await tapCovered(page);
+  await page.keyboard.press('Escape');
+  await gone();
+});
+
+test('Finish stays in its place, and tapping it twice chooses nothing in the results', async () => {
+  const { page } = await player({ init: () => { window.Audio = class extends Audio { play() { return new Promise(() => {}); } }; } });
+  await listen(page);
+  const middle = () => page.locator('[data-testid=recite-stop]').boundingBox().then((b) => Math.round(b.x + b.width / 2));
+  const at = await middle();
+  await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)], 2500);
+  await phase(page, 'correcting');
+  assert.equal(await middle(), at);
+  const before = await covered(page);
+  await page.locator('[data-testid=ayah-text] .covered').first().click();
+  assert.deepEqual(await covered(page), before, 'tapping waits until the word has played');
+  await page.dblclick('[data-testid=recite-stop]');
+  await phase(page, 'results');
+  await page.click('[data-testid=recite-again]');
+  await page.click('[data-testid=recite-next]');
+  assert.equal(await panel(page).getAttribute('data-phase'), 'results');
+  await choose(page, 'recite-again');
+  await phase(page, 'listening');
+});
+
 test('a look at the next word shows it, keeps listening, and puts it in the list', async () => {
   const { page } = await player();
   await listen(page);
   await say(page, sounds('112:1', 0, 2), 300);
   await page.waitForSelector('[data-index="0"]:not(.covered)');
-  await page.click('[data-testid=recite-peek]');
+  assert.equal(await tip(page), true);
+  await tapCovered(page);
+  assert.equal(await tip(page), false, 'not said again once it is done');
   assert.equal((await covered(page))[2], false);
   assert.equal((await covered(page))[3], true);
   assert.equal(await panel(page).getAttribute('data-phase'), 'listening');
@@ -490,11 +564,17 @@ test('a look at the next word shows it, keeps listening, and puts it in the list
   await say(page, sounds('112:1'), 800);
   await ayah(page, 2);
   assert.match(await page.textContent('[data-testid=recite-note]'), /You were reminded of a word/);
-  // At the start of an ayah, the first word; then one more with each press.
-  await page.click('[data-testid=recite-peek]');
-  await page.click('[data-testid=recite-peek]');
+  // At the start of an ayah, the first word, whichever is tapped, and one for a double tap; then one more.
+  await page.waitForTimeout(900);
+  await page.locator('[data-index="1"]').dblclick();
+  assert.deepEqual(await covered(page), [false, true]);
+  await page.waitForTimeout(900);
+  // Without touch: a button that only a keyboard or a screen reader comes to.
+  await page.focus('[data-testid=recite-peek]');
+  await page.keyboard.press('Enter');
   assert.deepEqual(await covered(page), [false, false]);
-  await page.click('[data-testid=recite-peek]');
+  await page.waitForTimeout(900);
+  await page.keyboard.press('Enter');
   assert.equal(await page.evaluate(() => window.__app.store.mistakes.length), 3);
 });
 
@@ -503,7 +583,7 @@ test('a word looked at and then recited wrongly is noted as wrong, once, with th
   await listen(page);
   await say(page, sounds('112:1', 0, 2), 300);
   await page.waitForSelector('[data-index="0"]:not(.covered)');
-  await page.click('[data-testid=recite-peek]');
+  await tapCovered(page);
   await say(page, [...sounds('112:1', 0, 2), ...sounds('112:3', 0, 1), ...sounds('112:1', 3)], 8000);
   await page.waitForFunction(() => window.__app.store.mistakes[0].kind !== 'peeked');
   assert.deepEqual(await page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.times])), [[2, 1]]);
@@ -513,9 +593,11 @@ test('nothing heard is said plainly, not marked', async () => {
   const { page } = await player();
   await listen(page);
   await page.click('[data-testid=recite-stop]');
+  assert.equal(await panel(page).getAttribute('data-phase'), 'listening', 'a second tap on what began it does not finish it');
+  await choose(page, 'recite-stop');
   await problem(page, 'nothing');
   assert.deepEqual(await results(page), [null, null, null, null]);
-  await page.click('[data-testid=recite-retry]');
+  await choose(page, 'recite-retry');
   await phase(page, 'listening');
 });
 
@@ -524,9 +606,9 @@ test('Next ayah goes on to the next one; at the end of the list it says so', asy
   await listen(page);
   await say(page, sounds('112:1', 0, 2));
   await page.waitForSelector('[data-index="0"]:not(.covered)');
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
-  await page.click('[data-testid=recite-next]');
+  await choose(page, 'recite-next');
   await listening(page);
   assert.match(await page.textContent('.ayah-caption'), /Ayah 2/);
   assert.equal(await page.evaluate(() => window.__app.engine.playing), false);
@@ -629,7 +711,7 @@ test('stopping while a word is played shows the marks so far, and lets go of the
   await listen(page);
   await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)], 2500);
   await phase(page, 'correcting');
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   assert.equal((await results(page))[2], 'mistake');
   assert.equal(await micOpen(page), false);
@@ -666,12 +748,13 @@ test('tapping twice opens one microphone, and it is let go', async () => {
   await listen(page);
   await say(page, sounds('112:1', 0, 2));
   await page.waitForSelector('[data-index="0"]:not(.covered)');
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
+  await page.waitForTimeout(650);
   await page.dblclick('[data-testid=recite-again]');
   await listening(page);
   assert.equal(await page.evaluate(() => window.__tracks.length), 2, 'one for each time it listened');
-  await page.click('[data-testid=recite-close]');
+  await page.click('[data-testid=recite]');
   assert.equal(await micOpen(page), false);
 });
 
@@ -696,12 +779,12 @@ test('stopping just after an ayah shows the marks of that ayah', async () => {
   await listen(page);
   await say(page, sounds('112:1', 1), 1300);
   await ayah(page, 2);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   await ayah(page, 1);
   assert.deepEqual(await results(page), ['notSure', 'correct', 'correct', 'correct']);
   assert.equal(await micOpen(page), false);
-  await page.click('[data-testid=recite-next]');
+  await choose(page, 'recite-next');
   await ayah(page, 2);
   await listening(page);
 });
@@ -722,7 +805,7 @@ test('a mistake left standing is not reported as none', async () => {
   const { page } = await player();
   await listen(page);
   await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)]);
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   assert.equal((await results(page))[2], 'mistake');
   await page.click('[data-index="3"]');
@@ -740,7 +823,7 @@ test('in the results of a long ayah, the word tapped stays in sight', async () =
   await listen(page);
   await say(page, sounds('2:282', 0, 60));
   await page.waitForSelector('[data-index="58"]:not(.covered)');
-  await page.click('[data-testid=recite-stop]');
+  await choose(page, 'recite-stop');
   await phase(page, 'results');
   await page.locator('[data-index="120"]').click();
   await page.waitForTimeout(700);
@@ -823,7 +906,7 @@ test('a stray Space, arrow or tap does not play or leave the ayah', async () => 
   const before = await at();
   await page.locator('body').press('Space');
   await page.locator('body').press('ArrowRight');
-  await page.click('[data-testid=ayah-text]');
+  await tapCovered(page);
   assert.deepEqual(await at(), before);
   await phase(page, 'listening');
 });
@@ -834,7 +917,7 @@ test('a failure while listening offers another try, with a fresh engine', async 
   await page.evaluate(() => window.__channel.postMessage({ crash: true }));
   await problem(page, 'stopped');
   assert.equal(await micOpen(page), false);
-  await page.click('[data-testid=recite-retry]');
+  await choose(page, 'recite-retry');
   await phase(page, 'listening');
 });
 
@@ -870,7 +953,7 @@ test('the word view shows the whole ayah while reciting, and comes back', async 
   assert.equal(await page.locator('[data-testid=ayah-text]').count(), 0);
   await listen(page);
   assert.deepEqual(await covered(page), [true, true, true, true]);
-  await page.click('[data-testid=recite-close]');
+  await page.keyboard.press('Escape');
   await page.waitForSelector('[data-testid=ayah-text]', { state: 'detached' });
 });
 
@@ -903,23 +986,28 @@ for (const [name, view] of Object.entries({ phone: { width: 390, height: 844 }, 
   test(`fits a ${name}, left to right and right to left`, async () => {
     const { page } = await player();
     await page.setViewportSize(view);
-    for (const lang of ['en', 'ur']) {
+    for (const [lang, zoom] of [['en', '100%'], ['ur', '100%'], ['id', '100%'], ['id', '200%']].filter(([, z]) => z === '100%' || view.width >= 390)) {
       await page.evaluate((l) => localStorage.setItem('la.uiLanguage', l), lang);
       await page.reload();
       await page.waitForSelector('[data-testid=recite]:visible');
       assert.equal(await page.evaluate(() => document.documentElement.dir || 'ltr'), lang === 'ur' ? 'rtl' : 'ltr');
       await listen(page);
+      await page.evaluate((z) => { document.querySelector('[data-testid=recite-panel]').closest('.controls').style.fontSize = z; document.documentElement.style.fontSize = z; }, zoom);
       const fits = () => page.evaluate(() => {
-        const p = document.querySelector('[data-testid=recite-panel]').getBoundingClientRect();
-        return document.documentElement.scrollWidth <= innerWidth && p.left >= 0 && p.right <= innerWidth;
+        const inside = (el) => { const b = el.getBoundingClientRect(); return b.left >= 0 && b.right <= innerWidth && b.bottom <= innerHeight; };
+        // The way on is in sight, with nothing cut off, and large enough to press.
+        const buttons = [...document.querySelectorAll('.recite-foot .btn:not(.recite-peek), .recite-word-actions .btn')];
+        return document.documentElement.scrollWidth <= innerWidth && inside(document.querySelector('[data-testid=recite-panel]'))
+          && [...document.querySelectorAll('.recite-foot .btn:not(.recite-peek)')].every(inside)
+          && buttons.every((b) => b.offsetHeight >= 48 && b.scrollWidth <= b.clientWidth + 1);
       });
-      assert.equal(await fits(), true, `${lang} listening`);
+      assert.equal(await fits(), true, `${lang} ${zoom} listening`);
       await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)]);
       await page.waitForTimeout(300);
-      await page.click('[data-testid=recite-stop]');
+      await choose(page, 'recite-stop');
       await phase(page, 'results');
-      assert.equal(await fits(), true, `${lang} results`);
-      assert.ok(await page.evaluate(() => document.querySelector('[data-testid=reader]').clientHeight > 90), `${lang}: the ayah still has room`);
+      assert.equal(await fits(), true, `${lang} ${zoom} results`);
+      assert.ok(await page.evaluate(() => document.querySelector('[data-testid=reader]').clientHeight > 90) || zoom !== '100%', `${lang}: the ayah still has room`);
     }
   });
 }

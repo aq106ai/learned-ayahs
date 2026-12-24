@@ -40,6 +40,7 @@ class ReciteControllerTest {
     private var download: suspend ((Long, Long) -> Unit) -> Unit = { modelHere = true }
     private lateinit var mistakes: MistakesStore
     private lateinit var recite: ReciteController
+    private var tipsSeen = 0
 
     /** Three ayahs of four words each. */
     private val queue = (1..3).map { trackOf(83, it) }
@@ -69,6 +70,7 @@ class ReciteControllerTest {
                 player, mistakes, clips, mic,
                 newEngine = { FakeEngine().also { engines += it; it.prepareEngine() } },
                 supported = { supported }, online = { online }, modelIsHere = { modelHere }, download = { download(it) },
+                tipsSeen = ::tipsSeen,
             ),
             scope,
         )
@@ -428,12 +430,97 @@ class ReciteControllerTest {
 
     @Test fun looking_again_shows_one_more_word_and_never_past_the_end() {
         listening()
-        repeat(6) { recite.peek() }
+        repeat(6) {
+            recite.peek()
+            mic.say(ReciteController.DOUBLE_TAP_MS)
+        }
         assertTrue(ui.covered.isEmpty())
         assertEquals(4, mistakes.list.value.size)
         recite.stop()
         recite.peek()
         assertEquals(RecitePhase.CHECKING, phase)
+    }
+
+    @Test fun a_double_tap_shows_one_word_and_a_tap_waits_while_a_word_is_played() {
+        listening()
+        recite.peek()
+        mic.say(300)
+        recite.peek()
+        assertEquals(setOf(0), ui.peeked)
+        mic.say(400)
+        recite.peek()
+        assertEquals(setOf(0, 1), ui.peeked)
+        engine.update("CCM.", mistake(2))
+        assertEquals(RecitePhase.CORRECTING, phase)
+        assertFalse(ui.canPeek)
+        recite.peek()
+        assertEquals(setOf(3), ui.covered)
+        clips.end()
+        recite.peek()
+        assertTrue(ui.covered.isEmpty())
+    }
+
+    @Test fun how_to_see_the_next_word_is_said_three_times_or_until_it_is_done() {
+        listening()
+        assertEquals(Tip.SHOWN, ui.tip)
+        recite.close()
+        listening()
+        assertEquals("the same visit counts once", 1, tipsSeen)
+        recite.leave()
+        repeat(2) { listening(); assertEquals(Tip.SHOWN, ui.tip); recite.leave() }
+        listening()
+        assertEquals(Tip.NONE, ui.tip)
+        recite.leave()
+
+        tipsSeen = 0
+        listening()
+        recite.peek()
+        assertEquals("its room is kept", Tip.DONE, ui.tip)
+        recite.close()
+        listening()
+        assertEquals(Tip.NONE, ui.tip)
+        recite.leave()
+        listening()
+        assertEquals(Tip.NONE, ui.tip)
+    }
+
+    @Test fun going_back_while_reciting_shows_the_marks_first() {
+        listening()
+        engine.update("CCM.") // wrong, and not yet acted on
+        recite.back()
+        assertEquals(RecitePhase.CHECKING, phase)
+        engine.done("CCM.")
+        assertEquals(RecitePhase.RESULTS, phase)
+        assertEquals(listOf(2), mistakes.list.value.map { it.word })
+        recite.back()
+        assertNull(phase)
+
+        mistakes.clear()
+        listening()
+        engine.update("CMCC")
+        recite.back()
+        recite.back() // before the marks have come
+        assertNull(phase)
+        assertEquals("kept all the same", listOf(1), mistakes.list.value.map { it.word })
+
+        listening()
+        engine.update("CCM.", mistake(2))
+        recite.back()
+        assertEquals("while a word is played too", RecitePhase.RESULTS, phase)
+        recite.close()
+
+        listening()
+        engine.update("CCCC", next)
+        recite.back()
+        engine.done("....", heardAny = false)
+        assertEquals("just after an ayah, the marks of that ayah", "CCCC", marks())
+        recite.close()
+
+        listening()
+        recite.peek()
+        recite.back()
+        assertNull("nothing recited: out at once", phase)
+        assertEquals(0, mic.openNow)
     }
 
     @Test fun a_look_after_going_back_to_the_beginning_shows_the_next_covered_word() {

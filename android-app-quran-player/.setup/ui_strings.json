@@ -2849,10 +2849,20 @@
   "ar": "هذا الجهاز متأخر قليلًا عن تلاوتك…",
   "id": "Perangkat ini sedang menyusul bacaan Anda…"
  },
- "Stop": {
-  "ur": "روکیں",
-  "ar": "إيقاف",
-  "id": "Berhenti"
+ "Finish": {
+  "ur": "ختم کریں",
+  "ar": "إنهاء",
+  "id": "Selesai"
+ },
+ "Finish and see your marks": {
+  "ur": "ختم کریں اور نتیجہ دیکھیں",
+  "ar": "إنهاء وعرض النتيجة",
+  "id": "Selesai dan lihat hasilnya"
+ },
+ "Stuck? Tap the covered words to see the next one.": {
+  "ur": "اٹک گئے؟ اگلا لفظ دیکھنے کے لیے ڈھکے ہوئے الفاظ پر ٹیپ کریں۔",
+  "ar": "هل توقفت؟ انقر على الكلمات المغطاة لرؤية الكلمة التالية.",
+  "id": "Lupa? Ketuk kata-kata yang tertutup untuk melihat kata berikutnya."
  },
  "Correct": {
   "ur": "درست",
@@ -3244,10 +3254,10 @@
   "ar": "للبدء، اضغط الميكروفون أعلى المشغّل.",
   "id": "Untuk memulai, tekan mikrofon di bagian atas pemutar."
  },
- "If you stop for a few seconds, the next word is played to help you.": {
-  "ur": "اگر آپ چند سیکنڈ رک جائیں تو مدد کے لیے اگلا لفظ سنایا جاتا ہے۔",
-  "ar": "إن توقفت بضع ثوانٍ، تُشغَّل الكلمة التالية لمساعدتك.",
-  "id": "Jika Anda berhenti beberapa detik, kata berikutnya diputar untuk membantu."
+ "If you stop for a few seconds, the next word is played to help you. To see it sooner, tap the covered words.": {
+  "ur": "اگر آپ چند سیکنڈ رک جائیں تو مدد کے لیے اگلا لفظ سنایا جاتا ہے۔ اسے جلدی دیکھنے کے لیے ڈھکے ہوئے الفاظ پر ٹیپ کریں۔",
+  "ar": "إن توقفت بضع ثوانٍ، تُشغَّل الكلمة التالية لمساعدتك. ولرؤيتها قبل ذلك، انقر على الكلمات المغطاة.",
+  "id": "Jika Anda berhenti beberapa detik, kata berikutnya diputar untuk membantu. Untuk melihatnya lebih cepat, ketuk kata-kata yang tertutup."
  },
  "The first time, it asks before downloading a listening model. Your voice stays on this device.": {
   "ur": "پہلی بار سننے کا ماڈل ڈاؤن لوڈ کرنے سے پہلے پوچھا جاتا ہے۔ آپ کی آواز اسی ڈیوائس پر رہتی ہے۔",

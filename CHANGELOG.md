@@ -15,7 +15,8 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - The app in **Indonesian** (Bahasa Indonesia).
 - Once you mark your first ayahs, Play recites your learned ayahs instead of a whole surah. If you later choose Full surah, it stays.
 - When a Recite & review session ends with mistakes to review, a small card offers to open the list.
-- Recite & review: **Show next word** uncovers the next word when you have forgotten it. The word is kept under Mistakes to review.
+- Recite & review: tap the covered words to see the next one when you have forgotten it. The word is kept under Mistakes to review.
+- Recite & review: one way to end, **Finish**, which shows your marks. Back does the same while you recite, and leaves when pressed again, so the marks and the last mistake are not lost. The results have larger buttons.
 
 ### Changed (both apps)
 - **Manage learned ayahs** is simpler: how much you have marked, one button for **Mark many ayahs at once**, and your surahs. The whole Qur'an, juz by juz, typing the ayahs you know and importing a file are together on that new page, and the welcome uses the same design. **Export is now in Settings**, and is offered before you unmark everything.

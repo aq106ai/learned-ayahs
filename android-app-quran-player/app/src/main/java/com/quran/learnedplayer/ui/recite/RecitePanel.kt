@@ -3,30 +3,48 @@ package com.quran.learnedplayer.ui.recite
 import android.Manifest
 import android.content.Intent
 import android.net.Uri
+import android.os.SystemClock
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -36,18 +54,27 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -58,6 +85,7 @@ import com.quran.learnedplayer.recite.ReciteModel
 import com.quran.learnedplayer.recite.RecitePhase
 import com.quran.learnedplayer.recite.ReciteTexts
 import com.quran.learnedplayer.recite.ReciteUi
+import com.quran.learnedplayer.recite.Tip
 import com.quran.learnedplayer.recite.WordResult
 import com.quran.learnedplayer.ui.i18n.tx
 import com.quran.learnedplayer.ui.theme.AccentGreen
@@ -76,7 +104,7 @@ const val TAG_RECITE_DOWNLOAD = "recite_download"
 const val TAG_RECITE_CANCEL = "recite_cancel"
 const val TAG_RECITE_START = "recite_start"
 const val TAG_RECITE_STOP = "recite_stop"
-const val TAG_RECITE_PEEK = "recite_peek"
+const val TAG_RECITE_TIP = "recite_tip"
 const val TAG_RECITE_CLOSE = "recite_close"
 const val TAG_RECITE_RETRY = "recite_retry"
 const val TAG_RECITE_APP_SETTINGS = "recite_app_settings"
@@ -126,28 +154,66 @@ fun ReciteLifecycle(controller: ReciteController) {
     }
 }
 
-/** What the student sees in place of the player's controls. The way on stays in sight; the rest scrolls. */
+/**
+ * What the student sees in place of the player's controls. The way on stays in sight; the rest
+ * scrolls. The way out is the × in the corner, but not while reciting: Finish shows the marks first,
+ * so that no mistake is lost.
+ */
 @Composable
 fun RecitePanel(ui: ReciteUi, controller: ReciteController, mistakes: Int, onReview: () -> Unit, modifier: Modifier = Modifier) {
+    val canLeave = ui.phase !in setOf(RecitePhase.CONSENT, RecitePhase.LOADING, RecitePhase.LISTENING, RecitePhase.CORRECTING)
+    BoxWithConstraints(modifier.fillMaxWidth().testTag(TAG_RECITE_PANEL)) {
+        val sideways = maxWidth >= 600.dp && maxHeight < 300.dp
+        val inside = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)
+        val leave: @Composable (Modifier) -> Unit = { place ->
+            IconButton(controller::close, place.semantics { traversalIndex = 1f }.testTag(TAG_RECITE_CLOSE)) {
+                Icon(Icons.Filled.Close, contentDescription = tx("Close"), tint = TextPrimary)
+            }
+        }
+        if (sideways) {
+            Row(inside, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Said(ui, controller, mistakes, onReview, 0.dp, Modifier.weight(1f))
+                Box(Modifier.width(300.dp)) { Actions(ui, controller) }
+                if (canLeave) leave(Modifier)
+            }
+        } else {
+            Column(inside, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Said(ui, controller, mistakes, onReview, if (canLeave) 36.dp else 0.dp, Modifier.weight(1f, fill = false).widthIn(max = 640.dp))
+                Box(Modifier.widthIn(max = 640.dp)) { Actions(ui, controller) }
+            }
+            if (canLeave) leave(Modifier.align(Alignment.TopEnd))
+        }
+    }
+}
+
+@Composable
+private fun Said(ui: ReciteUi, controller: ReciteController, mistakes: Int, onReview: () -> Unit, clear: Dp, modifier: Modifier) {
+    val style = MaterialTheme.typography.titleSmall
+    // Room for two lines, so that a change of words does not move the ayah.
+    val steady = ui.phase == RecitePhase.STARTING || ui.phase == RecitePhase.LISTENING
+    val twoLines = with(LocalDensity.current) { (style.lineHeight * 2).toDp() }
     Column(
-        modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp).testTag(TAG_RECITE_PANEL),
+        modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Column(
-            Modifier.weight(1f, fill = false).widthIn(max = 640.dp).fillMaxWidth().verticalScroll(rememberScrollState()),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+        // Clear of the ×, and so is what scrolls below.
+        Box(Modifier.padding(horizontal = clear).heightIn(min = if (steady) twoLines else 30.dp), contentAlignment = Alignment.Center) {
             // One node for as long as the panel is up, or screen readers would miss its changes.
             Text(
                 ui.status,
-                style = MaterialTheme.typography.titleSmall,
+                style = style,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
                 color = TextPrimary,
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag(TAG_RECITE_STATUS),
             )
+        }
+        Column(
+            Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState()),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             ui.note?.let { Small(it, Modifier.testTag(TAG_RECITE_NOTE)) }
             when (ui.phase) {
                 RecitePhase.CONSENT -> Consent()
@@ -158,7 +224,6 @@ fun RecitePanel(ui: ReciteUi, controller: ReciteController, mistakes: Int, onRev
                 else -> Unit
             }
         }
-        Actions(ui, controller)
     }
 }
 
@@ -200,10 +265,16 @@ private fun Listening(ui: ReciteUi, controller: ReciteController) {
     }
     if (mic.muted) Small(tx("Not listening while audio plays."))
     if (ui.behind) Small(tx("This device is catching up with you…"))
+    // The covered words themselves say it to a screen reader.
+    if (ui.tip != Tip.NONE) {
+        Small(
+            tx("Stuck? Tap the covered words to see the next one."),
+            Modifier.alpha(if (ui.tip == Tip.DONE) 0f else 1f).clearAndSetSemantics { if (ui.tip == Tip.SHOWN) testTag = TAG_RECITE_TIP },
+        )
+    }
 }
 
 /** A word, its mark and what was wrong. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WordCard(word: String, mark: Mark?, buttons: (@Composable () -> Unit)? = null) {
     val shape = RoundedCornerShape(14.dp)
@@ -217,7 +288,7 @@ private fun WordCard(word: String, mark: Mark?, buttons: (@Composable () -> Unit
             mark?.let { Text(ReciteTexts.label(it.result), fontWeight = FontWeight.Bold, color = markColour(it.result)) }
         }
         mark?.let { Text(ReciteTexts.explain(it), style = MaterialTheme.typography.bodySmall, color = TextPrimary, textAlign = TextAlign.Center) }
-        buttons?.let { FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally)) { it() } }
+        buttons?.invoke()
     }
 }
 
@@ -236,68 +307,113 @@ private fun Results(ui: ReciteUi, controller: ReciteController, mistakes: Int, o
     val card = ui.card
     if (card == null) Small(tx("Choose a word to hear it."))
     else WordCard(ui.words[ui.selected], card) {
-        Quiet(tx("Hear this word"), TAG_RECITE_HEAR, controller::hearWord)
-        if (card.own != null) Quiet(tx("Hear yourself"), TAG_RECITE_OWN, controller::hearYourself)
-        if (ui.selected > 0) Quiet(tx("Recite from this word"), TAG_RECITE_FROM, controller::reciteFromSelected)
+        val hear: @Composable (Modifier) -> Unit = { Plain(tx("Hear this word"), Icons.AutoMirrored.Filled.VolumeUp, TAG_RECITE_HEAR, it, tint = AccentGreen, onClick = controller::hearWord) }
+        if (card.own == null) hear(Modifier.fillMaxWidth())
+        else Two(hear, { Plain(tx("Hear yourself"), Icons.Filled.Headphones, TAG_RECITE_OWN, it, tint = AccentGreen, onClick = controller::hearYourself) }, least = 256.dp, split = 1f, gap = 8.dp)
+        if (ui.selected > 0) {
+            Plain(tx("Recite from this word"), Icons.Filled.Mic, TAG_RECITE_FROM, Modifier.fillMaxWidth(), tint = AccentGreen, onClick = controller::reciteFromSelected)
+        }
     }
     if (mistakes > 0) Quiet(tx("Mistakes to review ({0})", mistakes), TAG_RECITE_MISTAKES, onReview)
     Small(tx("A practice aid: it misses some mistakes and does not judge tajweed."))
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Actions(ui: ReciteUi, controller: ReciteController) {
     val context = LocalContext.current
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+    // Buttons change under the finger: a second tap on one is not a choice of the next.
+    val reciting = ui.phase == RecitePhase.LISTENING || ui.phase == RecitePhase.CORRECTING
+    val since = remember(if (reciting) RecitePhase.LISTENING else ui.phase) { SystemClock.uptimeMillis() }
+    fun settled(go: () -> Unit): () -> Unit = { if (SystemClock.uptimeMillis() - since >= SETTLE_MS) go() }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         when (ui.phase) {
-            RecitePhase.CONSENT -> {
-                Quiet(tx("Not now"), TAG_RECITE_CLOSE, controller::close)
-                Main(tx("Download"), TAG_RECITE_DOWNLOAD, controller::agree)
+            RecitePhase.CONSENT -> Two(
+                { Main(tx("Download"), null, TAG_RECITE_DOWNLOAD, it, controller::agree) },
+                { Plain(tx("Not now"), null, TAG_RECITE_CLOSE, it, onClick = controller::close) },
+            )
+            RecitePhase.LOADING -> Plain(tx("Cancel"), null, TAG_RECITE_CANCEL, Alone, onClick = controller::close)
+            RecitePhase.READY -> Main(tx("Start reciting"), Icons.Filled.Mic, TAG_RECITE_START, Alone, controller::beginNow)
+            // One place throughout.
+            RecitePhase.STARTING, RecitePhase.LISTENING, RecitePhase.CORRECTING, RecitePhase.CHECKING -> {
+                val label = tx("Finish and see your marks")
+                Plain(
+                    tx("Finish"), Icons.Filled.Stop, TAG_RECITE_STOP, Alone.semantics { contentDescription = label },
+                    enabled = reciting, onClick = settled(controller::stop),
+                )
             }
-            RecitePhase.LOADING -> OutlinedButton(controller::close, Modifier.testTag(TAG_RECITE_CANCEL)) { Text(tx("Cancel"), color = TextPrimary) }
-            RecitePhase.READY -> {
-                Main(tx("Start reciting"), TAG_RECITE_START, controller::beginNow)
-                Close(controller)
-            }
-            RecitePhase.LISTENING, RecitePhase.CORRECTING -> {
-                if (ui.phase == RecitePhase.LISTENING) {
-                    OutlinedButton(controller::peek, Modifier.testTag(TAG_RECITE_PEEK)) { Text(tx("Show next word"), color = TextPrimary) }
-                }
-                Main(tx("Stop"), TAG_RECITE_STOP, controller::stop)
-                Close(controller)
-            }
-            RecitePhase.STARTING, RecitePhase.CHECKING -> Close(controller)
-            RecitePhase.RESULTS -> {
-                Main(tx("Try again"), TAG_RECITE_AGAIN, controller::tryAgain)
-                OutlinedButton(controller::nextAyah, Modifier.testTag(TAG_RECITE_NEXT)) { Text(tx("Next ayah"), color = TextPrimary) }
-                Close(controller)
-            }
+            RecitePhase.RESULTS -> Two(
+                { Main(tx("Try again"), Icons.Filled.Refresh, TAG_RECITE_AGAIN, it, settled(controller::tryAgain)) },
+                { Plain(tx("Next ayah"), null, TAG_RECITE_NEXT, it, onClick = settled(controller::nextAyah)) },
+            )
             RecitePhase.MESSAGE -> {
-                if (ui.canRetry) Main(tx("Try again"), TAG_RECITE_RETRY, controller::beginNow)
-                if (ui.problem == "blocked" || ui.problem == "denied") {
-                    OutlinedButton(
-                        onClick = {
-                            context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
-                        },
-                        modifier = Modifier.testTag(TAG_RECITE_APP_SETTINGS),
-                    ) { Text(tx("Open the app's settings"), color = TextPrimary) }
-                }
-                Close(controller)
+                val again: (@Composable (Modifier) -> Unit)? =
+                    if (ui.canRetry) ({ Main(tx("Try again"), Icons.Filled.Refresh, TAG_RECITE_RETRY, it, settled(controller::beginNow)) }) else null
+                val settings: (@Composable (Modifier) -> Unit)? = if (ui.problem == "blocked" || ui.problem == "denied") ({
+                    Plain(tx("Open the app's settings"), null, TAG_RECITE_APP_SETTINGS, it) {
+                        context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+                    }
+                }) else null
+                if (again != null && settings != null) Two(again, settings) else (again ?: settings)?.invoke(Alone)
             }
         }
     }
 }
 
+private const val SETTLE_MS = 600L
+
+private val Alone = Modifier.widthIn(min = 180.dp)
+
+/** The main way on and the other one: side by side, or one above the other when large text needs it. */
 @Composable
-private fun Main(label: String, tag: String, onClick: () -> Unit) = Button(
+private fun Two(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit, least: Dp = 268.dp, split: Float = 1.5f, gap: Dp = 12.dp) {
+    val scale = LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth < least * scale + gap) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                first(Modifier.fillMaxWidth())
+                second(Modifier.fillMaxWidth())
+            }
+        } else {
+            Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                first(Modifier.weight(split).fillMaxHeight())
+                second(Modifier.weight(1f).fillMaxHeight())
+            }
+        }
+    }
+}
+
+private val ButtonShape = RoundedCornerShape(16.dp)
+private val ButtonPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+
+@Composable
+private fun Label(label: String, icon: ImageVector?, tint: Color) {
+    if (icon != null) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
+    }
+    Text(label, textAlign = TextAlign.Center)
+}
+
+@Composable
+private fun Main(label: String, icon: ImageVector?, tag: String, modifier: Modifier, onClick: () -> Unit) = Button(
     onClick = onClick,
     colors = ButtonDefaults.buttonColors(containerColor = AccentGreen, contentColor = OnAccentGreen),
-    modifier = Modifier.testTag(tag),
-) { Text(label) }
+    shape = ButtonShape,
+    contentPadding = ButtonPadding,
+    modifier = modifier.heightIn(min = 56.dp).testTag(tag),
+) { Label(label, icon, OnAccentGreen) }
+
+@Composable
+private fun Plain(label: String, icon: ImageVector?, tag: String, modifier: Modifier, enabled: Boolean = true, tint: Color? = null, onClick: () -> Unit) = OutlinedButton(
+    onClick = onClick,
+    enabled = enabled,
+    colors = ButtonDefaults.outlinedButtonColors(contentColor = TextPrimary, disabledContentColor = TextPrimary.copy(alpha = 0.45f)),
+    border = BorderStroke(1.dp, TextMuted.copy(alpha = if (enabled) 0.75f else 0.35f)),
+    shape = ButtonShape,
+    contentPadding = ButtonPadding,
+    modifier = modifier.heightIn(min = 48.dp).testTag(tag),
+) { Label(label, icon, tint ?: LocalContentColor.current) }
 
 @Composable
 internal fun Quiet(label: String, tag: String, onClick: () -> Unit) =
     TextButton(onClick = onClick, modifier = Modifier.testTag(tag)) { Text(label, color = AccentGreen) }
-
-@Composable
-private fun Close(controller: ReciteController) = Quiet(tx("Close"), TAG_RECITE_CLOSE, controller::close)

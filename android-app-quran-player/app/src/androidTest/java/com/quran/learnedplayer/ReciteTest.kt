@@ -3,6 +3,7 @@ package com.quran.learnedplayer
 import android.content.pm.ActivityInfo
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
@@ -45,10 +46,11 @@ import com.quran.learnedplayer.ui.recite.TAG_RECITE_FROM
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_HEAR
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_NEXT
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
-import com.quran.learnedplayer.ui.recite.TAG_RECITE_PEEK
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_START
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_STATUS
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_AGAIN
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_STOP
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_TIP
 import com.quran.learnedplayer.ui.recite.reciteCoveredTag
 import com.quran.learnedplayer.ui.recite.reciteWordTag
 import org.junit.After
@@ -73,6 +75,7 @@ class ReciteTest : BaseAppTest() {
 
     override fun beforeLaunch() {
         PlayerSettings.lastGlobalId = id(112, 1)
+        PlayerSettings.reciteTips = 0
         ReciteViewModel.partsForTest = { app ->
             ReciteParts(
                 AppPlayer(app), MistakesStore.of(app), clips, mic,
@@ -96,6 +99,12 @@ class ReciteTest : BaseAppTest() {
         composeRule.onNodeWithTag(tag).performScrollTo().performClick()
         composeRule.waitForIdle()
     }
+    /** In the results' two buttons a tap counts only once they have been there a moment. */
+    private fun choose(tag: String) {
+        awaitTag(tag)
+        Thread.sleep(700)
+        tap(tag)
+    }
     private fun hears(what: FakeEngine.() -> Unit) {
         composeRule.runOnUiThread { engine.what() }
         composeRule.waitForIdle()
@@ -103,12 +112,15 @@ class ReciteTest : BaseAppTest() {
     private fun start() {
         tap(TAG_RECITE)
         awaitTag(TAG_RECITE_STOP)
+        Thread.sleep(700) // as in choose()
     }
     private fun ayahOnScreen() = PlayerStateHolder.uiState.value.currentTrack?.let { it.surah to it.ayah }
 
     @Test fun covers_the_ayah_without_moving_it_and_uncovers_what_is_heard() {
         start()
         assertTrue("nothing to read, for a screen reader either", (0..3).all { exists(reciteCoveredTag(it)) })
+        val said = (0..3).map { composeRule.onNodeWithTag(reciteCoveredTag(it)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.ContentDescription)?.single() }
+        assertEquals("one button for a screen reader", listOf("Show next word", null, null, null), said)
         val text = PlayerStateHolder.uiState.value.ayahWords.first().text
         assertTrue(composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isEmpty())
         assertFalse("the controls make way", exists(TAG_FULLSCREEN_NEXT))
@@ -163,6 +175,8 @@ class ReciteTest : BaseAppTest() {
         tap(TAG_RECITE_STOP)
         hears { done("CCCC") }
         tap(TAG_RECITE_NEXT)
+        assertEquals("a second tap on Finish chooses nothing", 112 to 1, ayahOnScreen())
+        choose(TAG_RECITE_NEXT)
         awaitTag(TAG_RECITE_STOP)
         assertEquals(112 to 2, ayahOnScreen())
     }
@@ -216,30 +230,40 @@ class ReciteTest : BaseAppTest() {
     @Test fun the_next_word_can_be_looked_at_and_is_then_in_the_list() {
         start()
         hears { update("CC..") }
-        tap(TAG_RECITE_PEEK)
+        assertTrue(exists(TAG_RECITE_TIP))
+        val finish = composeRule.onNodeWithTag(TAG_RECITE_STOP).fetchSemanticsNode().boundsInRoot
+        tap(reciteCoveredTag(3)) // any covered word: the next one is shown
         awaitTag(reciteWordTag(2))
+        assertFalse("not said again once it is done", exists(TAG_RECITE_TIP))
+        assertEquals("nothing moves", finish, composeRule.onNodeWithTag(TAG_RECITE_STOP).fetchSemanticsNode().boundsInRoot)
+        assertFalse("only Finish, while reciting", exists(TAG_RECITE_CLOSE))
         assertTrue(exists(reciteCoveredTag(3)))
         assertTrue(mistakes.list.value.any { it.word == 2 && it.kind == Reason.PEEKED })
-        tap(TAG_RECITE_CLOSE)
+        // Back shows the marks first, then leaves.
+        Espresso.pressBack()
+        hears { done("CC..") }
+        awaitTag(TAG_RECITE_AGAIN)
         awaitTag(TAG_REVIEW_POPUP)
+        Espresso.pressBack()
+        awaitTag(TAG_FULLSCREEN_NEXT)
     }
 
     /** A small card offers the list as a session ends, however it ends, but never an empty list. */
     @Test fun a_session_that_ends_with_mistakes_offers_to_review_them() {
         start()
-        tap(TAG_RECITE_CLOSE)
+        tap(TAG_RECITE)
         assertFalse("nothing to review", exists(TAG_REVIEW_POPUP))
         composeRule.runOnUiThread { mistakes.note(id(112, 2), 1, Reason.MISSED) }
         composeRule.waitForIdle()
         assertFalse("only as a session ends", exists(TAG_REVIEW_POPUP))
         start()
         assertFalse("not while reciting", exists(TAG_REVIEW_POPUP))
-        tap(TAG_RECITE_CLOSE)
+        tap(TAG_RECITE)
         tap(TAG_REVIEW_LATER)
         assertFalse(exists(TAG_REVIEW_POPUP))
         // Left alone it goes by itself: the microphone is under it.
         start()
-        tap(TAG_RECITE_CLOSE)
+        tap(TAG_RECITE)
         awaitTag(TAG_REVIEW_POPUP)
         composeRule.waitUntil(20_000) { !exists(TAG_REVIEW_POPUP) }
         start()

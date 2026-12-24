@@ -192,7 +192,7 @@ fun PlayerScreen(
     ReciteLifecycle(recite)
     var offerReview by rememberSaveable { mutableStateOf(false) }
     ReviewOffer(reciting?.phase) { offerReview = it && !showMistakes && recite.mistakes.value.isNotEmpty() }
-    BackHandler(enabled = reciting != null && !showMistakes) { recite.close() }
+    BackHandler(enabled = reciting != null && !showMistakes) { recite.back() }
     val wordFileMode = state.wordPlayback
     val wordByWord by PlayerSettings.wordViewFlow.collectAsState()
     var panelExpanded by rememberSaveable { mutableStateOf(false) }
@@ -242,6 +242,7 @@ fun PlayerScreen(
         }
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val controlsMaxHeight = maxHeight * 0.5f
+            val reciteMaxHeight = maxOf(maxHeight * 0.6f, 220.dp)
             val headerMaxHeight = maxHeight * 0.4f
             Column(modifier = Modifier.fillMaxSize()) {
                 Column(Modifier.heightIn(max = headerMaxHeight).verticalScroll(rememberScrollState())) {
@@ -265,7 +266,7 @@ fun PlayerScreen(
                         onShare = if (state.currentTrack != null) ({ showShare = true }) else null,
                         onTafsir = if (state.currentTrack != null) ({ showTafsir = true }) else null,
                         onRecite = state.currentTrack?.takeIf { showRecite && (reciting != null || recite.offers(it)) }?.let { track ->
-                            { if (recite.ui.value == null) recite.start(track) else recite.close() }
+                            { if (recite.ui.value == null) recite.start(track) else recite.back() }
                         },
                         reciting = reciting != null,
                         // Its items show or play the ayah, which would give it away.
@@ -299,7 +300,7 @@ fun PlayerScreen(
                         // screen and shows above the controls instead.
                         state.error != null && state.tracks.isEmpty() -> CenteredMessage { ErrorContent(state, onBrowseSurahs) }
                         state.tracks.isEmpty() -> CenteredMessage { EmptyContent(onBrowseSurahs) }
-                        reciting != null -> ReciteReader(reciting!!, onSelect = recite::select, modifier = Modifier.fillMaxSize())
+                        reciting != null -> ReciteReader(reciting!!, onSelect = recite::select, onPeek = recite::peek, modifier = Modifier.fillMaxSize())
                         else -> AyahReaderContent(
                             state = state,
                             wordByWord = wordByWord,
@@ -325,7 +326,7 @@ fun PlayerScreen(
                         controller = recite,
                         mistakes = mistakes.size,
                         onReview = { offerReview = false; recite.reviewing(); showMistakes = true },
-                        modifier = Modifier.heightIn(max = maxOf(controlsMaxHeight, 220.dp)).background(chrome),
+                        modifier = Modifier.heightIn(max = reciteMaxHeight).background(chrome),
                     )
                 }
                 if (reciting == null) Column(Modifier.heightIn(max = controlsMaxHeight)) {

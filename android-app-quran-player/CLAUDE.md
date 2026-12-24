@@ -463,6 +463,8 @@ changes both apps; `ReciteDataTest` checks the pins and the word counts of all 6
 - The page follows the last *confirmed* word, not the first covered one: an unclear word can stay covered,
   and following it stopped a long ayah from scrolling. Once two later words are right it is uncovered as
   *not sure* (`unsure`), never as correct, and never noted as a mistake.
+- Tapping any covered word shows the next one (`askToPeek`; a screen reader finds one button, on the first of
+  them). Back and the header's microphone show the marks first while reciting (`back()`), then leave.
 - `peek()` shows the next word at the student's request and notes it (`Reason.PEEKED`) at once, in the same turn.
 - The voice stays in memory, "Hear yourself" included (`ByteArrayDataSource`): never a file.
 - The list and the model are in `noBackupFilesDir`. SharedPreferences are backed up to Google, so

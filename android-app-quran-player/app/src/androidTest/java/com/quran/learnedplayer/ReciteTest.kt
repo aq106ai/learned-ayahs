@@ -36,6 +36,9 @@ import com.quran.learnedplayer.ui.recite.TAG_MISTAKES
 import com.quran.learnedplayer.ui.recite.TAG_MISTAKES_CLEAR
 import com.quran.learnedplayer.ui.recite.TAG_MISTAKE_DONE
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_CARD
+import com.quran.learnedplayer.ui.recite.TAG_REVIEW_LATER
+import com.quran.learnedplayer.ui.recite.TAG_REVIEW_NOW
+import com.quran.learnedplayer.ui.recite.TAG_REVIEW_POPUP
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_CLOSE
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_DOWNLOAD
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_FROM
@@ -207,6 +210,34 @@ class ReciteTest : BaseAppTest() {
         hears { update("CCC.") }
         awaitTag(reciteWordTag(2))
         composeRule.activityRule.scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+    }
+
+    /** A small card offers the list as a session ends, however it ends, but never an empty list. */
+    @Test fun a_session_that_ends_with_mistakes_offers_to_review_them() {
+        start()
+        tap(TAG_RECITE_CLOSE)
+        assertFalse("nothing to review", exists(TAG_REVIEW_POPUP))
+        composeRule.runOnUiThread { mistakes.note(id(112, 2), 1, Reason.MISSED) }
+        composeRule.waitForIdle()
+        assertFalse("only as a session ends", exists(TAG_REVIEW_POPUP))
+        start()
+        assertFalse("not while reciting", exists(TAG_REVIEW_POPUP))
+        tap(TAG_RECITE_CLOSE)
+        tap(TAG_REVIEW_LATER)
+        assertFalse(exists(TAG_REVIEW_POPUP))
+        // Left alone it goes by itself: the microphone is under it.
+        start()
+        tap(TAG_RECITE_CLOSE)
+        awaitTag(TAG_REVIEW_POPUP)
+        composeRule.waitUntil(20_000) { !exists(TAG_REVIEW_POPUP) }
+        start()
+        hears { update("CCCC") }
+        tap(TAG_RECITE_STOP)
+        hears { done("CC..") }
+        tap(TAG_REVIEW_NOW)
+        awaitTag(TAG_MISTAKES)
+        tap(TAG_MISTAKES_CLEAR)
+        assertFalse(exists(TAG_REVIEW_POPUP))
     }
 
     @Test fun the_list_of_mistakes_can_be_heard_done_and_cleared() {

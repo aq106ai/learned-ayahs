@@ -117,6 +117,8 @@ import com.quran.learnedplayer.recite.ReciteViewModel
 import com.quran.learnedplayer.ui.recite.MistakesPanel
 import com.quran.learnedplayer.ui.recite.ReciteLifecycle
 import com.quran.learnedplayer.ui.recite.RecitePanel
+import com.quran.learnedplayer.ui.recite.ReviewOffer
+import com.quran.learnedplayer.ui.recite.ReviewPopup
 import com.quran.learnedplayer.ui.recite.ReciteReader
 import androidx.activity.compose.BackHandler
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -188,6 +190,8 @@ fun PlayerScreen(
     val showRecite by PlayerSettings.reciteFlow.collectAsState()
     var showMistakes by remember { mutableStateOf(false) }
     ReciteLifecycle(recite)
+    var offerReview by rememberSaveable { mutableStateOf(false) }
+    ReviewOffer(reciting?.phase) { offerReview = it && !showMistakes && recite.mistakes.value.isNotEmpty() }
     BackHandler(enabled = reciting != null && !showMistakes) { recite.close() }
     val wordFileMode = state.wordPlayback
     val wordByWord by PlayerSettings.wordViewFlow.collectAsState()
@@ -267,7 +271,7 @@ fun PlayerScreen(
                         // Its items show or play the ayah, which would give it away.
                         menuEnabled = reciting?.covering != true,
                         mistakes = mistakes.size,
-                        onMistakes = { recite.reviewing(); showMistakes = true },
+                        onMistakes = { offerReview = false; recite.reviewing(); showMistakes = true },
                         chrome = chrome,
                     )
                 }
@@ -320,7 +324,7 @@ fun PlayerScreen(
                         ui = ui,
                         controller = recite,
                         mistakes = mistakes.size,
-                        onReview = { recite.reviewing(); showMistakes = true },
+                        onReview = { offerReview = false; recite.reviewing(); showMistakes = true },
                         modifier = Modifier.heightIn(max = maxOf(controlsMaxHeight, 220.dp)).background(chrome),
                     )
                 }
@@ -349,6 +353,15 @@ fun PlayerScreen(
                         chrome = chrome,
                     )
                 }
+            }
+
+            if (offerReview && mistakes.isNotEmpty() && !showMistakes) {
+                ReviewPopup(
+                    mistakes.size,
+                    onLater = { offerReview = false },
+                    onReview = { offerReview = false; recite.reviewing(); showMistakes = true },
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
             }
 
             SidePanel(

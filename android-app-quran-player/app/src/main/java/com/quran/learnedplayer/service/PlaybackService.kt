@@ -256,7 +256,13 @@ class PlaybackService : MediaSessionService() {
             // Not by way of the item's end when an intro is next: the player is to stop there (see
             // updatePauseBeforeIntro), and this check would seek it back before it could, for ever.
             val next = introAhead()
-            if (next != null) beginSurahIntro(next) else p.seekTo(p.currentMediaItemIndex, p.duration)
+            if (next != null) {
+                beginSurahIntro(next)
+            } else if (p.currentPosition < p.duration - PROGRESS_INTERVAL_MS) {
+                // Once: at the end already, seeking again on every tick would keep a slow phone from
+                // ever reaching the next ayah.
+                p.seekTo(p.currentMediaItemIndex, p.duration)
+            }
         }
     }
 

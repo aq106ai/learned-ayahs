@@ -3358,5 +3358,15 @@
   "ur": "پاروں کی تقسیم مصحفِ مدینہ کے مطابق ہے؛ دوسرے مصاحف میں چند آیات کا فرق ہو سکتا ہے۔",
   "ar": "تقسيم الأجزاء على مصحف المدينة، وقد تختلف مصاحف أخرى بآيات قليلة.",
   "id": "Pembagian juz mengikuti Mushaf Madinah; mushaf lain bisa berbeda beberapa ayat."
+ },
+ "Review": {
+  "ur": "جائزہ لیں",
+  "ar": "مراجعة",
+  "id": "Tinjau"
+ },
+ "Hear each word again, and your own voice where it went wrong.": {
+  "ur": "ہر لفظ دوبارہ سنیں، اور جہاں غلطی ہوئی وہاں اپنی آواز بھی۔",
+  "ar": "استمع إلى كل كلمة مرة أخرى، وإلى صوتك حيث وقع الخطأ.",
+  "id": "Dengarkan lagi setiap kata, dan suara Anda sendiri di bagian yang salah."
  }
 }

@@ -316,6 +316,7 @@ export function playerView({ store, engine, server, go }) {
     h('button', { class: 'btn small', type: 'button', 'data-testid': 'retry', onClick: () => engine.retry() }, icon('refresh'), tx('Retry')));
   const more = h('div', { class: 'more', 'data-testid': 'more-controls' });
   const reciteHost = h('div', { class: 'recite-host', hidden: true });
+  const reviewHost = h('div', { role: 'status', hidden: true });
 
   const controls = h(
     'div',
@@ -431,6 +432,7 @@ export function playerView({ store, engine, server, go }) {
         store.noteMistake({ id, word, kind });
       },
       onReview: () => openMistakesPanel(),
+      onSession: (on) => offerReview(!on),
       onClose: () => {
         reciting = null;
         if (disposed) return;
@@ -444,6 +446,22 @@ export function playerView({ store, engine, server, go }) {
     });
     showReciting();
     reciting?.focus();
+  }
+
+  /** A session is over and there are mistakes to review: a small card says so for ten seconds (the microphone is under it). */
+  let reviewTimer = 0;
+  function offerReview(on) {
+    clearTimeout(reviewTimer);
+    if (disposed) return;
+    reviewHost.hidden = !on || !store.mistakes.length;
+    if (reviewHost.hidden) { reviewHost.replaceChildren(); return; }
+    reviewTimer = setTimeout(() => offerReview(false), 10000);
+    reviewHost.replaceChildren(h('div', { class: 'review-popup', 'data-testid': 'review-popup' },
+      h('div', {},
+        h('strong', {}, tx('Mistakes to review ({n})', { n: store.mistakes.length })),
+        h('p', { class: 'small muted' }, tx('Hear each word again, and your own voice where it went wrong.'))),
+      h('button', { class: 'btn small primary', type: 'button', 'data-testid': 'review-now', onClick: () => { offerReview(false); openMistakesPanel(); } }, tx('Review')),
+      h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Close'), title: tx('Close'), 'data-testid': 'review-later', onClick: () => offerReview(false) }, icon('x'))));
   }
 
   /** The recite panel takes the controls' place, so nothing below invites a tap that plays. */
@@ -583,6 +601,7 @@ export function playerView({ store, engine, server, go }) {
   function openMistakesPanel() {
     // It shows and plays words, which would give away an ayah being recited.
     if (reciting?.listening) reciting.close();
+    offerReview(false);
     const clips = wordClips(engine);
     const list = h('div', { class: 'stack' });
     const row = ({ id, word, kind, times }) => {
@@ -994,7 +1013,7 @@ export function playerView({ store, engine, server, go }) {
 
   // -- wiring ------------------------------------------------------------------------------
 
-  const el = h('div', { class: 'player' }, background.el, head, readerEl, controls);
+  const el = h('div', { class: 'player' }, background.el, head, readerEl, reviewHost, controls);
   // The scene on screen colours the whole app, dark or light as the theme says (sceneColours.js).
   // Here it only decides how see-through the bars and the card are.
   function markLightScene() {

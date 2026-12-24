@@ -293,14 +293,21 @@ test('mistakes are kept to review: heard, recited again, and cleared', async () 
   assert.equal(await page.evaluate(() => window.__blob.type), 'audio/wav');
   assert.ok(await page.evaluate(() => window.__blob.size) > 10000);
 
-  await page.click('[data-testid=recite-mistakes]');
+  // A small card offers the list as the session ends, and goes once it is answered.
+  assert.match(await page.textContent('[data-testid=review-popup]'), /Mistakes to review \(1\)/);
+  await page.click('[data-testid=review-now]');
+  assert.equal(await page.locator('[data-testid=review-popup]').count(), 0);
   const row = page.locator('[data-mistake="112:1:3"]');
   assert.match(await row.textContent(), /Ayah 1.*was not heard/);
   await row.locator('[data-testid=mistake-own]').click();
   await row.locator('[data-testid=mistake-recite]').click();
   await started(page, 3);
+  assert.equal(await page.locator('[data-testid=review-popup]').count(), 0, 'not while reciting');
   assert.equal(await learnedCount(page), 2);
   await page.click('[data-testid=recite-close]');
+  // Closed without results: the card still comes, and × sends it away.
+  await page.click('[data-testid=review-later]');
+  assert.equal(await page.locator('[data-testid=review-popup]').count(), 0);
   assert.equal(await micOpen(page), false);
 
   // It outlives the page; the voice does not.
@@ -332,6 +339,19 @@ test('every mistake in the results is in the list, and the count follows it', as
   await page.click('[data-testid=mistakes-clear]');
   await page.click('.panel-head button');
   assert.equal(await page.locator('[data-testid=recite-mistakes]').count(), 0);
+  // Left alone, the card goes by itself: the microphone is under it.
+  await page.evaluate(() => window.__app.store.noteMistake({ id: 5243, word: 1, kind: 'missed' }));
+  await page.click('[data-testid=recite-again]');
+  await started(page, 3);
+  await page.click('[data-testid=recite-close]');
+  await page.waitForSelector('[data-testid=review-popup]');
+  await page.waitForSelector('[data-testid=review-popup]', { state: 'detached', timeout: 15000 });
+  await page.evaluate(() => window.__app.store.clearMistakes());
+  await page.click('[data-testid=recite]');
+  await started(page, 4);
+  await page.click('[data-testid=recite-close]');
+  // With nothing to review, a session ends without the card.
+  assert.equal(await page.locator('[data-testid=review-popup]').count(), 0);
 });
 
 test('reciting from a later word does not bring back a mistake already dealt with', async () => {

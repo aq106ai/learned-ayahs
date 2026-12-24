@@ -42,7 +42,8 @@ class AdaptivePlaybackTest : BaseAppTest() {
         awaitTag(TAG_EXPAND_PANEL)
         assertEquals(AyahMapping.surahAyahToGlobal(112, 2), model().uiState.value.currentTrack!!.globalId)
         change { it.playWithServiceForUi() }
-        composeRule.waitUntil(15000) { model().uiState.value.isPlaying && model().uiState.value.durationMs > 0 }
+        // The session opens with A'udhu billah and Bismillah: time the ayah from where it begins.
+        composeRule.waitUntil(30_000) { model().uiState.value.let { it.isPlaying && it.introLabel == null && it.durationMs > 0 } }
         val shown = model().uiState.value.durationMs
         assertTrue("the slider spans the ayah, not the file ($shown ms)", shown in 1500L..4000L)
         composeRule.waitUntil(8000) { model().uiState.value.currentTrack?.globalId == AyahMapping.surahAyahToGlobal(112, 3) }
@@ -59,8 +60,9 @@ class AdaptivePlaybackTest : BaseAppTest() {
         for (mode in listOf(PlaybackMode.FULL_SURAH, PlaybackMode.REVISE)) {
             change { it.setMode(mode); it.setWordView(true); it.setUseWordClips(true); it.setRepeatWord(true) }
             composeRule.waitUntil(5000) { model().uiState.value.mode == mode && model().uiState.value.wordPlayback }
+            // The mode shows at once; the service's queue follows.
+            composeRule.waitUntil(5000) { model().uiState.value.tracks.size == if (mode == PlaybackMode.FULL_SURAH) 4 else 2 }
             assertEquals(original, model().uiState.value.currentTrack!!.globalId)
-            assertEquals(if (mode == PlaybackMode.FULL_SURAH) 4 else 2, model().uiState.value.tracks.size)
             assertFalse(model().uiState.value.isPlaying)
             change { it.setWordView(false); it.setUseWordClips(false); it.setRepeatWord(false) }
             composeRule.waitUntil(5000) { !model().uiState.value.wordPlayback }

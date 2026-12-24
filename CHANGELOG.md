@@ -14,6 +14,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - The welcome has a page that shows how Recite & review works, with a short silent demonstration. Settings can open the welcome again.
 - The app in **Indonesian** (Bahasa Indonesia).
 - Once you mark your first ayahs, Play recites your learned ayahs instead of a whole surah. If you later choose Full surah, it stays.
+- When a Recite & review session ends with mistakes to review, a small card offers to open the list.
 
 ### Changed (both apps)
 - Arabic: marking an ayah is now called "تحديد", since the earlier word could be read as "teaching".
@@ -24,6 +25,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - In Full Surah Mode, Next on a surah's last ayah started the next surah without its Bismillah.
 - After changing reciter, the ayah on screen could be cut short by the last reciter's timings.
 - A pause during A'udhu billah or Bismillah now sticks when the clip cannot be loaded, and the notification then offers Play.
+- After an ayah whose recording runs on past its words, a slow phone could wait seconds before the next ayah.
 
 ### Added (web)
 - **Recite & review.** A microphone button in the player's header covers the ayah on screen while you recite it from memory, and uncovers each word as it is heard. It keeps listening as you go: an ayah with no mistake leads straight to the next, even if you do not pause, and a wrong word is played to you before it listens again from there. If you are stuck for seven seconds, it plays the next word. When you stop, or a word stays wrong, every word is marked **correct**, **mistake**, **not reached** or **not sure**, with what was wrong in plain words and the word's own audio. Words you got wrong or forgot are kept in **Mistakes to review**, on this device, where you can hear the word, hear yourself (until you leave the player) and recite the ayah again. Settings can hide the button. It replaces the version withdrawn in 1.5.1 and works differently: a small model trained on Qur'an recitation ([Tilawa](https://github.com/yazinsai/tilawa)) runs on your device, so your voice never leaves it. The first use asks before downloading the model, once. It is a practice aid: it misses some mistakes and does not judge tajweed, it gives no scores and it never changes your learned list.

@@ -110,14 +110,16 @@ export function closeListener(shared) {
  * (closeListener). `onClose()` runs once, after everything else is released; `onNext()` after the
  * student chose the next ayah. `onMistake({id, word, kind, wav})` for each word that was wrong or
  * had to be given; `onReview()` opens the list of them, when `mistakes()` of them are waiting.
+ * `onSession(on)` as the student begins to be heard, and once when that is over, however it ends.
  * @returns {{el, globalId, listening, attach(wordEls), focus(), keepInView(), refresh(), close()}}
  */
-export function recite({ engine, shared, onClose, onNext, onMistake, onReview, mistakes }) {
+export function recite({ engine, shared, onClose, onNext, onMistake, onReview, onSession = () => {}, mistakes }) {
   let track = engine.track;
   const tier = modelTier();
   const wordCount = engine.contentWords.length;
   let phase = null;
   let closed = false;
+  let heard = false; // a session is on: see onSession
   let loading = null; // the engine while it loads; shared.listener afterwards
   let context = null;
   let mic = null;
@@ -235,6 +237,14 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     panel.dataset.phase = next;
     draw();
     paint();
+    if (['listening', 'correcting', 'checking'].includes(next)) session(true);
+    else if (next === 'results' || next === 'message') session(false);
+  }
+
+  function session(on) {
+    if (heard === on) return;
+    heard = on;
+    onSession(on);
   }
 
   function message(code, retry) {
@@ -636,6 +646,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     loading?.close(); // cancels a download
     loading = null;
     onClose();
+    session(false);
   }
 
   // Out of sight, stop listening: what was heard so far is judged.

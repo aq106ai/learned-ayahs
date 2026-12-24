@@ -8,7 +8,7 @@ import { learnedCountsBySurah } from './common.js';
 
 import { tx } from '../core/i18n.js';
 export function addByDescriptionView({ store }) {
-  const current = h('div', { class: 'notice small', 'data-testid': 'current-selection' });
+  const current = h('div', { class: 'notice small', style: { marginTop: '16px' }, 'data-testid': 'current-selection' });
   const preview = h('p', { class: 'small', 'data-testid': 'description-preview' });
   const ignored = h('p', { class: 'small notice error', hidden: true });
   const input = h('textarea', {
@@ -84,7 +84,6 @@ export function addByDescriptionView({ store }) {
       preview,
       ignored,
       h('div', { class: 'row' }, add),
-      current,
     ),
     h('section', { class: 'card stack' },
       h('h2', {}, tx('Describe it in your own words')),
@@ -92,6 +91,7 @@ export function addByDescriptionView({ store }) {
         tx('Copy the prompt into any AI assistant, describe your memorisation in your own words, then paste its reply into the box above. Nothing is sent anywhere by this app.')),
       h('div', {}, copy),
     ),
+    current,
   );
   renderCurrent();
   renderPreview();

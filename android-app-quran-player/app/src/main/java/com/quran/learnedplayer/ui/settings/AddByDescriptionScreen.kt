@@ -97,7 +97,7 @@ fun AddByDescriptionScreen(
             Text(tx("Type the ayahs you know"), style = MaterialTheme.typography.titleLarge)
         }
 
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
             Text(
                 text = tx("Type what you've learned — for example:\n36:1-83,  2:255,  Al-Baqarah 1-5,  112,  78-114"),
                 style = MaterialTheme.typography.bodySmall,
@@ -164,15 +164,33 @@ fun AddByDescriptionScreen(
                 Text(tx("Add"))
             }
 
+            Column(
+                Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(12.dp)).background(Panel).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(tx("Describe it in your own words"), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = tx("Copy the prompt into any AI assistant, describe your memorisation in your own words, then paste its reply into the box above. Nothing is sent anywhere by this app."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted,
+                )
+                OutlinedButton(
+                    onClick = { copyToClipboard(context, llmPrompt()) },
+                    modifier = Modifier.testTag(TAG_COPY_LLM_PROMPT),
+                ) {
+                    Text(tx("Copy AI prompt"))
+                }
+            }
+
             // What is already marked, in the same grammar the box accepts. Without this the screen
             // asks you to describe your selection while hiding the selection — you cannot tell
-            // whether something is already there, and the "new" count below has nothing to be read
+            // whether something is already there, and the "new" count above has nothing to be read
             // against. It doubles as a worked example of the syntax, using your own data.
             if (currentRefs.isNotEmpty()) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 8.dp)
+                        .padding(top = 16.dp)
                         .clip(RoundedCornerShape(12.dp))
                         .background(Panel)
                         .padding(12.dp)
@@ -194,24 +212,6 @@ fun AddByDescriptionScreen(
                         color = TextMuted,
                         modifier = Modifier.padding(top = 4.dp),
                     )
-                }
-            }
-
-            Column(
-                Modifier.fillMaxWidth().padding(top = 16.dp, bottom = 24.dp).clip(RoundedCornerShape(12.dp)).background(Panel).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Text(tx("Describe it in your own words"), style = MaterialTheme.typography.titleMedium)
-                Text(
-                    text = tx("Copy the prompt into any AI assistant, describe your memorisation in your own words, then paste its reply into the box above. Nothing is sent anywhere by this app."),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextMuted,
-                )
-                OutlinedButton(
-                    onClick = { copyToClipboard(context, llmPrompt()) },
-                    modifier = Modifier.testTag(TAG_COPY_LLM_PROMPT),
-                ) {
-                    Text(tx("Copy AI prompt"))
                 }
             }
         }

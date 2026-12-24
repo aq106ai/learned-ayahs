@@ -13,6 +13,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - **For huffaz**: the welcome can mark the whole Qur'an in one tap, with Undo, or juz by juz. "Learned Ayahs" (Manage learned ayahs on the web) has the same two, and asks before marking or clearing everything. Nothing is ever marked unless you ask.
 - The welcome has a page that shows how Recite & review works, with a short silent demonstration. Settings can open the welcome again.
 - The app in **Indonesian** (Bahasa Indonesia).
+- Once you mark your first ayahs, Play recites your learned ayahs instead of a whole surah. If you later choose Full surah, it stays.
 
 ### Changed (both apps)
 - Arabic: marking an ayah is now called "تحديد", since the earlier word could be read as "teaching".

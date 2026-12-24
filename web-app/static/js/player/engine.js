@@ -97,7 +97,7 @@ export class PlayerEngine extends EventTarget {
     this.setupMediaSession();
 
     store.on((what) => {
-      if (what === 'learned' || what === 'all') this.onLearnedChanged();
+      if (what === 'learned' || what === 'all') this.onLearnedChanged(what);
       if (what === 'settings' || what === 'all') this.onSettingsChanged();
     });
   }
@@ -250,10 +250,30 @@ export class PlayerEngine extends EventTarget {
     this.index = i;
   }
 
-  onLearnedChanged() {
+  /**
+   * The first ayahs marked: play those from now on. With nothing marked only Full Surah Mode could
+   * play, so it was no choice. A list that comes with an account brings its own saved mode, and a
+   * surah being listened to is left to play: the change then waits for the next visit.
+   */
+  followList(what) {
+    const listening = this.isActive || Boolean(this.intro);
+    if (!this.master.length) {
+      if (!listening && this.mode === PlaybackMode.REVISE) this.mode = PlaybackMode.FULL_SURAH;
+      return;
+    }
+    if (what === 'learned') this.store.setSetting('playbackMode', PlaybackMode.REVISE);
+    if (listening) return;
+    this.mode = PlaybackMode[this.store.settings.playbackMode] ?? PlaybackMode.REVISE;
+    if (this.mode === PlaybackMode.REVISE && !this.master.some((t) => t.surah === this.surah)) this.surah = this.master[0].surah;
+  }
+
+  onLearnedChanged(what) {
     const current = this.track?.globalId;
+    const hadMarks = this.master.length > 0;
+    const modeBefore = this.mode;
     this.master = buildMaster(this.store.learned);
-    if (this.mode === PlaybackMode.FULL_SURAH) {
+    if (hadMarks !== this.master.length > 0) this.followList(what);
+    if (this.mode === modeBefore && this.mode === PlaybackMode.FULL_SURAH) {
       this.emit('state');
       return;
     }

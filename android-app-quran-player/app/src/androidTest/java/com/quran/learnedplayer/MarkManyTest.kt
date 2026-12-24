@@ -119,6 +119,28 @@ class MarkManyTest : BaseAppTest() {
         composeRule.waitUntil(20_000) { viewModel.uiState.value.let { it.tracks.size == 6236 && it.currentTrack?.globalId == 4 } }
     }
 
+    /** With nothing marked the player can only do Full Surah; the first marks bring the learned list. */
+    @Test
+    fun the_first_marks_switch_to_the_learned_list_and_more_marks_reach_it() {
+        lateinit var viewModel: PlayerViewModel
+        composeRule.activityRule.scenario.onActivity { viewModel = ViewModelProvider(it)[PlayerViewModel::class.java] }
+        composeRule.waitUntil(20_000) { PlaylistStore.latest != null && PlayerSettings.playbackMode == PlaybackMode.FULL_SURAH }
+        composeRule.runOnUiThread { viewModel.addLearned(Juz.ids(30).toList()) }
+        fun shows(count: Int) = viewModel.uiState.value.let { it.mode == PlaybackMode.REVISE && it.tracks.size == count }
+        composeRule.waitUntil(20_000) { PlayerSettings.playbackMode == PlaybackMode.REVISE && shows(564) }
+        // The service loads that list; the next juz must reach it as well.
+        composeRule.runOnUiThread { viewModel.refreshPlaylist() }
+        composeRule.waitUntil(20_000) { PlayerStateHolder.isServiceReady() }
+        composeRule.runOnUiThread { viewModel.addLearned(Juz.ids(29).toList()) }
+        composeRule.waitUntil(20_000) { shows(564 + 431) }
+        // Full Surah chosen with ayahs marked is a choice: marking more keeps it.
+        composeRule.runOnUiThread { viewModel.setMode(PlaybackMode.FULL_SURAH) }
+        composeRule.runOnUiThread { viewModel.addLearned(Juz.ids(28).toList()) }
+        composeRule.waitUntil(20_000) { PlaylistStore.latest?.tracks?.size == 564 + 431 + 137 }
+        composeRule.waitForIdle()
+        assertEquals(PlaybackMode.FULL_SURAH, PlayerSettings.playbackMode)
+    }
+
     @Test
     fun settings_opens_the_guide_again_and_it_is_not_a_first_run() {
         composeRule.runOnUiThread { PlayerSettings.guideOpen.value = true }

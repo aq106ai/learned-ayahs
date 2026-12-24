@@ -24,6 +24,7 @@ import com.quran.learnedplayer.service.PlaybackService
 import com.quran.learnedplayer.service.PlayerStateHolder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -251,15 +252,43 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         if (learned) addLearned(ids) else removeLearned(ids)
     }
 
+    private companion object {
+        const val LIST_SETTLE_MS = 300L
+    }
+
     private var masterJob: Job? = null
 
     private fun rebuildMaster() {
         // Only the newest list may land: two quick taps, or marking everything and undoing it, build two.
         masterJob?.cancel()
         masterJob = viewModelScope.launch {
-            PlaylistStore.latest = repository.buildLocalSnapshot(LearnedAyahsStore.learnedIds.value)
-            if (!PlayerStateHolder.isServiceReady()) rebuildPreview()
+            val before = PlaylistStore.latest
+            val snapshot = repository.buildLocalSnapshot(LearnedAyahsStore.learnedIds.value)
+            PlaylistStore.latest = snapshot
+            followFirstMarks(before, snapshot)
+            if (!PlayerStateHolder.isServiceReady()) {
+                rebuildPreview()
+                return@launch
+            }
+            // The service plays the queue it loaded, so it needs the new list too, or Play would keep to
+            // the old one. Not while it is playing, and once for a run of quick taps.
+            delay(LIST_SETTLE_MS)
+            val state = uiState.value
+            if (!PlayerStateHolder.isListening() && PlayerSettings.playbackMode == PlaybackMode.REVISE) {
+                sendModeIntent(PlaybackMode.REVISE, state.repeatMode, state.currentTrack?.surah ?: 0, state.currentTrack?.globalId ?: 0)
+            }
         }
+    }
+
+    /**
+     * The first ayahs marked: play those from now on. With nothing marked only Full Surah Mode could
+     * play, so it was no choice. A surah being listened to is left to play: the change then waits for
+     * the next time a queue is loaded.
+     */
+    private fun followFirstMarks(before: PlaylistSnapshot?, now: PlaylistSnapshot) {
+        if (before == null || before.tracks.isNotEmpty() || now.tracks.isEmpty()) return
+        PlayerSettings.playbackMode = PlaybackMode.REVISE
+        if (!PlayerStateHolder.isListening()) PlayerStateHolder.updateMode(PlaybackMode.REVISE, PlayerSettings.repeatMode)
     }
 
     /** Merges a previously exported selection (this app's own sync format) into the current one. */
@@ -425,7 +454,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     private fun onPlaylistLoaded(snapshot: PlaylistSnapshot, autoPlay: Boolean) {
+        val before = PlaylistStore.latest
         PlaylistStore.latest = snapshot
+        followFirstMarks(before, snapshot) // an import into an empty list
         // Nothing marked yet: the learned list is empty, so start in Full Surah Mode, which plays
         // every ayah of a surah without needing any marks. Saved, so the menu offers the way back.
         if (snapshot.tracks.isEmpty() && PlayerSettings.playbackMode == PlaybackMode.REVISE) {

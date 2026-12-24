@@ -1591,7 +1591,7 @@ class PlaybackService : MediaSessionService() {
 
     /** Playback the user expects to be going on — including the pauses this service makes itself
      *  (the revision gap, the step from A'udhu to Bismillah to the ayah, between words). */
-    private fun playbackOngoing(): Boolean {
+    internal fun playbackOngoing(): Boolean {
         val p = player ?: return false
         if (revisionGapPending) return true
         // From clip to clip to ayah is going on; an intro the user or a call paused is not.

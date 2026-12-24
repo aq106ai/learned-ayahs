@@ -25,6 +25,9 @@ object PlayerStateHolder {
     /** A service is running *and* has loaded a queue (see [PlaybackService.hasLoadedQueue]). */
     fun isServiceReady(): Boolean = service?.hasLoadedQueue == true
 
+    /** Playing, or between two sounds of it (loading, an opening clip, the revision gap). */
+    fun isListening(): Boolean = service?.playbackOngoing() == true
+
     /** Whether a service is registered at all, loaded or not. For the instrumented tests' reset. */
     @androidx.annotation.VisibleForTesting
     fun hasService(): Boolean = service != null

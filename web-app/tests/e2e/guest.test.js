@@ -144,13 +144,32 @@ test('the manager asks before marking everything, plays all of it, and asks befo
   await page.click('[data-testid=mark-whole-quran]');
   await page.click('.dialog .btn.primary');
   await page.waitForFunction(() => window.__app.store.learned.size === 6236);
-  // An empty list had started the player in Full Surah Mode, for this visit only.
-  await page.reload();
+  // An empty list had started the player in Full Surah Mode; the first marks end that at once.
+  assert.equal(await page.evaluate(() => window.__app.engine.mode), 'REVISE');
   await page.waitForFunction(() => window.__app?.engine.queue.length === 6236);
   await page.evaluate(() => { location.hash = '#/surahs'; });
   await page.click('[data-testid=mark-whole-quran]');
   await page.click('.dialog .btn.danger');
   await page.waitForFunction(() => window.__app.store.learned.size === 0);
+  assert.equal(await page.evaluate(() => window.__app.engine.mode), 'FULL_SURAH');
+  // A surah already being listened to is left to play; the marks count from the next visit.
+  const during = await page.evaluate(() => {
+    const { engine, store } = window.__app;
+    engine.playSurahFrom(2, 1);
+    store.addLearned([1, 2, 3]);
+    const now = [engine.mode, engine.queue.length, store.settings.playbackMode];
+    engine.pause();
+    return now;
+  });
+  assert.deepEqual(during, ['FULL_SURAH', 286, 'REVISE']);
+  // Full Surah chosen with ayahs already marked is a choice, and marking more keeps it.
+  const chosen = await page.evaluate(() => {
+    const { engine, store } = window.__app;
+    engine.setMode('FULL_SURAH');
+    store.addLearned([4]);
+    return [engine.mode, store.settings.playbackMode];
+  });
+  assert.equal(chosen[0], 'FULL_SURAH');
   assert.deepEqual(errors, []);
   await context.close();
 });

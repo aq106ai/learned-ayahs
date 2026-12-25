@@ -26,7 +26,7 @@ export function matchSurahs(query) {
 
 export function exportFlow(store) {
   downloadText(suggestedFileName(), exportLearned(store.learned, { bookmarks: store.bookmarks }));
-  toast(tx('Exported {n} ayahs.', { n: store.learned.size }));
+  toast(store.learned.size === 1 ? tx('Exported 1 ayah.') : tx('Exported {n} ayahs.', { n: store.learned.size }));
 }
 
 /** Import an Android/web export, a quran_library export, or a plain list. Adds; never removes. */
@@ -40,22 +40,24 @@ export async function importFlow(store) {
     return;
   }
   const fresh = [...ids].filter((id) => !store.learned.has(id)).length;
-  const kind = {
-    'learned-ayahs': 'a Learned Ayahs export',
-    'quran-library': 'a Qur’an app library export (its "Every Learned Ayah" folders)',
-    json: 'a JSON list',
-    list: 'a list of ayahs',
-    text: 'a list of references',
+  const name = file.name;
+  const what = {
+    'learned-ayahs': () => tx('{name} is a Learned Ayahs export.', { name }),
+    'quran-library': () => tx('{name} is a Qur’an app library export (its "Every Learned Ayah" folders).', { name }),
+    json: () => tx('{name} is a JSON list.', { name }),
+    list: () => tx('{name} is a list of ayahs.', { name }),
+    text: () => tx('{name} is a list of references.', { name }),
   }[parsed.kind];
+  const ignored = parsed.learned.unparsed;
   const content = h(
     'div',
     { class: 'stack' },
-    h('p', {}, `${file.name} is ${kind}.`),
-    h('p', { class: 'muted' }, tx('{n} ayahs, {fresh} of them not marked yet.', { n: ids.size, fresh })),
-    parsed.bookmarks?.size ? h('p', { class: 'muted' }, `Plus ${parsed.bookmarks.size} bookmarks.`) : null,
-    parsed.learned.unparsed.length
-      ? h('p', { class: 'notice' }, `Ignored: ${parsed.learned.unparsed.slice(0, 12).join(', ')}${parsed.learned.unparsed.length > 12 ? '…' : ''}`)
-      : null,
+    h('p', {}, what()),
+    h('p', { class: 'muted' }, ids.size !== 1
+      ? tx('{n} ayahs, {fresh} of them not marked yet.', { n: ids.size, fresh })
+      : fresh ? tx('1 ayah, not marked yet.') : tx('1 ayah, already marked.')),
+    parsed.bookmarks?.size ? h('p', { class: 'muted' }, parsed.bookmarks.size === 1 ? tx('Plus 1 bookmark.') : tx('Plus {n} bookmarks.', { n: parsed.bookmarks.size })) : null,
+    ignored.length ? h('p', { class: 'notice' }, tx('Ignored: {0}', { 0: `${ignored.slice(0, 12).join(', ')}${ignored.length > 12 ? '…' : ''}` })) : null,
     h('p', { class: 'tiny muted' }, tx('Importing adds to what you have already marked; nothing is removed.')),
   );
   const ok = await dialog({
@@ -63,14 +65,16 @@ export async function importFlow(store) {
     content,
     actions: [
       { label: tx('Cancel'), value: false },
-      { label: tx('Add {n} ayahs', { n: fresh }), value: true, primary: true },
+      { label: fresh === 1 ? tx('Add 1 ayah') : tx('Add {n} ayahs', { n: fresh }), value: true, primary: true },
     ],
   });
   if (!ok) return;
   const added = store.addLearned(ids);
   if (parsed.bookmarks?.size) store.addBookmarks(parsed.bookmarks);
-  toast(tx('Added {n} ayahs.', { n: added }));
+  toast(addedText(added));
 }
+
+export const addedText = (n) => (n === 1 ? tx('Added 1 ayah.') : tx('Added {n} ayahs.', { n }));
 
 export function refsSummary(ids, max = 40) {
   const refs = formatRefs(ids);

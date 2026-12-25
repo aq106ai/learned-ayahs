@@ -31,14 +31,14 @@ class FreshInstallTest : BaseAppTest() {
     fun nothing_is_marked_on_a_fresh_install() {
         reachHome()
         assertEquals(emptySet<Int>(), LearnedAyahsStore.learnedIds.value)
-        composeRule.onNodeWithText("0 ayahs marked", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("Mark the ayahs you have memorised.", substring = true).assertIsDisplayed()
     }
 
     @Test
     fun no_learned_badges_anywhere_on_the_list() {
         reachHome()
         // Surah 112 was part of the old auto-added set — it must be clean now.
-        composeRule.onAllNodesWithText("learned", substring = true)
+        composeRule.onAllNodesWithText(" · ", substring = true)
             .fetchSemanticsNodes().let { assertEquals(0, it.size) }
     }
 

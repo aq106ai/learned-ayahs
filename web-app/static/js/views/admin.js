@@ -49,11 +49,11 @@ export function adminView({ store }) {
       h('td', {}, h('div', { class: 'row', style: { gap: '4px', justifyContent: 'flex-end' } },
         h('button', {
           class: 'btn small', type: 'button', disabled: me,
-          onClick: () => act(() => api('PATCH', `admin/users/${u.id}`, { role: u.role === 'admin' ? 'user' : 'admin' }), 'Role updated.'),
+          onClick: () => act(() => api('PATCH', `admin/users/${u.id}`, { role: u.role === 'admin' ? 'user' : 'admin' }), tx('Role updated.')),
         }, u.role === 'admin' ? tx('Make user') : tx('Make admin')),
         h('button', {
           class: 'btn small', type: 'button', disabled: me,
-          onClick: () => act(() => api('PATCH', `admin/users/${u.id}`, { disabled: !u.disabled }), u.disabled ? 'Enabled.' : 'Disabled and signed out.'),
+          onClick: () => act(() => api('PATCH', `admin/users/${u.id}`, { disabled: !u.disabled }), u.disabled ? tx('Enabled.') : tx('Disabled and signed out.')),
         }, u.disabled ? tx('Enable') : tx('Disable')),
         h('button', {
           class: 'btn small', type: 'button',
@@ -64,14 +64,14 @@ export function adminView({ store }) {
               content: h('div', { class: 'field' }, h('label', {}, tx('New password (at least 8 characters)')), pw),
               actions: [{ label: tx('Cancel'), value: false }, { label: tx('Reset password'), value: true, primary: true }],
             });
-            if (ok) act(() => api('PATCH', `admin/users/${u.id}`, { password: pw.value }), 'Password reset; their devices were signed out.');
+            if (ok) act(() => api('PATCH', `admin/users/${u.id}`, { password: pw.value }), tx('Password reset; their devices were signed out.'));
           },
         }, tx('Reset password')),
         h('button', {
-          class: 'btn small danger', type: 'button', disabled: me, 'aria-label': `Delete ${u.username}`,
+          class: 'btn small danger', type: 'button', disabled: me, 'aria-label': tx('Delete {name}', { name: u.username }),
           onClick: async () => {
-            if (await confirmDialog(`Delete ${u.username}?`, tx('Their account and learned ayahs are removed from this server.'), { confirm: tx('Delete'), danger: true })) {
-              act(() => api('DELETE', `admin/users/${u.id}`), 'User deleted.');
+            if (await confirmDialog(tx('Delete {name}?', { name: u.username }), tx('Their account and learned ayahs are removed from this server.'), { confirm: tx('Delete'), danger: true })) {
+              act(() => api('DELETE', `admin/users/${u.id}`), tx('User deleted.'));
             }
           },
         }, icon('trash')),
@@ -80,15 +80,15 @@ export function adminView({ store }) {
   }
 
   regToggle.addEventListener('change', () =>
-    act(() => api('PATCH', 'admin/settings', { registrationOpen: regToggle.checked }), regToggle.checked ? 'Anyone can now create an account.' : 'Registration closed.'));
+    act(() => api('PATCH', 'admin/settings', { registrationOpen: regToggle.checked }), regToggle.checked ? tx('Anyone can now create an account.') : tx('Registration closed.')));
 
-  const newName = h('input', { class: 'input', placeholder: 'username', autocomplete: 'off', 'data-testid': 'new-username' });
+  const newName = h('input', { class: 'input', placeholder: tx('username'), autocomplete: 'off', 'data-testid': 'new-username' });
   const newPw = h('input', { class: 'input', type: 'password', placeholder: tx('password (8+ characters)'), autocomplete: 'new-password', 'data-testid': 'new-password' });
   const newRole = h('select', { class: 'select' }, h('option', { value: 'user' }, tx('User')), h('option', { value: 'admin' }, tx('Administrator')));
   const create = h('form', { class: 'row wrap' }, newName, newPw, newRole, h('button', { class: 'btn primary', type: 'submit', 'data-testid': 'create-user' }, icon('plus'), tx('Create')));
   create.addEventListener('submit', (e) => {
     e.preventDefault();
-    act(() => api('POST', 'admin/users', { username: newName.value.trim(), password: newPw.value, role: newRole.value }), `Created ${newName.value.trim()}.`)
+    act(() => api('POST', 'admin/users', { username: newName.value.trim(), password: newPw.value, role: newRole.value }), tx('Created {name}.', { name: newName.value.trim() }))
       .then(() => {
         newName.value = '';
         newPw.value = '';
@@ -106,7 +106,7 @@ export function adminView({ store }) {
     h('section', { class: 'card stack' }, h('h2', {}, tx('Create an account')), create),
     h('section', { class: 'card' }, h('div', { class: 'table-wrap' },
       h('table', { class: 'table' },
-        h('thead', {}, h('tr', {}, ['Name', 'Role', 'Learned', 'Joined', 'Last sign-in', ''].map((t) => h('th', {}, t)))),
+        h('thead', {}, h('tr', {}, [tx('Name'), tx('Role'), tx('Learned'), tx('Joined'), tx('Last sign-in'), ''].map((t) => h('th', {}, t)))),
         table))),
   );
   load();

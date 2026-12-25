@@ -1,5 +1,6 @@
 package com.quran.learnedplayer
 
+import com.quran.learnedplayer.ui.i18n.tx
 import android.content.Context
 import android.Manifest
 import android.content.ActivityNotFoundException
@@ -113,7 +114,7 @@ class MainActivity : ComponentActivity() {
             launch()
         } catch (e: ActivityNotFoundException) {
             pendingImport = null
-            Toast.makeText(this, "No file picker is available on this device.", Toast.LENGTH_LONG).show()
+            Toast.makeText(this, tx("No file picker is available on this device."), Toast.LENGTH_LONG).show()
         }
     }
 

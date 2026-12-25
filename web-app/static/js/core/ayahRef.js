@@ -6,14 +6,16 @@
 //   36:1-83        a range within a surah
 //   112            a whole surah
 //   78-114         a range of whole surahs
-//   Al-Baqarah 255, Yasin 1-20, An-Nas   by name, with an optional ayah/range
+//   Al-Baqarah 255, Yasin 1-20, البقرة ٢٥٥   by name, with an optional ayah/range
 //
 // Surah names are matched loosely (case, spaces, hyphens and a leading article are ignored)
-// because the input may be typed by hand or written by an LLM.
+// because the input may be typed by hand or written by an LLM. An Arabic or Urdu keyboard's own
+// digits, commas and letters are read like the others.
 
 import {
   VERSE_COUNTS,
   surahAyahToGlobal,
+  surahNameArabic,
   surahNameLatin,
 } from './quran.js';
 import { sectionsBySurah } from './ayahSections.js';
@@ -22,6 +24,8 @@ const NUMERIC_AYAH = /^(\d{1,3})\s*:\s*(\d{1,3})(?:\s*-\s*(\d{1,3}))?$/;
 const SURAH_RANGE = /^(\d{1,3})\s*-\s*(\d{1,3})$/;
 const WHOLE_SURAH = /^(\d{1,3})$/;
 const NAMED = /^([A-Za-z][A-Za-z\-' ]*?)\s*(?:(\d{1,3})(?:\s*-\s*(\d{1,3}))?)?$/;
+
+const NAMED_ARABIC = /^([\u0621-\u06D3][\u0621-\u06D3 ]*?)\s*(?:(\d{1,3})(?:\s*-\s*(\d{1,3}))?)?$/;
 
 const JSON_KEYS = new Set(['format', 'version', 'count', 'exportedat', 'ayahs', 'learnedayahs']);
 const TRIM_CHARS = new Set(['"', "'", '.', '·']);
@@ -32,6 +36,17 @@ function trimChars(s) {
   while (start < end && TRIM_CHARS.has(s[start])) start++;
   while (end > start && TRIM_CHARS.has(s[end - 1])) end--;
   return s.slice(start, end);
+}
+
+/** Arabic and Persian digits, commas and dashes as the grammar's own; invisible marks and vowel signs dropped. */
+function plain(input) {
+  return input
+    .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u061C\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
+    .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) & 15))
+    .replace(/،/g, ',')
+    .replace(/؛/g, ';')
+    .replace(/۔/g, '.')
+    .replace(/[\u2010-\u2015\u2212]/g, '-');
 }
 
 /** Splits on separators and strips JSON punctuation, so a pasted LLM reply parses as-is. */
@@ -88,6 +103,26 @@ function surahByName(raw) {
   return matches.length === 1 ? matches[0] : null;
 }
 
+/** One spelling for the ways Arabic and Urdu keyboards write a name: "سورۃ البقرہ", "البقرة" and "بقرة" are one key. */
+function normaliseArabic(name) {
+  return name
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/[ىیئ]/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ک/g, 'ك')
+    .replace(/[ةہۂۃھۀە]/g, 'ه')
+    .replace(/[ء\s]/g, '')
+    .replace(/^سوره/, '')
+    .replace(/^ال(?=..)/, '');
+}
+
+/** The other names some surahs go by. */
+const OTHER_ARABIC_NAMES = { 'بني إسرائيل': 17, 'ياسين': 36, 'يسين': 36, 'المؤمن': 40, 'حم السجدة': 41, 'الدهر': 76, 'الانشراح': 94, 'ألم نشرح': 94, 'الزلزال': 99, 'اللهب': 111 };
+const ARABIC_NAMES = new Map([
+  ...Object.entries(OTHER_ARABIC_NAMES).map(([name, surah]) => [normaliseArabic(name), surah]),
+  ...Array.from({ length: 114 }, (_, i) => [normaliseArabic(surahNameArabic(i + 1)), i + 1]),
+]);
+
 function parseToken(token, into) {
   let m = token.match(NUMERIC_AYAH);
   if (m) return addRange(+m[1], +m[2], +(m[3] || m[2]), into);
@@ -106,6 +141,13 @@ function parseToken(token, into) {
     if (!m[2]) return addWholeSurah(surah, into);
     return addRange(surah, +m[2], +(m[3] || m[2]), into);
   }
+  m = token.match(NAMED_ARABIC);
+  if (m) {
+    // The whole name only: part of one could mark another surah.
+    const surah = ARABIC_NAMES.get(normaliseArabic(m[1]));
+    if (surah == null) return false;
+    return m[2] ? addRange(surah, +m[2], +(m[3] || m[2]), into) : addWholeSurah(surah, into);
+  }
   return false;
 }
 
@@ -116,7 +158,7 @@ function parseToken(token, into) {
 export function parseRefs(input) {
   const ids = new Set();
   const unparsed = [];
-  for (const token of tokenize(String(input ?? ''))) {
+  for (const token of tokenize(plain(String(input ?? '')))) {
     if (!parseToken(token, ids)) unparsed.push(token);
   }
   return { ids: new Set([...ids].sort((a, b) => a - b)), unparsed };

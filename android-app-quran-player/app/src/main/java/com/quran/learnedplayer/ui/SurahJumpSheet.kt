@@ -155,7 +155,7 @@ fun SurahJumpSheet(
                     // Among all 114, say what is marked; a surah with nothing marked is listed
                     // by its length rather than as "0 ayahs".
                     val countLabel = when {
-                        !allowAnySurah -> tx("{0} ayahs", learned)
+                        !allowAnySurah -> if (learned == 1) tx("1 ayah") else tx("{0} ayahs", learned)
                         learned > 0 -> tx("{0} learned", learned)
                         else -> tx("{0} ayahs", QuranConstants.VERSE_COUNTS[surah - 1])
                     }

@@ -138,6 +138,9 @@ object PlayerSettings {
     private const val KEY_APP_THEME = "app_theme"
     private const val KEY_SWIPE_TO_NAVIGATE = "swipe_to_navigate"
     private const val KEY_TAP_TO_ADVANCE = "tap_to_advance"
+    private const val KEY_RECITE = "recite"
+    private const val KEY_MICROPHONE_REFUSED = "microphone_refused"
+    private const val KEY_RECITE_TIPS = "recite_tips"
     private const val KEY_PLAYBACK_MODE = "playback_mode"
     private const val KEY_REPEAT_MODE = "repeat_mode"
     private const val KEY_LAST_GLOBAL_ID = "last_global_id"
@@ -174,6 +177,7 @@ object PlayerSettings {
         _appTheme.value = AppTheme.fromKey(prefs?.getString(KEY_APP_THEME, null))
         _swipeToNavigate.value = prefs?.getBoolean(KEY_SWIPE_TO_NAVIGATE, true) ?: true
         _tapToAdvance.value = prefs?.getBoolean(KEY_TAP_TO_ADVANCE, true) ?: true
+        _recite.value = prefs?.getBoolean(KEY_RECITE, true) ?: true
         _mode.value = PlaybackMode.fromKey(prefs?.getString(KEY_PLAYBACK_MODE, null))
         _repeatMode.value = RepeatMode.fromKey(prefs?.getString(KEY_REPEAT_MODE, null))
         _lastGlobalId.value = prefs?.getInt(KEY_LAST_GLOBAL_ID, 0)?.takeIf { it in 1..LearnedAyahsStore.TOTAL_AYAHS } ?: 0
@@ -260,6 +264,9 @@ object PlayerSettings {
             prefs?.edit()?.putInt(KEY_REVISION_DELAY, clamped)?.apply()
         }
 
+    /** The welcome guide opened again from Settings. Not saved: it is not a first run. */
+    val guideOpen = MutableStateFlow(false)
+
     private val _seenIntro = MutableStateFlow(false)
     val seenIntroFlow: StateFlow<Boolean> = _seenIntro.asStateFlow()
 
@@ -319,6 +326,27 @@ object PlayerSettings {
             _swipeToNavigate.value = value
             prefs?.edit()?.putBoolean(KEY_SWIPE_TO_NAVIGATE, value)?.apply()
         }
+
+    private val _recite = MutableStateFlow(true)
+    val reciteFlow: StateFlow<Boolean> = _recite.asStateFlow()
+
+    /** Whether the player's header shows Recite & review's microphone. Nothing runs until it is pressed. */
+    var recite: Boolean
+        get() = _recite.value
+        set(value) {
+            _recite.value = value
+            prefs?.edit()?.putBoolean(KEY_RECITE, value)?.apply()
+        }
+
+    /** How often Recite & review has said how to see the next word (ReciteController). */
+    var reciteTips: Int
+        get() = prefs?.getInt(KEY_RECITE_TIPS, 0) ?: 0
+        set(value) { prefs?.edit()?.putInt(KEY_RECITE_TIPS, value)?.apply() }
+
+    /** Refused once: when Android then stops asking, it is for good, and not a question merely dismissed. */
+    var microphoneRefused: Boolean
+        get() = prefs?.getBoolean(KEY_MICROPHONE_REFUSED, false) ?: false
+        set(value) { prefs?.edit()?.putBoolean(KEY_MICROPHONE_REFUSED, value)?.apply() }
 
     private val _tapToAdvance = MutableStateFlow(true)
     val tapToAdvanceFlow: StateFlow<Boolean> = _tapToAdvance.asStateFlow()
@@ -446,7 +474,7 @@ object PlayerSettings {
     val uiLanguageFlow: StateFlow<String> = _uiLanguage.asStateFlow()
 
     /**
-     * The interface language (`ui/i18n/UiStrings.kt`): "" follows the phone, else "en", "ur", "ar".
+     * The interface language (`ui/i18n/UiStrings.kt`): "" follows the phone, else "en", "ur", "ar", "id".
      * Set it through [com.quran.learnedplayer.ui.i18n.UiStrings] callers that recreate the Activity.
      */
     var uiLanguage: String

@@ -21,6 +21,10 @@ import { wordReader } from './wordReader.js';
 import { playerBackground } from './playerBackground.js';
 import { download } from './video.js';
 import { showTafsir } from './tafsir.js';
+import { SETTLE_MS, closeListener, explain, recite } from './recite.js';
+import { wordClips } from './wordClip.js';
+import { offersAyah } from '../services/recite.js';
+import { WordResult } from '../core/reciteJudge.js';
 import { photoSubjects, thumbUrl, translation } from '../video/data.js';
 import { ASPECTS, VideoExporter, fileName } from '../video/exporter.js';
 import { currentPalette, setScene } from './sceneColours.js';
@@ -36,6 +40,12 @@ export function playerView({ store, engine, server, go }) {
   let reader = null;
   let expanded = false;
   let wakeLock = null;
+  // Recite & review: the panel while it is open, and its engine for the next time.
+  let reciting = null;
+  const reciteShared = { listener: null };
+  // The student's own voice at each mistake: in memory, until the player is left.
+  const ownVoice = new Map();
+  const mistakeKey = (id, word) => `${id}:${word}`;
 
   // -- header ------------------------------------------------------------------------------
 
@@ -74,6 +84,8 @@ export function playerView({ store, engine, server, go }) {
       ),
       menuItem(translated ? tx('Hide Translation') : tx('Show Translation'), 'globe', 'toggle-translation', () => store.setSetting('showAyahTranslation', !translated)),
       menuItem(meanings ? tx('Hide Word Meanings') : tx('Show Word Meanings'), 'layers', 'toggle-word-meanings', () => store.setSetting('showWordTranslations', !meanings)),
+      store.settings.recite && store.mistakes.length
+        ? menuItem(tx('Mistakes to review ({n})', { n: store.mistakes.length }), 'mic', 'open-mistakes', () => openMistakesPanel()) : null,
       h('hr'),
       menuItem(tx('Tafsir'), 'book', 'tafsir', () => { if (engine.track) showTafsir(store, engine.track.surah, engine.track.ayah); }, !engine.track),
       menuItem(tx('Share'), 'share', 'share', () => openShareDialog(), !engine.track),
@@ -89,10 +101,13 @@ export function playerView({ store, engine, server, go }) {
     } else if (event.type === 'click' && !menuEl.contains(event.target)) menuEl.open = false;
   };
   document.addEventListener('click', closeMenus);
+  menuSummary.addEventListener('click', (e) => { if (menuSummary.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
   document.addEventListener('keydown', closeMenus);
+  const reciteBtn = h('button', { class: 'btn ghost icon-only', type: 'button', hidden: true, 'aria-label': tx('Recite & review'), title: tx('Recite & review'), 'data-testid': 'recite', onClick: () => (reciting ? reciting.back() : startReciting()) }, icon('mic'));
   const head = h('div', { class: 'player-head' },
     h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Browse surahs'), title: tx('Browse surahs'), 'data-testid': 'open-surah-panel', onClick: () => openSurahPanel() }, icon('list')),
     meta,
+    reciteBtn,
     h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Playlist'), title: tx('Playlist'), 'data-testid': 'open-playlist', onClick: () => openPlaylistPanel() }, icon('queue')),
     menuEl,
   );
@@ -109,10 +124,10 @@ export function playerView({ store, engine, server, go }) {
       'div',
       { class: 'empty', 'data-testid': 'player-empty' },
       h('h2', {}, tx('No ayahs marked yet.')),
-      h('p', {}, tx('Open a surah and tick the ayahs you have memorised to add them to your revision. You can also add several at once by description.')),
+      h('p', {}, tx('Open a surah and tick the ayahs you have memorised, or mark many at once.')),
       h('div', { class: 'row', style: { justifyContent: 'center' } },
         h('a', { class: 'btn primary', href: '#/surahs' }, icon('edit'), tx('Browse surahs')),
-        h('a', { class: 'btn', href: '#/add' }, icon('plus'), tx('Add by description')),
+        h('a', { class: 'btn', href: '#/many' }, icon('layers'), tx('Mark many ayahs at once')),
       ),
     );
   }
@@ -156,7 +171,7 @@ export function playerView({ store, engine, server, go }) {
 
   const readerKind = () => {
     if (!engine.track) return 'empty';
-    return wordView() ? 'word' : 'whole';
+    return wordView() && !reciting ? 'word' : 'whole'; // reciting covers and marks a whole ayah
   };
   let renderedKind = null;
   let renderedIntro = null;
@@ -174,13 +189,15 @@ export function playerView({ store, engine, server, go }) {
       readerHost.replaceChildren(emptyState());
       return;
     }
-    if (wordView()) {
+    if (renderedKind === 'word') {
       reader = wordReader({ engine, store });
       readerEl.classList.remove('tap');
       readerHost.replaceChildren(reader.el);
     } else {
-      readerEl.classList.toggle('tap', store.settings.tapToAdvance);
+      readerEl.classList.toggle('tap', store.settings.tapToAdvance && !reciting);
       readerHost.replaceChildren(wholeAyah());
+      reciting?.attach(wordEls);
+      reciting?.keepInView();
       fitAyah();
       updateHighlight();
     }
@@ -188,7 +205,7 @@ export function playerView({ store, engine, server, go }) {
 
   let lastActive = -2;
   function updateHighlight() {
-    const active = engine.activeWord;
+    const active = reciting ? -1 : engine.activeWord;
     if (active === lastActive) return;
     lastActive = active;
     wordEls.forEach((el, i) => el.classList.toggle('active', i === active));
@@ -221,7 +238,8 @@ export function playerView({ store, engine, server, go }) {
         readerHost.style.setProperty('--ayah-size', `${size}px`);
       }
       // If translations still exceed the viewport, retain a top-accessible scroll fallback.
-      readerEl.scrollTop = 0;
+      if (reciting) reciting.keepInView();
+      else readerEl.scrollTop = 0;
     });
   }
   const readerResize = new ResizeObserver(fitAyah);
@@ -233,7 +251,7 @@ export function playerView({ store, engine, server, go }) {
   // uses a halfway threshold. Scrolling vertically or returning a drag is never a tap.
   let ayahDrag = null;
   readerEl.addEventListener('pointerdown', (e) => {
-    if (reader || e.button !== 0 || ayahDrag || e.target.closest('a, button')) return;
+    if (reader || reciting || e.button !== 0 || ayahDrag || e.target.closest('a, button')) return;
     ayahDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
   });
   readerEl.addEventListener('pointermove', (e) => {
@@ -298,12 +316,13 @@ export function playerView({ store, engine, server, go }) {
     errorText,
     h('button', { class: 'btn small', type: 'button', 'data-testid': 'retry', onClick: () => engine.retry() }, icon('refresh'), tx('Retry')));
   const more = h('div', { class: 'more', 'data-testid': 'more-controls' });
-  const reciteCta = h('div', { class: 'recite-cta' });
+  const reciteHost = h('div', { class: 'recite-host', hidden: true });
+  const reviewHost = h('div', { class: 'review-host', role: 'status', hidden: true });
 
   const controls = h(
     'div',
     { class: 'controls' },
-    reciteCta,
+    reciteHost,
     errorRow,
     h('div', { class: 'now' }, nowTitle, nowMode, moreBtn),
     h('div', { class: 'transport' }, prevAyahBtn, prevBtn, playBtn, nextBtn, nextAyahBtn),
@@ -340,7 +359,7 @@ export function playerView({ store, engine, server, go }) {
       groups.push(h('div', {},
         h('div', { class: 'label' }, tx('Pause before repeat — time to revise or press Next')),
         h('div', { class: 'chips' }, REVISION_DELAY_CHOICES.map((s) =>
-          chip(s === 0 ? 'Off' : `${s}s`, s === store.settings.revisionDelaySeconds, () => engine.setRevisionDelay(s), `delay-${s}`))),
+          chip(s === 0 ? tx('Off') : `${s}s`, s === store.settings.revisionDelaySeconds, () => engine.setRevisionDelay(s), `delay-${s}`))),
       ));
     }
     groups.push(h('label', { class: 'toggle-row' },
@@ -363,9 +382,10 @@ export function playerView({ store, engine, server, go }) {
   function renderState() {
     renderMenu();
     const t = engine.track;
+    reciteBtn.hidden = !store.settings.recite || !t || !offersAyah(t.surah, t.ayah);
     const active = engine.isActive;
     playBtn.replaceChildren(icon(active ? 'pause' : 'play', { filled: true }));
-    playBtn.setAttribute('aria-label', active ? 'Pause' : 'Play');
+    playBtn.setAttribute('aria-label', active ? tx('Pause') : tx('Play'));
     playBtn.disabled = !t;
     prevBtn.disabled = !t;
     nextBtn.disabled = !t;
@@ -381,7 +401,7 @@ export function playerView({ store, engine, server, go }) {
       prevBtn.title = prevBtn.getAttribute('aria-label');
       nextBtn.title = nextBtn.getAttribute('aria-label');
     }
-    nowTitle.textContent = engine.introLabel ?? (t ? `${t.index}. ${trackTitle(t.surah, t.ayah)}` : 'Nothing to play yet');
+    nowTitle.textContent = engine.introLabel ?? (t ? `${t.index}. ${trackTitle(t.surah, t.ayah)}` : tx('Nothing to play yet'));
     if (engine.gapPending) nowTitle.textContent += tx(' · pausing before repeat');
     nowMode.textContent = engine.modeLabel;
     errorRow.hidden = !engine.error;
@@ -394,6 +414,79 @@ export function playerView({ store, engine, server, go }) {
       meta.textContent = tx('Revise');
     }
     if (expanded) renderMore();
+  }
+
+  // -- recite & review ---------------------------------------------------------------------
+
+  function startReciting() {
+    const t = engine.track;
+    if (!t || reciting || !store.settings.recite || !offersAyah(t.surah, t.ayah)) return;
+    closePanel();
+    engine.pause();
+    reciting = recite({
+      engine,
+      shared: reciteShared,
+      mistakes: () => store.mistakes.length,
+      onMistake: ({ id, word, kind, wav, again }) => {
+        if (wav) ownVoice.set(mistakeKey(id, word), wav);
+        else ownVoice.delete(mistakeKey(id, word));
+        store.noteMistake({ id, word, kind, again });
+      },
+      onReview: () => openMistakesPanel(),
+      onSession: (on) => {
+        // Its items show or play the ayah, or leave it, which would give it away or lose its marks.
+        menuSummary.setAttribute('aria-disabled', String(on));
+        offerReview(!on);
+      },
+      onClose: () => {
+        reciting = null;
+        if (disposed) return;
+        showReciting();
+        if (document.activeElement === document.body) reciteBtn.focus({ preventScroll: true });
+      },
+      onNext: () => {
+        startReciting();
+        if (!reciting) toast(tx('Recite & review is not available for this ayah.'));
+      },
+    });
+    showReciting();
+    reciting?.focus();
+  }
+
+  /**
+   * A session is over and there are mistakes to review: a small card says so for ten seconds, or for as
+   * long as it has the keyboard's focus. It comes up under the finger that ended the session, so a press
+   * just after that is not an answer to it.
+   */
+  let reviewTimer = 0;
+  function offerReview(on) {
+    clearTimeout(reviewTimer);
+    if (disposed) return;
+    reviewHost.hidden = !on || !store.mistakes.length;
+    if (reviewHost.hidden) { reviewHost.replaceChildren(); return; }
+    const leave = () => {
+      if (reviewHost.contains(document.activeElement)) reviewTimer = setTimeout(leave, 1000);
+      else offerReview(false);
+    };
+    reviewTimer = setTimeout(leave, 10000);
+    const from = performance.now() + SETTLE_MS;
+    const once = (act) => () => { if (performance.now() >= from) act(); };
+    reviewHost.replaceChildren(h('div', { class: 'review-popup', 'data-testid': 'review-popup' },
+      h('div', {},
+        h('strong', {}, tx('Mistakes to review ({n})', { n: store.mistakes.length })),
+        h('p', { class: 'small muted' }, tx('Hear each word again, and your own voice where it went wrong.'))),
+      h('button', { class: 'btn small primary', type: 'button', 'data-testid': 'review-now', onClick: once(() => { offerReview(false); openMistakesPanel(); }) }, tx('Review')),
+      h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Close'), title: tx('Close'), 'data-testid': 'review-later', onClick: once(() => offerReview(false)) }, icon('x'))));
+  }
+
+  /** The recite panel takes the controls' place, so nothing below invites a tap that plays. */
+  function showReciting() {
+    el.classList.toggle('reciting', Boolean(reciting));
+    reciteBtn.setAttribute('aria-pressed', String(Boolean(reciting)));
+    reciteHost.hidden = !reciting;
+    reciteHost.replaceChildren(...(reciting ? [reciting.el] : []));
+    renderReader();
+    renderState();
   }
 
   function renderTick() {
@@ -519,6 +612,60 @@ export function playerView({ store, engine, server, go }) {
     body.querySelector('details[open]')?.scrollIntoView({ block: 'start' });
   }
 
+  /** Words that went wrong in Recite & review, to hear and recite again. The student clears them. */
+  function openMistakesPanel() {
+    // It shows and plays words, which would give away an ayah being recited.
+    if (reciting?.listening) reciting.close();
+    offerReview(false);
+    const clips = wordClips(engine);
+    const list = h('div', { class: 'stack' });
+    const row = ({ id, word, kind, times }) => {
+      const [surah, ayah] = globalToSurahAyah(id);
+      const text = h('span', { class: 'arabic', lang: 'ar' });
+      const pick = (words) => { text.textContent = contentWords(words ?? [])[word]?.text ?? ''; };
+      const loaded = wordsSync(surah, ayah);
+      if (loaded?.length && word >= contentWords(loaded).length) return null; // no such word
+      if (loaded?.length) pick(loaded);
+      else ayahWords(surah, ayah).then(pick).catch(() => {});
+      const own = ownVoice.get(mistakeKey(id, word));
+      return h('div', { class: 'recite-word mistake-row', 'data-mistake': `${surah}:${ayah}:${word + 1}` },
+        h('div', { class: 'recite-word-head' }, text, h('span', { class: 'small muted' }, trackTitle(surah, ayah))),
+        h('p', { class: 'small' }, explain({ result: WordResult.MISTAKE, reason: kind })),
+        times > 1 ? h('p', { class: 'small muted' }, tx('Noted {n} times', { n: times })) : null,
+        h('div', { class: 'row wrap recite-actions' },
+          h('button', { class: 'btn small', type: 'button', 'data-testid': 'mistake-hear', onClick: () => clips.word(surah, ayah, word) }, icon('volume'), tx('Hear this word')),
+          own ? h('button', { class: 'btn small', type: 'button', 'data-testid': 'mistake-own', onClick: () => clips.own(own) }, icon('headphones'), tx('Hear yourself')) : null,
+          h('button', {
+            class: 'btn small', type: 'button', 'data-testid': 'mistake-recite',
+            onClick: () => {
+              closePanel();
+              reciting?.close();
+              engine.playGlobal(id, { autoplay: false });
+              startReciting();
+            },
+          }, icon('mic'), tx('Recite this ayah')),
+          h('button', {
+            class: 'btn small ghost', type: 'button', 'data-testid': 'mistake-remove',
+            onClick: () => { clips.stop(); ownVoice.delete(mistakeKey(id, word)); store.removeMistake(id, word); draw(); },
+          }, icon('check'), tx('Done'))));
+    };
+    function draw() {
+      const rows = store.mistakes.map(row).filter(Boolean);
+      list.replaceChildren(...rows);
+      if (!rows.length) list.append(h('p', { class: 'muted' }, tx('Nothing to review.')));
+      clear.hidden = !store.mistakes.length;
+    }
+    const clear = h('button', {
+      class: 'btn ghost', type: 'button', 'data-testid': 'mistakes-clear',
+      onClick: () => { clips.stop(); ownVoice.clear(); store.clearMistakes(); draw(); },
+    }, icon('trash'), tx('Clear the list'));
+    draw();
+    openPanel('end', tx('Mistakes to review'), h('div', { class: 'stack', 'data-testid': 'mistakes' },
+      h('p', { class: 'small muted' }, tx('Words from Recite & review. The app can mishear, so listen before you trust it. The list stays on this device, and your own voice only until you leave the player.')),
+      list, clear));
+    panelOff = () => { clips.stop(); reciting?.refresh(); };
+  }
+
   function openSurahPanel() {
     const counts = learnedCountsBySurah(store.learned);
     // One section is the whole learned list in one stretch — nothing to pick between. And only
@@ -594,7 +741,8 @@ export function playerView({ store, engine, server, go }) {
 
     // -- what is playing
     body.append(h('div', { class: 'muted small' }, fullSurah
-      ? [tx('{n} ayahs', { n: queue.length }), engine.modeLabel].join(' · ')
+      ? [queue.length === 1 ? tx('1 ayah') : tx('{n} ayahs', { n: queue.length }), engine.modeLabel].join(' · ')
+      : queueSurahs.length === 1 ? `${queue.length === 1 ? tx('1 ayah') : tx('{n} ayahs', { n: queue.length })} · ${engine.modeLabel}`
       : tx('{surahs} surahs · {n} ayahs · {mode}', { surahs: queueSurahs.length, n: queue.length, mode: engine.modeLabel })));
 
     // -- the surahs
@@ -620,7 +768,7 @@ export function playerView({ store, engine, server, go }) {
       groupList.replaceChildren(...(fullSurah ? matchSurahs(query) : queueSurahs).map((s) => {
         const group = h('details', { class: 'group', 'data-surah': String(s) },
           h('summary', {}, h('span', {}, surahLabel(s)),
-            h('span', { class: 'sub muted small', style: { marginInlineStart: 'auto' } }, tx('{n} ayahs', { n: ayahCount(s) }))),
+            h('span', { class: 'sub muted small', style: { marginInlineStart: 'auto' } }, ayahCount(s) === 1 ? tx('1 ayah') : tx('{n} ayahs', { n: ayahCount(s) }))),
         );
         group.addEventListener('toggle', () => { if (group.open) fillGroup(group); });
         groups.set(s, group);
@@ -855,6 +1003,11 @@ export function playerView({ store, engine, server, go }) {
       closePanel();
       return;
     }
+    if (reciting) {
+      // Only Escape: a stray Space or arrow must not play the ayah or leave it.
+      if (e.key === 'Escape' && !e.repeat && !e.target.closest('.dialog-wrap')) reciting.back();
+      return;
+    }
     if (panel || e.target.closest('input, textarea, select, .dialog-wrap') || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === ' ') {
       if (e.target.closest('button, a')) return; // the focused control handles its own Space
@@ -874,7 +1027,7 @@ export function playerView({ store, engine, server, go }) {
 
   // -- wiring ------------------------------------------------------------------------------
 
-  const el = h('div', { class: 'player' }, background.el, head, readerEl, controls);
+  const el = h('div', { class: 'player' }, background.el, head, reviewHost, readerEl, controls);
   // The scene on screen colours the whole app, dark or light as the theme says (sceneColours.js).
   // Here it only decides how see-through the bars and the card are.
   function markLightScene() {
@@ -898,15 +1051,20 @@ export function playerView({ store, engine, server, go }) {
   const offs = [
     engine.on('track', () => {
       lastActive = -2;
+      // Another ayah: let go of the microphone. (New word meanings also say 'track'.)
+      if (reciting && engine.track?.globalId !== reciting.globalId) reciting.close();
       // The word reader follows the engine itself; the whole-ayah view shows the new words.
       if (renderedKind !== 'word' || readerKind() !== 'word') renderReader();
       renderState();
     }),
     engine.on('state', () => {
+      // Something was chosen to play, say in the playlist: that is not reciting any more.
+      if (reciting && engine.playing && !engine.audio.paused) reciting.close();
       if (readerKind() !== renderedKind || (renderedKind === 'whole' && engine.introLabel !== renderedIntro)) renderReader();
       renderState();
     }),
     engine.on('tick', renderTick),
+    store.on((what) => { if (what === 'mistakes') renderMenu(); }),
     store.on((what) => { if (what === 'settings' || what === 'all') {
       applyBackground();
       markLightScene(); // main.js has already re-applied the colours for a theme change
@@ -933,6 +1091,8 @@ export function playerView({ store, engine, server, go }) {
       document.removeEventListener('click', closeMenus);
       document.removeEventListener('keydown', closeMenus);
       disposed = true;
+      reciting?.close();
+      closeListener(reciteShared);
       cancelAnimationFrame(fitFrame);
       readerResize.disconnect();
       document.fonts?.removeEventListener('loadingdone', fitAyah);

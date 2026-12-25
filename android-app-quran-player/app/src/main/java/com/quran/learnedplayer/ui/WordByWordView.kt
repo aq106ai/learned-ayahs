@@ -40,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.quran.learnedplayer.data.AyahWord
 import com.quran.learnedplayer.data.WordSync
@@ -480,7 +481,8 @@ private fun WordPage(word: AyahWord, isActive: Boolean, onSelect: (() -> Unit)? 
             if (showMeanings) Text(
                 text = word.translation ?: "—",
                 color = TextMuted,
-                style = MaterialTheme.typography.headlineSmall,
+                // In its own language's direction, whatever the interface's.
+                style = MaterialTheme.typography.headlineSmall.copy(textDirection = TextDirection.Content),
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .fillMaxWidth()

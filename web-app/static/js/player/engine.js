@@ -11,9 +11,10 @@
 //                 Repeat choice, so choosing it turns the others off.
 //
 // Rules carried over from PlaybackService:
-//   - A'udhu billah + Bismillah play before ayah 1 of a surah (no Bismillah for 1 and 9), when
-//     the ayah starts fresh — not when resuming mid-ayah, not on a repeat, never in word
-//     playback.
+//   - A session (this page's life) opens with A'udhu billah + Bismillah, once, before the first
+//     ayah played, whichever it is. After that Bismillah alone plays before ayah 1 of a surah (not
+//     1:1, never At-Tawbah). Only when the ayah starts fresh — not when resuming mid-ayah, not on
+//     a repeat, never in word playback.
 //   - Next always steps one ayah (one word in word playback). During an intro, Next/Previous skip
 //     to the ayah. In FULL_SURAH, running off either end moves into the neighbouring surah.
 //     Elsewhere the queue wraps only under repeat SURAH.
@@ -23,7 +24,7 @@
 
 import { tx } from '../core/i18n.js';
 import {
-  NO_BISMILLAH_INTRO_SURAHS,
+  takesBismillah,
   PlaybackMode,
   QueueBuilder,
   RepeatMode,
@@ -80,6 +81,8 @@ export class PlayerEngine extends EventTarget {
     this.repeat = RepeatMode.OFF;
     this.playing = false;
     this.intro = null; // 'AUDHU' | 'BISMILLAH'
+    this.sessionOpened = false;
+    this.followOnPlay = false; // see followList
     this.gapTimer = null;
     this.gapPending = false;
     this.words = [];
@@ -95,7 +98,7 @@ export class PlayerEngine extends EventTarget {
     this.setupMediaSession();
 
     store.on((what) => {
-      if (what === 'learned' || what === 'all') this.onLearnedChanged();
+      if (what === 'learned' || what === 'all') this.onLearnedChanged(what);
       if (what === 'settings' || what === 'all') this.onSettingsChanged();
     });
   }
@@ -248,21 +251,55 @@ export class PlayerEngine extends EventTarget {
     this.index = i;
   }
 
-  onLearnedChanged() {
+  /**
+   * The first ayahs marked: play those from now on. With nothing marked only Full Surah Mode could
+   * play, so it was no choice. A list that comes with an account brings its own saved mode, and a
+   * surah being listened to is left to play: the change then waits for Play to be pressed after a
+   * pause, unless the user has chosen a mode, a surah or an ayah by then. With the last mark gone it is
+   * Full Surah Mode again, for this session, from the ayah on screen.
+   */
+  followList(what) {
+    this.followOnPlay = false;
+    if (!this.master.length) {
+      if (this.mode === PlaybackMode.REVISE) this.mode = PlaybackMode.FULL_SURAH;
+      return;
+    }
+    if (what === 'learned') this.store.setSetting('playbackMode', PlaybackMode.REVISE);
+    // Playing, or about to: the sound asked for may still be on its way.
+    if (this.isActive || (this.wantPlay && !this.audio.paused && !this.audio.ended)) {
+      this.followOnPlay = true;
+      return;
+    }
+    this.useSavedMode();
+  }
+
+  useSavedMode() {
+    this.followOnPlay = false;
+    this.mode = PlaybackMode[this.store.settings.playbackMode] ?? PlaybackMode.REVISE;
+    if (this.mode === PlaybackMode.REVISE && !this.master.some((t) => t.surah === this.surah)) this.surah = this.master[0].surah;
+  }
+
+  onLearnedChanged(what) {
     const current = this.track?.globalId;
+    const hadMarks = this.master.length > 0;
+    const modeBefore = this.mode;
     this.master = buildMaster(this.store.learned);
-    if (this.mode === PlaybackMode.FULL_SURAH) {
+    if (hadMarks !== this.master.length > 0) this.followList(what);
+    if (this.mode === modeBefore && this.mode === PlaybackMode.FULL_SURAH) {
       this.emit('state');
       return;
     }
-    const before = this.track;
-    this.rebuildQueue(current ?? this.master[0]?.globalId ?? 1);
-    if (this.track?.globalId !== before?.globalId) {
-      const wasPlaying = this.playing;
-      if (this.track) this.loadIndex(this.index, { autoplay: wasPlaying });
-      else this.stop();
-    }
+    this.keepAyah(current);
     this.emit('state');
+  }
+
+  /** The queue again, going on at this ayah where it was if it is still there, else at the next one. */
+  keepAyah(current) {
+    this.rebuildQueue(current ?? this.master[0]?.globalId ?? 1);
+    if (this.track?.globalId === current) return;
+    const wasPlaying = this.playing;
+    if (this.track) this.loadIndex(this.index, { autoplay: wasPlaying });
+    else this.stop();
   }
 
   onSettingsChanged() {
@@ -287,7 +324,7 @@ export class PlayerEngine extends EventTarget {
       else if (word && this.segments && !this.intro && this.positionMs > 0) {
         startWord = Math.max(activeWordIndex(this.positionMs, this.segments, this.contentWords.length), 0);
       }
-      this.loadIndex(this.index, { autoplay: this.isActive, suppressIntro: true, startWord, startMs });
+      this.loadIndex(this.index, { autoplay: this.isActive, suppressIntro: !this.intro, startWord, startMs });
     }
   }
 
@@ -338,7 +375,7 @@ export class PlayerEngine extends EventTarget {
   /**
    * Makes queue[index] current. `startWord` (word mode) is 0 or Infinity for "last word".
    */
-  loadIndex(index, { autoplay = false, startMs = 0, startWord = 0, suppressIntro = false } = {}) {
+  loadIndex(index, { autoplay = false, startMs = 0, startWord = 0, suppressIntro = false, starting = true } = {}) {
     this.cancelGap();
     this.intro = null;
     this.error = null;
@@ -383,7 +420,7 @@ export class PlayerEngine extends EventTarget {
         // Not seekable yet; it starts from 0, which is what startMs usually is.
       }
       if (autoplay) {
-        if (!suppressIntro && this.needsIntro(track) && startMs < INTRO_REPLAY_THRESHOLD_MS) this.startIntro();
+        if (!suppressIntro && this.introFor(track, starting) && startMs < INTRO_REPLAY_THRESHOLD_MS) this.startIntro(this.introFor(track, starting));
         else this.startAudio();
       } else {
         this.audio.pause();
@@ -399,13 +436,19 @@ export class PlayerEngine extends EventTarget {
     if (this.wordPlayback || this.repeat === RepeatMode.AYAH) return;
     let next = this.queue[this.index + 1];
     if (!next && this.repeat === RepeatMode.SURAH) next = this.queue[0];
-    if (!next || next.ayah === 1) return; // ayah 1 starts with an intro anyway
+    if (!next || this.introFor(next)) return; // it starts with an intro anyway
     this.setSource(this.spare, this.ayahUrl(next));
     this.spare.load();
   }
 
-  needsIntro(track) {
-    return !this.wordPlayback && track?.ayah === 1;
+  /**
+   * The clip that comes before `track`, or null. The opening goes before whichever ayah the session
+   * is `starting` with; playback already under way waits for a surah's start to say it.
+   */
+  introFor(track, starting = false) {
+    if (this.wordPlayback || !track) return null;
+    if (!this.sessionOpened && (starting || track.ayah === 1)) return 'AUDHU';
+    return track.ayah === 1 && takesBismillah(track.surah, track.ayah) ? 'BISMILLAH' : null;
   }
 
   startAudio() {
@@ -425,9 +468,9 @@ export class PlayerEngine extends EventTarget {
 
   // -- intro -------------------------------------------------------------------------------
 
-  startIntro() {
-    this.intro = 'AUDHU';
-    this.setSource(this.audio, this.urls.audhu());
+  startIntro(step) {
+    this.intro = step;
+    this.setSource(this.audio, step === 'AUDHU' ? this.urls.audhu() : this.urls.bismillah());
     this.audio.currentTime = 0;
     this.startAudio();
     this.updateMediaSession();
@@ -435,22 +478,19 @@ export class PlayerEngine extends EventTarget {
   }
 
   advanceIntro() {
-    if (this.intro === 'AUDHU' && !NO_BISMILLAH_INTRO_SURAHS.has(this.track?.surah)) {
-      this.intro = 'BISMILLAH';
-      this.setSource(this.audio, this.urls.bismillah());
-      this.audio.currentTime = 0;
-      this.startAudio();
-      this.emit('state');
+    if (this.intro === 'AUDHU' && takesBismillah(this.track?.surah, this.track?.ayah)) {
+      this.startIntro('BISMILLAH');
       return;
     }
     this.finishIntro();
   }
 
-  finishIntro() {
+  finishIntro({ play = true } = {}) {
+    this.sessionOpened = true; // or skipped, or not to be had
     this.intro = null;
     this.setSource(this.audio, this.ayahUrl(this.track));
     this.audio.currentTime = 0;
-    this.startAudio();
+    if (play) this.startAudio();
     this.preloadNext();
     this.updateMediaSession();
     this.emit('state');
@@ -459,6 +499,11 @@ export class PlayerEngine extends EventTarget {
   // -- transport ---------------------------------------------------------------------------
 
   play() {
+    if (this.followOnPlay && !this.isActive) {
+      const current = this.track?.globalId;
+      this.useSavedMode();
+      this.keepAyah(current);
+    }
     if (!this.track) return;
     this.error = null;
     this.triedRemote = false;
@@ -475,8 +520,9 @@ export class PlayerEngine extends EventTarget {
     }
     if (this.audio.ended) this.audio.currentTime = 0;
     const atStart = this.audio.currentTime * 1000 < INTRO_REPLAY_THRESHOLD_MS;
-    if (this.needsIntro(this.track) && atStart && !resumingFromGap) {
-      this.startIntro();
+    const intro = this.introFor(this.track, true);
+    if (intro && atStart && !resumingFromGap) {
+      this.startIntro(intro);
       return;
     }
     this.startAudio();
@@ -534,20 +580,28 @@ export class PlayerEngine extends EventTarget {
     if (this.mode === PlaybackMode.FULL_SURAH && this.repeat !== RepeatMode.SURAH && (target > last || target < 0)) {
       this.surah = delta > 0 ? QueueBuilder.nextSurahAll(this.surah) : QueueBuilder.prevSurahAll(this.surah);
       this.queue = QueueBuilder.surahAllAyahs(this.surah);
-      this.loadIndex(delta > 0 ? 0 : this.queue.length - 1, { autoplay: resume, startWord });
+      this.loadIndex(delta > 0 ? 0 : this.queue.length - 1, { autoplay: resume, startWord, starting: false });
       return true;
     }
     if (target >= 0 && target <= last) {
-      this.loadIndex(target, { autoplay: resume, startWord });
+      this.loadIndex(target, { autoplay: resume, startWord, starting: false });
       return true;
     }
     if (this.repeat === RepeatMode.SURAH) {
-      this.loadIndex((target + this.queue.length) % this.queue.length, { autoplay: resume, startWord });
+      this.loadIndex((target + this.queue.length) % this.queue.length, { autoplay: resume, startWord, starting: false });
       return true;
     }
     // Next during the pause before a repeat, with nowhere further to go: play on.
     if (resume && !this.playing && !this.wordPlayback) this.play();
     return false;
+  }
+
+  /** The ayah stepAyah(1) would go to, or null at the end of a list or the Qur'an, looping or not. */
+  get following() {
+    if (this.index + 1 < this.queue.length) return this.queue[this.index + 1];
+    if (this.mode !== PlaybackMode.FULL_SURAH || this.repeat === RepeatMode.SURAH) return null;
+    const next = QueueBuilder.nextSurahAll(this.surah);
+    return next > this.surah ? QueueBuilder.surahAllAyahs(next)[0] : null;
   }
 
   /** Word mode's "edge pages" and Android's skipAyah. */
@@ -569,6 +623,7 @@ export class PlayerEngine extends EventTarget {
 
   /** Jumps to an ayah of the current queue (or loads its surah in FULL_SURAH) and plays. */
   playGlobal(globalId, { autoplay = true } = {}) {
+    this.followOnPlay = false;
     let i = this.queue.findIndex((t) => t.globalId === globalId);
     if (i < 0) {
       const [surah] = globalToSurahAyah(globalId);
@@ -591,6 +646,7 @@ export class PlayerEngine extends EventTarget {
   }
 
   jumpToSurah(surah) {
+    this.followOnPlay = false;
     const wasPlaying = this.isActive;
     this.surah = surah;
     if (this.mode === PlaybackMode.FULL_SURAH || this.repeat === RepeatMode.SURAH) {
@@ -603,18 +659,22 @@ export class PlayerEngine extends EventTarget {
   }
 
   setModeInternal(mode) {
+    this.followOnPlay = false;
     this.mode = mode;
     this.store.setSetting('playbackMode', mode);
   }
 
   setMode(mode) {
-    if (mode === this.mode) return;
+    if (mode === this.mode) {
+      this.setModeInternal(mode); // chosen now, whatever is saved
+      return;
+    }
     const current = this.track?.globalId ?? this.master[0]?.globalId ?? 1;
     const wasPlaying = this.isActive;
     this.setModeInternal(mode);
     this.surah = globalToSurahAyah(current)[0];
     this.rebuildQueue(current);
-    this.loadIndex(this.index, { autoplay: wasPlaying, suppressIntro: true });
+    this.loadIndex(this.index, { autoplay: wasPlaying, suppressIntro: !this.intro });
   }
 
   /** Off, Surah or Ayah. Choosing one leaves Repeat: Word, unless `keepWord`. */
@@ -695,15 +755,15 @@ export class PlayerEngine extends EventTarget {
       return;
     }
     const last = this.queue.length - 1;
-    if (this.index < last) this.loadIndex(this.index + 1, { autoplay: true });
-    else if (this.repeat === RepeatMode.SURAH) this.loadIndex(0, { autoplay: true });
+    if (this.index < last) this.loadIndex(this.index + 1, { autoplay: true, starting: false });
+    else if (this.repeat === RepeatMode.SURAH) this.loadIndex(0, { autoplay: true, starting: false });
     else this.setPlaying(false); // end of the queue
   }
 
   onError() {
     if (this.intro) {
-      // An intro clip that cannot load is skipped, never allowed to block the ayah.
-      this.finishIntro();
+      // An intro clip that cannot load is skipped, never allowed to block the ayah. A pause sticks.
+      this.finishIntro({ play: this.wantPlay });
       return;
     }
     // A preload that failed is retried when the ayah is actually played; nothing to report yet.
@@ -891,7 +951,7 @@ export class PlayerEngine extends EventTarget {
     if (!t) return;
     let title = trackTitle(t.surah, t.ayah);
     if (this.introLabel) title = `${this.introLabel} · ${title}`;
-    if (this.wordPlayback) title += ` · word ${this.wordIndex + 1}`;
+    if (this.wordPlayback) title += ` · ${tx('word {n}', { n: this.wordIndex + 1 })}`;
     navigator.mediaSession.metadata = new MediaMetadata({
       title,
       artist: this.reciter.displayName,

@@ -20,6 +20,7 @@ import androidx.navigation.navArgument
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.ui.home.IntroDialog
+import com.quran.learnedplayer.ui.home.MarkManyScreen
 import com.quran.learnedplayer.ui.home.SurahListScreen
 import com.quran.learnedplayer.ui.settings.AddByDescriptionScreen
 import com.quran.learnedplayer.ui.settings.SettingsScreen
@@ -31,6 +32,7 @@ object Routes {
     const val HOME = "home"
     const val PLAYER = "player"
     const val SETTINGS = "settings"
+    const val MARK_MANY = "mark_many"
     const val ADD_BY_DESCRIPTION = "add_by_description"
     const val SURAH = "surah/{surah}"
     const val VIDEO = "video?surah={surah}&ayah={ayah}&fromPlayer={fromPlayer}"
@@ -65,11 +67,24 @@ fun AppNav(
     // happened to be on Home. Now that the player is the default destination — and a restored
     // back stack can put the player up even on a launch where the intro hasn't been seen — the
     // dialog is hoisted here, above the NavHost, so it shows over whatever is on screen.
-    // The sources and disclaimer are linked from the intro's last page and always in Settings;
+    // The sources and disclaimer are linked from the intro's revising page and always in Settings;
     // nothing has to be agreed to before using the app.
     val seenIntro by PlayerSettings.seenIntroFlow.collectAsState()
-    if (!seenIntro) {
-        IntroDialog(onDismiss = { PlayerSettings.seenIntro = true }, onReciter = viewModel::setReciter)
+    val guideOpen by PlayerSettings.guideOpen.collectAsState()
+    val showGuide = !seenIntro || guideOpen
+    if (showGuide) {
+        val learned by viewModel.learnedIds.collectAsState()
+        IntroDialog(
+            learned = learned,
+            onMark = viewModel::addLearned,
+            onUnmark = viewModel::removeLearned,
+            onExport = onExportLearnedAyahs,
+            onDismiss = {
+                PlayerSettings.seenIntro = true
+                PlayerSettings.guideOpen.value = false
+            },
+            onReciter = viewModel::setReciter,
+        )
     }
 
     // Distinct from `seenIntro`, which flips the instant the modal is dismissed — before the
@@ -80,11 +95,10 @@ fun AppNav(
     var hasReachedPlayer by rememberSaveable { mutableStateOf(startDestination == Routes.PLAYER) }
     val isOnboarding = !hasReachedPlayer
     val backToMain: () -> Unit = {
-        if (hasReachedPlayer) {
-            navController.popBackStack(Routes.PLAYER, inclusive = false)
-        } else {
+        // The system's Back can leave the player for the surah list it was first opened from.
+        if (!hasReachedPlayer || !navController.popBackStack(Routes.PLAYER, inclusive = false)) {
             hasReachedPlayer = true
-            navController.navigate(Routes.PLAYER)
+            navController.navigate(Routes.PLAYER) { launchSingleTop = true }
         }
     }
 
@@ -97,9 +111,7 @@ fun AppNav(
                 SurahListScreen(
                     viewModel = viewModel,
                     onOpenSurah = { navController.navigate(Routes.surah(it)) },
-                    onAddByDescription = { navController.navigate(Routes.ADD_BY_DESCRIPTION) },
-                    onExportLearnedAyahs = onExportLearnedAyahs,
-                    onImportLearnedAyahs = onImportLearnedAyahs,
+                    onMarkMany = { navController.navigate(Routes.MARK_MANY) { launchSingleTop = true } },
                     isOnboarding = isOnboarding,
                     onBackToMain = backToMain,
                 )
@@ -150,6 +162,19 @@ fun AppNav(
                 SettingsScreen(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
+                    onExport = onExportLearnedAyahs,
+                    onImport = onImportLearnedAyahs,
+                )
+            }
+
+            composable(Routes.MARK_MANY) {
+                MarkManyScreen(
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onRevise = backToMain,
+                    onType = { navController.navigate(Routes.ADD_BY_DESCRIPTION) { launchSingleTop = true } },
+                    onImport = onImportLearnedAyahs,
+                    onExport = onExportLearnedAyahs,
                 )
             }
 
@@ -160,7 +185,7 @@ fun AppNav(
                 )
             }
         }
-        if (!seenIntro && introBackground != PlayerBackgrounds.PLAIN) {
+        if (showGuide && introBackground != PlayerBackgrounds.PLAIN) {
             // Held still: nothing is being recited yet.
             PlayerBackground(choice = introBackground, surah = 1, ayah = 1, animating = false, modifier = Modifier.fillMaxSize())
         }

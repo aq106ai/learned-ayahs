@@ -43,6 +43,9 @@ class UiStringsTest {
         assertEquals("ar", UiStrings.resolve("", listOf(Locale.FRENCH, Locale.forLanguageTag("ar-EG"))))
         assertEquals("en", UiStrings.resolve("", listOf(Locale.FRENCH)))
         assertEquals("en", UiStrings.resolve("xx", emptyList()))
+        // Indonesian under its present code and the old one most Android versions still report.
+        assertEquals("id", UiStrings.resolve("", listOf(Locale.forLanguageTag("id-ID"))))
+        assertEquals("id", UiStrings.resolve("", listOf(Locale("in", "ID"))))
     }
 
     @Test
@@ -57,21 +60,24 @@ class UiStringsTest {
         assertEquals("Nobody translated this", tx("Nobody translated this"))
         UiStrings.use(context, "ar")
         assertEquals("التفسير", tx("Tafsir"))
+        UiStrings.use(context, "id")
+        assertFalse(UiStrings.isRtl)
+        assertEquals("Pengaturan", tx("Settings"))
         UiStrings.use(context, "en")
         assertFalse(UiStrings.isRtl)
     }
 
     @Test
-    fun both_tables_have_the_same_keys_and_placeholders() {
+    fun every_table_has_the_same_keys_and_placeholders() {
         val ur = table("ur")
-        val ar = table("ar")
-        assertEquals(ur.keys, ar.keys)
+        val others = UiStrings.languages.map { it.code }.filter { it != "en" && it != "ur" }.map(::table)
+        others.forEach { assertEquals(ur.keys, it.keys) }
         assertTrue(ur.size > 500)
         val ph = Regex("\\{\\w+\\}")
         ur.forEach { (key, value) ->
             val want = ph.findAll(key).map { it.value }.sorted().toList()
             assertEquals(key, want, ph.findAll(value).map { it.value }.sorted().toList())
-            assertEquals(key, want, ph.findAll(ar.getValue(key)).map { it.value }.sorted().toList())
+            others.forEach { t -> assertEquals(key, want, ph.findAll(t.getValue(key)).map { it.value }.sorted().toList()) }
         }
     }
 
@@ -84,7 +90,7 @@ class UiStringsTest {
             AyahOverflowMode.entries.map { it.label } +
             TranslationStyle.entries.map { it.label } +
             VideoAspect.entries.map { it.label }
-        for (code in listOf("ur", "ar")) {
+        for (code in listOf("ur", "ar", "id")) {
             val t = table(code)
             labels.forEach { assertTrue("$code: $it", t.containsKey(it)) }
         }

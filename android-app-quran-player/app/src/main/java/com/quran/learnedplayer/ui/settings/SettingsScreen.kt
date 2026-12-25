@@ -1,5 +1,8 @@
 package com.quran.learnedplayer.ui.settings
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.toggleable
+import com.quran.learnedplayer.recite.ReciteModel
 import com.quran.learnedplayer.ui.i18n.tx
 import android.content.Intent
 import android.provider.Settings
@@ -8,6 +11,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -56,6 +61,7 @@ import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.player.RepeatMode
 import com.quran.learnedplayer.ui.common.SourcesAndDisclaimerText
+import com.quran.learnedplayer.ui.home.UnmarkAll
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Bg
 import com.quran.learnedplayer.ui.theme.Border
@@ -69,11 +75,16 @@ import com.quran.learnedplayer.data.ContentRepository
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+const val TAG_EXPORT = "export_learned"
+const val TAG_SETTINGS_IMPORT = "settings_import_learned"
+const val TAG_SHOW_INTRO = "settings_show_intro"
 const val TAG_SETTINGS_SCREEN = "settings_screen"
 const val TAG_WORD_TRANSLATIONS_TOGGLE = "word_translations_toggle"
 const val TAG_SETTINGS_AYAH_TRANSLATION = "settings_ayah_translation_toggle"
 const val TAG_SETTINGS_CLEAR_CONTENT = "settings_clear_content"
 const val TAG_SWIPE_TO_NAVIGATE_TOGGLE = "swipe_to_navigate_toggle"
+const val TAG_RECITE_TOGGLE = "recite_toggle"
+const val TAG_RECITE_REMOVE = "recite_remove_model"
 const val TAG_TAP_TO_ADVANCE_TOGGLE = "tap_to_advance_toggle"
 const val TAG_DOWNLOAD_OFFLINE = "download_offline"
 const val TAG_DOWNLOAD_WORD_CLIPS = "download_word_clips"
@@ -84,10 +95,13 @@ const val TAG_USE_WORD_CLIPS = "use_word_clips"
 /** The Dark and Light chips, which live in the player's Background and theme sheet. */
 fun appThemeTag(theme: AppTheme) = "app_theme_${theme.name}"
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     viewModel: PlayerViewModel,
     onBack: () -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
 ) {
     BackHandler(onBack = onBack)
     val state by viewModel.uiState.collectAsState()
@@ -217,6 +231,8 @@ fun SettingsScreen(
             }
         }
 
+        ReciteSettings()
+
         Section(tx("Word audio")) {
             Text(
                 text = tx("Word-by-word playback uses one clip per word. Saving them lets it run without a connection."),
@@ -297,6 +313,20 @@ fun SettingsScreen(
             }
         }
 
+        Section(tx("Your learned ayahs")) {
+            val learned by viewModel.learnedIds.collectAsState()
+            Text(
+                text = tx("Back up your list, or move it to another phone or the web app."),
+                style = MaterialTheme.typography.bodySmall,
+                color = TextMuted,
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
+                OutlinedButton(onClick = onExport, enabled = learned.isNotEmpty(), modifier = Modifier.testTag(TAG_EXPORT)) { Text(tx("Export")) }
+                OutlinedButton(onClick = onImport, modifier = Modifier.testTag(TAG_SETTINGS_IMPORT)) { Text(tx("Import")) }
+                UnmarkAll(learned, viewModel::removeLearned, onExport)
+            }
+        }
+
         Section(tx("About")) {
             Text(
                 text = tx("Learned Ayahs Player v{0}", BuildConfig.VERSION_NAME),
@@ -308,6 +338,9 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMuted,
             )
+            TextButton(onClick = { PlayerSettings.guideOpen.value = true }, modifier = Modifier.testTag(TAG_SHOW_INTRO)) {
+                Text(tx("See the welcome guide again"), color = AccentGreen)
+            }
         }
 
         Section(tx("Sources and disclaimer")) {
@@ -328,6 +361,55 @@ private fun Section(title: String, content: @Composable () -> Unit) {
     ) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         Column(modifier = Modifier.padding(top = 6.dp)) { content() }
+    }
+}
+
+@Composable
+private fun ReciteSettings() {
+    val context = LocalContext.current
+    val shown by PlayerSettings.reciteFlow.collectAsState()
+    var removed by remember { mutableStateOf<String?>(null) }
+    Section(tx("Recite & review")) {
+        Text(
+            text = tx("Recite from memory, ayah after ayah. It goes on to the next ayah by itself, and plays a word back when it hears a mistake."),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextMuted,
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .toggleable(value = shown, role = Role.Switch, onValueChange = { PlayerSettings.recite = it })
+                .padding(top = 12.dp)
+                .testTag(TAG_RECITE_TOGGLE),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(tx("Show the microphone button"), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    text = tx("In the player. The first time, it asks before downloading a listening model. Your voice stays on this device."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted,
+                )
+            }
+            Switch(
+                checked = shown,
+                onCheckedChange = null,
+                colors = SwitchDefaults.colors(checkedThumbColor = Panel, checkedTrackColor = AccentGreen),
+            )
+        }
+        Text(
+            text = tx("This is a practice aid. It misses some mistakes and does not judge tajweed. It does not replace reciting to a teacher."),
+            style = MaterialTheme.typography.bodySmall,
+            color = TextMuted,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        TextButton(
+            onClick = {
+                removed = if (ReciteModel.of(context).remove()) tx("The listening model was removed.") else tx("The listening model is not on this device.")
+            },
+            modifier = Modifier.testTag(TAG_RECITE_REMOVE),
+        ) { Text(tx("Remove the listening model"), color = AccentGreen) }
+        removed?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = TextMuted) }
     }
 }
 

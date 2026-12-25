@@ -4,7 +4,7 @@
     python .setup/make_ui_strings.py            # write the tables
     python .setup/make_ui_strings.py --check    # fail if a table is stale or a translation is bad
 
-Source: .setup/ui_strings.json — {"<English text>": {"ur": "...", "ar": "..."}}. The English is the
+Source: .setup/ui_strings.json — {"<English text>": {"ur": "...", "ar": "...", "id": "..."}}. The English is the
 key, exactly as it appears in tx("…") (Android, ui/i18n/UiStrings.kt) and tx('…') (web,
 static/js/core/i18n.js). Placeholders — {0}, {1} on Android, {name} on the web — must appear in a
 translation exactly as in the English; --check refuses one that drops or invents a placeholder.
@@ -13,8 +13,8 @@ Writes:
   app/src/main/assets/ui_strings_<code>.json        Android
   ../web-app/static/js/i18n/<code>.js               web (an ES module, so it loads synchronously)
 
-Translations were written for 1.13 and should be reviewed by fluent readers; Qur'anic and Islamic
-terms (ayah/آیت/آية, surah/سورت/سورة, tafsir, A'udhu, Bismillah) are kept as readers know them.
+No translation has had a fluent reader's review yet (docs/TODO.md). Qur'anic and Islamic terms
+ (ayah/آیت/آية, surah/سورت/سورة, tafsir, A'udhu, Bismillah) are kept as readers know them.
 UiStringsTest (Android) and tests/unit/i18n.test.js (web) check that every key used in the code is
 translated in every shipped language.
 """
@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = Path(__file__).resolve().parent / "ui_strings.json"
-LANGUAGES = ["ur", "ar"]
+LANGUAGES = ["ur", "ar", "id"]
 PLACEHOLDER = re.compile(r"\{[A-Za-z0-9_]+\}")
 
 

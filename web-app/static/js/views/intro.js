@@ -1,7 +1,8 @@
 // First-run introduction (port of ui/home/IntroDialog.kt): the hadith on keeping the Qur'an,
 // choosing how the app looks, what to read beside the Arabic (translation, word meanings, tafsir)
-// and who recites, then how to mark and how to revise. The sources and disclaimer are a
-// tap away on the last page, and always in Settings.
+// and who recites, then marking (the whole Qur'an, juz by juz, or later ayah by ayah), how to
+// revise, and what Recite & review does. The sources and disclaimer are a tap away on the revising
+// page, and always in Settings, where the whole guide can be opened again.
 
 import { h } from '../lib/dom.js';
 import { PlayerBackgrounds } from '../video/plan.js';
@@ -12,6 +13,8 @@ import { showSources } from './terms.js';
 import { contentChoices } from './contentChoices.js';
 import { uiLanguagePicker } from './uiLanguage.js';
 
+import { markMany } from './markMany.js';
+import { reciteDemo } from './reciteDemo.js';
 import { tx } from '../core/i18n.js';
 const THEMES = [['DARK', tx('Dark')], ['LIGHT', tx('Light')], ['SYSTEM', tx('Match system')]];
 const BACKGROUNDS = [
@@ -113,30 +116,47 @@ const PAGES = [
   (store) => h('div', { class: 'stack', 'data-testid': 'intro-content' },
     h('p', { style: { margin: 0 } }, tx('What to read beside the Arabic, and who recites. All of it can be changed later in Settings.')),
     contentChoices(store, { reciter: true })),
-  () => tips([
-    'Open any surah and tap the circle beside an ayah you have memorised.',
-    tx('Adding a lot at once? “Add by description” takes refs like 2:255, 36:1-83, or whole surahs like 112.'),
-    tx('Already use the Android app? Export there, then Import here — the files are the same.'),
-  ]),
+  (store) => h('div', { class: 'stack', 'data-testid': 'intro-mark' },
+    h('h3', { style: { margin: 0 } }, tx('Mark what you know')),
+    h('p', { style: { margin: 0 } }, tx('Know a lot by heart? Mark it here in one go.')),
+    h('p', { class: 'small muted', style: { margin: 0 } }, tx('Know only a few surahs? Press Next, and mark them in the surah list after this guide.')),
+    markMany(store).el),
   () => h('div', { class: 'stack' },
     tips([
-      'Press play and your learned ayahs recite in order — turn on “Repeat: Ayah” to have each one repeat so it settles in.',
+      tx('Press play and your learned ayahs recite in order — turn on “Repeat: Ayah” to have each one repeat so it settles in.'),
       tx('The player reads along with you: each word lights up as it is recited. Swipe or tap to move between ayahs.'),
-      tx('Try “Word by word”: one word at a time with its meaning. Next and Previous — even on headphones — step word by word.'),
+      tx('Try “Word by word”, in the player’s three-dot menu: one word at a time with its meaning. Next and Previous, even on headphones, step word by word.'),
     ]),
     h('p', { class: 'small muted', style: { margin: 0 } },
       tx('The Qur\'an text, meanings and recitations come from public sources. '),
       h('button', { class: 'link', type: 'button', 'data-testid': 'intro-sources', onClick: showSources }, tx('Sources and disclaimer')),
       tx(' — also in Settings.'))),
+  () => h('div', { class: 'stack', 'data-testid': 'intro-recite' },
+    h('h3', { style: { margin: 0 } }, tx('Recite & review')),
+    h('p', { style: { margin: 0 } }, tx('Recite from memory while the app listens. This is what you will see:')),
+    reciteDemo(),
+    tips([
+      tx('To begin, press the microphone at the top of the player.'),
+      tx('If you stop for a few seconds, the next word is played to help you. To see it sooner, tap the covered words.'),
+      tx('The first time, it asks before downloading a listening model. Your voice stays on this device.'),
+    ]),
+    h('p', { class: 'small muted', style: { margin: 0 } }, tx('This is a practice aid. It misses some mistakes and does not judge tajweed. It does not replace reciting to a teacher.'))),
 ];
 
 function tips(items) {
   return h('ul', { class: 'stack', style: { paddingInlineStart: '18px', margin: 0 } }, items.map((t) => h('li', {}, t)));
 }
 
+// Kept while the guide is open: choosing a language reloads the page, and the guide opens again.
+const OPEN_KEY = 'la.introOpen';
+const session = (fn) => { try { return fn(sessionStorage); } catch { return null; } };
+export const introWasOpen = () => session((s) => s.getItem(OPEN_KEY)) === '1';
+
 export function showIntro(store, onDone) {
+  const previous = document.activeElement;
+  session((s) => s.setItem(OPEN_KEY, '1'));
   let page = 0;
-  const body = h('div', {});
+  const body = h('div', { class: 'intro-body' });
   const counter = h('span', { class: 'small muted' });
   const next = h('button', { class: 'btn primary', type: 'button', 'data-testid': 'intro-next' });
   const skip = h('button', { class: 'btn ghost', type: 'button', 'data-testid': 'intro-skip' }, tx('Skip'));
@@ -144,17 +164,20 @@ export function showIntro(store, onDone) {
   const onBackground = (value) => paintBackdrop(backdrop, value);
   const wrap = h('div', { class: 'dialog-wrap' },
     backdrop,
-    h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': tx('Welcome'), 'data-testid': 'intro' },
+    h('div', { class: 'dialog intro', role: 'dialog', 'aria-modal': 'true', 'aria-label': tx('Welcome'), 'data-testid': 'intro' },
       h('h2', {}, tx('Welcome to Learned Ayahs')),
       body,
       h('div', { class: 'actions', style: { alignItems: 'center' } }, counter, h('span', { class: 'spacer' }), skip, next)));
   const finish = () => {
     backdropToken++;
     wrap.remove();
+    session((s) => s.removeItem(OPEN_KEY));
+    if (previous?.isConnected) previous.focus?.();
     onDone();
   };
   const draw = () => {
     body.replaceChildren(PAGES[page](store, onBackground));
+    body.scrollTop = 0;
     counter.textContent = `${page + 1} / ${PAGES.length}`;
     next.textContent = page === PAGES.length - 1 ? tx('Begin') : tx('Next');
     skip.hidden = page === PAGES.length - 1;

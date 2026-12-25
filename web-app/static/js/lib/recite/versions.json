@@ -1,0 +1,22 @@
+{
+  "@tilawa/core": "2.5.1",
+  "onnxruntime-web": "1.30.0",
+  "files": {
+    "tilawa.js": {
+      "bytes": 357428,
+      "sha256": "f79ae41264c254ff00ecd773a3ee6471d023233c6f31dfdd8549123bed9f3252"
+    },
+    "ort-wasm-simd-threaded.wasm": {
+      "bytes": 14239897,
+      "sha256": "3398c10d07d229bd91b364548e130e0e51a8e5704b88c7c083ebbeb78842dee2"
+    },
+    "ref-v3.json": {
+      "bytes": 8517268,
+      "sha256": "9e9cdfa8e6cf394306b0980d9a0db33040aa187fbb1ad2c797271eaf555ed077"
+    },
+    "LICENSES.txt": {
+      "bytes": 10239,
+      "sha256": "3b8f5f661ddb8b5b88d2cfbc0a67e7e8c1c793e6cc60c506eed7b4398cb0b656"
+    }
+  }
+}

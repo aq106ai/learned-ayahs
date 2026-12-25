@@ -26,7 +26,7 @@ const val TAG_SOURCES_DIALOG = "sources_dialog"
 /**
  * Where every piece of Qur'an content in the app comes from, and what the app does and does not
  * answer for. The web app shows the same words (`web-app/static/js/views/terms.js`); keep the two
- * in step. Always in Settings, and a tap away from the welcome's last page. Until 1.12.0 everyone
+ * in step. Always in Settings, and a tap away from the welcome's revising page. Until 1.12.0 everyone
  * had to tap "I agree" before using the app; the licences ask for the sources to be credited,
  * not accepted, and a gate in front of a free Qur'an app only got in the way.
  */
@@ -80,7 +80,7 @@ fun SourcesAndDisclaimerText() {
     }
 }
 
-/** The sources and the disclaimer on their own, from the welcome's last page. */
+/** The sources and the disclaimer on their own, from the welcome's revising page. */
 @Composable
 fun SourcesDialog(onDismiss: () -> Unit) {
     AlertDialog(

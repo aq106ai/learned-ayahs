@@ -1,5 +1,6 @@
 package com.quran.learnedplayer.data
 
+import com.quran.learnedplayer.ui.i18n.tx
 import android.content.Context
 import com.quran.learnedplayer.player.PlayerSettings
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -297,7 +298,7 @@ object ContentRepository {
         }
         try {
             if (connection.responseCode !in 200..299) {
-                throw IOException("The download failed (${connection.responseCode}). Check your connection and try again.")
+                throw IOException(tx("The download failed ({0}). Check your connection and try again.", connection.responseCode))
             }
             return connection.inputStream.bufferedReader().use { it.readText() }
         } finally {

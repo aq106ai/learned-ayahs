@@ -43,7 +43,7 @@ export function contentChoices(store, { reciter = false, style: offerStyle = tru
     }
     if (lastPrepared === edition.id) return;
     lastPrepared = edition.id;
-    status.textContent = `Downloading ${edition.name}…`;
+    status.textContent = tx('Downloading {0}…', { 0: edition.name });
     prepareEdition(edition.id)
       .then(() => { if (lastPrepared === edition.id) status.textContent = tx('{name} is saved for offline use.', { name: edition.name }); })
       .catch((err) => {
@@ -67,7 +67,7 @@ export function contentChoices(store, { reciter = false, style: offerStyle = tru
     const tafsir = tafsirById(catalog, s.tafsirEdition);
 
     const languageOptions = translationLanguages(catalog).map((code) => [code, languageName(catalog, code, { native: true })]);
-    const editionOptions = translationsIn(catalog, lang).map((t) => [t.id, `${editionLabel(t)}${t.bundled ? ' (offline)' : ''}`]);
+    const editionOptions = translationsIn(catalog, lang).map((t) => [t.id, `${editionLabel(t)}${t.bundled ? tx(' (offline)') : ''}`]);
     const wordOptions = catalog.wordMeanings.map((w) => [w.id, languageName(catalog, w.language, { native: true })]);
     const tafsirOptions = [['', tx('None')], ...tafsirsFor(catalog, lang).map((t) => [t.id, `${languageName(catalog, t.language)} · ${editionLabel(t)}`])];
 
@@ -82,14 +82,14 @@ export function contentChoices(store, { reciter = false, style: offerStyle = tru
         'data-testid': `content-mushaf-${m.id}`, onClick: () => set('mushafStyle', m.id),
       }, h('span', { class: 'arabic mushaf-sample', lang: 'ar', style: { fontFamily: `"${m.family}"` } }, 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ'),
       h('span', { class: 'theme-name' }, m.name.split('· ').pop())))) : null,
-      select('content-translation-language', 'Translation language', languageOptions, lang, (code) => {
+      select('content-translation-language', tx('Translation language'), languageOptions, lang, (code) => {
         const first = translationsIn(catalog, code)[0];
         if (!first) return;
         // Word meanings follow the language where Quran.com has them in it.
         if (catalog.wordMeanings.some((w) => w.id === code)) store.setSetting('wordMeaningLanguage', code);
         set('translationEdition', first.id);
       }),
-      select('content-translation', 'Translation', editionOptions, edition.id, (id) => set('translationEdition', id), { dir: isRtl(catalog, lang) ? 'rtl' : 'auto' }),
+      select('content-translation', tx('Translation'), editionOptions, edition.id, (id) => set('translationEdition', id), { dir: isRtl(catalog, lang) ? 'rtl' : 'auto' }),
       status,
       // What is shown under the Arabic is a player switch, in its three-dot menu: Settings
       // would be a second place to set the same thing. The intro has no player to open yet.
@@ -105,9 +105,9 @@ export function contentChoices(store, { reciter = false, style: offerStyle = tru
         },
       }, label))) : null,
       style !== TRANSLATION_STYLES.AYAH
-        ? select('content-word-language', 'Word meanings in', wordOptions, words.id, (id) => set('wordMeaningLanguage', id))
+        ? select('content-word-language', tx('Word meanings in'), wordOptions, words.id, (id) => set('wordMeaningLanguage', id))
         : null,
-      select('content-tafsir', 'Tafsir (optional)', tafsirOptions, tafsir?.id ?? '', (id) => set('tafsirEdition', id)),
+      select('content-tafsir', tx('Tafsir (optional)'), tafsirOptions, tafsir?.id ?? '', (id) => set('tafsirEdition', id)),
       h('p', { class: 'tiny muted', style: { margin: 0 } },
         tafsir ? tx('{name} by {author}, from {source}. Opens from the Tafsir button in the player.', { name: tafsir.name, author: tafsir.author, source: tafsir.source }) : tx('Commentary on the current ayah, from the Tafsir button in the player.')),
       reciter

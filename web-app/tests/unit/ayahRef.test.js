@@ -1,7 +1,7 @@
 // Ported from AyahRefTest.kt.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { VERSE_COUNTS, surahAyahToGlobal as g } from '../../static/js/core/quran.js';
+import { VERSE_COUNTS, surahAyahToGlobal as g, surahNameArabic } from '../../static/js/core/quran.js';
 import { formatRefs, parseRefs } from '../../static/js/core/ayahRef.js';
 
 const range = (s, from, to) => Array.from({ length: to - from + 1 }, (_, i) => g(s, from + i));
@@ -82,6 +82,26 @@ test('round-trips the whole Quran', () => {
   const all = set(Array.from({ length: 6236 }, (_, i) => i + 1));
   assert.deepEqual(parseRefs(formatRefs(all).join(',')).ids, all);
   assert.equal(VERSE_COUNTS.length, 114);
+});
+
+test('reads what an Arabic or Urdu keyboard writes, the app\'s own examples included', () => {
+  const same = (text, latin) => {
+    const r = parseRefs(text);
+    assert.deepEqual(r.unparsed, [], text);
+    assert.deepEqual(r.ids, parseRefs(latin).ids, text);
+  };
+  const example = '36:1-83, 2:255, 2:1-5, 112, 78-114';
+  same('⁦36:1-83⁩،  2:255،  البقرہ ⁦1-5⁩،  112،  ⁦78-114⁩', example);
+  same('⁦36:1-83⁩،  2:255،  البقرة ⁦1-5⁩،  112،  ⁦78-114⁩', example);
+  same('٣٦:١-٨٣؛ ۲:۲۵۵', '36:1-83, 2:255');
+  same('36:1–83, 78—114', '36:1-83, 78-114');
+  same('\u200F2:255\u200E, \u202B112\u202C', '2:255, 112');
+  same('سورة الملك، الملک، سورۃ یٰسٓ ١-٥، آلِ عِمْرَان ١٠۔', '67, 36:1-5, 3:10');
+  same('ص، ق، طٰہٰ، الإخلاص، اخلاص، اللہب، النبأ', '38, 50, 20, 112, 111, 78');
+  // Every name the app itself shows, and never half of one.
+  for (let s = 1; s <= 114; s++) same(surahNameArabic(s), String(s));
+  same('المؤمن', '40');
+  assert.deepEqual(parseRefs('المؤ، كلام').unparsed, ['المؤ', 'كلام']);
 });
 
 test('JSON from an LLM can be pasted whole', () => {

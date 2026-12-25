@@ -190,7 +190,7 @@ private fun SurahHeaderRow(
                 fontWeight = FontWeight.SemiBold,
             )
         }
-        Text(tx("{0} ayahs", ayahCount), color = TextMuted, style = MaterialTheme.typography.bodySmall)
+        Text(if (ayahCount == 1) tx("1 ayah") else tx("{0} ayahs", ayahCount), color = TextMuted, style = MaterialTheme.typography.bodySmall)
     }
 }
 

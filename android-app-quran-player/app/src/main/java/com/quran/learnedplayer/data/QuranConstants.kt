@@ -24,13 +24,8 @@ object QuranConstants {
     const val BISMILLAH_FILENAME = "bismillah.mp3"
     const val BISMILLAH_URL = "https://everyayah.com/data/$BISMILLAH_FILENAME"
 
-    /**
-     * Surahs whose intro skips the standalone Bismillah clip — for two unrelated reasons:
-     * surah 9 (At-Tawbah) is recited without Bismillah at all, and surah 1 (Al-Fatihah) counts
-     * "Bismillah ir-Rahman ir-Raheem" as its own ayah 1, so playing the intro clip immediately
-     * before that ayah's recitation would say it twice in a row.
-     */
-    val NO_BISMILLAH_INTRO_SURAHS = setOf(1, 9)
+    /** At-Tawbah is recited without Bismillah. */
+    const val NO_BISMILLAH_SURAH = 9
 }
 
 object AyahMapping {

@@ -109,7 +109,7 @@ test('the intro picks the translation, style, word-meaning language, tafsir and 
   await page.click('[data-testid=content-style-both]');
   await page.selectOption('[data-testid=content-tafsir]', 'qc-tafsir-160');
   await page.click('[data-testid=content-reciter-AS_SUDAIS]');
-  for (let i = 0; i < 3; i++) await page.click('[data-testid=intro-next]');
+  for (let i = 0; i < 4; i++) await page.click('[data-testid=intro-next]');
   await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
 
   const s = await page.evaluate(() => window.__app.store.settings);

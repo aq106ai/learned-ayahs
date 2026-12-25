@@ -178,6 +178,19 @@ class PlaybackModeTest {
     }
 
     @Test
+    fun `Start revising in the guide leaves Full surah for the learned ayahs`() {
+        open(id(112, 1))
+        model.setMode(PlaybackMode.FULL_SURAH)
+        settle()
+        model.addLearned(listOf(id(113, 2)))
+        model.startRevising() // at once, before the list has settled
+        settle()
+        assertEquals(PlaybackMode.REVISE, state.mode)
+        assertEquals(PlaybackMode.REVISE, PlayerSettings.playbackMode)
+        assertEquals(listOf(id(112, 1), id(113, 2)), state.tracks.map { it.globalId })
+    }
+
+    @Test
     fun `Revise on a surah with nothing learned recites it in full, this once`() {
         open(id(113, 1))
         model.reviseSurah(111)

@@ -8,7 +8,7 @@ import * as content from './services/content.js';
 import { registerServiceWorker } from './services/offline.js';
 import { store } from './state/store.js';
 import { PlayerEngine } from './player/engine.js';
-import { trackTitle } from './core/quran.js';
+import { PlaybackMode, trackTitle } from './core/quran.js';
 import { playerView } from './views/player.js';
 import { surahsView } from './views/surahs.js';
 import { surahView } from './views/surah.js';
@@ -275,6 +275,7 @@ async function boot() {
   if (!store.settings.seenIntro || introWasOpen()) {
     showIntro(store, (to) => {
       store.setSetting('seenIntro', true);
+      if (to === 'player') engine.setMode(PlaybackMode.REVISE);
       if (to) go(`/${to}`);
       else remount(); // Settings may be underneath, showing what the guide has just changed
     });

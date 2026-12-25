@@ -50,7 +50,7 @@ export function juzPicker(store, onPicked = () => {}) {
  */
 export function waysToMark(store, { onType, onImport, onMyself = null }) {
   const welcome = Boolean(onMyself);
-  let before = null; // what was marked before "the whole Qur'an", for Undo
+  let before = null; // what "the whole Qur'an" added, for Undo: another device may change the rest meanwhile
   const whole = h('div', { 'aria-live': 'polite' });
   const juz = juzPicker(store, () => { before = null; draw(); });
   let button;
@@ -72,16 +72,15 @@ export function waysToMark(store, { onType, onImport, onMyself = null }) {
         h('span', { class: 'meta' }, h('span', { class: 'name' }, welcome ? tx("I'm a hafiz") : tx("Mark the whole Qur'an")),
           h('span', { class: 'sub' }, welcome ? tx("Mark the whole Qur'an") : tx('{n} ayahs', { n: TOTAL_AYAHS }))),
         h('span', { class: 'check-btn', 'aria-hidden': 'true' }, icon('check')))
-      : before ? small(tx('Undo'), 'whole-quran-undo', () => { const had = before; before = null; store.setLearnedIds(had); draw(true); })
+      : before ? small(tx('Undo'), 'whole-quran-undo', () => { const added = before; before = null; store.removeLearned(added); draw(true); })
         : small(tx('Unmark all'), 'unmark-all', async () => { if (await unmarkEverything(store)) draw(true); });
     whole.replaceChildren(all
       ? h('div', { class: 'mark-row' }, h('span', { class: 'check-btn', 'aria-hidden': 'true', 'aria-pressed': 'true' }, icon('check')), h('span', { class: 'meta', 'data-testid': 'whole-quran-done' }, tx('Every ayah is marked as learned.')), button)
       : button);
   }
   async function markAll() {
-    const had = [...store.learned];
-    if (had.length && !(await askToMarkAll())) return;
-    before = had;
+    if (store.learned.size && !(await askToMarkAll())) return;
+    before = everyAyah().filter((id) => !store.learned.has(id));
     store.addLearned(everyAyah());
     draw(true);
   }

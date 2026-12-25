@@ -3,7 +3,7 @@
 
 import { confirmDialog, h, icon, toast } from '../lib/dom.js';
 import { reciterFromKey } from '../core/reciters.js';
-import { buildMaster } from '../core/quran.js';
+import { PlaybackMode, buildMaster } from '../core/quran.js';
 import * as quran from '../services/quranData.js';
 import { clearOfflineAudio, countCached, saveForOffline } from '../services/offline.js';
 import { exportFlow, importFlow } from './common.js';
@@ -189,6 +189,7 @@ export function settingsView({ store, engine, server, go, params = [] }) {
       h('p', { class: 'small', style: { margin: 0 } }, tx('Learned Ayahs web v{version} · open source (MIT).', { version: VERSION })),
       h('p', { class: 'small muted' }, tx('Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: Scheherazade New (SIL OFL).')),
       h('div', { class: 'row wrap' }, h('button', { class: 'btn small', type: 'button', 'data-testid': 'show-intro', onClick: () => showIntro(store, (to) => {
+        if (to === 'player') engine.setMode(PlaybackMode.REVISE); // "Start revising", whatever mode was on
         if (to) { go(`/${to}`); return; }
         // What was chosen or marked in the guide shows here too: main.js draws the page again.
         window.dispatchEvent(new Event('hashchange'));

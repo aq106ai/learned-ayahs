@@ -110,6 +110,7 @@ fun AppNav(
         PlayerSettings.guideOpen.value = false
         when (end) {
             GuideEnd.PLAYER -> {
+                viewModel.startRevising()
                 // As a cold start would open it: with nothing behind it, neither the surah list the first
                 // run started on nor the box the ayahs were typed in.
                 hasReachedPlayer = true

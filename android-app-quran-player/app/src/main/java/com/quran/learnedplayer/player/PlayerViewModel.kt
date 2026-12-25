@@ -796,6 +796,23 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         )
     }
 
+    /** Ayahs marked a moment ago may not be in the list yet ([rebuildMaster]): they are what is asked for. */
+    private suspend fun takeInNewMarks() {
+        val ids = LearnedAyahsStore.learnedIds.value
+        if (PlaylistStore.latest?.tracks?.size == ids.size && PlaylistStore.latest?.tracks?.all { it.globalId in ids } == true) return
+        masterJob?.cancel()
+        PlaylistStore.latest = repository.buildLocalSnapshot(ids)
+    }
+
+    /** The guide's "Start revising": the learned ayahs, whatever mode was on when it was opened. */
+    fun startRevising() {
+        if (PlaylistStore.latest == null || LearnedAyahsStore.learnedIds.value.isEmpty()) return
+        viewModelScope.launch {
+            takeInNewMarks()
+            setMode(PlaybackMode.REVISE)
+        }
+    }
+
     /**
      * The surah screen's Revise: plays its learned ayahs, from the first, in Learned ayahs mode. A surah
      * with none is recited in full, for this once: the saved mode stays, unless nothing at all is learned.
@@ -803,12 +820,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     fun reviseSurah(surah: Int) {
         if (PlaylistStore.latest == null) return
         viewModelScope.launch {
-            // Ayahs marked a moment ago may not be in the list yet ([rebuildMaster]): they are what is asked for.
-            val ids = LearnedAyahsStore.learnedIds.value
-            if (PlaylistStore.latest?.tracks?.size != ids.size || PlaylistStore.latest?.tracks?.all { it.globalId in ids } != true) {
-                masterJob?.cancel()
-                PlaylistStore.latest = repository.buildLocalSnapshot(ids)
-            }
+            takeInNewMarks()
             val master = PlaylistStore.latest?.tracks.orEmpty()
             val first = master.firstOrNull { it.surah == surah }
             if (first == null) {

@@ -175,6 +175,7 @@ function markingPage(store, finish, typing) {
     typing(true);
   }
   el.append(all);
+  el.refresh = () => ways.draw();
   return el;
 }
 
@@ -194,6 +195,7 @@ export const introWasOpen = () => session((s) => s.getItem(OPEN_KEY)) != null;
 /** `onDone` is told where to go: 'player', 'surahs', or null to stay (core/welcome.js). */
 export function showIntro(store, onDone) {
   const previous = document.activeElement;
+  const app = document.getElementById('app');
   const kept = session((s) => JSON.parse(s.getItem(OPEN_KEY)));
   const had = new Set(kept?.had ?? store.learned);
   const firstRun = !store.settings.seenIntro;
@@ -217,6 +219,7 @@ export function showIntro(store, onDone) {
     backdropToken++;
     off();
     wrap.remove();
+    if (app) app.inert = false;
     changed();
     session((s) => s.removeItem(OPEN_KEY));
     if (!to && previous?.isConnected) previous.focus?.();
@@ -226,7 +229,10 @@ export function showIntro(store, onDone) {
     const to = page === last ? end() : null;
     next.textContent = page < last ? tx('Next') : to === 'player' ? tx('Start revising') : to ? tx('Begin') : tx('Close');
   };
-  const off = store.on((what) => { if (what === 'learned' || what === 'all') label(); });
+  const off = store.on((what) => { if (what !== 'learned' && what !== 'all') return;
+    label();
+    body.firstElementChild?.refresh?.(); // marked on another device meanwhile
+  });
   // On a short screen it is the whole dialog that scrolls.
   const toTop = () => { body.scrollTop = 0; body.parentElement.scrollTop = 0; };
   const draw = () => {
@@ -247,6 +253,7 @@ export function showIntro(store, onDone) {
   skip.addEventListener('click', () => finish(null));
   draw();
   document.body.append(wrap);
+  if (app) app.inert = true; // Tab stays in the guide
   changed();
   if (store.settings.playerBackground !== PlayerBackgrounds.PLAIN) onBackground(store.settings.playerBackground);
   next.focus();

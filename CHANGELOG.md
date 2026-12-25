@@ -38,6 +38,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - Listening opens with A'udhu billah and Bismillah once, before the first ayah you play after opening the app, whichever ayah it is. After that only Bismillah is said, before each new surah.
 
 ### Fixed (both apps)
+- **Start revising** at the end of the welcome guide always opens your learned ayahs, also when the guide was opened again from Settings.
 - Recite & review: when you pause, the word played is the next one, not one you had just said that was not quite clear.
 - Recite & review: **Hear yourself** now plays the recitation in which the word went wrong. When the word was marked wrong more than once, or the ayah was recited again, it used to play the latest one, which could sound right. For a word that was not heard at all, it says that the recording holds the words around it.
 - Recite & review: a long ayah stopped scrolling with your recitation after a word that was not clear.

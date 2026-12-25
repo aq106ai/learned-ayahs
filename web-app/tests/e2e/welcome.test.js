@@ -149,8 +149,18 @@ test('opened again from Settings, it goes to the player only if something was ma
   await page.reload();
   await page.waitForSelector('[data-testid=intro-mark]');
   assert.equal(await page.textContent(NEXT), 'Start revising');
+  // Marked on another device meanwhile, it shows; and Undo takes back only what the tap here added.
+  await page.evaluate(() => window.__app.store.addLearned([6236]));
+  await page.click('[data-testid=whole-quran]');
+  await page.getByRole('button', { name: 'Mark all learned' }).click();
+  await page.evaluate(() => window.__app.store.removeLearned([6236]));
+  assert.equal(await page.locator('[data-testid=whole-quran]').count(), 1, 'no longer every ayah');
+  // Whatever mode was on, "Start revising" is the learned ayahs. Behind the guide nothing takes the focus.
+  await page.evaluate(() => { const { store, engine } = window.__app; store.setLearnedIds([...store.learned].filter((id) => id <= 148 || id === 6222 || id === 6223)); engine.setMode('FULL_SURAH'); });
+  assert.equal(await page.evaluate(() => document.getElementById('app').inert), true);
   await page.click(NEXT);
   await assertRevising(page, 150);
+  assert.equal(await page.evaluate(() => document.getElementById('app').inert), false);
 
   await page.goto(`${server.url}?test#/settings`);
   await page.click('[data-testid=show-intro]');

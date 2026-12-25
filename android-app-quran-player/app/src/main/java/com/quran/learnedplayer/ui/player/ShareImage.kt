@@ -1,11 +1,11 @@
 package com.quran.learnedplayer.ui.player
 
 import com.quran.learnedplayer.ui.i18n.tx
+import com.quran.learnedplayer.ui.theme.QuranFonts
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import androidx.core.content.FileProvider
-import androidx.core.content.res.ResourcesCompat
 import com.quran.learnedplayer.R
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.ui.video.VideoOptions
@@ -40,8 +40,8 @@ object ShareImage {
      * lights an example word, for an ayah that isn't playing. Downloads a photo it needs.
      */
     suspend fun make(context: Context, options: VideoOptions, atMs: Long?): File = withContext(Dispatchers.IO) {
-        val font = ResourcesCompat.getFont(context, com.quran.learnedplayer.ui.theme.QuranFonts.fontRes(PlayerSettings.mushafStyle)) ?: android.graphics.Typeface.SERIF
-        val bitmap = VideoExporter(context, font).still(options.toRequest(), options.aspect.width, atMs)
+        val pen = QuranFonts.face(PlayerSettings.mushafStyle).pen(context)
+        val bitmap = VideoExporter(context, pen).still(options.toRequest(), options.aspect.width, atMs)
         val dir = File(context.cacheDir, "images").apply { mkdirs() }
         // Clear out old pictures, but not recent ones: an app shared one may not have read it yet.
         val stale = System.currentTimeMillis() - KEEP_MS

@@ -11,6 +11,13 @@
   src: url('../fonts/amiri_quran.ttf') format('truetype');
   font-display: swap;
 }
+/* King Fahd Glorious Qur'an Printing Complex; served as it was published (THIRD_PARTY_NOTICES.md).
+   Only views/quranText.js and the videos name it: our text has to be written its way first. */
+@font-face {
+  font-family: 'KFGQPC Hafs';
+  src: url('../fonts/kfgqpc_hafs.ttf') format('truetype');
+  font-display: block;
+}
 /* The mushaf style (content_catalog.json "mushafStyles"), set by main.js from the settings. */
 :root {
   --quran-font: 'Scheherazade New';
@@ -737,6 +744,11 @@ textarea.input:focus {
   font-family: var(--quran-font), 'Scheherazade New', 'Noto Naskh Arabic', serif;
   direction: rtl;
   line-height: 2.1;
+}
+
+/* Words of the Qur'an in a font with a coding of its own (views/quranText.js). */
+.quran-ink::before {
+  content: attr(data-ink);
 }
 
 /* ---- Surah list -------------------------------------------------------------------------- */

@@ -33,13 +33,13 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.quran.learnedplayer.ui.common.QuranText
 import com.quran.learnedplayer.ui.i18n.tx
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Border
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
 import com.quran.learnedplayer.ui.theme.currentPalette
-import com.quran.learnedplayer.ui.theme.quranArabicStyle
 import kotlinx.coroutines.delay
 
 const val TAG_RECITE_DEMO = "recite_demo"
@@ -99,7 +99,7 @@ fun ReciteDemo() {
                             else -> Color.Transparent
                         }
                         Box(Modifier.padding(2.dp).clip(RoundedCornerShape(8.dp)).background(fill).padding(horizontal = 6.dp)) {
-                            Text(word, color = TextPrimary, style = quranArabicStyle(26f), modifier = Modifier.alpha(if (covered) 0f else 1f))
+                            QuranText(word, 26f, Modifier.alpha(if (covered) 0f else 1f))
                         }
                     }
                 }

@@ -18,6 +18,7 @@ import { contentWords, words as ayahWords, wordsSync } from '../services/quranDa
 import { RECITERS, reciterFromKey } from '../core/reciters.js';
 import { REVISION_DELAY_CHOICES } from '../state/store.js';
 import { learnedCountsBySurah, matchSurahs } from './common.js';
+import { onQuranRedrawn, quranText, setQuran } from './quranText.js';
 import { wordReader } from './wordReader.js';
 import { playerBackground } from './playerBackground.js';
 import { download } from './video.js';
@@ -155,7 +156,7 @@ export function playerView({ store, engine, server, go }) {
         const el = h(
           'span',
           { class: `word${w.isEnd ? ' end' : ''}` },
-          h('span', { class: 'ar' }, w.text),
+          quranText('span', { class: 'ar' }, w.text),
           showTr && !w.isEnd ? h('span', { class: 'tr' }, w.translation ?? '') : null,
         );
         if (!w.isEnd) {
@@ -256,6 +257,7 @@ export function playerView({ store, engine, server, go }) {
   const readerResize = new ResizeObserver(fitAyah);
   readerResize.observe(readerEl);
   document.fonts?.addEventListener('loadingdone', fitAyah);
+  const offRedrawn = onQuranRedrawn(fitAyah);
 
 
   // Whole-ayah navigation uses a short swipe, as on Android. Only the paged word reader
@@ -580,7 +582,7 @@ export function playerView({ store, engine, server, go }) {
     // The word is read when first asked for: the text is already loaded in the player, and the
     // async path is only the cold case (a screen opened before quran_text.json has landed).
     const setFirstWord = (section, el) => {
-      const pick = (words) => { el.textContent = contentWords(words ?? [])[0]?.text ?? ''; };
+      const pick = (words) => { setQuran(el, contentWords(words ?? [])[0]?.text); };
       const loaded = wordsSync(section.surah, section.from);
       if (loaded?.length) pick(loaded);
       else ayahWords(section.surah, section.from).then(pick).catch(() => {});
@@ -653,7 +655,7 @@ export function playerView({ store, engine, server, go }) {
       const check = type === 'check';
       const [surah, ayah] = globalToSurahAyah(id);
       const text = h('span', { class: 'arabic', lang: 'ar' });
-      const pick = (words) => { text.textContent = contentWords(words ?? [])[word]?.text ?? ''; };
+      const pick = (words) => { setQuran(text, contentWords(words ?? [])[word]?.text); };
       const loaded = wordsSync(surah, ayah);
       if (loaded?.length && word >= contentWords(loaded).length) return null; // no such word
       if (loaded?.length) pick(loaded);
@@ -1137,6 +1139,7 @@ export function playerView({ store, engine, server, go }) {
       cancelAnimationFrame(fitFrame);
       readerResize.disconnect();
       document.fonts?.removeEventListener('loadingdone', fitAyah);
+      offRedrawn();
       offs.forEach((off) => off());
       reader?.destroy();
       background.destroy();

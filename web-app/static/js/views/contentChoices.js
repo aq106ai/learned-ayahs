@@ -8,8 +8,10 @@ import {
   TRANSLATION_STYLES, isRtl, languageName, styleOf, switchesFor, tafsirById, tafsirsFor,
   translationById, translationLanguages, translationsIn, wordMeaningsById,
 } from '../core/catalog.js';
+import { quranFace } from '../core/quranCoding.js';
 import { RECITERS } from '../core/reciters.js';
 import { loadCatalog, prepareEdition } from '../services/content.js';
+import { quranSample } from './quranText.js';
 
 import { tx } from '../core/i18n.js';
 const STYLES = [
@@ -80,7 +82,7 @@ export function contentChoices(store, { reciter = false, style: offerStyle = tru
         class: `theme-tile mushaf-tile${m.id === chosenStyle ? ' selected' : ''}`, type: 'button', role: 'radio',
         'aria-checked': String(m.id === chosenStyle), 'aria-pressed': String(m.id === chosenStyle), title: `${m.name} — ${m.author}, ${m.licence}`,
         'data-testid': `content-mushaf-${m.id}`, onClick: () => set('mushafStyle', m.id),
-      }, h('span', { class: 'arabic mushaf-sample', lang: 'ar', style: { fontFamily: `"${m.family}"` } }, 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ'),
+      }, quranSample({ class: 'arabic mushaf-sample', lang: 'ar' }, 'بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ', quranFace(catalog, m.id)),
       h('span', { class: 'theme-name' }, m.name.split('· ').pop())))) : null,
       select('content-translation-language', tx('Translation language'), languageOptions, lang, (code) => {
         const first = translationsIn(catalog, code)[0];

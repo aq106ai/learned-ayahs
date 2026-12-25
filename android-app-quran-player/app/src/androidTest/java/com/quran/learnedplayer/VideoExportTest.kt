@@ -1,6 +1,5 @@
 package com.quran.learnedplayer
 
-import android.graphics.Typeface
 import android.media.MediaExtractor
 import android.media.MediaMetadataRetriever
 import com.google.zxing.BinaryBitmap
@@ -8,10 +7,10 @@ import com.google.zxing.RGBLuminanceSource
 import com.google.zxing.common.HybridBinarizer
 import com.google.zxing.qrcode.QRCodeReader
 import android.media.MediaFormat
-import androidx.core.content.res.ResourcesCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.quran.learnedplayer.data.Reciter
+import com.quran.learnedplayer.ui.theme.QuranFonts
 import com.quran.learnedplayer.video.AudioPipeline
 import com.quran.learnedplayer.video.ClipKind
 import com.quran.learnedplayer.video.PcmResampler
@@ -50,7 +49,7 @@ class VideoExportTest {
         ClipKind.AYAH -> recording(String.format(java.util.Locale.ROOT, "%03d%03d.wav", surah, ayah))
     }
 
-    private val font: Typeface get() = ResourcesCompat.getFont(context, R.font.scheherazade_new)!!
+    private val pen get() = QuranFonts.face(QuranFonts.SCHEHERAZADE).pen(context)
 
     @Test
     fun a_recording_decodes_to_44_1_khz_stereo() {
@@ -71,7 +70,7 @@ class VideoExportTest {
             surah = 112, fromAyah = 1, toAyah = 2, reciter = Reciter.DEFAULT, aspect = VideoAspect.PORTRAIT,
             wordByWord = true, fullTranslation = true, opening = false, themeKey = null, wordFocus = true,
         )
-        val exporter = VideoExporter(context, font)
+        val exporter = VideoExporter(context, pen)
         val timings = com.quran.learnedplayer.data.QuranDataRepository(context).timingsFor(Reciter.DEFAULT, 112, 1)
         assertNotNull("112:1 has timings for the default reciter", timings)
         val stills = timings!!.take(3).mapIndexed { i, word ->
@@ -97,7 +96,7 @@ class VideoExportTest {
         val output = File(context.cacheDir, "videos/test-al-ikhlas.mp4").apply { parentFile?.mkdirs(); delete() }
         val fps = 15
         var last = 0f
-        VideoExporter(context, font).export(request, output, scale = 0.334f, fps = fps, sources = ::source) {
+        VideoExporter(context, pen).export(request, output, scale = 0.334f, fps = fps, sources = ::source) {
             assertTrue("progress only moves forward", it.fraction >= last - 0.001f)
             last = it.fraction
         }
@@ -174,7 +173,7 @@ class VideoExportTest {
             )
             val output = File(context.cacheDir, "videos/test-qr-${aspect.name}.mp4").apply { parentFile?.mkdirs() }
             try {
-                VideoExporter(context, font).export(request, output, scale = 0.5f, fps = 10, sources = ::source)
+                VideoExporter(context, pen).export(request, output, scale = 0.5f, fps = 10, sources = ::source)
                 val retriever = MediaMetadataRetriever()
                 val duration = try {
                     retriever.setDataSource(output.absolutePath)
@@ -192,7 +191,7 @@ class VideoExportTest {
     @Test
     fun the_preview_is_drawn_at_the_shape_asked_for() {
         val request = VideoRequest(67, 1, 1, Reciter.DEFAULT, VideoAspect.PORTRAIT, true, true, false, "night")
-        val preview = VideoExporter(context, font).preview(request, 270)
+        val preview = VideoExporter(context, pen).preview(request, 270)
         assertEquals(270, preview.width)
         assertEquals(480, preview.height)
     }

@@ -22,6 +22,11 @@ language-aware pickers. Do not promise every translation or recording worldwide.
 - [x] Mushaf style (intro and Settings): Uthmani in Scheherazade New (default) or Amiri Quran,
   both SIL OFL, bundled, covering all 81 codepoints of the text; the reader, word reader, images
   and videos follow it (`QuranFonts` / `--quran-font`).
+- [x] Madinah mushaf style: the King Fahd Complex's Hafs font, unmodified, its marks written its own
+  way only as they are drawn (`QuranCoding`, `.setup/check_kfgqpc_font.py`).
+- [ ] In quran_text.json (as Quran.com has it), found while comparing the two texts: 80:25 has اَنَّا
+  without the hamza of أَنَّا, 11:13 افْتَرَاهُ where 10:38 has ٱفْتَرَىٰهُ, and 5:52 a space inside
+  دَآئِرَةٌ. Every style shows them.
 - [ ] More mushaf styles need a licence or a matching text (checked 2026-11-06):
   Quran.com's KFGQPC V1/V2 page fonts, V4 tajweed and IndoPak Nastaleeq have no licence available
   to us (QUL lists none; Quran.com's frontend repo has no licence) — ask Quran Foundation / the

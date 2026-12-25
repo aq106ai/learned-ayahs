@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import com.quran.learnedplayer.data.AyahSection
 import com.quran.learnedplayer.data.AyahSections
 import com.quran.learnedplayer.data.SurahNames
+import com.quran.learnedplayer.ui.common.QuranText
 import com.quran.learnedplayer.ui.common.SidePanel
 import com.quran.learnedplayer.ui.common.SidePanelEdge
 import com.quran.learnedplayer.ui.i18n.tx
@@ -44,7 +45,6 @@ import com.quran.learnedplayer.ui.theme.Border
 import com.quran.learnedplayer.ui.theme.Panel
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
-import com.quran.learnedplayer.ui.theme.quranArabicStyle
 
 const val TAG_SECTIONS_SCREEN = "sections_screen"
 
@@ -251,11 +251,7 @@ private fun SectionRow(
                 )
             }
             if (shown) {
-                Text(
-                    text = word.orEmpty(),
-                    color = AccentGreen,
-                    style = quranArabicStyle(PEEK_WORD_SIZE),
-                )
+                QuranText(word.orEmpty(), PEEK_WORD_SIZE, color = AccentGreen)
             }
         }
         IconButton(

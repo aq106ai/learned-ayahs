@@ -2142,8 +2142,119 @@
    "source": "github.com/aliftype/amiri",
    "licence": "SIL Open Font License 1.1",
    "script": "uthmani"
+  },
+  {
+   "id": "uthmani-madinah",
+   "name": "Uthmani · Madinah mushaf (KFGQPC Hafs)",
+   "family": "KFGQPC Hafs",
+   "font": "kfgqpc_hafs.ttf",
+   "author": "King Fahd Glorious Qur'an Printing Complex",
+   "source": "fonts.qurancomplex.gov.sa",
+   "licence": "Free to use and distribute, unmodified and not sold (KFGQPC)",
+   "script": "uthmani",
+   "coding": "kfgqpc-hafs"
   }
  ],
+ "codings": {
+  "kfgqpc-hafs": [
+   [
+    "\\u200F",
+    ""
+   ],
+   [
+    " +(?=[\\u0629\\u06D6-\\u06DC])",
+    ""
+   ],
+   [
+    "([\\u064B-\\u0650])\\u0651",
+    "ّ$1"
+   ],
+   [
+    "\\u0622",
+    "آ"
+   ],
+   [
+    "\\u064B\\u06ED",
+    "ٗ"
+   ],
+   [
+    "\\u064C\\u06ED",
+    "ٞ"
+   ],
+   [
+    "\\u064D\\u06E2",
+    "ٖ"
+   ],
+   [
+    "\\u064B\\u06E2",
+    "َۢ"
+   ],
+   [
+    "\\u064C\\u06E2",
+    "ُۢ"
+   ],
+   [
+    "\\u064D\\u06ED",
+    "ِۭ"
+   ],
+   [
+    "\\u0652",
+    "ۡ"
+   ],
+   [
+    "\\u06DF",
+    "ْ"
+   ],
+   [
+    "(\\u0644[\\u064B-\\u0651\\u06E1]*)\\u0640\\u0654\\u064E\\u0627",
+    "$1أٓ"
+   ],
+   [
+    "\\u0640\\u0670",
+    "ٰ"
+   ],
+   [
+    "\\u0649(?=[\\u064B-\\u0653\\u0656\\u0657\\u065E\\u06E1])",
+    "ي"
+   ],
+   [
+    "\\u0650\\u0649(?!\\u0670)",
+    "ِي"
+   ],
+   [
+    "\\u0626(?=[\\u0650\\u0656]\\u06ED?[\\u06D6-\\u06DC]?(?: |$))",
+    "يٕ"
+   ],
+   [
+    "\\u0624(?=\\u0650(?: |$))",
+    "وٕ"
+   ],
+   [
+    "\\u0670\\u0654",
+    "ٰء"
+   ],
+   [
+    "\\u0640\\u06E5\\u0653(?=\\u0640\\u0654)",
+    ""
+   ],
+   [
+    "\\u0644\\u0651\\u0650(?=\\u062C\\u0650)",
+    "لِّـ"
+   ],
+   [
+    "\\u06EB",
+    "۬"
+   ],
+   [
+    "\\u06E3",
+    "ۜ"
+   ],
+   [
+    "\\u0643(?=\\u064E\\u0644\\u0651\\u064E\\u0627)",
+    "كـ"
+   ]
+  ]
+ },
  "reciters": [
   {
    "id": "MAHER_AL_MUAIQLY",

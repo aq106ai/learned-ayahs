@@ -5,6 +5,7 @@ import { h, icon } from '../lib/dom.js';
 import { VERSE_COUNTS, surahAyahToGlobal, surahName } from '../core/quran.js';
 import * as quran from '../services/quranData.js';
 import { ensureMeanings } from '../services/content.js';
+import { quranText } from './quranText.js';
 
 import { tx } from '../core/i18n.js';
 export function surahView({ store, engine, go, params }) {
@@ -58,7 +59,7 @@ export function surahView({ store, engine, go, params }) {
       h(
         'div',
         {},
-        h('div', { class: 'arabic', lang: 'ar' }, words.map((w) => w.text).join(' ')),
+        quranText('div', { class: 'arabic', lang: 'ar' }, words.map((w) => w.text).join(' ')),
         meaning,
       ),
       h('div', { class: 'actions' }, learnedBtn, star, listen),

@@ -243,11 +243,19 @@ Keep the wording free of any test of how much someone knows. Settings → About 
   a group of ayahs (`verses`, e.g. 112:1–4), which the sheet says. The sheet is a bottom sheet,
   so like the dialogs it is tested on a device (`TafsirSheetTest`), not under Robolectric.
 - **Mushaf style** (`PlayerSettings.mushafStyle`, catalog `mushafStyles`, `ui/theme/Type.kt`
-  `QuranFonts`): `quranArabicStyle` is `@Composable` so every Arabic line follows the choice;
-  images and videos take `QuranFonts.fontRes`. A face is only offered if it is licensed for us
-  to bundle **and** draws our text correctly: render real ayahs (1:7's صِرَٰطَ, 2:181, 112) and
-  check every codepoint of quran_text.json is in its cmap (fontTools). The rejected candidates and
-  why are in `make_content_catalog.py` above MUSHAF_STYLES.
+  `QuranFonts`): **words of the Qur'an are shown with `QuranText`** (or `quranFace()` for a string
+  built by hand), so they follow the choice; images and videos take `QuranFace.pen`. Other Arabic
+  (the hadith) uses `arabicStyle`. A face is only offered if it is licensed for us to bundle **and**
+  draws our text correctly: render real ayahs (1:7's صِرَٰطَ, 2:181, 112) and check every codepoint of
+  quran_text.json is in its cmap (fontTools). The candidates and why are in
+  `make_content_catalog.py` above MUSHAF_STYLES.
+- **The Madinah mushaf font writes the marks its own way** (`data/QuranCoding.kt`, the web's
+  `core/quranCoding.js`; one set of rules, `CODINGS` in `make_content_catalog.py`). Given our text as
+  it is, it draws black blobs and wrong tanwins. The words are put in its coding only as they are
+  drawn with it: never stored, shared, searched, read aloud, or coded twice. After any change to the
+  rules or to quran_text.json run `.setup/check_kfgqpc_font.py --write` and look at real ayahs. Unit
+  tests on both apps hold all 77,429 words to Quran.com's `text_qpc_hafs`. **Never modify the file**
+  (no subset, no woff2): its licence forbids it, and a test holds its checksum.
 - **App language** (`ui/i18n/UiStrings.kt`, `PlayerSettings.uiLanguage`, `ui/settings/UiLanguagePicker.kt`):
   every interface string is `tx("English text", args…)` — the English is the key, `{0}`… are its
   arguments — looked up in `assets/ui_strings_<code>.json`, generated with the web's tables from

@@ -21,6 +21,7 @@ import { surahName } from '../core/quran.js';
 import { Recording } from '../core/recording.js';
 import { MOVED_ON, Reason, WordResult, nextToShow, saidAround, whatNow } from '../core/reciteJudge.js';
 import { downloadMegabytes, microphoneProblem, modelIsCached, modelTier, offersAyah, openEngine, openMicrophone, prepareAudio } from '../services/recite.js';
+import { quranText } from './quranText.js';
 import { wordClips } from './wordClip.js';
 import { tx } from '../core/i18n.js';
 
@@ -638,7 +639,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onCheck = (
     given = reading ? -1 : i;
     words = merged();
     playFrom(i, tx('Stuck? Listen to the next word, then go on from it.'),
-      h('div', { class: 'recite-word', 'data-testid': 'recite-word' }, h('span', { class: 'arabic', lang: 'ar' }, engine.contentWords[i]?.text ?? '')));
+      h('div', { class: 'recite-word', 'data-testid': 'recite-word' }, quranText('span', { class: 'arabic', lang: 'ar' }, engine.contentWords[i]?.text)));
   }
 
   /** Every mistake about to be shown is in the list too, and every word that was not clear in its own. */
@@ -775,7 +776,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onCheck = (
   /** A word, its mark and what was wrong. `more`: its buttons, once there is time to listen back. */
   const wordCard = (i, ...more) => h('div', { class: 'recite-word', 'data-testid': 'recite-word', 'data-result': words[i].result },
     h('div', { class: 'recite-word-head' },
-      h('span', { class: 'arabic', lang: 'ar' }, engine.contentWords[i]?.text ?? ''),
+      quranText('span', { class: 'arabic', lang: 'ar' }, engine.contentWords[i]?.text),
       h('strong', {}, RESULT_LABEL[words[i].result]())),
     h('p', { class: 'small', 'data-testid': 'recite-why' }, explain(more.length ? words[i] : { ...words[i], own: null })),
     ...more);

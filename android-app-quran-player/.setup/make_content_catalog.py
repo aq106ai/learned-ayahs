@@ -94,13 +94,32 @@ RECITERS = [
     ("AL_AFASY", "Mishary Rashid Alafasy", "Alafasy_128kbps", "word_timings_alafasy.json"),
 ]
 
-# How the Arabic is drawn. Each font is bundled (res/font, served by the web app), SIL OFL, and
-# covers every codepoint of quran_text.json. Checked 2026-11-06 and left out: Quran.com's own
-# KFGQPC page fonts (V1/V2/V4 tajweed) and IndoPak Nastaleeq — no licence available to us (QUL:
-# "no copyright information"; Quran.com's frontend repo has no licence); Digital Khatt Madina /
-# Old Madina / IndoPak (OFL, but they misdraw Quran.com's text: صِرَٰطَ breaks at the dagger alif,
-# IndoPak waqf marks are missing glyphs). Tajweed colours need Quran.com's tajweed text, which
-# differs from ours in 165 of 761 words checked (other marks, not just colour).
+# How the Arabic is drawn. Each font is bundled (res/font, served by the web app), licensed for
+# that, and draws every word of quran_text.json. The first two are SIL OFL and cover its codepoints
+# as they are (checked 2026-11-06).
+#
+# The Madinah mushaf font (KFGQPC HAFS Uthmanic Script, version 0.18, the King Fahd Glorious Qur'an
+# Printing Complex). On 2026-11-06 it was left out because no licence was known to us. There is one,
+# read 2026-12-25: the Complex's own page for the font (fonts.qurancomplex.gov.sa, "Hafs Narration",
+# "Usage Rights") offers it "for copying, distribution and usage free of charge in the personal,
+# commercial and all individual fields", inside and outside Saudi Arabia, and the licence inside the
+# file (name table, nameID 13; copied to assets/KFGQPC_hafs_licence.txt) grants "Use, Copy,
+# Distribute". Conditions: credited to no one but the Complex, not modified, not sold. So the file is
+# shipped byte for byte: **never subset it, convert it (woff2) or rename anything inside it**.
+# ContentCatalogTest and the web's quranDrawing.test.js hold its SHA-256.
+#   It has its own way of writing the marks: with our text as it is, the silent alif's ring is a black
+# blob and the open tanwins are wrong. CODINGS below turns our words into that coding, only as they
+# are drawn. `.setup/check_kfgqpc_font.py` compares all 77,429 words with Quran.com's
+# `text_qpc_hafs`, the same text in the font's coding, and checks what the font draws.
+#   Version 0.18, not 0.13 or 2.2 (the ones the page offers; same licence inside, and the same coding
+# works): it is the one Quran.com draws `text_qpc_hafs` with, and the fewest of its marks touch.
+#
+# Still left out: Quran.com's KFGQPC *page* fonts (V1/V2/V4 tajweed: a glyph a word, for which the
+# terms above were not checked) and IndoPak Nastaleeq — no licence available to us (QUL: "no
+# copyright information"); Digital Khatt Madina / Old Madina / IndoPak (OFL, but they misdraw
+# Quran.com's text: صِرَٰطَ breaks at the dagger alif, IndoPak waqf marks are missing glyphs).
+# Tajweed colours need Quran.com's tajweed text, which differs from ours in 165 of 761 words checked
+# (other marks, not just colour).
 MUSHAF_STYLES = [
     {"id": "uthmani-scheherazade", "name": "Uthmani · Scheherazade New", "family": "Scheherazade New",
      "font": "scheherazade_new.ttf", "author": "SIL International", "source": "software.sil.org/scheherazade",
@@ -108,7 +127,45 @@ MUSHAF_STYLES = [
     {"id": "uthmani-amiri", "name": "Uthmani · Amiri Quran", "family": "Amiri Quran",
      "font": "amiri_quran.ttf", "author": "Khaled Hosny (The Amiri Project, 1.003)", "source": "github.com/aliftype/amiri",
      "licence": "SIL Open Font License 1.1", "script": "uthmani"},
+    {"id": "uthmani-madinah", "name": "Uthmani · Madinah mushaf (KFGQPC Hafs)", "family": "KFGQPC Hafs",
+     "font": "kfgqpc_hafs.ttf", "author": "King Fahd Glorious Qur'an Printing Complex",
+     "source": "fonts.qurancomplex.gov.sa", "licence": "Free to use and distribute, unmodified and not sold (KFGQPC)",
+     "script": "uthmani", "coding": "kfgqpc-hafs"},
 ]
+
+# How a font's coding is made from our text: [pattern, replacement], one after the other, on a word
+# or on words joined by spaces. Both apps run these same rules (data/QuranCoding.kt,
+# core/quranCoding.js), so a pattern may only use what Java and JavaScript read alike. Never run them
+# twice on a text, and never keep or share their result: it is for drawing with that font only.
+_END = r"(?: |$))"  # closes the lookahead it ends
+CODINGS = {
+    "kfgqpc-hafs": [
+        [r"\u200F", ""],                                          # 27:26
+        [r" +(?=[\u0629\u06D6-\u06DC])", ""],                     # a pause mark belongs on its word; 5:52 has a stray space
+        [r"([\u064B-\u0650])\u0651", "\u0651$1"],                 # shadda before its vowel, as everywhere else
+        [r"\u0622", "\u0627\u0653"],
+        [r"\u064B\u06ED", "\u0657"],                              # tanwin run into the next letter: open
+        [r"\u064C\u06ED", "\u065E"],
+        [r"\u064D\u06E2", "\u0656"],
+        [r"\u064B\u06E2", "\u064E\u06E2"],                        # before ba: one vowel and a small mim
+        [r"\u064C\u06E2", "\u064F\u06E2"],
+        [r"\u064D\u06ED", "\u0650\u06ED"],
+        [r"\u0652", "\u06E1"],                                    # sukun, before U+06DF becomes U+0652
+        [r"\u06DF", "\u0652"],                                    # the silent alif's ring
+        [r"(\u0644[\u064B-\u0651\u06E1]*)\u0640\u0654\u064E\u0627", "$1\u0623\u0653"],  # lam-alif with a hamza
+        [r"\u0640\u0670", "\u0670"],
+        [r"\u0649(?=[\u064B-\u0653\u0656\u0657\u065E\u06E1])", "\u064A"],  # a ya that is said
+        [r"\u0650\u0649(?!\u0670)", "\u0650\u064A"],
+        [r"\u0626(?=[\u0650\u0656]\u06ED?[\u06D6-\u06DC]?" + _END, "\u064A\u0655"],  # final hamza with kasra: below
+        [r"\u0624(?=\u0650" + _END, "\u0648\u0655"],
+        [r"\u0670\u0654", "\u0670\u0621"],                        # 2:72
+        [r"\u0640\u06E5\u0653(?=\u0640\u0654)", ""],              # 17:7: the font draws the small waw itself
+        [r"\u0644\u0651\u0650(?=\u062C\u0650)", "\u0644\u0651\u0650\u0640"],  # 2:97
+        [r"\u06EB", "\u06EC"],                                    # 12:11, ishmam
+        [r"\u06E3", "\u06DC"],                                    # 52:37: drawn below the sad there
+        [r"\u0643(?=\u064E\u0644\u0651\u064E\u0627)", "\u0643\u0640"],
+    ],
+}
 
 # Languages Quran.com lists without an ISO code we can use.
 EXTRA_ISO = {"arabic": "ar", "divehi, dhivehi, maldivian": "dv", "divehi": "dv"}
@@ -223,6 +280,7 @@ def build(offline=None):
         "wordMeanings": word_meanings,
         "tafsirs": tafsirs,
         "mushafStyles": MUSHAF_STYLES,
+        "codings": CODINGS,
         "reciters": [{"id": i, "name": n, "folder": f, "timingsAsset": a, "highlighting": True} for i, n, f, a in RECITERS],
         "retired": RETIRED,
     }

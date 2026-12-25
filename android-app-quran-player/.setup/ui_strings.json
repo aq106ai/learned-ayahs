@@ -174,6 +174,11 @@
   "ar": "الخط العربي «أميري قرآن» (نمط المصحف «أميري قرآن»)",
   "id": "Font Arab Amiri Quran (gaya mushaf \"Amiri Quran\")"
  },
+ "Arabic font of the Madinah mushaf (KFGQPC HAFS Uthmanic Script, the \"Madinah mushaf\" style)": {
+  "ur": "مدنی مصحف کا عربی فونٹ (KFGQPC HAFS Uthmanic Script، ”مدنی مصحف“ انداز)",
+  "ar": "الخط العربي لمصحف المدينة (KFGQPC HAFS Uthmanic Script، نمط «مصحف المدينة»)",
+  "id": "Font Arab mushaf Madinah (KFGQPC HAFS Uthmanic Script, gaya \"mushaf Madinah\")"
+ },
  "Arabic font Scheherazade New": {
   "ur": "عربی فونٹ شہرزاد نیو",
   "ar": "الخط العربي «شهرزاد الجديد»",
@@ -1883,6 +1888,16 @@
   "ur": "متن کاپی ہو گیا",
   "ar": "نُسخ النص",
   "id": "Teks disalin"
+ },
+ "King Fahd Glorious Qur'an Printing Complex, Madinah": {
+  "ur": "شاہ فہد قرآن کریم پرنٹنگ کمپلیکس، مدینہ منورہ",
+  "ar": "مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة",
+  "id": "Kompleks Percetakan Al-Qur'an Raja Fahd, Madinah"
+ },
+ "King Fahd Glorious Qur'an Printing Complex, Madinah · fonts.qurancomplex.gov.sa": {
+  "ur": "شاہ فہد قرآن کریم پرنٹنگ کمپلیکس، مدینہ منورہ · fonts.qurancomplex.gov.sa",
+  "ar": "مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة · fonts.qurancomplex.gov.sa",
+  "id": "Kompleks Percetakan Al-Qur'an Raja Fahd, Madinah · fonts.qurancomplex.gov.sa"
  },
  "The Amiri Project, Khaled Hosny": {
   "ur": "The Amiri Project، خالد حسنی",

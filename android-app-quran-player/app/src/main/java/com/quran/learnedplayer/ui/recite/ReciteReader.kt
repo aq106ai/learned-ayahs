@@ -50,6 +50,7 @@ import com.quran.learnedplayer.recite.RecitePhase
 import com.quran.learnedplayer.recite.ReciteTexts
 import com.quran.learnedplayer.recite.ReciteUi
 import com.quran.learnedplayer.recite.WordResult
+import com.quran.learnedplayer.ui.common.QuranText
 import com.quran.learnedplayer.ui.i18n.tx
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Border
@@ -57,7 +58,6 @@ import com.quran.learnedplayer.ui.theme.Palette
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
 import com.quran.learnedplayer.ui.theme.currentPalette
-import com.quran.learnedplayer.ui.theme.quranArabicStyle
 
 const val TAG_RECITE_READER = "recite_reader"
 fun reciteWordTag(i: Int) = "recite_word_$i"
@@ -146,7 +146,7 @@ fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, onPeek: () -> Unit, modi
                                 Modifier.onPlaced { places[i] = it },
                             )
                         }
-                        Text(arabicNumber(ui.track.ayah), color = TextPrimary, style = quranArabicStyle(WORD_SIZE), modifier = Modifier.padding(horizontal = 5.dp))
+                        QuranText(arabicNumber(ui.track.ayah), WORD_SIZE, Modifier.padding(horizontal = 5.dp))
                     }
                 }
             }
@@ -209,17 +209,17 @@ private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, on
             )
             .padding(horizontal = 3.dp),
     ) {
-        Text(
-            text = word,
+        QuranText(
+            word,
+            WORD_SIZE,
+            Modifier
+                .alpha(if (covered) 0f else 1f)
+                .then(if (label != null) Modifier.clearAndSetSemantics {} else Modifier),
             color = when {
                 i in ui.toRead -> toReadColour(currentPalette)
                 mark?.result == WordResult.NOT_REACHED -> TextMuted
                 else -> TextPrimary
             },
-            style = quranArabicStyle(WORD_SIZE),
-            modifier = Modifier
-                .alpha(if (covered) 0f else 1f)
-                .then(if (label != null) Modifier.clearAndSetSemantics {} else Modifier),
         )
     }
 }

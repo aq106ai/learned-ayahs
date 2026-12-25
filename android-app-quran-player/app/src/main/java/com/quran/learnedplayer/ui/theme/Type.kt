@@ -1,5 +1,7 @@
 package com.quran.learnedplayer.ui.theme
 
+import android.content.Context
+import android.graphics.Typeface
 import androidx.annotation.FontRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -11,7 +13,11 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.sp
+import androidx.core.content.res.ResourcesCompat
 import com.quran.learnedplayer.R
+import com.quran.learnedplayer.data.ContentRepository
+import com.quran.learnedplayer.data.QuranCoding
+import com.quran.learnedplayer.video.QuranPen
 
 /** Default ayah font size (sp) in the inline panel; fullscreen scales this up. */
 const val ARABIC_BASE_SIZE = 26f
@@ -40,34 +46,64 @@ val QuranArabicStyle = TextStyle(
     textDirection = TextDirection.Rtl,
 )
 
+/** How a mushaf style draws words of the Qur'an: its font, and how that font writes them. */
+class QuranFace(@FontRes val fontRes: Int, val family: FontFamily, private val coding: QuranCoding? = null) {
+    /** True for a font that would misdraw our text as it is. */
+    val coded: Boolean get() = coding != null
+
+    /** [text] as it has to be written for this font: for drawing with it, and nothing else. */
+    fun draw(text: String): String = coding?.code(text) ?: text
+
+    fun style(sizeSp: Float): TextStyle = QuranArabicStyle.copy(
+        fontFamily = family,
+        fontSize = sizeSp.sp,
+        lineHeight = (sizeSp * ARABIC_LINE_HEIGHT_RATIO).sp,
+    )
+
+    /** The same for a canvas: shared images and videos. Another font than this one gets our text as it is. */
+    fun pen(context: Context): QuranPen =
+        ResourcesCompat.getFont(context, fontRes)?.let { QuranPen(it, coding) } ?: QuranPen(Typeface.SERIF)
+}
+
 /**
- * The mushaf styles: one font per catalog id (`content_catalog.json` "mushafStyles"). Both are SIL
- * OFL and both cover every codepoint of quran_text.json (checked with fontTools, 81 of 81). Faces
- * that misdraw the Uthmani text — Digital Khatt's Madina breaks صِرَٰطَ at the dagger alif — are
- * not offered; see CLAUDE.md before adding one.
+ * The mushaf styles: one font per catalog id (`content_catalog.json` "mushafStyles"). Scheherazade New
+ * and Amiri Quran are SIL OFL and draw quran_text.json as it is. The Madinah mushaf font (King Fahd
+ * Complex, shipped unmodified as its licence asks) has a coding of its own, so it is only ever used
+ * through [QuranFace], never as a family for just any Arabic. Faces that misdraw the Uthmani text —
+ * Digital Khatt's Madina breaks صِرَٰطَ at the dagger alif — are not offered; see CLAUDE.md before
+ * adding one.
  */
 object QuranFonts {
     const val SCHEHERAZADE = "uthmani-scheherazade"
     const val AMIRI = "uthmani-amiri"
+    const val MADINAH = "uthmani-madinah"
 
-    @FontRes
-    fun fontRes(style: String): Int = when (style) {
-        AMIRI -> R.font.amiri_quran
-        else -> R.font.scheherazade_new
+    private val scheherazade = QuranFace(R.font.scheherazade_new, QuranArabicFamily)
+    private val amiri = QuranFace(R.font.amiri_quran, FontFamily(Font(R.font.amiri_quran, FontWeight.Normal)))
+    private val madinahFamily = FontFamily(Font(R.font.kfgqpc_hafs, FontWeight.Normal))
+    @Volatile private var madinah: QuranFace? = null
+
+    /** [style]'s face, or the default for an id it does not know. */
+    fun face(style: String): QuranFace = when (style) {
+        AMIRI -> amiri
+        // Without its rules the font would draw wrong marks, so then the default draws the text.
+        MADINAH -> madinah ?: ContentRepository.catalog()?.coding(style)
+            ?.let { QuranFace(R.font.kfgqpc_hafs, madinahFamily, it).also { face -> madinah = face } } ?: scheherazade
+        else -> scheherazade
     }
-
-    private val amiri = FontFamily(Font(R.font.amiri_quran, FontWeight.Normal))
-
-    fun family(style: String): FontFamily = if (style == AMIRI) amiri else QuranArabicFamily
 }
 
-/** Arabic text style at an explicit [sizeSp] in the chosen mushaf style, keeping the line-height ratio. */
+/** The chosen mushaf style's face, for words of the Qur'an. Most places want `QuranText` instead. */
 @Composable
-fun quranArabicStyle(sizeSp: Float): TextStyle {
+fun quranFace(): QuranFace {
     val style by PlayerSettings.mushafStyleFlow.collectAsState()
-    return QuranArabicStyle.copy(
-        fontFamily = QuranFonts.family(style),
-        fontSize = sizeSp.sp,
-        lineHeight = (sizeSp * ARABIC_LINE_HEIGHT_RATIO).sp,
-    )
+    return QuranFonts.face(style)
 }
+
+/**
+ * Style for Arabic that is **not** from the Qur'an's text (the welcome's hadith), at an explicit
+ * [sizeSp]: the chosen face, or the default where that one has a coding of its own.
+ */
+@Composable
+fun arabicStyle(sizeSp: Float): TextStyle =
+    (quranFace().takeUnless { it.coded } ?: QuranFonts.face(QuranFonts.SCHEHERAZADE)).style(sizeSp)

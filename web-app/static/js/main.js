@@ -21,6 +21,7 @@ import { videoView } from './views/video.js';
 import { getAppOffer, getAppView } from './views/getApp.js';
 import { introWasOpen, showIntro } from './views/intro.js';
 import { applySceneColours } from './views/sceneColours.js';
+import { applyMushafStyle } from './views/quranText.js';
 
 import { applyDocumentLanguage, tx } from './core/i18n.js';
 const ROUTES = {
@@ -199,8 +200,10 @@ function applyTheme() {
   document.documentElement.dataset.theme = theme;
   // A player background colours every page, dark or light with the theme.
   applySceneColours({ plain: store.settings.playerBackground === 'plain' });
-  // The mushaf style's face for every Arabic line (.arabic uses var(--quran-font)).
+  // The mushaf style's face for every Arabic line (.arabic uses var(--quran-font)), and for the
+  // words of the Qur'an when its font writes them its own way.
   document.documentElement.style.setProperty('--quran-font', content.mushafFamilySync());
+  applyMushafStyle();
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme]);
 }
 

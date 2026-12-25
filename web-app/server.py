@@ -67,7 +67,7 @@ RECITER_FOLDERS = frozenset(
 EVERYAYAH = "https://everyayah.com/data"
 WORD_CLIPS = "https://audio.qurancdn.com/wbw"
 
-QURAN_FONTS = ("scheherazade_new.ttf", "amiri_quran.ttf")
+QURAN_FONTS = ("scheherazade_new.ttf", "amiri_quran.ttf", "kfgqpc_hafs.ttf")
 DATA_FILES = re.compile(r"^(quran_text|word_translations|word_timings_[a-z_]+|translation_en_saheeh|video_themes|nature_photos|content_catalog)\.json$")
 # The CC0 nature photos video and player backgrounds can use (see backgrounds/README).
 PHOTO_FILE = re.compile(r"^[a-z_]+_\d+(_thumb)?\.jpg$")

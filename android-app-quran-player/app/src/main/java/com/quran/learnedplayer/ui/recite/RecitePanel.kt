@@ -87,6 +87,7 @@ import com.quran.learnedplayer.recite.ReciteTexts
 import com.quran.learnedplayer.recite.ReciteUi
 import com.quran.learnedplayer.recite.Tip
 import com.quran.learnedplayer.recite.WordResult
+import com.quran.learnedplayer.ui.common.QuranText
 import com.quran.learnedplayer.ui.i18n.tx
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Border
@@ -95,7 +96,6 @@ import com.quran.learnedplayer.ui.theme.Panel
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
 import com.quran.learnedplayer.ui.theme.findActivity
-import com.quran.learnedplayer.ui.theme.quranArabicStyle
 
 const val TAG_RECITE_PANEL = "recite_panel"
 const val TAG_RECITE_STATUS = "recite_status"
@@ -284,7 +284,7 @@ private fun WordCard(word: String, mark: Mark?, buttons: (@Composable () -> Unit
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(word, style = quranArabicStyle(24f), color = TextPrimary)
+            QuranText(word, 24f)
             mark?.let { Text(ReciteTexts.label(it.result), fontWeight = FontWeight.Bold, color = markColour(it.result)) }
         }
         mark?.let { Text(ReciteTexts.explain(if (buttons == null) it.copy(own = null) else it), style = MaterialTheme.typography.bodySmall, color = TextPrimary, textAlign = TextAlign.Center) }

@@ -356,7 +356,7 @@ class ServerTest(unittest.TestCase):
         for name in ("translation_en_saheeh.json", "video_themes.json", "nature_photos.json", "content_catalog.json"):
             self.assertEqual(c.request("GET", f"/data/{name}")[0], 200, name)
         # The mushaf styles' fonts, and nothing else from res/font.
-        for name in ("scheherazade_new.ttf", "amiri_quran.ttf"):
+        for name in ("scheherazade_new.ttf", "amiri_quran.ttf", "kfgqpc_hafs.ttf"):
             self.assertEqual(c.request("GET", f"/fonts/{name}")[0], 200, name)
         self.assertEqual(c.request("GET", "/fonts/../server.py")[0], 404)
 

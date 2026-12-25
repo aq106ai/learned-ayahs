@@ -32,7 +32,6 @@ import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Border
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
-import com.quran.learnedplayer.ui.theme.quranArabicStyle
 
 const val TAG_WORD_FLOW = "word_by_word_flow"
 
@@ -93,12 +92,11 @@ fun WordByWordFlow(
                             },
                         ),
                 ) {
-                    Text(
-                        text = word.text,
+                    QuranText(
+                        word.text,
+                        fontSize,
                         color = if (isActive) AccentGreen else TextPrimary,
-                        style = quranArabicStyle(fontSize).copy(
-                            fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
-                        ),
+                        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                         textAlign = TextAlign.Center,
                     )
                     if (!word.isEnd) {

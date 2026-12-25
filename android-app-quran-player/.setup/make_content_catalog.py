@@ -141,7 +141,7 @@ _END = r"(?: |$))"  # closes the lookahead it ends
 CODINGS = {
     "kfgqpc-hafs": [
         [r"\u200F", ""],                                          # 27:26
-        [r" +(?=[\u0629\u06D6-\u06DC])", ""],                     # a pause mark belongs on its word; 5:52 has a stray space
+        [r" +(?=[\u06D6-\u06DC])", ""],                           # a pause mark belongs on its word
         [r"([\u064B-\u0650])\u0651", "\u0651$1"],                 # shadda before its vowel, as everywhere else
         [r"\u0622", "\u0627\u0653"],
         [r"\u064B\u06ED", "\u0657"],                              # tanwin run into the next letter: open

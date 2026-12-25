@@ -42,7 +42,9 @@ test('every word is drawn as Quran.com writes it for the font, but for the diffe
   }
   assert.equal(theirs.length, reference.words);
   assert.equal(sha256(theirs.join('\n')), reference.sha256);
-  assert.deepEqual(kinds, { pause: 352, sajdaLine: 25, sajdaSpace: 6, other: ['11:13:3', '80:25:1'] });
+  assert.deepEqual(kinds, { pause: 352, sajdaLine: 25, sajdaSpace: 6, other: [] });
+  // Slips in Quran.com's text_uthmani, put right after the Complex's text (.setup/fix_quran_text.py).
+  assert.equal(text['11:13'].words[2].text, text['10:38'].words[2].text);
 });
 
 test('our own pause marks are kept', () => {

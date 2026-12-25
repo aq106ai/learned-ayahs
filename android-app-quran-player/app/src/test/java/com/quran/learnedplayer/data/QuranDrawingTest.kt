@@ -58,7 +58,7 @@ class QuranDrawingTest {
         assertEquals(reference.getInt("words"), theirs.size)
         assertEquals(reference.getString("sha256"), sha256(theirs.joinToString("\n").toByteArray()))
         assertEquals("words with another pause mark", 352, pauses)
-        assertEquals("other words: check_kfgqpc_font.py lists them", 33, others)
+        assertEquals("other words: check_kfgqpc_font.py lists them", 31, others)
     }
 
     @Test fun our_own_pause_marks_are_kept() = eachAyah { key, words ->

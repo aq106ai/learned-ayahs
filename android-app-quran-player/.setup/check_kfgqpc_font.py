@@ -41,10 +41,8 @@ def draw(text):
 
 
 # Words with another difference, looked at one by one. Ours is kept in all of them.
-KNOWN = {
-    "11:13:3": "our text has two plain alifs in the word; theirs an alif wasla, and a dagger alif on a ya",
-    "80:25:1": "our text lacks the hamza on the alif",
-}
+# Slips in our text itself are put right by fix_quran_text.py instead.
+KNOWN = {}
 
 
 def known(place, ours, theirs):

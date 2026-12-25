@@ -10,7 +10,11 @@ and plays them back with lock-screen / Bluetooth / Android Auto controls.
 
 **The learned list is per-user and is the only source.** Nothing is marked on a user's behalf —
 a fresh install starts with an empty playlist (and in Full Surah Mode: `onPlaylistLoaded` switches
-an empty list's REVISE to FULL_SURAH and saves it; the web engine does it for the session only),
+an empty list's REVISE to FULL_SURAH and saves it; the web engine does it for the session only. The
+first marks bring back REVISE and unmarking the last brings FULL_SURAH, `followList` in both apps, but never
+under a surah that is playing: `PlayerStateHolder.followListOnPlay` makes the change when Play is next pressed.
+**Only `PlayerViewModel` saves the mode a user chose.** `PlaybackService.loadForMode` does not save unless told
+to (`persistMode`), or the opening before a one-off ayah would save Full Surah),
 and browsing plus Surah-loop playback still work
 with nothing marked (`QueueBuilder.surahAllAyahs` doesn't read the master — and
 `PlaybackService.handleCommand` must accept a full-surah load with an empty master; until 1.9.2 it
@@ -80,7 +84,7 @@ echo "sdk.dir=C\:\\Users\\YOUR_USER\\AppData\\Local\\Android\\Sdk" > local.prope
 
 - `bash .setup/build.sh` is a one-shot Linux/CI setup: installs the SDK (platform 36), brings an
   old checkout's Gradle wrapper to 8.11.1, and builds the debug APK. There is no native build:
-  whisper.cpp and the NDK dependency went in 1.8.0 with the Recite & review coach that used them.
+  whisper.cpp and the NDK dependency went in 1.8.0 with an earlier Recite & review coach that used them.
 - APKs are renamed to `LearnedAyahsPlayer-v<versionName>-<buildType>.apk` (see `app/build.gradle.kts`).
 - **`preview` build type: a test APK that installs next to the Play Store app.** A release build
   (R8 and all) with `applicationIdSuffix = ".preview"` (`com.quran.learnedayahs.preview`), the
@@ -165,8 +169,8 @@ single shared state flow.
   `QuranDataRepository` (ayah word text, translations, word-timing segments), `Reciter`,
   `WordReciter` + `WordAudio`, `PlaylistStore` (the loaded master list).
 - **`ui/`** — Compose screens: `home/SurahListScreen` (the browse-and-mark "picker": all 114
-  surahs, search, learned badges, and the always-on "learned ayahs" banner — description, export,
-  import), `surah/SurahDetailScreen` (a pure selection screen — mark ayahs learned, no playback
+  surahs, search, how much is marked), `home/MarkManyScreen` (every way to mark a lot, import included;
+  export is in Settings, as a backup), `surah/SurahDetailScreen` (a pure selection screen — mark ayahs learned, no playback
   controls of its own), `settings/SettingsScreen`, `settings/AddByDescriptionScreen`,
   `PlayerScreen` (the immersive reader — see Navigation below), `PlaylistScreen`, `WordByWordView`.
   `ui/AppNav.kt` is the NavHost.
@@ -177,7 +181,7 @@ single shared state flow.
 
 `ui/common/SourcesAndDisclaimer.kt` lists where every piece of Qur'an content comes from and
 holds the disclaimer. It is always in Settings (Sources and disclaimer) and a tap away from the
-intro's last page (`SourcesDialog`). The web app shows the same text
+intro's revising page (`SourcesDialog`). The web app shows the same text
 (`web-app/static/js/views/terms.js`): change both together.
 
 **Nothing has to be agreed to before using the app.** Until 1.12.0 a `TermsDialog` blocked the
@@ -193,6 +197,10 @@ background, applied as they are picked). Both are ordinary settings, changeable 
 and the player's background sheet. **Page 3 ("Read and listen") picks the content**
 (`ui/settings/ContentChoices.kt`, also a Settings section): translation language and edition,
 style, word-meaning language, tafsir and reciter (through `PlayerViewModel.setReciter`).
+**Page 4 marks** (`ui/home/MarkMany.kt`, web `views/markMany.js`): the whole Qur'an in one tap with Undo,
+or juz by juz (`data/Juz.kt`), for a hafiz. The same component is the top of "Mark many ayahs at once"; a list in use is asked about first. **Page 6 shows
+Recite & review** (`ui/recite/ReciteDemo.kt`, web `views/reciteDemo.js`): a silent showing that opens no
+microphone and downloads nothing. Settings → About opens the guide again (`PlayerSettings.guideOpen`, not saved, so it is never taken for a first run).
 
 ### Translations, word meanings and tafsir (`data/ContentCatalog.kt`, `data/ContentRepository.kt`)
 
@@ -244,7 +252,8 @@ style, word-meaning language, tafsir and reciter (through `PlayerViewModel.setRe
   holding text must be getters (`val x get() =`), since a language change recreates the Activity
   in the same process. `MainActivity.attachBaseContext` applies the locale, so Compose's
   LayoutDirection is RTL for Urdu/Arabic; the reader's header stays LTR on purpose.
-  `SurahNames.name` is Arabic script in those languages; parsing and search use `SurahNames.latin`.
+  Indonesian is `id`, but `Locale.language` still says `in` on most Android versions: `resolve` takes both.
+  `SurahNames.name` is Arabic script in Urdu and Arabic; parsing and search use `SurahNames.latin`.
 - **JVM tests**: `ContentCatalogTest`, `ContentRepositoryTest` (stubbed `ContentRepository.fetcher`,
   no network) and `ContentChoicesTest` (Compose on Robolectric). **Robolectric never settles
   with a Compose `Dialog` open** ("Compose did not get idle"), so the picker's list dialogs are
@@ -426,36 +435,51 @@ that ayah isn't in the learned list.
   recitation is not the voice starting, and a word QUL starts a few hundred ms before the voice
   returns from a pause is slack, not a misfit.
 
-### Recite & review — removed, see `archive/recite-review-word-by-word`
+### Recite & review (`recite/`, `ui/recite/`, `assets/recite/`)
 
-The practice coach (listen to the student recite, correct the word they got wrong) was withdrawn
-from this app. Everything it was — `RecitationViewModel`, `RecitationSpeechManager`,
-`RecitationEvaluator`, `ArabicWordAligner`, `ArabicTextNormalizer`, `RecitationIntroFilter`,
-`WrongAyahDetector`, `DeviceRecognition`, `ui/recitation/`, their tests and the instrumented
-`FullSurahRecitationTest` — is preserved on the `archive/recite-review-word-by-word` branch,
-along with the design notes that used to live in this section. Read that branch before rebuilding
-any of it: the coach logic was sound and well covered, and the notes record a long list of things
-that look like improvements and are not.
+The student recites the ayah on screen from memory; words uncover as they are heard. **The web app is the
+specification**: read "Recite & review" in `web-app/CLAUDE.md` first, whose rules hold here too. An earlier
+coach was removed because Android's `SpeechRecognizer` does not return short Qur'anic words; do not
+reach for it again.
 
-**Why it went.** The coach could only ever be as good as what the platform speech service
-returned, and on short isolated words it did not return them. Reciting Al-Ikhlas 112:1 one word
-at a time, Google's Arabic model answers `والله` for قُلْ هُوَ ٱللَّهُ and never transcribes قُلْ at all —
-the student says the word correctly, over and over, and the card cannot move. No amount of work
-downstream of recognition fixes that, and nothing in the app could measure it either: the only
-instrument was a person with a phone reporting what they saw.
+**Same ear, same judge.** `ReciteEngineHost` keeps a hidden WebView (never attached to a window) that runs
+the web app's own worker, engine and `reciteJudge.js` from a local origin (`WebViewAssetLoader`). Gradle's
+`PackageReciteEngine` copies them from `web-app/static/js/` at build time: **never commit second copies**.
+Only `assets/recite/bridge.*` is Android's. The bridge adds what `whatNow()` decides (`now`) and where the
+student's voice is (`around`), so **no threshold or judgement lives in Kotlin**. A change to the judge
+changes both apps; `ReciteDataTest` checks the pins and the word counts of all 6236 ayahs.
 
-**What this removed from the app.** `RECORD_AUDIO` and the `<queries>` block for
-`android.speech.RecognitionService` are gone from the manifest, so the app no longer asks for the
-microphone at all. The settings that belonged to the coach went with it
-(`reciteBetaEnabled`, `reciteWordByWord`, `autoPlayMistakeAudio`, `autoAdvanceSuccess`,
-`preferOfflineDeviceSpeech`). `WordAudioPlayer` went too — it existed only to play a correction
-clip without disturbing the main queue, and nothing else used it. **The word clips themselves
-stayed**: `WordAudioDownloader` and `WordReciter` serve word-by-word *playback* in the player and
-`PlaybackService`, which is a different feature and still works. The Settings download button
-moved to a "Word audio" section and is labelled for playback now.
+**The parts.** `ReciteController` is the whole flow, testable with `FakeEngine`, `FakeMicrophone` and
+`FakeClips` (`src/sharedTest`); `ReciteEngine` a session; `ReciteMicrophone` `AudioRecord` and audio focus;
+`ReciteClips` its own small ExoPlayer, so the queue is not disturbed; `ReciteModel` the download;
+`MistakesStore` the list. `PlaybackService.moveTo` shows an ayah without playing it.
 
-**Where it is being rebuilt.** The web app (`web-app/static/js/core/recite/`), where recognition
-can be watched in a browser and iterated on in seconds rather than through an APK install.
+**Easy to undo by accident:**
+- Moving on stays in the same engine session, from `endFrame`; after a word is played, a new turn starts.
+- Silence is the audio's clock. A watchdog covers audio that stops arriving.
+- One start at a time, or two microphones open and one is never closed.
+- The microphone is let go on stop, close, leaving, a change of ayah by hand, background, screen off,
+  a call, another app's sound and every error. There is **no microphone foreground service**.
+- Its audio focus is not exclusive, or an incoming call would not ring aloud. A ring ends the turn; a
+  message's ping (`CAN_DUCK`) does not.
+- What the app plays closes its ears, and for 0.3 s after.
+- The page follows the last *confirmed* word, not the first covered one: an unclear word can stay covered,
+  and following it stopped a long ayah from scrolling. Once two later words are right it is uncovered as
+  *not sure* (`unsure`), never as correct, and never noted as a mistake.
+- Tapping any covered word shows the next one (`askToPeek`; a screen reader finds one button, on the first of
+  them). Back and the header's microphone show the marks first while reciting (`back()`), then leave.
+- `peek()` shows the next word at the student's request and notes it (`Reason.PEEKED`) at once, in the same turn.
+- The voice stays in memory, "Hear yourself" included (`ByteArrayDataSource`): never a file.
+- The list and the model are in `noBackupFilesDir`. SharedPreferences are backed up to Google, so
+  nothing about mistakes may go there, or into `LearnedAyahsExport`.
+- The consent step is in the panel, not a dialog, partly because Robolectric never settles with one open.
+- Loading takes 7-8 s on a 4 GB phone, so the engine is kept while the player is open, and closed after a
+  minute in the background. The system may kill the WebView's process: that is an error the student can retry.
+
+**Tests.** `ReciteControllerTest` (the rules and past bugs), `ReciteDataTest`, and on a device `ReciteTest`
+(stand-in engine, no network or microphone). `ReciteShots` takes screenshots. `tools/recite-bench/` plays
+real recitation through the real engine on a device and compares its marks with the web's; its activity is
+only in builds made with `-PreciteBench`.
 
 ### Word-by-word reader
 
@@ -537,10 +561,16 @@ ordinals.
 - **Master list** = the full learned playlist in `PlaylistStore.latest`. Active queues are derived
   from it per mode; keep queues ordered and duplicate-free (some logic identifies a queue by its
   first + last global id).
-- **Surah intro**: before ayah 1 of a surah, the service inserts A'udhu Billah + Bismillah clips
-  (except surah 9, `NO_BISMILLAH_SURAH`). This is a small state machine (`IntroStep`) that
+- **Surah intro** (`introFor`; web `engine.introFor`, same rules): a session opens with A'udhu
+  Billah + Bismillah **once** (`sessionOpened`, the life of the service; on the web, of the page),
+  before the first ayah played, whichever it is. After that only Bismillah is said, before ayah 1
+  of each surah, also when Next loads the next surah. Never Bismillah before 1:1 (it *is* the
+  Bismillah) or anywhere in At-Tawbah. This is a small state machine (`IntroStep`) that
   temporarily swaps the player to a single-item playlist — much of the service's subtlety is
   keeping next/previous, the UI index, and the notification correct *while an intro is playing*.
+  Playback running on into an ayah 1 stops at the end of the ayah before it
+  (`pauseAtEndOfMediaItems`, `introAhead`): starting the intro from `onMediaItemTransition` was too
+  late, and the ayah's first sound was heard before the intro. `SurahChangeTest` checks it.
 - **Revision gap**: under `RepeatMode.AYAH` with a delay set, the service pauses ~just before the
   ayah loops (`maybeParkBeforeRevisionRepeat` / `parkForRevisionGap`) rather than after, to avoid a
   sliver of the first word replaying. `revisionGapParked`/`revisionGapPending` guard the resume so
@@ -594,8 +624,9 @@ identified by their first/last id — which `DefaultSupplement.merge` used to do
 
 **Ways ayahs get marked** — all of them end at `LearnedAyahsStore.addAll`:
 - tapping the circle in `SurahDetailScreen`;
-- **Add by description** (`ui/settings/AddByDescriptionScreen`) — free-text refs, or JSON pasted
-  from an LLM (the screen copies a prompt; the app itself never calls any API);
+- **the whole Qur'an, or juz by juz** (`ui/home/MarkMany.kt`);
+- **Type the ayahs you know** (`ui/settings/AddByDescriptionScreen`) — free-text refs, or JSON pasted
+  from an AI assistant (the screen copies a prompt; the app itself never calls any API);
 - **Import** an export file (`LearnedAyahsExport`), the sync/backup path.
 
 ### `AyahRef` — the shared reference grammar

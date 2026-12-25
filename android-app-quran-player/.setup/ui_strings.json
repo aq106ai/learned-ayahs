@@ -1,2546 +1,3597 @@
 {
  " (offline)": {
   "ur": "(آف لائن)",
-  "ar": "(دون اتصال)"
+  "ar": "(دون اتصال)",
+  "id": " (offline)"
  },
  " (you)": {
   "ur": " (آپ)",
-  "ar": " (أنت)"
+  "ar": " (أنت)",
+  "id": " (Anda)"
  },
  " ({0} failed)": {
   "ur": " ({0} ناکام)",
-  "ar": " ({0} فشل)"
+  "ar": " ({0} فشل)",
+  "id": " ({0} gagal)"
  },
  " · pausing before repeat": {
   "ur": " · دہرانے سے پہلے وقفہ",
-  "ar": " · توقف قبل التكرار"
+  "ar": " · توقف قبل التكرار",
+  "id": " · jeda sebelum mengulang"
  },
  " — also in Settings.": {
   "ur": " — یہ سیٹنگز میں بھی ہے۔",
-  "ar": " — وهي في الإعدادات أيضًا."
+  "ar": " — وهي في الإعدادات أيضًا.",
+  "id": " — juga ada di Pengaturan."
  },
  "\"Keep refreshing your knowledge of the Qur'an, for by Him in Whose Hand my soul is, it is more liable to escape than camels which are tied.\"": {
   "ur": "”قرآن کی نگہداشت کرتے رہو، اس ذات کی قسم جس کے ہاتھ میں محمد کی جان ہے، یہ رسیوں میں بندھے اونٹوں سے بھی زیادہ تیزی سے نکل جاتا ہے۔“",
-  "ar": "أي: داوموا على مراجعة القرآن، فإنه أسرع تفلتًا من الإبل المعقولة."
+  "ar": "أي: داوموا على مراجعة القرآن، فإنه أسرع تفلتًا من الإبل المعقولة.",
+  "id": "\"Jagalah (hafalan) Al-Qur'an ini. Demi Zat yang jiwaku berada di tangan-Nya, sungguh ia lebih mudah lepas daripada unta dari ikatannya.\""
  },
  "1 ayah": {
   "ur": "1 آیت",
-  "ar": "آية واحدة"
+  "ar": "آية واحدة",
+  "id": "1 ayat"
  },
  "1 learned ayah": {
   "ur": "1 یاد کی ہوئی آیت",
-  "ar": "آية محفوظة واحدة"
+  "ar": "آية محفوظة واحدة",
+  "id": "1 ayat hafalan"
  },
  "1 section": {
   "ur": "1 حصّہ",
-  "ar": "مقطع واحد"
+  "ar": "مقطع واحد",
+  "id": "1 bagian"
  },
  "1 word": {
   "ur": "1 لفظ",
-  "ar": "كلمة واحدة"
+  "ar": "كلمة واحدة",
+  "id": "1 kata"
  },
  "36:1-83, Al-Mulk, 78-114": {
   "ur": "36:1-83، الملک، 78-114",
-  "ar": "36:1-83، الملك، 78-114"
+  "ar": "36:1-83، الملك، 78-114",
+  "id": "36:1-83, Al-Mulk, 78-114"
  },
  "A closing page with the Play Store link": {
   "ur": "آخر میں پلے اسٹور لنک والا صفحہ",
-  "ar": "صفحة ختامية برابط متجر Play"
+  "ar": "صفحة ختامية برابط متجر Play",
+  "id": "Halaman penutup dengan tautan Play Store"
  },
  "A video of it recited, a picture of it as it looks now, or the words themselves.": {
   "ur": "اس کی تلاوت کی ویڈیو، ابھی جیسی نظر آتی ہے اس کی تصویر، یا صرف الفاظ۔",
-  "ar": "فيديو بتلاوتها، أو صورة كما تظهر الآن، أو كلماتها نفسها."
+  "ar": "فيديو بتلاوتها، أو صورة كما تظهر الآن، أو كلماتها نفسها.",
+  "id": "Video lantunannya, gambar seperti tampilannya sekarang, atau teksnya saja."
  },
  "A'udhu Billah": {
   "ur": "اعوذ باللہ",
-  "ar": "الاستعاذة"
+  "ar": "الاستعاذة",
+  "id": "A'udzu billah"
  },
  "About": {
   "ur": "تعارف",
-  "ar": "حول التطبيق"
+  "ar": "حول التطبيق",
+  "id": "Tentang"
  },
  "Account": {
   "ur": "اکاؤنٹ",
-  "ar": "الحساب"
+  "ar": "الحساب",
+  "id": "Akun"
  },
  "Account deleted.": {
   "ur": "اکاؤنٹ حذف کر دیا گیا۔",
-  "ar": "تم حذف الحساب."
+  "ar": "تم حذف الحساب.",
+  "id": "Akun dihapus."
  },
  "Add": {
   "ur": "شامل کریں",
-  "ar": "إضافة"
- },
- "Add by description": {
-  "ur": "تفصیل لکھ کر شامل کریں",
-  "ar": "الإضافة بالوصف"
+  "ar": "إضافة",
+  "id": "Tambah"
  },
  "Add this browser’s ayahs?": {
   "ur": "اس براؤزر کی آیات شامل کریں؟",
-  "ar": "إضافة آيات هذا المتصفح؟"
+  "ar": "إضافة آيات هذا المتصفح؟",
+  "id": "Tambahkan ayat dari browser ini?"
  },
  "Add {n} ayahs": {
   "ur": "{n} آیات شامل کریں",
-  "ar": "أضف {n} آية"
+  "ar": "أضف {n} آية",
+  "id": "Tambahkan {n} ayat"
  },
  "Added {0} ayahs.": {
   "ur": "{0} آیات شامل کر دی گئیں۔",
-  "ar": "أُضيفت {0} آية."
+  "ar": "أُضيفت {0} آية.",
+  "id": "{0} ayat ditambahkan."
  },
  "Added {n} ayahs.": {
   "ur": "{n} آیات شامل کر دی گئیں۔",
-  "ar": "أُضيفت {n} آية."
- },
- "Adding a lot at once? “Add by description” at the bottom of the surah list takes refs like 2:255, 36:1-83, or whole surahs like 112.": {
-  "ur": "ایک ساتھ بہت سی شامل کرنی ہیں؟ سورتوں کی فہرست کے نیچے ”تفصیل لکھ کر شامل کریں“ میں 2:255، 36:1-83 جیسے حوالے یا 112 جیسی پوری سورتیں لکھ سکتے ہیں۔",
-  "ar": "تريد إضافة الكثير دفعة واحدة؟ «الإضافة بالوصف» أسفل قائمة السور تقبل مراجع مثل 2:255 و36:1-83 أو سورًا كاملة مثل 112."
- },
- "Adding a lot at once? “Add by description” takes refs like 2:255, 36:1-83, or whole surahs like 112.": {
-  "ur": "ایک ساتھ بہت سی شامل کرنی ہیں؟ ”تفصیل لکھ کر شامل کریں“ میں 2:255، 36:1-83 جیسے حوالے یا 112 جیسی پوری سورتیں لکھ سکتے ہیں۔",
-  "ar": "تريد إضافة الكثير دفعة واحدة؟ «الإضافة بالوصف» تقبل مراجع مثل 2:255 و36:1-83 أو سورًا كاملة مثل 112."
+  "ar": "أُضيفت {n} آية.",
+  "id": "{n} ayat ditambahkan."
  },
  "Admin": {
   "ur": "منتظم",
-  "ar": "المشرف"
+  "ar": "المشرف",
+  "id": "Admin"
  },
  "Administrator": {
   "ur": "منتظم",
-  "ar": "مشرف"
+  "ar": "مشرف",
+  "id": "Administrator"
  },
  "Administrators only": {
   "ur": "صرف منتظمین",
-  "ar": "للمشرفين فقط"
+  "ar": "للمشرفين فقط",
+  "id": "Khusus administrator"
  },
  "All ayahs unmarked.": {
   "ur": "تمام آیات کا نشان ہٹا دیا گیا۔",
-  "ar": "أُلغي تعليم جميع الآيات."
+  "ar": "أُلغي تحديد جميع الآيات.",
+  "id": "Tanda semua ayat dihapus."
  },
  "All surahs": {
   "ur": "تمام سورتیں",
-  "ar": "كل السور"
+  "ar": "كل السور",
+  "id": "Semua surah"
  },
  "Already have an account? ": {
   "ur": "پہلے سے اکاؤنٹ ہے؟ ",
-  "ar": "لديك حساب بالفعل؟ "
+  "ar": "لديك حساب بالفعل؟ ",
+  "id": "Sudah punya akun? "
  },
  "Already marked · {0} ayahs in 1 surah": {
   "ur": "پہلے سے نشان زد · 1 سورت میں {0} آیات",
-  "ar": "معلَّمة مسبقًا · {0} آية في سورة واحدة"
+  "ar": "محدَّدة مسبقًا · {0} آية في سورة واحدة",
+  "id": "Sudah ditandai · {0} ayat di 1 surah"
  },
  "Already marked · {0} ayahs in {1} surahs": {
   "ur": "پہلے سے نشان زد · {1} سورتوں میں {0} آیات",
-  "ar": "معلَّمة مسبقًا · {0} آية في {1} سورة"
+  "ar": "محدَّدة مسبقًا · {0} آية في {1} سورة",
+  "id": "Sudah ditandai · {0} ayat di {1} surah"
  },
  "Already marked · {n} ayahs in 1 surah": {
   "ur": "پہلے سے نشان زد · 1 سورت میں {n} آیات",
-  "ar": "معلَّمة مسبقًا · {n} آية في سورة واحدة"
+  "ar": "محدَّدة مسبقًا · {n} آية في سورة واحدة",
+  "id": "Sudah ditandai · {n} ayat di 1 surah"
  },
  "Already marked · {n} ayahs in {surahs} surahs": {
   "ur": "پہلے سے نشان زد · {surahs} سورتوں میں {n} آیات",
-  "ar": "معلَّمة مسبقًا · {n} آية في {surahs} سورة"
- },
- "Already use the Android app? Export there, then Import here — the files are the same.": {
-  "ur": "اینڈرائیڈ ایپ استعمال کرتے ہیں؟ وہاں ایکسپورٹ کریں، پھر یہاں امپورٹ کریں — فائلیں ایک جیسی ہیں۔",
-  "ar": "تستخدم تطبيق أندرويد؟ صدِّر هناك ثم استورد هنا — الملفات نفسها."
- },
- "Already used this app? “Import”, beside it, restores an exported backup.": {
-  "ur": "یہ ایپ پہلے استعمال کی ہے؟ ساتھ والا ”امپورٹ“ ایکسپورٹ کیا ہوا بیک اپ بحال کرتا ہے۔",
-  "ar": "استخدمت التطبيق من قبل؟ «استيراد» بجانبه يستعيد نسخة احتياطية مصدَّرة."
+  "ar": "محدَّدة مسبقًا · {n} آية في {surahs} سورة",
+  "id": "Sudah ditandai · {n} ayat di {surahs} surah"
  },
  "Always confirm your memorisation and recitation with a qualified teacher.": {
   "ur": "اپنے حفظ اور تلاوت کی تصدیق ہمیشہ کسی مستند استاد سے کروائیں۔",
-  "ar": "تحقَّق دائمًا من حفظك وتلاوتك مع معلّم مؤهَّل."
+  "ar": "تحقَّق دائمًا من حفظك وتلاوتك مع معلّم مؤهَّل.",
+  "id": "Selalu periksakan hafalan dan bacaan Anda kepada guru yang berkompeten."
  },
  "App language": {
   "ur": "ایپ کی زبان",
-  "ar": "لغة التطبيق"
+  "ar": "لغة التطبيق",
+  "id": "Bahasa aplikasi"
  },
  "Arabic": {
   "ur": "عربی",
-  "ar": "العربية"
+  "ar": "العربية",
+  "id": "Arab"
  },
  "Arabic font Amiri Quran (the \"Amiri Quran\" mushaf style)": {
   "ur": "عربی فونٹ امیری قرآن (”امیری قرآن“ مصحف انداز)",
-  "ar": "الخط العربي «أميري قرآن» (نمط المصحف «أميري قرآن»)"
+  "ar": "الخط العربي «أميري قرآن» (نمط المصحف «أميري قرآن»)",
+  "id": "Font Arab Amiri Quran (gaya mushaf \"Amiri Quran\")"
  },
  "Arabic font Scheherazade New": {
   "ur": "عربی فونٹ شہرزاد نیو",
-  "ar": "الخط العربي «شهرزاد الجديد»"
+  "ar": "الخط العربي «شهرزاد الجديد»",
+  "id": "Font Arab Scheherazade New"
  },
  "At least 8 characters.": {
   "ur": "کم از کم 8 حروف۔",
-  "ar": "8 أحرف على الأقل."
+  "ar": "8 أحرف على الأقل.",
+  "id": "Minimal 8 karakter."
  },
  "At-Tawbah is recited without it": {
   "ur": "سورۃ التوبہ اس کے بغیر پڑھی جاتی ہے",
-  "ar": "سورة التوبة تُتلى بدونها"
+  "ar": "سورة التوبة تُتلى بدونها",
+  "id": "At-Taubah dibaca tanpanya"
  },
  "Auto": {
   "ur": "خودکار",
-  "ar": "تلقائي"
+  "ar": "تلقائي",
+  "id": "Otomatis"
  },
  "Auto scroll": {
   "ur": "خودکار اسکرول",
-  "ar": "تمرير تلقائي"
+  "ar": "تمرير تلقائي",
+  "id": "Gulir otomatis"
  },
  "Ayah": {
   "ur": "آیت",
-  "ar": "آية"
+  "ar": "آية",
+  "id": "Ayat"
  },
  "Ayah recitations by {0}": {
   "ur": "آیات کی تلاوت: {0}",
-  "ar": "تلاوة الآيات: {0}"
+  "ar": "تلاوة الآيات: {0}",
+  "id": "Bacaan ayat oleh {0}"
  },
  "Ayah recitations by {names}": {
   "ur": "آیات کی تلاوت: {names}",
-  "ar": "تلاوة الآيات: {names}"
+  "ar": "تلاوة الآيات: {names}",
+  "id": "Bacaan ayat oleh {names}"
  },
  "Ayah reciter": {
   "ur": "آیات کے قاری",
-  "ar": "قارئ الآيات"
+  "ar": "قارئ الآيات",
+  "id": "Qari ayat"
  },
  "Ayah references, or JSON from an AI assistant": {
   "ur": "آیات کے حوالے، یا کسی AI اسسٹنٹ کا JSON",
-  "ar": "مراجع الآيات، أو JSON من مساعد ذكاء اصطناعي"
- },
- "Ayah references, or JSON from an LLM": {
-  "ur": "آیات کے حوالے، یا کسی LLM کا JSON",
-  "ar": "مراجع الآيات، أو JSON من نموذج لغوي"
+  "ar": "مراجع الآيات، أو JSON من مساعد ذكاء اصطناعي",
+  "id": "Rujukan ayat, atau JSON dari asisten AI"
  },
  "Ayah text": {
   "ur": "آیت کا متن",
-  "ar": "نص الآية"
+  "ar": "نص الآية",
+  "id": "Teks ayat"
  },
  "Ayah text unavailable.": {
   "ur": "آیت کا متن دستیاب نہیں۔",
-  "ar": "نص الآية غير متاح."
+  "ar": "نص الآية غير متاح.",
+  "id": "Teks ayat tidak tersedia."
  },
  "Ayah translation": {
   "ur": "آیت کا ترجمہ",
-  "ar": "ترجمة الآية"
+  "ar": "ترجمة الآية",
+  "id": "Terjemahan ayat"
  },
  "Ayah {0}": {
   "ur": "آیت {0}",
-  "ar": "الآية {0}"
+  "ar": "الآية {0}",
+  "id": "Ayat {0}"
  },
  "Ayah {n}": {
   "ur": "آیت {n}",
-  "ar": "الآية {n}"
+  "ar": "الآية {n}",
+  "id": "Ayat {n}"
  },
  "Ayahs": {
   "ur": "آیات",
-  "ar": "الآيات"
+  "ar": "الآيات",
+  "id": "Ayat"
  },
  "Ayahs {0}–{1}": {
   "ur": "آیات {0}–{1}",
-  "ar": "الآيات {0}–{1}"
+  "ar": "الآيات {0}–{1}",
+  "id": "Ayat {0}–{1}"
  },
  "Ayahs {from}–{to}": {
   "ur": "آیات {from}–{to}",
-  "ar": "الآيات {from}–{to}"
+  "ar": "الآيات {from}–{to}",
+  "id": "Ayat {from}–{to}"
  },
  "Go to": {
   "ur": "جائیں",
-  "ar": "انتقل"
+  "ar": "انتقل",
+  "id": "Buka"
  },
  "Hide the first word": {
   "ur": "پہلا لفظ چھپائیں",
-  "ar": "إخفاء الكلمة الأولى"
+  "ar": "إخفاء الكلمة الأولى",
+  "id": "Sembunyikan kata pertama"
  },
  "Revise by Section": {
   "ur": "حصّے کے حساب سے دہرائیں",
-  "ar": "المراجعة بالمقاطع"
+  "ar": "المراجعة بالمقاطع",
+  "id": "Muraja'ah per bagian"
  },
  "Save word clips": {
   "ur": "لفظی کلپ محفوظ کریں",
-  "ar": "حفظ مقاطع الكلمات"
+  "ar": "حفظ مقاطع الكلمات",
+  "id": "Simpan klip kata"
  },
  "Sections": {
   "ur": "حصّے",
-  "ar": "المقاطع"
+  "ar": "المقاطع",
+  "id": "Bagian"
  },
  "Show the first word": {
   "ur": "پہلا لفظ دکھائیں",
-  "ar": "إظهار الكلمة الأولى"
+  "ar": "إظهار الكلمة الأولى",
+  "id": "Tampilkan kata pertama"
  },
  "ayahs marked learned, in 1 surah": {
   "ur": "آیات یاد کے طور پر نشان زد، 1 سورت میں",
-  "ar": "آية معلَّمة محفوظة، في سورة واحدة"
+  "ar": "آية محدَّدة كمحفوظة، في سورة واحدة",
+  "id": "ayat ditandai hafal, di 1 surah"
  },
  "ayahs marked learned, in {n} surahs": {
   "ur": "آیات یاد کے طور پر نشان زد، {n} سورتوں میں",
-  "ar": "آية معلَّمة محفوظة، في {n} سورة"
- },
- "ayahs marked — open a surah and tick the ayahs you know": {
-  "ur": "آیات نشان زد — کوئی سورت کھولیں اور جو آیات یاد ہیں ان پر نشان لگائیں",
-  "ar": "آية معلَّمة — افتح سورة وعلِّم الآيات التي تحفظها"
+  "ar": "آية محدَّدة كمحفوظة، في {n} سورة",
+  "id": "ayat ditandai hafal, di {n} surah"
  },
  "Back": {
   "ur": "واپس",
-  "ar": "رجوع"
+  "ar": "رجوع",
+  "id": "Kembali"
  },
  "Back up your list, move it between devices, or bring it in from the Android app. Files are interchangeable with the Android app.": {
   "ur": "اپنی فہرست کا بیک اپ لیں، ایک ڈیوائس سے دوسری پر لے جائیں، یا اینڈرائیڈ ایپ سے لائیں۔ فائلیں اینڈرائیڈ ایپ کے ساتھ قابلِ تبادلہ ہیں۔",
-  "ar": "احفظ نسخة من قائمتك، أو انقلها بين الأجهزة، أو استوردها من تطبيق أندرويد. الملفات متوافقة مع تطبيق أندرويد."
+  "ar": "احفظ نسخة من قائمتك، أو انقلها بين الأجهزة، أو استوردها من تطبيق أندرويد. الملفات متوافقة مع تطبيق أندرويد.",
+  "id": "Cadangkan daftar Anda, pindahkan antarperangkat, atau ambil dari aplikasi Android. Berkasnya dapat dipakai di aplikasi Android dan di sini."
  },
  "Background": {
   "ur": "پس منظر",
-  "ar": "الخلفية"
+  "ar": "الخلفية",
+  "id": "Latar belakang"
  },
  "Backgrounds are drawn scenes of sky, land, water, light and pattern, never people or animals. Videos carry no music, only the recitation.": {
   "ur": "پس منظر آسمان، زمین، پانی، روشنی اور نقش و نگار کے بنائے ہوئے مناظر ہیں، کبھی انسان یا جانور نہیں۔ ویڈیوز میں موسیقی نہیں، صرف تلاوت ہوتی ہے۔",
-  "ar": "الخلفيات مشاهد مرسومة للسماء والأرض والماء والضوء والزخارف، ولا تتضمن بشرًا ولا حيوانات. ولا موسيقى في الفيديو، بل التلاوة فقط."
+  "ar": "الخلفيات مشاهد مرسومة للسماء والأرض والماء والضوء والزخارف، ولا تتضمن بشرًا ولا حيوانات. ولا موسيقى في الفيديو، بل التلاوة فقط.",
+  "id": "Latar belakang berupa gambar langit, daratan, air, cahaya, dan pola, tanpa manusia atau hewan. Video tidak memuat musik, hanya bacaan."
  },
  "Before signing in you had marked {count} ayahs in this browser; {fresh} of them are not in your account. Add them to your account?": {
   "ur": "سائن ان سے پہلے آپ نے اس براؤزر میں {count} آیات نشان زد کی تھیں؛ ان میں سے {fresh} آپ کے اکاؤنٹ میں نہیں ہیں۔ انہیں اکاؤنٹ میں شامل کریں؟",
-  "ar": "قبل تسجيل الدخول علّمت {count} آية في هذا المتصفح؛ {fresh} منها ليست في حسابك. هل تضيفها إلى حسابك؟"
+  "ar": "قبل تسجيل الدخول حدَّدت {count} آية في هذا المتصفح؛ {fresh} منها ليست في حسابك. هل تضيفها إلى حسابك؟",
+  "id": "Sebelum masuk, Anda telah menandai {count} ayat di browser ini; {fresh} di antaranya belum ada di akun Anda. Tambahkan ke akun Anda?"
  },
  "Begin": {
   "ur": "شروع کریں",
-  "ar": "ابدأ"
+  "ar": "ابدأ",
+  "id": "Mulai"
  },
  "Begin with A'udhu": {
   "ur": "اعوذ باللہ سے شروع کریں",
-  "ar": "البدء بالاستعاذة"
+  "ar": "البدء بالاستعاذة",
+  "id": "Mulai dengan A'udzu"
  },
  "Behind the ayah while it plays": {
   "ur": "تلاوت کے دوران آیت کے پیچھے",
-  "ar": "خلف الآية أثناء تلاوتها"
+  "ar": "خلف الآية أثناء تلاوتها",
+  "id": "Di belakang ayat saat diputar"
  },
  "Beta": {
   "ur": "بیٹا",
-  "ar": "تجريبي"
+  "ar": "تجريبي",
+  "id": "Beta"
  },
  "Bismillah": {
   "ur": "بسم اللہ",
-  "ar": "البسملة"
+  "ar": "البسملة",
+  "id": "Basmalah"
  },
  "Bookmark this ayah": {
   "ur": "اس آیت کو بک مارک کریں",
-  "ar": "أضف هذه الآية إلى المفضلة"
+  "ar": "أضف هذه الآية إلى المفضلة",
+  "id": "Markahi ayat ini"
  },
  "Bookmarks": {
   "ur": "بک مارکس",
-  "ar": "المفضلة"
+  "ar": "المفضلة",
+  "id": "Markah"
  },
  "Both": {
   "ur": "دونوں",
-  "ar": "كلاهما"
+  "ar": "كلاهما",
+  "id": "Keduanya"
  },
  "Browse surahs": {
   "ur": "سورتیں دیکھیں",
-  "ar": "تصفّح السور"
+  "ar": "تصفّح السور",
+  "id": "Lihat surah"
  },
  "Browser's language": {
   "ur": "براؤزر کی زبان",
-  "ar": "لغة المتصفح"
+  "ar": "لغة المتصفح",
+  "id": "Bahasa browser"
  },
  "Bypass this server's audio cache. Turn on if the server has no internet access.": {
   "ur": "اس سرور کے آڈیو کیش کو نظرانداز کریں۔ اگر سرور کو انٹرنیٹ تک رسائی نہیں تو اسے آن کریں۔",
-  "ar": "تجاوز ذاكرة الصوت المؤقتة لهذا الخادم. فعِّله إن لم يكن للخادم اتصال بالإنترنت."
+  "ar": "تجاوز ذاكرة الصوت المؤقتة لهذا الخادم. فعِّله إن لم يكن للخادم اتصال بالإنترنت.",
+  "id": "Lewati cache audio server ini. Nyalakan jika server tidak punya akses internet."
  },
  "Cancel": {
   "ur": "منسوخ کریں",
-  "ar": "إلغاء"
+  "ar": "إلغاء",
+  "id": "Batal"
  },
  "Change": {
   "ur": "تبدیل کریں",
-  "ar": "تغيير"
+  "ar": "تغيير",
+  "id": "Ubah"
  },
  "Change password": {
   "ur": "پاس ورڈ تبدیل کریں",
-  "ar": "تغيير كلمة المرور"
+  "ar": "تغيير كلمة المرور",
+  "id": "Ubah kata sandi"
  },
  "Change tafsir": {
   "ur": "تفسیر تبدیل کریں",
-  "ar": "تغيير التفسير"
+  "ar": "تغيير التفسير",
+  "id": "Ganti tafsir"
  },
  "Check your connection, or save ayahs for offline in Settings.": {
   "ur": "اپنا کنکشن چیک کریں، یا سیٹنگز میں آیات آف لائن محفوظ کریں۔",
-  "ar": "تحقق من اتصالك، أو احفظ الآيات للاستخدام دون اتصال من الإعدادات."
+  "ar": "تحقق من اتصالك، أو احفظ الآيات للاستخدام دون اتصال من الإعدادات.",
+  "id": "Periksa koneksi Anda, atau simpan ayat untuk offline di Pengaturan."
  },
  "Checking…": {
   "ur": "جانچ ہو رہی ہے…",
-  "ar": "جارٍ التحقق…"
+  "ar": "جارٍ التحقق…",
+  "id": "Memeriksa…"
  },
  "Choose a tafsir to read commentary on this ayah. It downloads from Quran.com and is kept for offline use. You can change it later in Settings.": {
   "ur": "اس آیت کی تفسیر پڑھنے کے لیے کوئی تفسیر منتخب کریں۔ یہ Quran.com سے ڈاؤن لوڈ ہو کر آف لائن استعمال کے لیے محفوظ رہتی ہے۔ آپ اسے بعد میں سیٹنگز میں تبدیل کر سکتے ہیں۔",
-  "ar": "اختر تفسيرًا لقراءة شرح هذه الآية. يُنزَّل من Quran.com ويُحفظ للاستخدام دون اتصال. يمكنك تغييره لاحقًا من الإعدادات."
+  "ar": "اختر تفسيرًا لقراءة شرح هذه الآية. يُنزَّل من Quran.com ويُحفظ للاستخدام دون اتصال. يمكنك تغييره لاحقًا من الإعدادات.",
+  "id": "Pilih tafsir untuk membaca penjelasan ayat ini. Tafsir diunduh dari Quran.com dan disimpan untuk dipakai offline. Anda dapat mengubahnya nanti di Pengaturan."
  },
  "Choose a tafsir:": {
   "ur": "تفسیر منتخب کریں:",
-  "ar": "اختر تفسيرًا:"
+  "ar": "اختر تفسيرًا:",
+  "id": "Pilih tafsir:"
  },
  "Choose a tafsir…": {
   "ur": "تفسیر منتخب کریں…",
-  "ar": "اختر تفسيرًا…"
+  "ar": "اختر تفسيرًا…",
+  "id": "Pilih tafsir…"
  },
  "Choose at least one ayah": {
   "ur": "کم از کم ایک آیت منتخب کریں",
-  "ar": "اختر آية واحدة على الأقل"
+  "ar": "اختر آية واحدة على الأقل",
+  "id": "Pilih minimal satu ayat"
  },
  "Choose surah…": {
   "ur": "سورت منتخب کریں…",
-  "ar": "اختر سورة…"
+  "ar": "اختر سورة…",
+  "id": "Pilih surah…"
  },
  "Chosen": {
   "ur": "منتخب",
-  "ar": "مختار"
+  "ar": "مختار",
+  "id": "Dipilih"
  },
  "Close": {
   "ur": "بند کریں",
-  "ar": "إغلاق"
+  "ar": "إغلاق",
+  "id": "Tutup"
  },
  "Collapse": {
   "ur": "سمیٹیں",
-  "ar": "طيّ"
+  "ar": "طيّ",
+  "id": "Ciutkan"
  },
  "Collapse controls": {
   "ur": "کنٹرول سمیٹیں",
-  "ar": "طيّ عناصر التحكم"
+  "ar": "طيّ عناصر التحكم",
+  "id": "Ciutkan kontrol"
  },
  "Collapse the sidebar": {
   "ur": "سائیڈ بار سمیٹیں",
-  "ar": "طيّ الشريط الجانبي"
+  "ar": "طيّ الشريط الجانبي",
+  "id": "Ciutkan bilah sisi"
  },
  "Commentary on the current ayah, from the Tafsir button in the player.": {
   "ur": "موجودہ آیت کی تفسیر، پلیئر کے تفسیر بٹن سے۔",
-  "ar": "شرح الآية الحالية، من زر التفسير في المشغل."
+  "ar": "شرح الآية الحالية، من زر التفسير في المشغل.",
+  "id": "Penjelasan ayat yang sedang dibaca, dari tombol Tafsir di pemutar."
  },
  "Confirm with your password": {
   "ur": "اپنے پاس ورڈ سے تصدیق کریں",
-  "ar": "أكِّد بكلمة المرور"
+  "ar": "أكِّد بكلمة المرور",
+  "id": "Konfirmasi dengan kata sandi Anda"
  },
  "Copy AI prompt": {
   "ur": "AI پرامپٹ کاپی کریں",
-  "ar": "نسخ موجّه الذكاء الاصطناعي"
- },
- "Copy LLM prompt": {
-  "ur": "LLM پرامپٹ کاپی کریں",
-  "ar": "نسخ موجّه النموذج اللغوي"
+  "ar": "نسخ موجّه الذكاء الاصطناعي",
+  "id": "Salin prompt AI"
  },
  "Copy text": {
   "ur": "متن کاپی کریں",
-  "ar": "نسخ النص"
- },
- "Copy the prompt into any AI assistant, describe your memorisation in your own words, then paste its reply back into the box above. Nothing is sent anywhere by this app.": {
-  "ur": "پرامپٹ کسی بھی AI اسسٹنٹ میں کاپی کریں، اپنے حفظ کو اپنے الفاظ میں بیان کریں، پھر اس کا جواب اوپر والے خانے میں پیسٹ کریں۔ یہ ایپ کچھ بھی کہیں نہیں بھیجتی۔",
-  "ar": "انسخ الموجّه إلى أي مساعد ذكاء اصطناعي، وصِف حفظك بكلماتك، ثم الصق ردّه في المربع أعلاه. هذا التطبيق لا يرسل شيئًا إلى أي مكان."
+  "ar": "نسخ النص",
+  "id": "Salin teks"
  },
  "Copy the prompt into any AI assistant, describe your memorisation in your own words, then paste its reply into the box above. Nothing is sent anywhere by this app.": {
   "ur": "پرامپٹ کسی بھی AI اسسٹنٹ میں کاپی کریں، اپنے حفظ کو اپنے الفاظ میں بیان کریں، پھر اس کا جواب اوپر والے خانے میں پیسٹ کریں۔ یہ ایپ کچھ بھی کہیں نہیں بھیجتی۔",
-  "ar": "انسخ الموجّه إلى أي مساعد ذكاء اصطناعي، وصِف حفظك بكلماتك، ثم الصق ردّه في المربع أعلاه. هذا التطبيق لا يرسل شيئًا إلى أي مكان."
+  "ar": "انسخ الموجّه إلى أي مساعد ذكاء اصطناعي، وصِف حفظك بكلماتك، ثم الصق ردّه في المربع أعلاه. هذا التطبيق لا يرسل شيئًا إلى أي مكان.",
+  "id": "Salin prompt ke asisten AI mana pun, jelaskan hafalan Anda dengan kata-kata sendiri, lalu tempel jawabannya ke kotak di atas. Aplikasi ini tidak mengirim apa pun ke mana pun."
  },
  "Could not reach the clipboard; the prompt is in the box above to copy.": {
   "ur": "کلپ بورڈ تک رسائی نہیں ہو سکی؛ پرامپٹ کاپی کرنے کے لیے اوپر والے خانے میں ہے۔",
-  "ar": "تعذّر الوصول إلى الحافظة؛ الموجّه في المربع أعلاه لنسخه."
+  "ar": "تعذّر الوصول إلى الحافظة؛ الموجّه في المربع أعلاه لنسخه.",
+  "id": "Papan klip tidak dapat dijangkau; prompt ada di kotak di atas untuk disalin."
  },
  "Could not start": {
   "ur": "شروع نہیں ہو سکا",
-  "ar": "تعذّر البدء"
+  "ar": "تعذّر البدء",
+  "id": "Tidak dapat memulai"
  },
  "Couldn't export": {
   "ur": "ایکسپورٹ نہیں ہو سکا",
-  "ar": "تعذّر التصدير"
+  "ar": "تعذّر التصدير",
+  "id": "Tidak dapat mengekspor"
  },
  "Couldn't import that file": {
   "ur": "وہ فائل امپورٹ نہیں ہو سکی",
-  "ar": "تعذّر استيراد هذا الملف"
+  "ar": "تعذّر استيراد هذا الملف",
+  "id": "Tidak dapat mengimpor berkas itu"
  },
  "Couldn't load audio for {ref}.": {
   "ur": "{ref} کی آڈیو لوڈ نہیں ہو سکی۔",
-  "ar": "تعذّر تحميل صوت {ref}."
+  "ar": "تعذّر تحميل صوت {ref}.",
+  "id": "Tidak dapat memuat audio untuk {ref}."
  },
  "Couldn't load audio.": {
   "ur": "آڈیو لوڈ نہیں ہو سکی۔",
-  "ar": "تعذّر تحميل الصوت."
+  "ar": "تعذّر تحميل الصوت.",
+  "id": "Tidak dapat memuat audio."
  },
  "Couldn't read any ayahs from that.": {
   "ur": "اس میں سے کوئی آیت نہیں پڑھی جا سکی۔",
-  "ar": "تعذّرت قراءة أي آية من ذلك."
+  "ar": "تعذّرت قراءة أي آية من ذلك.",
+  "id": "Tidak ada ayat yang dapat dibaca dari situ."
  },
  "Couldn't save the picture": {
   "ur": "تصویر محفوظ نہیں ہو سکی",
-  "ar": "تعذّر حفظ الصورة"
+  "ar": "تعذّر حفظ الصورة",
+  "id": "Tidak dapat menyimpan gambar"
  },
  "Couldn't save the video.": {
   "ur": "ویڈیو محفوظ نہیں ہو سکی۔",
-  "ar": "تعذّر حفظ الفيديو."
+  "ar": "تعذّر حفظ الفيديو.",
+  "id": "Tidak dapat menyimpan video."
  },
  "Create": {
   "ur": "بنائیں",
-  "ar": "إنشاء"
+  "ar": "إنشاء",
+  "id": "Buat"
  },
  "Create account": {
   "ur": "اکاؤنٹ بنائیں",
-  "ar": "إنشاء حساب"
+  "ar": "إنشاء حساب",
+  "id": "Buat akun"
  },
  "Create an account": {
   "ur": "اکاؤنٹ بنائیں",
-  "ar": "أنشئ حسابًا"
+  "ar": "أنشئ حسابًا",
+  "id": "Buat akun baru"
  },
  "Create video": {
   "ur": "ویڈیو بنائیں",
-  "ar": "إنشاء فيديو"
+  "ar": "إنشاء فيديو",
+  "id": "Buat video"
  },
  "Credits on video": {
   "ur": "ویڈیو پر حوالہ جات",
-  "ar": "المصادر على الفيديو"
+  "ar": "المصادر على الفيديو",
+  "id": "Kredit di video"
  },
  "Current password": {
   "ur": "موجودہ پاس ورڈ",
-  "ar": "كلمة المرور الحالية"
+  "ar": "كلمة المرور الحالية",
+  "id": "Kata sandi saat ini"
  },
  "Dark": {
   "ur": "گہرا",
-  "ar": "داكن"
+  "ar": "داكن",
+  "id": "Gelap"
  },
  "Delete": {
   "ur": "حذف کریں",
-  "ar": "حذف"
+  "ar": "حذف",
+  "id": "Hapus"
  },
  "Delete account": {
   "ur": "اکاؤنٹ حذف کریں",
-  "ar": "حذف الحساب"
+  "ar": "حذف الحساب",
+  "id": "Hapus akun"
  },
  "Delete your account?": {
   "ur": "اپنا اکاؤنٹ حذف کریں؟",
-  "ar": "حذف حسابك؟"
+  "ar": "حذف حسابك؟",
+  "id": "Hapus akun Anda?"
  },
  "Describe it in your own words": {
   "ur": "اپنے الفاظ میں بیان کریں",
-  "ar": "صِفه بكلماتك"
- },
- "Description": {
-  "ur": "تفصیل",
-  "ar": "الوصف"
+  "ar": "صِفه بكلماتك",
+  "id": "Jelaskan dengan kata-kata Anda sendiri"
  },
  "Disable": {
   "ur": "غیر فعال کریں",
-  "ar": "تعطيل"
+  "ar": "تعطيل",
+  "id": "Nonaktifkan"
  },
  "Disabled": {
   "ur": "غیر فعال",
-  "ar": "معطَّل"
+  "ar": "معطَّل",
+  "id": "Dinonaktifkan"
  },
  "Display name": {
   "ur": "ظاہری نام",
-  "ar": "الاسم الظاهر"
+  "ar": "الاسم الظاهر",
+  "id": "Nama tampilan"
  },
  "Display name (optional)": {
   "ur": "ظاہری نام (اختیاری)",
-  "ar": "الاسم الظاهر (اختياري)"
+  "ar": "الاسم الظاهر (اختياري)",
+  "id": "Nama tampilan (opsional)"
  },
  "Done": {
   "ur": "ہو گیا",
-  "ar": "تم"
+  "ar": "تم",
+  "id": "Selesai"
  },
  "Download": {
   "ur": "ڈاؤن لوڈ",
-  "ar": "تنزيل"
+  "ar": "تنزيل",
+  "id": "Unduh"
  },
  "Downloaded translations removed ({0} KB). They download again when shown.": {
   "ur": "ڈاؤن لوڈ شدہ ترجمے ہٹا دیے گئے ({0} KB)۔ دکھائے جانے پر دوبارہ ڈاؤن لوڈ ہوں گے۔",
-  "ar": "أُزيلت الترجمات المنزَّلة ({0} ك.ب). ستُنزَّل مجددًا عند عرضها."
+  "ar": "أُزيلت الترجمات المنزَّلة ({0} ك.ب). ستُنزَّل مجددًا عند عرضها.",
+  "id": "Terjemahan yang diunduh telah dihapus ({0} KB). Akan diunduh lagi saat ditampilkan."
  },
  "Downloaded translations removed.": {
   "ur": "ڈاؤن لوڈ شدہ ترجمے ہٹا دیے گئے۔",
-  "ar": "أُزيلت الترجمات المنزَّلة."
+  "ar": "أُزيلت الترجمات المنزَّلة.",
+  "id": "Terjemahan yang diunduh telah dihapus."
  },
  "Downloading the recitation…": {
   "ur": "تلاوت ڈاؤن لوڈ ہو رہی ہے…",
-  "ar": "جارٍ تنزيل التلاوة…"
+  "ar": "جارٍ تنزيل التلاوة…",
+  "id": "Mengunduh bacaan…"
  },
  "Downloading {0}…": {
   "ur": "{0} ڈاؤن لوڈ ہو رہا ہے…",
-  "ar": "جارٍ تنزيل {0}…"
+  "ar": "جارٍ تنزيل {0}…",
+  "id": "Mengunduh {0}…"
  },
  "Drawing the image…": {
   "ur": "تصویر بن رہی ہے…",
-  "ar": "جارٍ رسم الصورة…"
+  "ar": "جارٍ رسم الصورة…",
+  "id": "Membuat gambar…"
  },
  "Drawing the video…": {
   "ur": "ویڈیو بن رہی ہے…",
-  "ar": "جارٍ رسم الفيديو…"
+  "ar": "جارٍ رسم الفيديو…",
+  "id": "Membuat video…"
  },
  "Drawn scenes": {
   "ur": "بنائے ہوئے مناظر",
-  "ar": "مشاهد مرسومة"
+  "ar": "مشاهد مرسومة",
+  "id": "Pemandangan lukisan"
  },
  "Drawn, matched to each ayah": {
   "ur": "بنائے ہوئے، ہر آیت کے مطابق",
-  "ar": "مرسومة، مطابقة لكل آية"
+  "ar": "مرسومة، مطابقة لكل آية",
+  "id": "Lukisan, disesuaikan dengan tiap ayat"
  },
  "e.g. 114": {
   "ur": "مثلاً 114",
-  "ar": "مثلًا 114"
+  "ar": "مثلًا 114",
+  "id": "mis. 114"
  },
  "Enable": {
   "ur": "فعال کریں",
-  "ar": "تفعيل"
+  "ar": "تفعيل",
+  "id": "Aktifkan"
  },
  "End card": {
   "ur": "اختتامی صفحہ",
-  "ar": "بطاقة الختام"
+  "ar": "بطاقة الختام",
+  "id": "Kartu penutup"
  },
  "English translation of whole ayahs (player and shared videos)": {
   "ur": "پوری آیات کا انگریزی ترجمہ (پلیئر اور شیئر کی گئی ویڈیوز)",
-  "ar": "الترجمة الإنجليزية للآيات كاملة (المشغل والفيديوهات المشتركة)"
+  "ar": "الترجمة الإنجليزية للآيات كاملة (المشغل والفيديوهات المشتركة)",
+  "id": "Terjemahan bahasa Inggris untuk ayat utuh (pemutar dan video yang dibagikan)"
  },
  "Enter a surah number": {
   "ur": "سورت کا نمبر لکھیں",
-  "ar": "أدخل رقم السورة"
+  "ar": "أدخل رقم السورة",
+  "id": "Masukkan nomor surah"
  },
  "Every reciter here has checked word timings, so each word lights up as it is recited.": {
   "ur": "یہاں ہر قاری کے الفاظ کے اوقات جانچے گئے ہیں، اس لیے ہر لفظ تلاوت کے ساتھ روشن ہوتا ہے۔",
-  "ar": "لكل قارئ هنا توقيتات كلمات مُتحقَّق منها، فتُضاء كل كلمة عند تلاوتها."
+  "ar": "لكل قارئ هنا توقيتات كلمات مُتحقَّق منها، فتُضاء كل كلمة عند تلاوتها.",
+  "id": "Setiap qari di sini memiliki penanda waktu kata yang sudah diperiksa, sehingga tiap kata menyala saat dibaca."
  },
  "EveryAyah · everyayah.com": {
   "ur": "EveryAyah · everyayah.com",
-  "ar": "EveryAyah · everyayah.com"
+  "ar": "EveryAyah · everyayah.com",
+  "id": "EveryAyah · everyayah.com"
  },
  "Everyone with an account on this server.": {
   "ur": "اس سرور پر اکاؤنٹ رکھنے والے سب لوگ۔",
-  "ar": "كل من لديه حساب على هذا الخادم."
+  "ar": "كل من لديه حساب على هذا الخادم.",
+  "id": "Semua orang yang punya akun di server ini."
  },
  "Expand": {
   "ur": "پھیلائیں",
-  "ar": "توسيع"
+  "ar": "توسيع",
+  "id": "Luaskan"
  },
  "Expand controls": {
   "ur": "کنٹرول پھیلائیں",
-  "ar": "توسيع عناصر التحكم"
+  "ar": "توسيع عناصر التحكم",
+  "id": "Luaskan kontrol"
  },
  "Expand the sidebar": {
   "ur": "سائیڈ بار پھیلائیں",
-  "ar": "توسيع الشريط الجانبي"
+  "ar": "توسيع الشريط الجانبي",
+  "id": "Luaskan bilah sisi"
  },
  "Export": {
   "ur": "ایکسپورٹ",
-  "ar": "تصدير"
+  "ar": "تصدير",
+  "id": "Ekspor"
  },
  "Exported {0} ayahs": {
   "ur": "{0} آیات ایکسپورٹ ہو گئیں",
-  "ar": "صُدِّرت {0} آية"
+  "ar": "صُدِّرت {0} آية",
+  "id": "{0} ayat diekspor"
  },
  "Exported {n} ayahs.": {
   "ur": "{n} آیات ایکسپورٹ ہو گئیں۔",
-  "ar": "صُدِّرت {n} آية."
+  "ar": "صُدِّرت {n} آية.",
+  "id": "{n} ayat diekspor."
  },
  "Feed post": {
   "ur": "فیڈ پوسٹ",
-  "ar": "منشور"
+  "ar": "منشور",
+  "id": "Postingan feed"
  },
  "Fit to screen": {
   "ur": "اسکرین میں سمائیں",
-  "ar": "ملاءمة الشاشة"
+  "ar": "ملاءمة الشاشة",
+  "id": "Paskan ke layar"
  },
  "From ayah": {
   "ur": "آیت سے",
-  "ar": "من الآية"
+  "ar": "من الآية",
+  "id": "Dari ayat"
  },
  "Full surah": {
   "ur": "پوری سورت",
-  "ar": "السورة كاملة"
+  "ar": "السورة كاملة",
+  "id": "Surah penuh"
  },
  "Full surah · repeat": {
   "ur": "پوری سورت · دہرائیں",
-  "ar": "السورة كاملة · تكرار"
+  "ar": "السورة كاملة · تكرار",
+  "id": "Surah penuh · ulangi"
  },
  "Full surah · repeat ayah": {
   "ur": "پوری سورت · آیت دہرائیں",
-  "ar": "السورة كاملة · تكرار الآية"
+  "ar": "السورة كاملة · تكرار الآية",
+  "id": "Surah penuh · ulangi ayat"
  },
  "Full translation": {
   "ur": "مکمل ترجمہ",
-  "ar": "الترجمة كاملة"
+  "ar": "الترجمة كاملة",
+  "id": "Terjemahan lengkap"
  },
  "Gestures": {
   "ur": "اشارے",
-  "ar": "الإيماءات"
+  "ar": "الإيماءات",
+  "id": "Gerakan"
  },
  "Go": {
   "ur": "جائیں",
-  "ar": "انتقال"
+  "ar": "انتقال",
+  "id": "Buka"
  },
  "Go to surah": {
   "ur": "سورت پر جائیں",
-  "ar": "الذهاب إلى السورة"
+  "ar": "الذهاب إلى السورة",
+  "id": "Buka surah"
  },
  "If you notice a mistake in the text, a meaning or a recitation, please report it to the source it comes from, listed above. Problems with the app itself can be reported at github.com/aq106ai/learned-ayahs/issues.": {
   "ur": "اگر آپ کو متن، معنی یا تلاوت میں کوئی غلطی نظر آئے تو براہِ کرم اوپر درج اس کے ماخذ کو اطلاع دیں۔ خود ایپ کے مسائل github.com/aq106ai/learned-ayahs/issues پر بتائے جا سکتے ہیں۔",
-  "ar": "إن لاحظت خطأً في النص أو المعنى أو التلاوة فأبلغ به مصدره المذكور أعلاه. ويمكن الإبلاغ عن مشكلات التطبيق نفسه في github.com/aq106ai/learned-ayahs/issues."
+  "ar": "إن لاحظت خطأً في النص أو المعنى أو التلاوة فأبلغ به مصدره المذكور أعلاه. ويمكن الإبلاغ عن مشكلات التطبيق نفسه في github.com/aq106ai/learned-ayahs/issues.",
+  "id": "Jika Anda menemukan kesalahan pada teks, arti, atau bacaan, mohon laporkan ke sumber asalnya yang tercantum di atas. Masalah pada aplikasi ini dapat dilaporkan di github.com/aq106ai/learned-ayahs/issues."
  },
  "Ignored: {0}": {
   "ur": "نظرانداز کیا گیا: {0}",
-  "ar": "تم تجاهل: {0}"
+  "ar": "تم تجاهل: {0}",
+  "id": "Diabaikan: {0}"
  },
  "Image saved to your downloads.": {
   "ur": "تصویر آپ کے ڈاؤن لوڈز میں محفوظ ہو گئی۔",
-  "ar": "حُفظت الصورة في التنزيلات."
+  "ar": "حُفظت الصورة في التنزيلات.",
+  "id": "Gambar disimpan ke unduhan Anda."
  },
  "Image shape": {
   "ur": "تصویر کی شکل",
-  "ar": "شكل الصورة"
+  "ar": "شكل الصورة",
+  "id": "Bentuk gambar"
  },
  "Import": {
   "ur": "امپورٹ",
-  "ar": "استيراد"
+  "ar": "استيراد",
+  "id": "Impor"
  },
  "Import learned ayahs": {
   "ur": "یاد کی ہوئی آیات امپورٹ کریں",
-  "ar": "استيراد الآيات المحفوظة"
+  "ar": "استيراد الآيات المحفوظة",
+  "id": "Impor ayat hafalan"
  },
  "Importing adds to what you have already marked; nothing is removed.": {
   "ur": "امپورٹ پہلے سے نشان زد آیات میں اضافہ کرتا ہے؛ کچھ بھی ہٹایا نہیں جاتا۔",
-  "ar": "الاستيراد يضيف إلى ما علّمته من قبل؛ ولا يُزال شيء."
- },
- "Importing your learned ayahs…": {
-  "ur": "آپ کی یاد کی ہوئی آیات امپورٹ ہو رہی ہیں…",
-  "ar": "جارٍ استيراد آياتك المحفوظة…"
+  "ar": "الاستيراد يضيف إلى ما حدَّدته من قبل؛ ولا يُزال شيء.",
+  "id": "Impor hanya menambahkan ke ayat yang sudah Anda tandai; tidak ada yang dihapus."
  },
  "Include Bismillah": {
   "ur": "بسم اللہ شامل کریں",
-  "ar": "تضمين البسملة"
+  "ar": "تضمين البسملة",
+  "id": "Sertakan Basmalah"
  },
  "Included with the app — works offline.": {
   "ur": "ایپ کے ساتھ شامل — آف لائن کام کرتا ہے۔",
-  "ar": "مضمَّن مع التطبيق — يعمل دون اتصال."
+  "ar": "مضمَّن مع التطبيق — يعمل دون اتصال.",
+  "id": "Sudah termasuk dalam aplikasi — bisa dipakai offline."
  },
  "It's made in this browser; keep this page open until it's done.": {
   "ur": "یہ اسی براؤزر میں بنتی ہے؛ مکمل ہونے تک یہ صفحہ کھلا رکھیں۔",
-  "ar": "يُصنع في هذا المتصفح؛ أبقِ الصفحة مفتوحة حتى ينتهي."
+  "ar": "يُصنع في هذا المتصفح؛ أبقِ الصفحة مفتوحة حتى ينتهي.",
+  "id": "Video dibuat di browser ini; biarkan halaman ini terbuka sampai selesai."
  },
  "It's made on this phone; keep this screen open until it's done.": {
   "ur": "یہ اسی فون پر بنتی ہے؛ مکمل ہونے تک یہ اسکرین کھلی رکھیں۔",
-  "ar": "يُصنع على هذا الهاتف؛ أبقِ الشاشة مفتوحة حتى ينتهي."
+  "ar": "يُصنع على هذا الهاتف؛ أبقِ الشاشة مفتوحة حتى ينتهي.",
+  "id": "Video dibuat di ponsel ini; biarkan layar ini terbuka sampai selesai."
  },
  "Keep account as is": {
   "ur": "اکاؤنٹ جیسا ہے ویسا رکھیں",
-  "ar": "إبقاء الحساب كما هو"
+  "ar": "إبقاء الحساب كما هو",
+  "id": "Biarkan akun apa adanya"
  },
  "Keep what you have learned": {
   "ur": "جو یاد کیا ہے اسے محفوظ رکھیں",
-  "ar": "حافظ على ما تعلّمت"
+  "ar": "حافظ على ما تعلّمت",
+  "id": "Jaga hafalan Anda"
  },
  "Keep your learned ayahs playable without a connection.": {
   "ur": "اپنی یاد کی ہوئی آیات بغیر انٹرنیٹ کے چلنے کے قابل رکھیں۔",
-  "ar": "اجعل آياتك المحفوظة تعمل دون اتصال."
+  "ar": "اجعل آياتك المحفوظة تعمل دون اتصال.",
+  "id": "Ayat hafalan Anda tetap dapat diputar tanpa koneksi."
  },
  "Learned ayahs": {
   "ur": "یاد کی ہوئی آیات",
-  "ar": "الآيات المحفوظة"
+  "ar": "الآيات المحفوظة",
+  "id": "Ayat hafalan"
  },
  "Learned Ayahs": {
   "ur": "Learned Ayahs",
-  "ar": "Learned Ayahs"
+  "ar": "Learned Ayahs",
+  "id": "Learned Ayahs"
  },
  "Learned Ayahs is a free tool that makes it easier to revise what you have memorised. It does not author any of the Qur'an text, meanings or recitations it shows and plays: it gives you access to these public online sources.": {
   "ur": "Learned Ayahs ایک مفت ٹول ہے جو آپ کے حفظ کی دہرائی کو آسان بناتا ہے۔ جو قرآنی متن، معانی یا تلاوتیں یہ دکھاتا اور سناتا ہے ان میں سے کچھ بھی اس کا لکھا ہوا نہیں: یہ آپ کو ان عوامی آن لائن ماخذوں تک رسائی دیتا ہے۔",
-  "ar": "Learned Ayahs أداة مجانية تيسّر مراجعة ما حفظت. وهي لا تؤلف شيئًا من نص القرآن أو معانيه أو تلاواته التي تعرضها وتشغّلها، بل تتيح لك الوصول إلى هذه المصادر العامة على الإنترنت."
+  "ar": "Learned Ayahs أداة مجانية تيسّر مراجعة ما حفظت. وهي لا تؤلف شيئًا من نص القرآن أو معانيه أو تلاواته التي تعرضها وتشغّلها، بل تتيح لك الوصول إلى هذه المصادر العامة على الإنترنت.",
+  "id": "Learned Ayahs adalah alat gratis yang memudahkan muraja'ah hafalan Anda. Aplikasi ini tidak menyusun teks Al-Qur'an, arti, maupun bacaan yang ditampilkan dan diputarnya: aplikasi ini memberi Anda akses ke sumber-sumber publik online berikut."
  },
  "Learned Ayahs Player v{0}": {
   "ur": "Learned Ayahs Player ورژن {0}",
-  "ar": "Learned Ayahs Player الإصدار {0}"
+  "ar": "Learned Ayahs Player الإصدار {0}",
+  "id": "Learned Ayahs Player v{0}"
  },
  "Learned Ayahs prompt": {
   "ur": "Learned Ayahs پرامپٹ",
-  "ar": "موجّه Learned Ayahs"
+  "ar": "موجّه Learned Ayahs",
+  "id": "Prompt Learned Ayahs"
  },
  "Learned Ayahs web v{version} · open source (MIT).": {
   "ur": "Learned Ayahs ویب ورژن {version} · اوپن سورس (MIT)۔",
-  "ar": "Learned Ayahs للويب الإصدار {version} · مفتوح المصدر (MIT)."
+  "ar": "Learned Ayahs للويب الإصدار {version} · مفتوح المصدر (MIT).",
+  "id": "Learned Ayahs web v{version} · sumber terbuka (MIT)."
  },
  "Learned ayahs · repeat ayah": {
   "ur": "یاد کی ہوئی آیات · آیت دہرائیں",
-  "ar": "الآيات المحفوظة · تكرار الآية"
+  "ar": "الآيات المحفوظة · تكرار الآية",
+  "id": "Ayat hafalan · ulangi ayat"
  },
  "Learned ayahs · repeat surah": {
   "ur": "یاد کی ہوئی آیات · سورت دہرائیں",
-  "ar": "الآيات المحفوظة · تكرار السورة"
+  "ar": "الآيات المحفوظة · تكرار السورة",
+  "id": "Ayat hafalan · ulangi surah"
  },
  "Learned surahs ({0})": {
   "ur": "یاد کی ہوئی سورتیں ({0})",
-  "ar": "السور المحفوظة ({0})"
+  "ar": "السور المحفوظة ({0})",
+  "id": "Surah hafalan ({0})"
  },
  "Let anyone who can reach this server create an account. Close it once your family or class is set up.": {
   "ur": "جو بھی اس سرور تک پہنچ سکے اسے اکاؤنٹ بنانے دیں۔ جب آپ کا خاندان یا جماعت سیٹ ہو جائے تو اسے بند کر دیں۔",
-  "ar": "اسمح لكل من يصل إلى هذا الخادم بإنشاء حساب. أغلقه بعد تجهيز عائلتك أو صفّك."
+  "ar": "اسمح لكل من يصل إلى هذا الخادم بإنشاء حساب. أغلقه بعد تجهيز عائلتك أو صفّك.",
+  "id": "Izinkan siapa pun yang dapat menjangkau server ini membuat akun. Tutup setelah keluarga atau kelas Anda siap."
  },
  "Light": {
   "ur": "ہلکا",
-  "ar": "فاتح"
+  "ar": "فاتح",
+  "id": "Terang"
  },
  "Listen from ayah {n}": {
   "ur": "آیت {n} سے سنیں",
-  "ar": "استمع من الآية {n}"
+  "ar": "استمع من الآية {n}",
+  "id": "Dengarkan dari ayat {n}"
  },
  "Listen from this ayah": {
   "ur": "اس آیت سے سنیں",
-  "ar": "استمع من هذه الآية"
+  "ar": "استمع من هذه الآية",
+  "id": "Dengarkan dari ayat ini"
  },
  "Loading ayah text…": {
   "ur": "آیت کا متن لوڈ ہو رہا ہے…",
-  "ar": "جارٍ تحميل نص الآية…"
+  "ar": "جارٍ تحميل نص الآية…",
+  "id": "Memuat teks ayat…"
  },
  "Loading text…": {
   "ur": "متن لوڈ ہو رہا ہے…",
-  "ar": "جارٍ تحميل النص…"
+  "ar": "جارٍ تحميل النص…",
+  "id": "Memuat teks…"
  },
  "Loading your learned ayahs…": {
   "ur": "آپ کی یاد کی ہوئی آیات لوڈ ہو رہی ہیں…",
-  "ar": "جارٍ تحميل آياتك المحفوظة…"
+  "ar": "جارٍ تحميل آياتك المحفوظة…",
+  "id": "Memuat ayat hafalan Anda…"
  },
  "Loading {0}…": {
   "ur": "{0} لوڈ ہو رہا ہے…",
-  "ar": "جارٍ تحميل {0}…"
+  "ar": "جارٍ تحميل {0}…",
+  "id": "Memuat {0}…"
  },
  "Loading…": {
   "ur": "لوڈ ہو رہا ہے…",
-  "ar": "جارٍ التحميل…"
+  "ar": "جارٍ التحميل…",
+  "id": "Memuat…"
  },
  "Long ayahs": {
   "ur": "لمبی آیات",
-  "ar": "الآيات الطويلة"
+  "ar": "الآيات الطويلة",
+  "id": "Ayat panjang"
  },
  "Make a video": {
   "ur": "ویڈیو بنائیں",
-  "ar": "اصنع فيديو"
+  "ar": "اصنع فيديو",
+  "id": "Buat video"
  },
  "Make admin": {
   "ur": "منتظم بنائیں",
-  "ar": "جعله مشرفًا"
+  "ar": "جعله مشرفًا",
+  "id": "Jadikan admin"
  },
  "Make another": {
   "ur": "ایک اور بنائیں",
-  "ar": "اصنع آخر"
+  "ar": "اصنع آخر",
+  "id": "Buat lagi"
  },
  "Make it yours": {
   "ur": "اسے اپنا بنائیں",
-  "ar": "اجعله لك"
+  "ar": "اجعله لك",
+  "id": "Sesuaikan dengan selera Anda"
  },
  "Make it yours. You can change these any time in Settings, or from the background button in the player.": {
   "ur": "اسے اپنا بنائیں۔ آپ انہیں کسی بھی وقت سیٹنگز میں، یا پلیئر کے پس منظر بٹن سے تبدیل کر سکتے ہیں۔",
-  "ar": "اجعله لك. يمكنك تغيير هذه في أي وقت من الإعدادات أو من زر الخلفية في المشغل."
+  "ar": "اجعله لك. يمكنك تغيير هذه في أي وقت من الإعدادات أو من زر الخلفية في المشغل.",
+  "id": "Sesuaikan dengan selera Anda. Semua ini dapat diubah kapan saja di Pengaturan, atau dari tombol latar belakang di pemutar."
  },
  "Make user": {
   "ur": "عام صارف بنائیں",
-  "ar": "جعله مستخدمًا"
+  "ar": "جعله مستخدمًا",
+  "id": "Jadikan pengguna"
  },
  "Manage learned ayahs": {
   "ur": "یاد کی ہوئی آیات کا انتظام",
-  "ar": "إدارة الآيات المحفوظة"
+  "ar": "إدارة الآيات المحفوظة",
+  "id": "Kelola ayat hafalan"
  },
  "Manage users": {
   "ur": "صارفین کا انتظام",
-  "ar": "إدارة المستخدمين"
+  "ar": "إدارة المستخدمين",
+  "id": "Kelola pengguna"
  },
  "Mark all ayahs learned": {
   "ur": "تمام آیات کو یاد کے طور پر نشان زد کریں",
-  "ar": "تعليم كل الآيات محفوظة"
+  "ar": "تحديد كل الآيات كمحفوظة",
+  "id": "Tandai semua ayat sudah hafal"
  },
  "Mark all learned": {
   "ur": "سب یاد کے طور پر نشان زد کریں",
-  "ar": "تعليم الكل محفوظًا"
+  "ar": "تحديد الكل كمحفوظ",
+  "id": "Tandai semua sudah hafal"
  },
  "Mark all of {0} learned": {
   "ur": "پوری {0} کو یاد کے طور پر نشان زد کریں",
-  "ar": "تعليم {0} كلها محفوظة"
+  "ar": "تحديد {0} كلها كمحفوظة",
+  "id": "Tandai seluruh {0} sudah hafal"
  },
  "Mark all of {surah} learned": {
   "ur": "پوری {surah} کو یاد کے طور پر نشان زد کریں",
-  "ar": "تعليم {surah} كلها محفوظة"
+  "ar": "تحديد {surah} كلها كمحفوظة",
+  "id": "Tandai seluruh {surah} sudah hafal"
  },
  "Mark learned": {
   "ur": "یاد کے طور پر نشان زد کریں",
-  "ar": "تعليم كمحفوظة"
- },
- "Mark many ayahs at once.": {
-  "ur": "ایک ساتھ بہت سی آیات نشان زد کریں۔",
-  "ar": "علِّم آيات كثيرة دفعة واحدة."
+  "ar": "تحديد كمحفوظة",
+  "id": "Tandai sudah hafal"
  },
  "Mark some ayahs first.": {
   "ur": "پہلے کچھ آیات نشان زد کریں۔",
-  "ar": "علِّم بعض الآيات أولًا."
+  "ar": "حدِّد بعض الآيات أولًا.",
+  "id": "Tandai beberapa ayat dahulu."
  },
  "Mark the ayahs you have memorised, and this app will help you revise them.": {
   "ur": "اپنی حفظ کی ہوئی آیات نشان زد کریں، اور یہ ایپ ان کی دہرائی میں آپ کی مدد کرے گی۔",
-  "ar": "علِّم الآيات التي حفظتها، وسيعينك هذا التطبيق على مراجعتها."
+  "ar": "حدِّد الآيات التي حفظتها، وسيعينك هذا التطبيق على مراجعتها.",
+  "id": "Tandai ayat yang sudah Anda hafal, dan aplikasi ini akan membantu Anda muraja'ah."
  },
  "Mark the ayahs you have memorised. Your revision plays exactly these.": {
   "ur": "اپنی حفظ کی ہوئی آیات نشان زد کریں۔ آپ کی دہرائی بالکل یہی چلاتی ہے۔",
-  "ar": "علِّم الآيات التي حفظتها. ستُشغِّل مراجعتك هذه الآيات بالضبط."
+  "ar": "حدِّد الآيات التي حفظتها. ستُشغِّل مراجعتك هذه الآيات بالضبط.",
+  "id": "Tandai ayat yang sudah Anda hafal. Hanya ayat-ayat inilah yang diputar saat muraja'ah."
  },
  "Mark what you know": {
   "ur": "جو یاد ہے اسے نشان زد کریں",
-  "ar": "علِّم ما تحفظه"
+  "ar": "حدِّد ما تحفظه",
+  "id": "Tandai yang Anda hafal"
  },
  "Marked learned": {
   "ur": "یاد کے طور پر نشان زد",
-  "ar": "معلَّمة محفوظة"
+  "ar": "محدَّدة كمحفوظة",
+  "id": "Ditandai sudah hafal"
  },
  "Match system": {
   "ur": "سسٹم کے مطابق",
-  "ar": "مطابق للنظام"
+  "ar": "مطابق للنظام",
+  "id": "Ikuti sistem"
  },
  "Matched": {
   "ur": "مطابق",
-  "ar": "مطابِقة"
+  "ar": "مطابِقة",
+  "id": "Disesuaikan"
  },
  "Matched follows what each ayah is about, as in a shared video. Or choose one for every ayah:": {
   "ur": "”مطابق“ ہر آیت کے موضوع کے مطابق ہوتا ہے، جیسے شیئر کی گئی ویڈیو میں۔ یا ہر آیت کے لیے ایک منتخب کریں:",
-  "ar": "«مطابِقة» تتبع موضوع كل آية، كما في الفيديو المشترك. أو اختر واحدة لكل الآيات:"
+  "ar": "«مطابِقة» تتبع موضوع كل آية، كما في الفيديو المشترك. أو اختر واحدة لكل الآيات:",
+  "id": "“Disesuaikan” berarti mengikuti isi tiap ayat, seperti di video yang dibagikan. Atau pilih satu untuk semua ayat:"
  },
  "Matched photos": {
   "ur": "مطابق تصاویر",
-  "ar": "صور مطابِقة"
+  "ar": "صور مطابِقة",
+  "id": "Foto yang disesuaikan"
  },
  "Matched picks a background for each ayah from what it is about. Or choose one for the whole video.": {
   "ur": "”مطابق“ ہر آیت کے موضوع سے اس کا پس منظر چنتا ہے۔ یا پوری ویڈیو کے لیے ایک منتخب کریں۔",
-  "ar": "«مطابِقة» تختار لكل آية خلفية حسب موضوعها. أو اختر واحدة للفيديو كله."
+  "ar": "«مطابِقة» تختار لكل آية خلفية حسب موضوعها. أو اختر واحدة للفيديو كله.",
+  "id": "“Disesuaikan” memilih latar tiap ayat menurut isinya. Atau pilih satu untuk seluruh video."
  },
  "Matched scenes": {
   "ur": "مطابق مناظر",
-  "ar": "مشاهد مطابِقة"
+  "ar": "مشاهد مطابِقة",
+  "id": "Pemandangan yang disesuaikan"
  },
  "Matched to each ayah": {
   "ur": "ہر آیت کے مطابق",
-  "ar": "مطابِقة لكل آية"
+  "ar": "مطابِقة لكل آية",
+  "id": "Disesuaikan dengan tiap ayat"
  },
  "More controls": {
   "ur": "مزید کنٹرول",
-  "ar": "المزيد من عناصر التحكم"
+  "ar": "المزيد من عناصر التحكم",
+  "id": "Kontrol lainnya"
  },
  "Mushaf style": {
   "ur": "مصحف کا انداز",
-  "ar": "نمط المصحف"
+  "ar": "نمط المصحف",
+  "id": "Gaya mushaf"
  },
  "Nature photos": {
   "ur": "قدرتی تصاویر",
-  "ar": "صور الطبيعة"
+  "ar": "صور الطبيعة",
+  "id": "Foto alam"
  },
  "Nature photos for backgrounds (CC0)": {
   "ur": "پس منظر کے لیے قدرتی تصاویر (CC0)",
-  "ar": "صور الطبيعة للخلفيات (CC0)"
+  "ar": "صور الطبيعة للخلفيات (CC0)",
+  "id": "Foto alam untuk latar belakang (CC0)"
  },
  "Needs Android 10": {
   "ur": "اینڈرائیڈ 10 درکار ہے",
-  "ar": "يتطلب أندرويد 10"
+  "ar": "يتطلب أندرويد 10",
+  "id": "Perlu Android 10"
  },
  "New here? ": {
   "ur": "نئے ہیں؟ ",
-  "ar": "جديد هنا؟ "
+  "ar": "جديد هنا؟ ",
+  "id": "Belum punya akun? "
  },
  "New password (at least 8 characters)": {
   "ur": "نیا پاس ورڈ (کم از کم 8 حروف)",
-  "ar": "كلمة مرور جديدة (8 أحرف على الأقل)"
+  "ar": "كلمة مرور جديدة (8 أحرف على الأقل)",
+  "id": "Kata sandi baru (minimal 8 karakter)"
  },
  "Next": {
   "ur": "اگلا",
-  "ar": "التالي"
+  "ar": "التالي",
+  "id": "Berikutnya"
  },
  "Next ayah": {
   "ur": "اگلی آیت",
-  "ar": "الآية التالية"
+  "ar": "الآية التالية",
+  "id": "Ayat berikutnya"
  },
  "Next surah ›": {
   "ur": "اگلی سورت ›",
-  "ar": "السورة التالية ›"
+  "ar": "السورة التالية ›",
+  "id": "Surah berikutnya ›"
  },
  "Next word": {
   "ur": "اگلا لفظ",
-  "ar": "الكلمة التالية"
+  "ar": "الكلمة التالية",
+  "id": "Kata berikutnya"
  },
  "No ayahs found in that file. Is it a Learned Ayahs export?": {
   "ur": "اس فائل میں کوئی آیت نہیں ملی۔ کیا یہ Learned Ayahs کی ایکسپورٹ فائل ہے؟",
-  "ar": "لم تُوجد آيات في هذا الملف. هل هو ملف تصدير من Learned Ayahs؟"
+  "ar": "لم تُوجد آيات في هذا الملف. هل هو ملف تصدير من Learned Ayahs؟",
+  "id": "Tidak ada ayat di berkas itu. Apakah itu berkas ekspor Learned Ayahs?"
  },
  "No ayahs marked yet.": {
   "ur": "ابھی کوئی آیت نشان زد نہیں۔",
-  "ar": "لم تُعلَّم أي آية بعد."
+  "ar": "لم تُحدَّد أي آية بعد.",
+  "id": "Belum ada ayat yang ditandai."
  },
  "No space for the video": {
   "ur": "ویڈیو کے لیے جگہ نہیں",
-  "ar": "لا توجد مساحة للفيديو"
+  "ar": "لا توجد مساحة للفيديو",
+  "id": "Tidak ada ruang untuk video"
  },
  "No surah matches that search.": {
   "ur": "اس تلاش سے کوئی سورت نہیں ملی۔",
-  "ar": "لا توجد سورة تطابق هذا البحث."
+  "ar": "لا توجد سورة تطابق هذا البحث.",
+  "id": "Tidak ada surah yang cocok dengan pencarian itu."
  },
  "None": {
   "ur": "کوئی نہیں",
-  "ar": "لا شيء"
+  "ar": "لا شيء",
+  "id": "Tidak ada"
  },
  "Not signed in — saved in this browser": {
   "ur": "سائن ان نہیں — اسی براؤزر میں محفوظ",
-  "ar": "لم تسجّل الدخول — محفوظ في هذا المتصفح"
+  "ar": "لم تسجّل الدخول — محفوظ في هذا المتصفح",
+  "id": "Belum masuk — disimpan di browser ini"
  },
  "Nothing entered yet.": {
   "ur": "ابھی کچھ درج نہیں کیا گیا۔",
-  "ar": "لم يُدخَل شيء بعد."
+  "ar": "لم يُدخَل شيء بعد.",
+  "id": "Belum ada yang diisi."
  },
  "Nothing in the playlist yet.": {
   "ur": "پلے لسٹ میں ابھی کچھ نہیں۔",
-  "ar": "لا شيء في قائمة التشغيل بعد."
+  "ar": "لا شيء في قائمة التشغيل بعد.",
+  "id": "Daftar putar masih kosong."
  },
  "Nothing is downloaded. The bundled translation and meanings always stay.": {
   "ur": "کچھ ڈاؤن لوڈ نہیں ہوا۔ ایپ کے ساتھ شامل ترجمہ اور معانی ہمیشہ رہتے ہیں۔",
-  "ar": "لا شيء منزَّل. تبقى الترجمة والمعاني المضمَّنة دائمًا."
+  "ar": "لا شيء منزَّل. تبقى الترجمة والمعاني المضمَّنة دائمًا.",
+  "id": "Tidak ada yang diunduh. Terjemahan dan arti bawaan selalu tersedia."
  },
  "Off": {
   "ur": "بند",
-  "ar": "إيقاف"
+  "ar": "إيقاف",
+  "id": "Mati"
  },
  "Off: play each word in your ayah reciter by seeking the ayah audio.": {
   "ur": "بند: آیت کی آڈیو میں جا کر ہر لفظ آیات کے قاری کی آواز میں چلائیں۔",
-  "ar": "إيقاف: شغِّل كل كلمة بصوت قارئ الآيات بالانتقال داخل صوت الآية."
+  "ar": "إيقاف: شغِّل كل كلمة بصوت قارئ الآيات بالانتقال داخل صوت الآية.",
+  "id": "Mati: setiap kata diputar dengan suara qari ayat Anda, diambil dari audio ayat."
  },
  "Offline": {
   "ur": "آف لائن",
-  "ar": "دون اتصال"
+  "ar": "دون اتصال",
+  "id": "Offline"
  },
  "Offline: word clips for your learned ayahs (stream otherwise)": {
   "ur": "آف لائن: آپ کی یاد کی ہوئی آیات کے الفاظ کی آوازیں (ورنہ آن لائن)",
-  "ar": "دون اتصال: مقاطع كلمات آياتك المحفوظة (وإلا فعبر الإنترنت)"
+  "ar": "دون اتصال: مقاطع كلمات آياتك المحفوظة (وإلا فعبر الإنترنت)",
+  "id": "Offline: klip kata untuk ayat hafalan Anda (lainnya diputar online)"
  },
  "Offline: {0}/{1}": {
   "ur": "آف لائن: {0}/{1}",
-  "ar": "دون اتصال: {0}/{1}"
+  "ar": "دون اتصال: {0}/{1}",
+  "id": "Offline: {0}/{1}"
  },
  "Offline: {0}/{1} (your learned ayahs only)": {
   "ur": "آف لائن: {0}/{1} (صرف آپ کی یاد کی ہوئی آیات)",
-  "ar": "دون اتصال: {0}/{1} (آياتك المحفوظة فقط)"
+  "ar": "دون اتصال: {0}/{1} (آياتك المحفوظة فقط)",
+  "id": "Offline: {0}/{1} (hanya ayat hafalan Anda)"
  },
  "Offline: {0}/{1} · A'udhu + Bismillah": {
   "ur": "آف لائن: {0}/{1} · اعوذ باللہ + بسم اللہ",
-  "ar": "دون اتصال: {0}/{1} · الاستعاذة + البسملة"
+  "ar": "دون اتصال: {0}/{1} · الاستعاذة + البسملة",
+  "id": "Offline: {0}/{1} · A'udzu + Basmalah"
  },
  "Offline: {0}/{1} · intro clips stream online": {
   "ur": "آف لائن: {0}/{1} · ابتدائی آوازیں آن لائن چلتی ہیں",
-  "ar": "دون اتصال: {0}/{1} · تُبث مقاطع الافتتاح عبر الإنترنت"
- },
- "Open a surah and tap the circle beside an ayah to add it to your revision. You can also add several at once from Settings.": {
-  "ur": "کوئی سورت کھولیں اور آیت کے ساتھ والے دائرے کو دبا کر اسے اپنی دہرائی میں شامل کریں۔ آپ سیٹنگز سے کئی آیات ایک ساتھ بھی شامل کر سکتے ہیں۔",
-  "ar": "افتح سورة واضغط الدائرة بجانب الآية لإضافتها إلى مراجعتك. ويمكنك أيضًا إضافة عدة آيات دفعة واحدة من الإعدادات."
- },
- "Open a surah and tick the ayahs you have memorised to add them to your revision. You can also add several at once by description.": {
-  "ur": "کوئی سورت کھولیں اور حفظ کی ہوئی آیات پر نشان لگا کر انہیں اپنی دہرائی میں شامل کریں۔ آپ تفصیل لکھ کر کئی آیات ایک ساتھ بھی شامل کر سکتے ہیں۔",
-  "ar": "افتح سورة وعلِّم الآيات التي حفظتها لإضافتها إلى مراجعتك. ويمكنك أيضًا إضافة عدة آيات دفعة واحدة بالوصف."
- },
- "Open any surah and tap the circle beside an ayah you have memorised.": {
-  "ur": "کوئی بھی سورت کھولیں اور حفظ کی ہوئی آیت کے ساتھ والا دائرہ دبائیں۔",
-  "ar": "افتح أي سورة واضغط الدائرة بجانب آية حفظتها."
+  "ar": "دون اتصال: {0}/{1} · تُبث مقاطع الافتتاح عبر الإنترنت",
+  "id": "Offline: {0}/{1} · klip pembuka diputar online"
  },
  "Open registration": {
   "ur": "رجسٹریشن کھلی",
-  "ar": "التسجيل مفتوح"
+  "ar": "التسجيل مفتوح",
+  "id": "Buka pendaftaran"
  },
  "Open Settings": {
   "ur": "سیٹنگز کھولیں",
-  "ar": "افتح الإعدادات"
+  "ar": "افتح الإعدادات",
+  "id": "Buka Pengaturan"
  },
  "Other devices signed in to this account will be signed out.": {
   "ur": "اس اکاؤنٹ میں سائن ان دوسری ڈیوائسز سائن آؤٹ ہو جائیں گی۔",
-  "ar": "سيُسجَّل خروج الأجهزة الأخرى المسجَّلة في هذا الحساب."
+  "ar": "سيُسجَّل خروج الأجهزة الأخرى المسجَّلة في هذا الحساب.",
+  "id": "Perangkat lain yang masuk ke akun ini akan dikeluarkan."
  },
  "Other translations, word meanings in other languages, and tafsir (downloaded when you choose them, each named where it is shown)": {
   "ur": "دوسرے ترجمے، دوسری زبانوں میں الفاظ کے معانی، اور تفسیر (منتخب کرنے پر ڈاؤن لوڈ ہوتے ہیں، ہر ایک کا نام وہیں لکھا ہوتا ہے جہاں وہ دکھایا جائے)",
-  "ar": "الترجمات الأخرى، ومعاني الكلمات بلغات أخرى، والتفسير (تُنزَّل عند اختيارها، ويُذكر اسم كلٍّ منها حيث يُعرض)"
+  "ar": "الترجمات الأخرى، ومعاني الكلمات بلغات أخرى، والتفسير (تُنزَّل عند اختيارها، ويُذكر اسم كلٍّ منها حيث يُعرض)",
+  "id": "Terjemahan lain, arti kata dalam bahasa lain, dan tafsir (diunduh saat Anda memilihnya, dan namanya dicantumkan di tempat ditampilkan)"
  },
  "Password": {
   "ur": "پاس ورڈ",
-  "ar": "كلمة المرور"
+  "ar": "كلمة المرور",
+  "id": "Kata sandi"
  },
  "password (8+ characters)": {
   "ur": "پاس ورڈ (8+ حروف)",
-  "ar": "كلمة المرور (8 أحرف أو أكثر)"
+  "ar": "كلمة المرور (8 أحرف أو أكثر)",
+  "id": "kata sandi (8+ karakter)"
  },
  "Password changed.": {
   "ur": "پاس ورڈ تبدیل ہو گیا۔",
-  "ar": "تم تغيير كلمة المرور."
+  "ar": "تم تغيير كلمة المرور.",
+  "id": "Kata sandi diubah."
  },
  "Pause": {
   "ur": "روکیں",
-  "ar": "إيقاف مؤقت"
+  "ar": "إيقاف مؤقت",
+  "id": "Jeda"
  },
  "Pause before repeat — time to revise or press Next": {
   "ur": "دہرانے سے پہلے وقفہ — دہرائیں یا ”اگلا“ دبائیں",
-  "ar": "توقف قبل التكرار — وقت للمراجعة أو اضغط «التالي»"
+  "ar": "توقف قبل التكرار — وقت للمراجعة أو اضغط «التالي»",
+  "id": "Jeda sebelum mengulang — waktunya muraja'ah, atau tekan Berikutnya"
  },
  "Phone's language": {
   "ur": "فون کی زبان",
-  "ar": "لغة الهاتف"
+  "ar": "لغة الهاتف",
+  "id": "Bahasa ponsel"
  },
  "Photos of nature only, from Wikimedia Commons (CC0), each checked by hand: never people or animals. They download when first used. Videos carry no music, only the recitation.": {
   "ur": "صرف قدرت کی تصاویر، Wikimedia Commons (CC0) سے، ہر ایک ہاتھ سے جانچی گئی: کبھی انسان یا جانور نہیں۔ پہلی بار استعمال پر ڈاؤن لوڈ ہوتی ہیں۔ ویڈیوز میں موسیقی نہیں، صرف تلاوت ہوتی ہے۔",
-  "ar": "صور للطبيعة فقط من Wikimedia Commons (CC0)، فُحصت كل واحدة يدويًا: لا بشر ولا حيوانات. تُنزَّل عند أول استخدام. ولا موسيقى في الفيديو، بل التلاوة فقط."
+  "ar": "صور للطبيعة فقط من Wikimedia Commons (CC0)، فُحصت كل واحدة يدويًا: لا بشر ولا حيوانات. تُنزَّل عند أول استخدام. ولا موسيقى في الفيديو، بل التلاوة فقط.",
+  "id": "Hanya foto alam, dari Wikimedia Commons (CC0), masing-masing diperiksa satu per satu: tanpa manusia atau hewan. Diunduh saat pertama kali dipakai. Video tidak memuat musik, hanya bacaan."
  },
  "Photos of nature only, from Wikimedia Commons (CC0), each checked by hand: never people or animals. Videos carry no music, only the recitation.": {
   "ur": "صرف قدرت کی تصاویر، Wikimedia Commons (CC0) سے، ہر ایک ہاتھ سے جانچی گئی: کبھی انسان یا جانور نہیں۔ ویڈیوز میں موسیقی نہیں، صرف تلاوت ہوتی ہے۔",
-  "ar": "صور للطبيعة فقط من Wikimedia Commons (CC0)، فُحصت كل واحدة يدويًا: لا بشر ولا حيوانات. ولا موسيقى في الفيديو، بل التلاوة فقط."
+  "ar": "صور للطبيعة فقط من Wikimedia Commons (CC0)، فُحصت كل واحدة يدويًا: لا بشر ولا حيوانات. ولا موسيقى في الفيديو، بل التلاوة فقط.",
+  "id": "Hanya foto alam, dari Wikimedia Commons (CC0), masing-masing diperiksa satu per satu: tanpa manusia atau hewan. Video tidak memuat musik, hanya bacaan."
  },
  "Plain": {
   "ur": "سادہ",
-  "ar": "سادة"
+  "ar": "سادة",
+  "id": "Polos"
  },
  "Play": {
   "ur": "چلائیں",
-  "ar": "تشغيل"
+  "ar": "تشغيل",
+  "id": "Putar"
  },
  "Playback": {
   "ur": "تلاوت چلانا",
-  "ar": "التشغيل"
+  "ar": "التشغيل",
+  "id": "Pemutaran"
  },
  "Player": {
   "ur": "پلیئر",
-  "ar": "المشغل"
+  "ar": "المشغل",
+  "id": "Pemutar"
  },
  "Playlist": {
   "ur": "پلے لسٹ",
-  "ar": "قائمة التشغيل"
+  "ar": "قائمة التشغيل",
+  "id": "Daftar putar"
  },
  "Preparing preview…": {
   "ur": "پیش منظر تیار ہو رہا ہے…",
-  "ar": "جارٍ تجهيز المعاينة…"
+  "ar": "جارٍ تجهيز المعاينة…",
+  "id": "Menyiapkan pratinjau…"
  },
  "Preparing the audio…": {
   "ur": "آڈیو تیار ہو رہی ہے…",
-  "ar": "جارٍ تجهيز الصوت…"
+  "ar": "جارٍ تجهيز الصوت…",
+  "id": "Menyiapkan audio…"
  },
  "Press play and your learned ayahs recite in order — turn on “Repeat ayah” to have each one repeat so it settles in.": {
-  "ur": "چلائیں دبائیں اور آپ کی یاد کی ہوئی آیات ترتیب سے پڑھی جائیں گی — ”آیت دہرائیں“ آن کریں تاکہ ہر آیت دہرائی جائے اور پختہ ہو جائے۔",
-  "ar": "اضغط تشغيل فتُتلى آياتك المحفوظة بالترتيب — فعِّل «تكرار الآية» لتتكرر كل آية فترسخ."
+  "ur": "”چلائیں“ دبائیں اور آپ کی یاد کی ہوئی آیات ترتیب سے پڑھی جائیں گی — ”آیت دہرائیں“ آن کریں تاکہ ہر آیت دہرائی جائے اور پختہ ہو جائے۔",
+  "ar": "اضغط تشغيل فتُتلى آياتك المحفوظة بالترتيب — فعِّل «تكرار الآية» لتتكرر كل آية فترسخ.",
+  "id": "Tekan “Putar” dan ayat hafalan Anda dibacakan berurutan — nyalakan “Ulangi ayat” agar setiap ayat diulang sampai melekat."
  },
  "Prev": {
   "ur": "پچھلا",
-  "ar": "السابق"
+  "ar": "السابق",
+  "id": "Sebelumnya"
  },
  "Preview of the first ayah": {
   "ur": "پہلی آیت کا پیش منظر",
-  "ar": "معاينة الآية الأولى"
+  "ar": "معاينة الآية الأولى",
+  "id": "Pratinjau ayat pertama"
  },
  "Previous": {
   "ur": "پچھلا",
-  "ar": "السابق"
+  "ar": "السابق",
+  "id": "Sebelumnya"
  },
  "Previous ayah": {
   "ur": "پچھلی آیت",
-  "ar": "الآية السابقة"
+  "ar": "الآية السابقة",
+  "id": "Ayat sebelumnya"
  },
  "Previous ayah →": {
   "ur": "پچھلی آیت ←",
-  "ar": "الآية السابقة ←"
+  "ar": "الآية السابقة ←",
+  "id": "Ayat sebelumnya →"
  },
  "Proceed": {
   "ur": "آگے بڑھیں",
-  "ar": "متابعة"
+  "ar": "متابعة",
+  "id": "Lanjut"
  },
  "Prompt copied. Paste it into any AI assistant, then add your description.": {
   "ur": "پرامپٹ کاپی ہو گیا۔ اسے کسی بھی AI اسسٹنٹ میں پیسٹ کریں، پھر اپنی تفصیل شامل کریں۔",
-  "ar": "نُسخ الموجّه. الصقه في أي مساعد ذكاء اصطناعي ثم أضف وصفك."
+  "ar": "نُسخ الموجّه. الصقه في أي مساعد ذكاء اصطناعي ثم أضف وصفك.",
+  "id": "Prompt disalin. Tempel ke asisten AI mana pun, lalu tambahkan deskripsi Anda."
  },
  "Qur'an text (Uthmani script) and English word-by-word meanings": {
   "ur": "قرآن کا متن (رسمِ عثمانی) اور انگریزی میں لفظ بہ لفظ معانی",
-  "ar": "نص القرآن (بالرسم العثماني) ومعاني الكلمات بالإنجليزية"
+  "ar": "نص القرآن (بالرسم العثماني) ومعاني الكلمات بالإنجليزية",
+  "id": "Teks Al-Qur'an (rasm Utsmani) dan arti kata per kata dalam bahasa Inggris"
  },
  "Quran.com": {
   "ur": "Quran.com",
-  "ar": "Quran.com"
+  "ar": "Quran.com",
+  "id": "Quran.com"
  },
  "Quran.com · audio.qurancdn.com": {
   "ur": "Quran.com · audio.qurancdn.com",
-  "ar": "Quran.com · audio.qurancdn.com"
+  "ar": "Quran.com · audio.qurancdn.com",
+  "id": "Quran.com · audio.qurancdn.com"
  },
  "Quran.com · quran.com": {
   "ur": "Quran.com · quran.com",
-  "ar": "Quran.com · quran.com"
+  "ar": "Quran.com · quran.com",
+  "id": "Quran.com · quran.com"
  },
  "Quranic Universal Library (QUL) by Tarteel": {
   "ur": "Quranic Universal Library (QUL)، ترتیل کی جانب سے",
-  "ar": "المكتبة القرآنية الشاملة (QUL) من ترتيل"
+  "ar": "المكتبة القرآنية الشاملة (QUL) من ترتيل",
+  "id": "Quranic Universal Library (QUL) oleh Tarteel"
  },
  "Quranic Universal Library (QUL) by Tarteel · qul.tarteel.ai": {
   "ur": "Quranic Universal Library (QUL)، ترتیل کی جانب سے · qul.tarteel.ai",
-  "ar": "المكتبة القرآنية الشاملة (QUL) من ترتيل · qul.tarteel.ai"
+  "ar": "المكتبة القرآنية الشاملة (QUL) من ترتيل · qul.tarteel.ai",
+  "id": "Quranic Universal Library (QUL) oleh Tarteel · qul.tarteel.ai"
  },
  "Read and listen": {
   "ur": "پڑھیں اور سنیں",
-  "ar": "اقرأ واستمع"
+  "ar": "اقرأ واستمع",
+  "id": "Baca dan dengarkan"
  },
  "Reading": {
   "ur": "پڑھنا",
-  "ar": "القراءة"
+  "ar": "القراءة",
+  "id": "Membaca"
  },
  "Ready": {
   "ur": "تیار",
-  "ar": "جاهز"
+  "ar": "جاهز",
+  "id": "Siap"
  },
  "Ready — press Play": {
   "ur": "تیار — چلائیں دبائیں",
-  "ar": "جاهز — اضغط تشغيل"
+  "ar": "جاهز — اضغط تشغيل",
+  "id": "Siap — tekan Putar"
  },
  "Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: Scheherazade New (SIL OFL).": {
   "ur": "تلاوت: everyayah.com · الفاظ کی آواز، متن اور معانی: Quran.com · الفاظ کے اوقات: ترتیل کی QUL · عربی: Scheherazade New (SIL OFL)۔",
-  "ar": "التلاوة: everyayah.com · صوت الكلمات والنص والمعاني: Quran.com · توقيتات الكلمات: QUL من ترتيل · الخط العربي: Scheherazade New (SIL OFL)."
+  "ar": "التلاوة: everyayah.com · صوت الكلمات والنص والمعاني: Quran.com · توقيتات الكلمات: QUL من ترتيل · الخط العربي: Scheherazade New (SIL OFL).",
+  "id": "Bacaan: everyayah.com · Audio kata, teks, dan arti: Quran.com · Waktu kata: QUL oleh Tarteel · Arab: Scheherazade New (SIL OFL)."
  },
  "Recitation: {0} (everyayah.com)\nArabic: Scheherazade New (SIL OFL)": {
   "ur": "تلاوت: {0} (everyayah.com)\nعربی: Scheherazade New (SIL OFL)",
-  "ar": "التلاوة: {0} (everyayah.com)\nالخط العربي: Scheherazade New (SIL OFL)"
+  "ar": "التلاوة: {0} (everyayah.com)\nالخط العربي: Scheherazade New (SIL OFL)",
+  "id": "Bacaan: {0} (everyayah.com)\nArab: Scheherazade New (SIL OFL)"
  },
  "Recited before the ayahs": {
   "ur": "آیات سے پہلے پڑھی جاتی ہے",
-  "ar": "تُتلى قبل الآيات"
+  "ar": "تُتلى قبل الآيات",
+  "id": "Dibaca sebelum ayat-ayat"
  },
  "Reciter": {
   "ur": "قاری",
-  "ar": "القارئ"
+  "ar": "القارئ",
+  "id": "Qari"
  },
  "Registration is closed on this server. Ask its administrator for an account.": {
   "ur": "اس سرور پر رجسٹریشن بند ہے۔ اکاؤنٹ کے لیے اس کے منتظم سے کہیں۔",
-  "ar": "التسجيل مغلق على هذا الخادم. اطلب حسابًا من مشرفه."
+  "ar": "التسجيل مغلق على هذا الخادم. اطلب حسابًا من مشرفه.",
+  "id": "Pendaftaran ditutup di server ini. Mintalah akun kepada administratornya."
  },
  "Remove": {
   "ur": "ہٹائیں",
-  "ar": "إزالة"
+  "ar": "إزالة",
+  "id": "Hapus"
  },
  "Remove bookmark": {
   "ur": "بک مارک ہٹائیں",
-  "ar": "إزالة من المفضلة"
+  "ar": "إزالة من المفضلة",
+  "id": "Hapus markah"
  },
  "Remove downloaded translations": {
   "ur": "ڈاؤن لوڈ شدہ ترجمے ہٹائیں",
-  "ar": "إزالة الترجمات المنزَّلة"
+  "ar": "إزالة الترجمات المنزَّلة",
+  "id": "Hapus terjemahan yang diunduh"
  },
  "Remove downloaded translations?": {
   "ur": "ڈاؤن لوڈ شدہ ترجمے ہٹائیں؟",
-  "ar": "إزالة الترجمات المنزَّلة؟"
+  "ar": "إزالة الترجمات المنزَّلة؟",
+  "id": "Hapus terjemahan yang diunduh?"
  },
  "Remove offline audio": {
   "ur": "آف لائن آڈیو ہٹائیں",
-  "ar": "إزالة الصوت المحفوظ"
+  "ar": "إزالة الصوت المحفوظ",
+  "id": "Hapus audio offline"
  },
  "Remove offline audio?": {
   "ur": "آف لائن آڈیو ہٹائیں؟",
-  "ar": "إزالة الصوت المحفوظ؟"
+  "ar": "إزالة الصوت المحفوظ؟",
+  "id": "Hapus audio offline?"
  },
  "Removes your account and its learned ayahs, bookmarks and settings from this server. Export first if you want to keep your list.": {
   "ur": "آپ کا اکاؤنٹ اور اس کی یاد کی ہوئی آیات، بک مارکس اور سیٹنگز اس سرور سے ہٹا دیتا ہے۔ اگر فہرست رکھنی ہے تو پہلے ایکسپورٹ کر لیں۔",
-  "ar": "يحذف حسابك وآياته المحفوظة ومفضلته وإعداداته من هذا الخادم. صدِّر أولًا إن أردت الاحتفاظ بقائمتك."
+  "ar": "يحذف حسابك وآياته المحفوظة ومفضلته وإعداداته من هذا الخادم. صدِّر أولًا إن أردت الاحتفاظ بقائمتك.",
+  "id": "Menghapus akun Anda beserta ayat hafalan, markah, dan pengaturannya dari server ini. Ekspor dahulu jika Anda ingin menyimpan daftarnya."
  },
  "Repeat": {
   "ur": "دہرائیں",
-  "ar": "تكرار"
+  "ar": "تكرار",
+  "id": "Ulangi"
  },
  "Reset password": {
   "ur": "پاس ورڈ ری سیٹ کریں",
-  "ar": "إعادة تعيين كلمة المرور"
+  "ar": "إعادة تعيين كلمة المرور",
+  "id": "Setel ulang kata sandi"
  },
  "Reset password for {name}": {
   "ur": "{name} کا پاس ورڈ ری سیٹ کریں",
-  "ar": "إعادة تعيين كلمة مرور {name}"
+  "ar": "إعادة تعيين كلمة مرور {name}",
+  "id": "Setel ulang kata sandi {name}"
  },
  "Retry": {
   "ur": "دوبارہ کوشش کریں",
-  "ar": "إعادة المحاولة"
+  "ar": "إعادة المحاولة",
+  "id": "Coba lagi"
  },
  "Revise and read": {
   "ur": "دہرائیں اور پڑھیں",
-  "ar": "راجع واقرأ"
+  "ar": "راجع واقرأ",
+  "id": "Muraja'ah dan baca"
  },
  "Saheeh International is shown until it downloads.": {
   "ur": "ڈاؤن لوڈ ہونے تک صحیح انٹرنیشنل دکھایا جا رہا ہے۔",
-  "ar": "تُعرض ترجمة صحيح إنترناشونال حتى يكتمل التنزيل."
+  "ar": "تُعرض ترجمة صحيح إنترناشونال حتى يكتمل التنزيل.",
+  "id": "Saheeh International ditampilkan sampai unduhannya selesai."
  },
  "Saheeh International · via tanzil.net": {
   "ur": "صحیح انٹرنیشنل · بذریعہ tanzil.net",
-  "ar": "صحيح إنترناشونال · عبر tanzil.net"
+  "ar": "صحيح إنترناشونال · عبر tanzil.net",
+  "id": "Saheeh International · melalui tanzil.net"
  },
  "Saheeh International, via Tanzil.net": {
   "ur": "صحیح انٹرنیشنل، بذریعہ Tanzil.net",
-  "ar": "صحيح إنترناشونال، عبر Tanzil.net"
+  "ar": "صحيح إنترناشونال، عبر Tanzil.net",
+  "id": "Saheeh International, melalui Tanzil.net"
  },
  "Sahih al-Bukhari 5033 · Sahih Muslim 791": {
   "ur": "صحیح بخاری 5033 · صحیح مسلم 791",
-  "ar": "صحيح البخاري 5033 · صحيح مسلم 791"
+  "ar": "صحيح البخاري 5033 · صحيح مسلم 791",
+  "id": "Shahih al-Bukhari 5033 · Shahih Muslim 791"
  },
  "Save learned ayahs for offline": {
   "ur": "یاد کی ہوئی آیات آف لائن کے لیے محفوظ کریں",
-  "ar": "حفظ الآيات المحفوظة للاستخدام دون اتصال"
+  "ar": "حفظ الآيات المحفوظة للاستخدام دون اتصال",
+  "id": "Simpan ayat hafalan untuk offline"
  },
  "Save name": {
   "ur": "نام محفوظ کریں",
-  "ar": "حفظ الاسم"
+  "ar": "حفظ الاسم",
+  "id": "Simpan nama"
  },
  "Save to phone": {
   "ur": "فون میں محفوظ کریں",
-  "ar": "حفظ في الهاتف"
+  "ar": "حفظ في الهاتف",
+  "id": "Simpan ke ponsel"
  },
  "Save word audio for offline": {
   "ur": "الفاظ کی آواز آف لائن کے لیے محفوظ کریں",
-  "ar": "حفظ صوت الكلمات للاستخدام دون اتصال"
+  "ar": "حفظ صوت الكلمات للاستخدام دون اتصال",
+  "id": "Simpan audio kata untuk offline"
  },
  "Saved for offline use.": {
   "ur": "آف لائن استعمال کے لیے محفوظ ہو گیا۔",
-  "ar": "حُفظ للاستخدام دون اتصال."
+  "ar": "حُفظ للاستخدام دون اتصال.",
+  "id": "Disimpan untuk dipakai offline."
  },
  "Saved in this browser": {
   "ur": "اسی براؤزر میں محفوظ",
-  "ar": "محفوظ في هذا المتصفح"
+  "ar": "محفوظ في هذا المتصفح",
+  "id": "Disimpan di browser ini"
  },
  "Saved offline": {
   "ur": "آف لائن محفوظ",
-  "ar": "محفوظ دون اتصال"
+  "ar": "محفوظ دون اتصال",
+  "id": "Disimpan offline"
  },
  "Saved offline: {n} of {total} learned ayahs ({reciter}). The Qur'an text, meanings and timings are kept automatically once loaded.": {
   "ur": "آف لائن محفوظ: {total} میں سے {n} یاد کی ہوئی آیات ({reciter})۔ قرآن کا متن، معانی اور اوقات ایک بار لوڈ ہونے کے بعد خود محفوظ رہتے ہیں۔",
-  "ar": "محفوظ دون اتصال: {n} من {total} آية محفوظة ({reciter}). يُحتفظ بنص القرآن والمعاني والتوقيتات تلقائيًا بعد تحميلها."
+  "ar": "محفوظ دون اتصال: {n} من {total} آية محفوظة ({reciter}). يُحتفظ بنص القرآن والمعاني والتوقيتات تلقائيًا بعد تحميلها.",
+  "id": "Disimpan offline: {n} dari {total} ayat hafalan ({reciter}). Teks Al-Qur'an, arti, dan waktu kata disimpan otomatis setelah dimuat."
  },
  "Saved recitations will stream again next time.": {
   "ur": "محفوظ تلاوتیں اگلی بار دوبارہ آن لائن چلیں گی۔",
-  "ar": "ستُبث التلاوات المحفوظة عبر الإنترنت مرة أخرى."
+  "ar": "ستُبث التلاوات المحفوظة عبر الإنترنت مرة أخرى.",
+  "id": "Bacaan yang tersimpan akan diputar online lagi nanti."
  },
  "Saved to Movies › Learned Ayahs": {
   "ur": "Movies › Learned Ayahs میں محفوظ ہو گئی",
-  "ar": "حُفظ في Movies › Learned Ayahs"
+  "ar": "حُفظ في Movies › Learned Ayahs",
+  "id": "Disimpan ke Movies › Learned Ayahs"
  },
  "Saved, but {n} files could not be downloaded. Try again when online.": {
   "ur": "محفوظ ہو گیا، لیکن {n} فائلیں ڈاؤن لوڈ نہیں ہو سکیں۔ آن لائن ہونے پر دوبارہ کوشش کریں۔",
-  "ar": "حُفظ، لكن تعذّر تنزيل {n} ملفًا. حاول مجددًا عند الاتصال."
+  "ar": "حُفظ، لكن تعذّر تنزيل {n} ملفًا. حاول مجددًا عند الاتصال.",
+  "id": "Disimpan, tetapi {n} berkas tidak dapat diunduh. Coba lagi saat online."
  },
  "Saved.": {
   "ur": "محفوظ ہو گیا۔",
-  "ar": "تم الحفظ."
+  "ar": "تم الحفظ.",
+  "id": "Disimpan."
  },
  "Saving intro clips…": {
   "ur": "ابتدائی آوازیں محفوظ ہو رہی ہیں…",
-  "ar": "جارٍ حفظ مقاطع الافتتاح…"
+  "ar": "جارٍ حفظ مقاطع الافتتاح…",
+  "id": "Menyimpan klip pembuka…"
  },
  "Saving offline… {0}/{1}": {
   "ur": "آف لائن محفوظ ہو رہا ہے… {0}/{1}",
-  "ar": "جارٍ الحفظ دون اتصال… {0}/{1}"
+  "ar": "جارٍ الحفظ دون اتصال… {0}/{1}",
+  "id": "Menyimpan untuk offline… {0}/{1}"
  },
  "Saving word audio…": {
   "ur": "الفاظ کی آواز محفوظ ہو رہی ہے…",
-  "ar": "جارٍ حفظ صوت الكلمات…"
+  "ar": "جارٍ حفظ صوت الكلمات…",
+  "id": "Menyimpan audio kata…"
  },
  "Saving word audio… {0}/{1}": {
   "ur": "الفاظ کی آواز محفوظ ہو رہی ہے… {0}/{1}",
-  "ar": "جارٍ حفظ صوت الكلمات… {0}/{1}"
+  "ar": "جارٍ حفظ صوت الكلمات… {0}/{1}",
+  "id": "Menyimpan audio kata… {0}/{1}"
  },
  "Scenes": {
   "ur": "مناظر",
-  "ar": "مشاهد"
+  "ar": "مشاهد",
+  "id": "Pemandangan"
  },
  "Scenes and photos follow what each ayah is about, with its translation underneath.": {
   "ur": "مناظر اور تصاویر ہر آیت کے موضوع کے مطابق ہوتی ہیں، نیچے اس کا ترجمہ ہوتا ہے۔",
-  "ar": "تتبع المشاهد والصور موضوع كل آية، وتحتها ترجمتها."
+  "ar": "تتبع المشاهد والصور موضوع كل آية، وتحتها ترجمتها.",
+  "id": "Pemandangan dan foto mengikuti isi tiap ayat, dengan terjemahannya di bawah."
  },
  "Scenes of sky, land, water, light and pattern, and CC0 nature photos from Wikimedia Commons (downloaded when first used), never people or animals. A moving background uses a little more battery.": {
   "ur": "آسمان، زمین، پانی، روشنی اور نقش و نگار کے مناظر، اور Wikimedia Commons کی CC0 قدرتی تصاویر (پہلی بار استعمال پر ڈاؤن لوڈ)، کبھی انسان یا جانور نہیں۔ متحرک پس منظر تھوڑی زیادہ بیٹری استعمال کرتا ہے۔",
-  "ar": "مشاهد للسماء والأرض والماء والضوء والزخارف، وصور طبيعة CC0 من Wikimedia Commons (تُنزَّل عند أول استخدام)، دون بشر أو حيوانات. الخلفية المتحركة تستهلك بطارية أكثر قليلًا."
+  "ar": "مشاهد للسماء والأرض والماء والضوء والزخارف، وصور طبيعة CC0 من Wikimedia Commons (تُنزَّل عند أول استخدام)، دون بشر أو حيوانات. الخلفية المتحركة تستهلك بطارية أكثر قليلًا.",
+  "id": "Pemandangan langit, daratan, air, cahaya, dan pola, serta foto alam CC0 dari Wikimedia Commons (diunduh saat pertama kali dipakai), tanpa manusia atau hewan. Latar yang bergerak memakai baterai sedikit lebih banyak."
  },
  "Scenes of sky, land, water, light and pattern, and CC0 nature photos from Wikimedia Commons, never people or animals. A moving background uses a little more battery.": {
   "ur": "آسمان، زمین، پانی، روشنی اور نقش و نگار کے مناظر، اور Wikimedia Commons کی CC0 قدرتی تصاویر، کبھی انسان یا جانور نہیں۔ متحرک پس منظر تھوڑی زیادہ بیٹری استعمال کرتا ہے۔",
-  "ar": "مشاهد للسماء والأرض والماء والضوء والزخارف، وصور طبيعة CC0 من Wikimedia Commons، دون بشر أو حيوانات. الخلفية المتحركة تستهلك بطارية أكثر قليلًا."
+  "ar": "مشاهد للسماء والأرض والماء والضوء والزخارف، وصور طبيعة CC0 من Wikimedia Commons، دون بشر أو حيوانات. الخلفية المتحركة تستهلك بطارية أكثر قليلًا.",
+  "id": "Pemandangan langit, daratan, air, cahaya, dan pola, serta foto alam CC0 dari Wikimedia Commons, tanpa manusia atau hewan. Latar yang bergerak memakai baterai sedikit lebih banyak."
  },
  "Search": {
   "ur": "تلاش",
-  "ar": "بحث"
+  "ar": "بحث",
+  "id": "Cari"
  },
  "Search surah": {
   "ur": "سورت تلاش کریں",
-  "ar": "ابحث عن سورة"
+  "ar": "ابحث عن سورة",
+  "id": "Cari surah"
  },
  "Search surah by name or number": {
   "ur": "نام یا نمبر سے سورت تلاش کریں",
-  "ar": "ابحث عن سورة بالاسم أو الرقم"
+  "ar": "ابحث عن سورة بالاسم أو الرقم",
+  "id": "Cari surah menurut nama atau nomor"
  },
  "Seek": {
   "ur": "آیت میں جائیں",
-  "ar": "الانتقال"
+  "ar": "الانتقال",
+  "id": "Geser posisi"
  },
  "Seek to the word in the reader": {
   "ur": "ریڈر میں لفظ پر جائیں",
-  "ar": "الانتقال إلى الكلمة في القارئ"
+  "ar": "الانتقال إلى الكلمة في القارئ",
+  "id": "Audio ayat mengikuti kata yang dipilih"
  },
  "Settings": {
   "ur": "سیٹنگز",
-  "ar": "الإعدادات"
+  "ar": "الإعدادات",
+  "id": "Pengaturan"
  },
  "Shape": {
   "ur": "شکل",
-  "ar": "الشكل"
+  "ar": "الشكل",
+  "id": "Bentuk"
  },
  "Share": {
   "ur": "شیئر کریں",
-  "ar": "مشاركة"
+  "ar": "مشاركة",
+  "id": "Bagikan"
  },
  "Share at least the Arabic or the English": {
   "ur": "کم از کم عربی یا انگریزی شیئر کریں",
-  "ar": "شارك العربية أو الإنجليزية على الأقل"
+  "ar": "شارك العربية أو الإنجليزية على الأقل",
+  "id": "Bagikan setidaknya teks Arab atau Inggrisnya"
  },
  "Share image": {
   "ur": "تصویر شیئر کریں",
-  "ar": "مشاركة الصورة"
+  "ar": "مشاركة الصورة",
+  "id": "Bagikan gambar"
  },
  "Share or copy text": {
   "ur": "متن شیئر یا کاپی کریں",
-  "ar": "مشاركة النص أو نسخه"
+  "ar": "مشاركة النص أو نسخه",
+  "id": "Bagikan atau salin teks"
  },
  "Share text": {
   "ur": "متن شیئر کریں",
-  "ar": "مشاركة النص"
+  "ar": "مشاركة النص",
+  "id": "Bagikan teks"
  },
  "Share this ayah": {
   "ur": "یہ آیت شیئر کریں",
-  "ar": "مشاركة هذه الآية"
+  "ar": "مشاركة هذه الآية",
+  "id": "Bagikan ayat ini"
  },
  "Share video": {
   "ur": "ویڈیو شیئر کریں",
-  "ar": "مشاركة الفيديو"
+  "ar": "مشاركة الفيديو",
+  "id": "Bagikan video"
  },
  "Shorts, Reels, TikTok": {
   "ur": "Shorts، Reels، TikTok",
-  "ar": "Shorts وReels وTikTok"
+  "ar": "Shorts وReels وTikTok",
+  "id": "Shorts, Reels, TikTok"
  },
  "Show": {
   "ur": "دکھائیں",
-  "ar": "عرض"
+  "ar": "عرض",
+  "id": "Tampilkan"
  },
  "Show each word's meaning beneath it in the ayah views.": {
   "ur": "آیت کے مناظر میں ہر لفظ کے نیچے اس کا معنی دکھائیں۔",
-  "ar": "اعرض معنى كل كلمة تحتها في عرض الآية."
+  "ar": "اعرض معنى كل كلمة تحتها في عرض الآية.",
+  "id": "Tampilkan arti tiap kata di bawahnya pada tampilan ayat."
  },
  "Show the whole ayah's translation ({0}) under it in the player.": {
   "ur": "پلیئر میں پوری آیت کا ترجمہ ({0}) اس کے نیچے دکھائیں۔",
-  "ar": "اعرض ترجمة الآية كاملة ({0}) تحتها في المشغل."
+  "ar": "اعرض ترجمة الآية كاملة ({0}) تحتها في المشغل.",
+  "id": "Tampilkan terjemahan ayat utuh ({0}) di bawahnya di pemutar."
  },
  "Shown beside the Arabic in the player, the surah pages, shared text and videos. Saheeh International and the English word meanings come with the app; other editions download from Quran.com when chosen and are kept for offline use.": {
   "ur": "پلیئر، سورت کے صفحات، شیئر کیے گئے متن اور ویڈیوز میں عربی کے ساتھ دکھایا جاتا ہے۔ صحیح انٹرنیشنل اور انگریزی میں الفاظ کے معانی ایپ کے ساتھ آتے ہیں؛ دوسرے ایڈیشن منتخب کرنے پر Quran.com سے ڈاؤن لوڈ ہو کر آف لائن استعمال کے لیے محفوظ رہتے ہیں۔",
-  "ar": "تُعرض بجانب العربية في المشغل وصفحات السور والنصوص والفيديوهات المشتركة. ترجمة صحيح إنترناشونال ومعاني الكلمات بالإنجليزية مضمَّنة مع التطبيق؛ والإصدارات الأخرى تُنزَّل من Quran.com عند اختيارها وتُحفظ للاستخدام دون اتصال."
+  "ar": "تُعرض بجانب العربية في المشغل وصفحات السور والنصوص والفيديوهات المشتركة. ترجمة صحيح إنترناشونال ومعاني الكلمات بالإنجليزية مضمَّنة مع التطبيق؛ والإصدارات الأخرى تُنزَّل من Quran.com عند اختيارها وتُحفظ للاستخدام دون اتصال.",
+  "id": "Ditampilkan di samping teks Arab di pemutar, halaman surah, teks yang dibagikan, dan video. Saheeh International dan arti kata bahasa Inggris sudah ada di aplikasi; edisi lain diunduh dari Quran.com saat dipilih dan disimpan untuk dipakai offline."
  },
  "Sign in": {
   "ur": "سائن ان",
-  "ar": "تسجيل الدخول"
+  "ar": "تسجيل الدخول",
+  "id": "Masuk"
  },
  "Sign in with an administrator account to manage users.": {
   "ur": "صارفین کے انتظام کے لیے منتظم اکاؤنٹ سے سائن ان کریں۔",
-  "ar": "سجّل الدخول بحساب مشرف لإدارة المستخدمين."
+  "ar": "سجّل الدخول بحساب مشرف لإدارة المستخدمين.",
+  "id": "Masuk dengan akun administrator untuk mengelola pengguna."
  },
  "Sign out": {
   "ur": "سائن آؤٹ",
-  "ar": "تسجيل الخروج"
+  "ar": "تسجيل الخروج",
+  "id": "Keluar"
  },
  "Sign out with unsaved changes?": {
   "ur": "غیر محفوظ تبدیلیوں کے ساتھ سائن آؤٹ کریں؟",
-  "ar": "تسجيل الخروج مع تغييرات غير محفوظة؟"
+  "ar": "تسجيل الخروج مع تغييرات غير محفوظة؟",
+  "id": "Keluar dengan perubahan yang belum tersimpan?"
  },
  "Signed in as {name}": {
   "ur": "{name} کے طور پر سائن ان",
-  "ar": "مسجَّل الدخول باسم {name}"
+  "ar": "مسجَّل الدخول باسم {name}",
+  "id": "Masuk sebagai {name}"
  },
  "Signed out.": {
   "ur": "سائن آؤٹ ہو گیا۔",
-  "ar": "تم تسجيل الخروج."
+  "ar": "تم تسجيل الخروج.",
+  "id": "Anda sudah keluar."
  },
  "SIL International": {
   "ur": "SIL International",
-  "ar": "SIL International"
+  "ar": "SIL International",
+  "id": "SIL International"
  },
  "SIL International · software.sil.org": {
   "ur": "SIL International · software.sil.org",
-  "ar": "SIL International · software.sil.org"
+  "ar": "SIL International · software.sil.org",
+  "id": "SIL International · software.sil.org"
  },
  "Single-word recitations": {
   "ur": "الگ الگ الفاظ کی تلاوت",
-  "ar": "تلاوة الكلمات المنفردة"
+  "ar": "تلاوة الكلمات المنفردة",
+  "id": "Bacaan per kata"
  },
  "Skip": {
   "ur": "چھوڑیں",
-  "ar": "تخطٍّ"
+  "ar": "تخطٍّ",
+  "id": "Lewati"
  },
  "Some changes have not reached the server yet (it may be unreachable). Signing out now loses them.": {
   "ur": "کچھ تبدیلیاں ابھی سرور تک نہیں پہنچیں (شاید سرور دستیاب نہیں)۔ ابھی سائن آؤٹ کرنے سے وہ ضائع ہو جائیں گی۔",
-  "ar": "بعض التغييرات لم تصل إلى الخادم بعد (ربما يتعذّر الوصول إليه). تسجيل الخروج الآن يُضيّعها."
+  "ar": "بعض التغييرات لم تصل إلى الخادم بعد (ربما يتعذّر الوصول إليه). تسجيل الخروج الآن يُضيّعها.",
+  "id": "Beberapa perubahan belum sampai ke server (mungkin server tidak terjangkau). Jika keluar sekarang, perubahan itu hilang."
  },
  "Something went wrong": {
   "ur": "کچھ غلط ہو گیا",
-  "ar": "حدث خطأ ما"
+  "ar": "حدث خطأ ما",
+  "id": "Terjadi kesalahan"
  },
  "Source code and Android app": {
   "ur": "سورس کوڈ اور اینڈرائیڈ ایپ",
-  "ar": "الشيفرة المصدرية وتطبيق أندرويد"
+  "ar": "الشيفرة المصدرية وتطبيق أندرويد",
+  "id": "Kode sumber dan aplikasi Android"
  },
  "Sources and disclaimer": {
   "ur": "ماخذ اور اعلانِ دستبرداری",
-  "ar": "المصادر وإخلاء المسؤولية"
+  "ar": "المصادر وإخلاء المسؤولية",
+  "id": "Sumber dan penafian"
  },
  "Sources in small print under the text": {
   "ur": "متن کے نیچے باریک حروف میں ماخذ",
-  "ar": "المصادر بخط صغير تحت النص"
+  "ar": "المصادر بخط صغير تحت النص",
+  "id": "Sumber dalam huruf kecil di bawah teks"
  },
  "Square": {
   "ur": "مربع",
-  "ar": "مربع"
+  "ar": "مربع",
+  "id": "Persegi"
  },
  "Stream directly from everyayah.com": {
   "ur": "براہِ راست everyayah.com سے چلائیں",
-  "ar": "البث مباشرة من everyayah.com"
+  "ar": "البث مباشرة من everyayah.com",
+  "id": "Putar langsung dari everyayah.com"
  },
  "Surah": {
   "ur": "سورت",
-  "ar": "السورة"
+  "ar": "السورة",
+  "id": "Surah"
  },
  "Surah #": {
   "ur": "سورت نمبر",
-  "ar": "رقم السورة"
+  "ar": "رقم السورة",
+  "id": "No. surah"
  },
  "Surah {0} is not in your learned playlist": {
   "ur": "سورت {0} آپ کی یاد کی ہوئی پلے لسٹ میں نہیں ہے",
-  "ar": "السورة {0} ليست في قائمة آياتك المحفوظة"
+  "ar": "السورة {0} ليست في قائمة آياتك المحفوظة",
+  "id": "Surah {0} tidak ada di daftar putar hafalan Anda"
  },
  "Surah {0} · {1}": {
   "ur": "سورت {0} · {1}",
-  "ar": "سورة {0} · {1}"
+  "ar": "سورة {0} · {1}",
+  "id": "Surah {0} · {1}"
  },
  "Surah {n} · {name}": {
   "ur": "سورت {n} · {name}",
-  "ar": "سورة {n} · {name}"
+  "ar": "سورة {n} · {name}",
+  "id": "Surah {n} · {name}"
  },
  "Surahs": {
   "ur": "سورتیں",
-  "ar": "السور"
+  "ar": "السور",
+  "id": "Surah"
  },
  "Swipe left/right on the player to move between ayahs (or words).": {
   "ur": "آیات (یا الفاظ) کے درمیان جانے کے لیے پلیئر پر دائیں بائیں سوائپ کریں۔",
-  "ar": "اسحب يمينًا أو يسارًا في المشغل للتنقل بين الآيات (أو الكلمات)."
+  "ar": "اسحب يمينًا أو يسارًا في المشغل للتنقل بين الآيات (أو الكلمات).",
+  "id": "Usap ke kiri/kanan di pemutar untuk berpindah ayat (atau kata)."
  },
  "Swipe left/right on the player to move between ayahs.": {
   "ur": "آیات کے درمیان جانے کے لیے پلیئر پر دائیں بائیں سوائپ کریں۔",
-  "ar": "اسحب يمينًا أو يسارًا في المشغل للتنقل بين الآيات."
+  "ar": "اسحب يمينًا أو يسارًا في المشغل للتنقل بين الآيات.",
+  "id": "Usap ke kiri/kanan di pemutar untuk berpindah ayat."
  },
  "Swipe or tap on the player to move between ayahs.": {
   "ur": "آیات کے درمیان جانے کے لیے پلیئر پر سوائپ کریں یا دبائیں۔",
-  "ar": "اسحب أو اضغط في المشغل للتنقل بين الآيات."
+  "ar": "اسحب أو اضغط في المشغل للتنقل بين الآيات.",
+  "id": "Usap atau ketuk pemutar untuk berpindah ayat."
  },
  "Swipe to navigate": {
   "ur": "سوائپ سے آگے پیچھے",
-  "ar": "التنقل بالسحب"
+  "ar": "التنقل بالسحب",
+  "id": "Usap untuk berpindah"
  },
  "Sync your learned ayahs, bookmarks and settings across your devices. Without an account everything stays in this browser.": {
   "ur": "اپنی یاد کی ہوئی آیات، بک مارکس اور سیٹنگز اپنی ڈیوائسز کے درمیان ہم آہنگ رکھیں۔ اکاؤنٹ کے بغیر سب کچھ اسی براؤزر میں رہتا ہے۔",
-  "ar": "زامن آياتك المحفوظة ومفضلتك وإعداداتك بين أجهزتك. دون حساب يبقى كل شيء في هذا المتصفح."
+  "ar": "زامن آياتك المحفوظة ومفضلتك وإعداداتك بين أجهزتك. دون حساب يبقى كل شيء في هذا المتصفح.",
+  "id": "Sinkronkan ayat hafalan, markah, dan pengaturan Anda di semua perangkat. Tanpa akun, semuanya tetap di browser ini."
  },
  "Tafsir": {
   "ur": "تفسیر",
-  "ar": "التفسير"
+  "ar": "التفسير",
+  "id": "Tafsir"
  },
  "Tafsir (optional)": {
   "ur": "تفسیر (اختیاری)",
-  "ar": "التفسير (اختياري)"
+  "ar": "التفسير (اختياري)",
+  "id": "Tafsir (opsional)"
  },
  "Tafsir on this ayah": {
   "ur": "اس آیت کی تفسیر",
-  "ar": "تفسير هذه الآية"
+  "ar": "تفسير هذه الآية",
+  "id": "Tafsir ayat ini"
  },
  "Tafsir · {0} {1}:{2}": {
   "ur": "تفسیر · {0} {1}:{2}",
-  "ar": "التفسير · {0} {1}:{2}"
+  "ar": "التفسير · {0} {1}:{2}",
+  "id": "Tafsir · {0} {1}:{2}"
  },
  "Tap a surah to expand · tap an ayah to go there": {
   "ur": "سورت کھولنے کے لیے دبائیں · آیت پر جانے کے لیے اسے دبائیں",
-  "ar": "اضغط سورة لتوسيعها · اضغط آية للانتقال إليها"
+  "ar": "اضغط سورة لتوسيعها · اضغط آية للانتقال إليها",
+  "id": "Ketuk surah untuk meluaskannya · ketuk ayat untuk menuju ke sana"
  },
  "Tap the player to move to the next ayah (or word).": {
   "ur": "اگلی آیت (یا لفظ) پر جانے کے لیے پلیئر دبائیں۔",
-  "ar": "اضغط المشغل للانتقال إلى الآية التالية (أو الكلمة)."
+  "ar": "اضغط المشغل للانتقال إلى الآية التالية (أو الكلمة).",
+  "id": "Ketuk pemutar untuk pindah ke ayat (atau kata) berikutnya."
  },
  "Tap the player to move to the next ayah.": {
   "ur": "اگلی آیت پر جانے کے لیے پلیئر دبائیں۔",
-  "ar": "اضغط المشغل للانتقال إلى الآية التالية."
+  "ar": "اضغط المشغل للانتقال إلى الآية التالية.",
+  "id": "Ketuk pemutar untuk pindah ke ayat berikutnya."
  },
  "Tap to advance": {
   "ur": "دبا کر آگے بڑھیں",
-  "ar": "التقدم بالضغط"
+  "ar": "التقدم بالضغط",
+  "id": "Ketuk untuk maju"
  },
  "Text": {
   "ur": "متن",
-  "ar": "النص"
+  "ar": "النص",
+  "id": "Teks"
  },
  "Text copied": {
   "ur": "متن کاپی ہو گیا",
-  "ar": "نُسخ النص"
+  "ar": "نُسخ النص",
+  "id": "Teks disalin"
  },
  "The Amiri Project, Khaled Hosny": {
   "ur": "The Amiri Project، خالد حسنی",
-  "ar": "مشروع أميري، خالد حسني"
+  "ar": "مشروع أميري، خالد حسني",
+  "id": "The Amiri Project, Khaled Hosny"
  },
  "The Amiri Project, Khaled Hosny · github.com/aliftype/amiri": {
   "ur": "The Amiri Project، خالد حسنی · github.com/aliftype/amiri",
-  "ar": "مشروع أميري، خالد حسني · github.com/aliftype/amiri"
+  "ar": "مشروع أميري، خالد حسني · github.com/aliftype/amiri",
+  "id": "The Amiri Project, Khaled Hosny · github.com/aliftype/amiri"
  },
  "The app is provided free and \"as is\", without warranty of any kind. To the extent the law allows, its developers are not responsible for the content of these sources or for any loss arising from using the app.": {
   "ur": "یہ ایپ مفت اور ”جیسی ہے“ کی بنیاد پر، کسی بھی قسم کی ضمانت کے بغیر فراہم کی جاتی ہے۔ قانون کی حد تک، اس کے بنانے والے ان ماخذوں کے مواد یا ایپ کے استعمال سے ہونے والے کسی نقصان کے ذمہ دار نہیں۔",
-  "ar": "يُقدَّم التطبيق مجانًا «كما هو» دون أي ضمان. وفي الحدود التي يسمح بها القانون، لا يتحمل مطوروه مسؤولية محتوى هذه المصادر ولا أي ضرر ينشأ عن استخدام التطبيق."
+  "ar": "يُقدَّم التطبيق مجانًا «كما هو» دون أي ضمان. وفي الحدود التي يسمح بها القانون، لا يتحمل مطوروه مسؤولية محتوى هذه المصادر ولا أي ضرر ينشأ عن استخدام التطبيق.",
+  "id": "Aplikasi ini disediakan gratis dan \"apa adanya\", tanpa jaminan apa pun. Sejauh diizinkan hukum, pengembangnya tidak bertanggung jawab atas isi sumber-sumber ini atau atas kerugian yang timbul dari pemakaian aplikasi."
  },
  "The Arabic text is unavailable. Please try again.": {
   "ur": "عربی متن دستیاب نہیں۔ براہِ کرم دوبارہ کوشش کریں۔",
-  "ar": "النص العربي غير متاح. يُرجى المحاولة مجددًا."
+  "ar": "النص العربي غير متاح. يُرجى المحاولة مجددًا.",
+  "id": "Teks Arab tidak tersedia. Silakan coba lagi."
  },
  "The download failed.": {
   "ur": "ڈاؤن لوڈ ناکام رہا۔",
-  "ar": "فشل التنزيل."
+  "ar": "فشل التنزيل.",
+  "id": "Unduhan gagal."
  },
  "The English text is unavailable. Please try again.": {
   "ur": "انگریزی متن دستیاب نہیں۔ براہِ کرم دوبارہ کوشش کریں۔",
-  "ar": "النص الإنجليزي غير متاح. يُرجى المحاولة مجددًا."
+  "ar": "النص الإنجليزي غير متاح. يُرجى المحاولة مجددًا.",
+  "id": "Teks bahasa Inggris tidak tersedia. Silakan coba lagi."
  },
  "The image couldn't be made.": {
   "ur": "تصویر نہیں بن سکی۔",
-  "ar": "تعذّر إنشاء الصورة."
+  "ar": "تعذّر إنشاء الصورة.",
+  "id": "Gambar tidak dapat dibuat."
  },
  "The language of the app's menus and messages. The Qur'an, translations and tafsir have their own choices below.": {
   "ur": "ایپ کے مینو اور پیغامات کی زبان۔ قرآن، ترجموں اور تفسیر کے اپنے الگ انتخاب نیچے ہیں۔",
-  "ar": "لغة قوائم التطبيق ورسائله. وللقرآن والترجمات والتفسير خيارات خاصة بها أدناه."
+  "ar": "لغة قوائم التطبيق ورسائله. وللقرآن والترجمات والتفسير خيارات خاصة بها أدناه.",
+  "id": "Bahasa untuk menu dan pesan aplikasi. Al-Qur'an, terjemahan, dan tafsir punya pilihan sendiri di bawah."
  },
  "The list of tafsirs could not be loaded. Check your connection and try again.": {
   "ur": "تفاسیر کی فہرست لوڈ نہیں ہو سکی۔ اپنا کنکشن چیک کر کے دوبارہ کوشش کریں۔",
-  "ar": "تعذّر تحميل قائمة التفاسير. تحقق من اتصالك وحاول مجددًا."
+  "ar": "تعذّر تحميل قائمة التفاسير. تحقق من اتصالك وحاول مجددًا.",
+  "id": "Daftar tafsir tidak dapat dimuat. Periksa koneksi Anda lalu coba lagi."
  },
  "The list of translations could not be loaded. Saheeh International is used for now.": {
   "ur": "ترجموں کی فہرست لوڈ نہیں ہو سکی۔ فی الحال صحیح انٹرنیشنل استعمال ہو رہا ہے۔",
-  "ar": "تعذّر تحميل قائمة الترجمات. تُستخدم صحيح إنترناشونال مؤقتًا."
+  "ar": "تعذّر تحميل قائمة الترجمات. تُستخدم صحيح إنترناشونال مؤقتًا.",
+  "id": "Daftar terjemahan tidak dapat dimuat. Untuk sementara dipakai Saheeh International."
  },
  "The player as it is": {
   "ur": "پلیئر جیسا ہے",
-  "ar": "المشغل كما هو"
+  "ar": "المشغل كما هو",
+  "id": "Pemutar apa adanya"
  },
  "The player reads along with you: each word lights up as it is recited. Swipe or tap to move between ayahs.": {
   "ur": "پلیئر آپ کے ساتھ پڑھتا ہے: ہر لفظ تلاوت کے ساتھ روشن ہوتا ہے۔ آیات کے درمیان جانے کے لیے سوائپ کریں یا دبائیں۔",
-  "ar": "يقرأ المشغل معك: تُضاء كل كلمة عند تلاوتها. اسحب أو اضغط للتنقل بين الآيات."
+  "ar": "يقرأ المشغل معك: تُضاء كل كلمة عند تلاوتها. اسحب أو اضغط للتنقل بين الآيات.",
+  "id": "Pemutar membaca bersama Anda: tiap kata menyala saat dibaca. Usap atau ketuk untuk berpindah ayat."
  },
  "The preview couldn't be drawn.": {
   "ur": "پیش منظر نہیں بن سکا۔",
-  "ar": "تعذّر رسم المعاينة."
+  "ar": "تعذّر رسم المعاينة.",
+  "id": "Pratinjau tidak dapat dibuat."
  },
  "The Qur'an text, meanings and recitations come from public sources, also listed in Settings.": {
   "ur": "قرآن کا متن، معانی اور تلاوتیں عوامی ماخذوں سے آتی ہیں، جو سیٹنگز میں بھی درج ہیں۔",
-  "ar": "نص القرآن والمعاني والتلاوات من مصادر عامة، مذكورة أيضًا في الإعدادات."
+  "ar": "نص القرآن والمعاني والتلاوات من مصادر عامة، مذكورة أيضًا في الإعدادات.",
+  "id": "Teks Al-Qur'an, arti, dan bacaan berasal dari sumber publik, yang juga tercantum di Pengaturan."
  },
  "The Qur'an text, meanings and recitations come from public sources. ": {
   "ur": "قرآن کا متن، معانی اور تلاوتیں عوامی ماخذوں سے آتی ہیں۔ ",
-  "ar": "نص القرآن والمعاني والتلاوات من مصادر عامة. "
+  "ar": "نص القرآن والمعاني والتلاوات من مصادر عامة. ",
+  "id": "Teks Al-Qur'an, arti, dan bacaan berasal dari sumber publik. "
  },
  "The selected ayahs, as words only.": {
   "ur": "منتخب آیات، صرف الفاظ کی صورت میں۔",
-  "ar": "الآيات المختارة، كلمات فقط."
+  "ar": "الآيات المختارة، كلمات فقط.",
+  "id": "Ayat yang dipilih, hanya sebagai teks."
  },
  "The text couldn't be shared.": {
   "ur": "متن شیئر نہیں ہو سکا۔",
-  "ar": "تعذّرت مشاركة النص."
+  "ar": "تعذّرت مشاركة النص.",
+  "id": "Teks tidak dapat dibagikan."
  },
  "The video couldn't be made on this phone.": {
   "ur": "اس فون پر ویڈیو نہیں بن سکی۔",
-  "ar": "تعذّر إنشاء الفيديو على هذا الهاتف."
+  "ar": "تعذّر إنشاء الفيديو على هذا الهاتف.",
+  "id": "Video tidak dapat dibuat di ponsel ini."
  },
  "The whole ayah, under the Arabic": {
   "ur": "پوری آیت، عربی کے نیچے",
-  "ar": "الآية كاملة، تحت العربية"
+  "ar": "الآية كاملة، تحت العربية",
+  "id": "Ayat utuh, di bawah teks Arab"
  },
  "Their account and learned ayahs are removed from this server.": {
   "ur": "ان کا اکاؤنٹ اور یاد کی ہوئی آیات اس سرور سے ہٹا دی جاتی ہیں۔",
-  "ar": "يُحذف حسابه وآياته المحفوظة من هذا الخادم."
+  "ar": "يُحذف حسابه وآياته المحفوظة من هذا الخادم.",
+  "id": "Akun dan ayat hafalannya dihapus dari server ini."
  },
  "Theme": {
   "ur": "تھیم",
-  "ar": "السمة"
+  "ar": "السمة",
+  "id": "Tema"
  },
  "They will download again the next time they are shown.": {
   "ur": "اگلی بار دکھائے جانے پر یہ دوبارہ ڈاؤن لوڈ ہوں گے۔",
-  "ar": "ستُنزَّل مجددًا في المرة التالية التي تُعرض فيها."
+  "ar": "ستُنزَّل مجددًا في المرة التالية التي تُعرض فيها.",
+  "id": "Akan diunduh lagi saat ditampilkan berikutnya."
  },
  "This ayah is the Bismillah": {
   "ur": "یہ آیت خود بسم اللہ ہے",
-  "ar": "هذه الآية هي البسملة"
+  "ar": "هذه الآية هي البسملة",
+  "id": "Ayat ini adalah Basmalah"
  },
  "This browser cannot store audio for offline use.": {
   "ur": "یہ براؤزر آڈیو کو آف لائن استعمال کے لیے محفوظ نہیں کر سکتا۔",
-  "ar": "لا يستطيع هذا المتصفح حفظ الصوت للاستخدام دون اتصال."
+  "ar": "لا يستطيع هذا المتصفح حفظ الصوت للاستخدام دون اتصال.",
+  "id": "Browser ini tidak dapat menyimpan audio untuk dipakai offline."
  },
  "This browser can’t make videos. Use a recent Chrome, Edge or Safari.": {
   "ur": "یہ براؤزر ویڈیوز نہیں بنا سکتا۔ Chrome، Edge یا Safari کا نیا ورژن استعمال کریں۔",
-  "ar": "لا يستطيع هذا المتصفح إنشاء الفيديو. استخدم إصدارًا حديثًا من Chrome أو Edge أو Safari."
+  "ar": "لا يستطيع هذا المتصفح إنشاء الفيديو. استخدم إصدارًا حديثًا من Chrome أو Edge أو Safari.",
+  "id": "Browser ini tidak dapat membuat video. Gunakan Chrome, Edge, atau Safari versi baru."
  },
  "This browser only": {
   "ur": "صرف یہ براؤزر",
-  "ar": "هذا المتصفح فقط"
+  "ar": "هذا المتصفح فقط",
+  "id": "Hanya di browser ini"
  },
  "This cannot be undone.": {
   "ur": "اسے واپس نہیں کیا جا سکتا۔",
-  "ar": "لا يمكن التراجع عن هذا."
+  "ar": "لا يمكن التراجع عن هذا.",
+  "id": "Tindakan ini tidak dapat dibatalkan."
  },
  "This clears all {n} learned ayahs from your account. Export first if you might want them back.": {
   "ur": "یہ آپ کے اکاؤنٹ سے تمام {n} یاد کی ہوئی آیات صاف کر دے گا۔ اگر بعد میں واپس چاہییں تو پہلے ایکسپورٹ کر لیں۔",
-  "ar": "سيمحو هذا كل الآيات المحفوظة ({n}) من حسابك. صدِّر أولًا إن احتجت إليها لاحقًا."
+  "ar": "سيمحو هذا كل الآيات المحفوظة ({n}) من حسابك. صدِّر أولًا إن احتجت إليها لاحقًا.",
+  "id": "Ini menghapus tanda {n} ayat hafalan dari akun Anda. Ekspor dahulu jika Anda mungkin membutuhkannya lagi."
  },
  "This clears all {n} learned ayahs in this browser. Export first if you might want them back.": {
   "ur": "یہ اس براؤزر سے تمام {n} یاد کی ہوئی آیات صاف کر دے گا۔ اگر بعد میں واپس چاہییں تو پہلے ایکسپورٹ کر لیں۔",
-  "ar": "سيمحو هذا كل الآيات المحفوظة ({n}) في هذا المتصفح. صدِّر أولًا إن احتجت إليها لاحقًا."
+  "ar": "سيمحو هذا كل الآيات المحفوظة ({n}) في هذا المتصفح. صدِّر أولًا إن احتجت إليها لاحقًا.",
+  "id": "Ini menghapus tanda {n} ayat hafalan di browser ini. Ekspor dahulu jika Anda mungkin membutuhkannya lagi."
  },
  "This commentary covers {0} together.": {
   "ur": "یہ تفسیر {0} کو ایک ساتھ بیان کرتی ہے۔",
-  "ar": "يتناول هذا الشرح {0} معًا."
+  "ar": "يتناول هذا الشرح {0} معًا.",
+  "id": "Penjelasan ini mencakup {0} sekaligus."
  },
  "This commentary covers {range} together.": {
   "ur": "یہ تفسیر {range} کو ایک ساتھ بیان کرتی ہے۔",
-  "ar": "يتناول هذا الشرح {range} معًا."
+  "ar": "يتناول هذا الشرح {range} معًا.",
+  "id": "Penjelasan ini mencakup {range} sekaligus."
  },
  "This is a beta feature. It listens through your browser's Arabic speech recognition, which is built for everyday speech rather than Qur'anic recitation. It will sometimes miss a real mistake, and it can occasionally flag a word you recited correctly. Treat it as practice help, never as a check on whether your recitation is correct. Your microphone is only used while you are on the Recite screen.": {
   "ur": "یہ ایک بیٹا فیچر ہے۔ یہ آپ کے براؤزر کی عربی آواز کی شناخت کے ذریعے سنتا ہے، جو روزمرہ گفتگو کے لیے بنی ہے، قرآن کی تلاوت کے لیے نہیں۔ یہ کبھی کبھی اصل غلطی سے چوک جائے گا، اور کبھی درست پڑھے گئے لفظ کو بھی غلط بتا سکتا ہے۔ اسے مشق میں مدد سمجھیں، اپنی تلاوت کی درستی کی جانچ ہرگز نہیں۔ آپ کا مائیکروفون صرف تلاوت کی اسکرین پر استعمال ہوتا ہے۔",
-  "ar": "هذه ميزة تجريبية. تستمع عبر التعرّف على الكلام العربي في متصفحك، وهو مصمَّم للكلام اليومي لا لتلاوة القرآن. قد يفوتها خطأ حقيقي أحيانًا، وقد تُنبّه على كلمة تلوتها صحيحة. اعتبرها عونًا على التدرّب، لا حكمًا على صحة تلاوتك. لا يُستخدم الميكروفون إلا في شاشة التلاوة."
+  "ar": "هذه ميزة تجريبية. تستمع عبر التعرّف على الكلام العربي في متصفحك، وهو مصمَّم للكلام اليومي لا لتلاوة القرآن. قد يفوتها خطأ حقيقي أحيانًا، وقد تُنبّه على كلمة تلوتها صحيحة. اعتبرها عونًا على التدرّب، لا حكمًا على صحة تلاوتك. لا يُستخدم الميكروفون إلا في شاشة التلاوة.",
+  "id": "Ini fitur beta. Fitur ini mendengarkan lewat pengenalan suara bahasa Arab di browser Anda, yang dibuat untuk percakapan sehari-hari, bukan bacaan Al-Qur'an. Kadang fitur ini melewatkan kesalahan yang nyata, dan sesekali menandai kata yang Anda baca dengan benar. Anggaplah sebagai bantuan latihan, jangan pernah sebagai penentu benar tidaknya bacaan Anda. Mikrofon hanya dipakai selama Anda berada di layar Baca."
  },
  "This tafsir has no commentary on this ayah.": {
   "ur": "اس تفسیر میں اس آیت پر کوئی تشریح نہیں۔",
-  "ar": "لا يتضمن هذا التفسير شرحًا لهذه الآية."
+  "ar": "لا يتضمن هذا التفسير شرحًا لهذه الآية.",
+  "id": "Tafsir ini tidak memuat penjelasan untuk ayat ini."
  },
  "To ayah": {
   "ur": "آیت تک",
-  "ar": "إلى الآية"
+  "ar": "إلى الآية",
+  "id": "Sampai ayat"
  },
  "To move your list to another device, use Export and Import in Settings.": {
   "ur": "اپنی فہرست دوسری ڈیوائس پر لے جانے کے لیے سیٹنگز میں ایکسپورٹ اور امپورٹ استعمال کریں۔",
-  "ar": "لنقل قائمتك إلى جهاز آخر، استخدم التصدير والاستيراد في الإعدادات."
+  "ar": "لنقل قائمتك إلى جهاز آخر، استخدم التصدير والاستيراد في الإعدادات.",
+  "id": "Untuk memindahkan daftar ke perangkat lain, gunakan Ekspor dan Impor di Pengaturan."
  },
  "Translation": {
   "ur": "ترجمہ",
-  "ar": "الترجمة"
+  "ar": "الترجمة",
+  "id": "Terjemahan"
  },
  "Translation and tafsir": {
   "ur": "ترجمہ اور تفسیر",
-  "ar": "الترجمة والتفسير"
+  "ar": "الترجمة والتفسير",
+  "id": "Terjemahan dan tafsir"
  },
  "Translation language": {
   "ur": "ترجمے کی زبان",
-  "ar": "لغة الترجمة"
+  "ar": "لغة الترجمة",
+  "id": "Bahasa terjemahan"
  },
  "Translation style": {
   "ur": "ترجمے کا انداز",
-  "ar": "أسلوب الترجمة"
+  "ar": "أسلوب الترجمة",
+  "id": "Gaya terjemahan"
  },
  "Try again": {
   "ur": "دوبارہ کوشش کریں",
-  "ar": "حاول مجددًا"
- },
- "Try “Word by word” in the player header — one word at a time with its meaning, and Next/Previous (even on headsets) step word by word.": {
-  "ur": "پلیئر کے اوپر ”لفظ بہ لفظ“ آزمائیں — ایک وقت میں ایک لفظ اس کے معنی کے ساتھ، اور اگلا/پچھلا (ہیڈسیٹ پر بھی) لفظ بہ لفظ چلتا ہے۔",
-  "ar": "جرّب «كلمة بكلمة» في أعلى المشغل — كلمة واحدة في كل مرة مع معناها، ويتنقل «التالي/السابق» (حتى من السماعات) كلمةً كلمة."
- },
- "Try “Word by word”: one word at a time with its meaning. Next and Previous — even on headphones — step word by word.": {
-  "ur": "”لفظ بہ لفظ“ آزمائیں: ایک وقت میں ایک لفظ اس کے معنی کے ساتھ۔ اگلا اور پچھلا — ہیڈفون پر بھی — لفظ بہ لفظ چلتے ہیں۔",
-  "ar": "جرّب «كلمة بكلمة»: كلمة واحدة في كل مرة مع معناها. ويتنقل «التالي» و«السابق» — حتى من السماعات — كلمةً كلمة."
+  "ar": "حاول مجددًا",
+  "id": "Coba lagi"
  },
  "Turn on": {
   "ur": "آن کریں",
-  "ar": "تفعيل"
+  "ar": "تفعيل",
+  "id": "Nyalakan"
  },
  "Type a surah number or pick from your learned surahs below.": {
   "ur": "سورت کا نمبر لکھیں یا نیچے اپنی یاد کی ہوئی سورتوں میں سے چنیں۔",
-  "ar": "اكتب رقم السورة أو اختر من سورك المحفوظة أدناه."
+  "ar": "اكتب رقم السورة أو اختر من سورك المحفوظة أدناه.",
+  "id": "Ketik nomor surah atau pilih dari surah hafalan Anda di bawah."
  },
  "Type what you've learned — for example:\n36:1-83,  2:255,  Al-Baqarah 1-5,  112,  78-114": {
-  "ur": "جو یاد کیا ہے وہ لکھیں — مثلاً:\n36:1-83،  2:255،  البقرہ 1-5،  112،  78-114",
-  "ar": "اكتب ما حفظته — مثلًا:\n36:1-83،  2:255،  البقرة 1-5،  112،  78-114"
+  "ur": "جو یاد کیا ہے وہ لکھیں — مثلاً:\n⁦36:1-83⁩،  2:255،  البقرہ ⁦1-5⁩،  112،  ⁦78-114⁩",
+  "ar": "اكتب ما حفظته — مثلًا:\n⁦36:1-83⁩،  2:255،  البقرة ⁦1-5⁩،  112،  ⁦78-114⁩",
+  "id": "Ketik yang sudah Anda hafal — misalnya:\n36:1-83,  2:255,  Al-Baqarah 1-5,  112,  78-114"
  },
  "Type what you've learned — for example: 36:1-83,  2:255,  Al-Baqarah 1-5,  112,  78-114": {
-  "ur": "جو یاد کیا ہے وہ لکھیں — مثلاً: 36:1-83،  2:255،  البقرہ 1-5،  112،  78-114",
-  "ar": "اكتب ما حفظته — مثلًا: 36:1-83،  2:255،  البقرة 1-5،  112،  78-114"
+  "ur": "جو یاد کیا ہے وہ لکھیں — مثلاً: ⁦36:1-83⁩،  2:255،  البقرہ ⁦1-5⁩،  112،  ⁦78-114⁩",
+  "ar": "اكتب ما حفظته — مثلًا: ⁦36:1-83⁩،  2:255،  البقرة ⁦1-5⁩،  112،  ⁦78-114⁩",
+  "id": "Ketik yang sudah Anda hafal — misalnya: 36:1-83,  2:255,  Al-Baqarah 1-5,  112,  78-114"
  },
  "Under each Arabic word": {
   "ur": "ہر عربی لفظ کے نیچے",
-  "ar": "تحت كل كلمة عربية"
+  "ar": "تحت كل كلمة عربية",
+  "id": "Di bawah tiap kata Arab"
  },
  "Unmark all": {
   "ur": "سب کا نشان ہٹائیں",
-  "ar": "إلغاء تعليم الكل"
+  "ar": "إلغاء تحديد الكل",
+  "id": "Hapus semua tanda"
  },
  "Unmark all ayahs": {
   "ur": "تمام آیات کا نشان ہٹائیں",
-  "ar": "إلغاء تعليم كل الآيات"
+  "ar": "إلغاء تحديد كل الآيات",
+  "id": "Hapus tanda semua ayat"
  },
  "Unmark all of {0}": {
   "ur": "پوری {0} کا نشان ہٹائیں",
-  "ar": "إلغاء تعليم {0} كلها"
+  "ar": "إلغاء تحديد {0} كلها",
+  "id": "Hapus tanda seluruh {0}"
  },
  "Unmark all of {surah}": {
   "ur": "پوری {surah} کا نشان ہٹائیں",
-  "ar": "إلغاء تعليم {surah} كلها"
+  "ar": "إلغاء تحديد {surah} كلها",
+  "id": "Hapus tanda seluruh {surah}"
  },
  "Unmark every ayah?": {
   "ur": "ہر آیت کا نشان ہٹائیں؟",
-  "ar": "إلغاء تعليم كل آية؟"
+  "ar": "إلغاء تحديد كل آية؟",
+  "id": "Hapus tanda semua ayat?"
  },
  "Use a number from 1 to 114": {
   "ur": "1 سے 114 تک کا نمبر لکھیں",
-  "ar": "استخدم رقمًا من 1 إلى 114"
+  "ar": "استخدم رقمًا من 1 إلى 114",
+  "id": "Gunakan angka 1 sampai 114"
  },
  "User": {
   "ur": "صارف",
-  "ar": "مستخدم"
+  "ar": "مستخدم",
+  "id": "Pengguna"
  },
  "Username": {
   "ur": "صارف نام",
-  "ar": "اسم المستخدم"
+  "ar": "اسم المستخدم",
+  "id": "Nama pengguna"
  },
  "Users": {
   "ur": "صارفین",
-  "ar": "المستخدمون"
+  "ar": "المستخدمون",
+  "id": "Pengguna"
  },
  "Video": {
   "ur": "ویڈیو",
-  "ar": "فيديو"
+  "ar": "فيديو",
+  "id": "Video"
  },
  "Welcome": {
   "ur": "خوش آمدید",
-  "ar": "مرحبًا"
+  "ar": "مرحبًا",
+  "id": "Selamat datang"
  },
  "Welcome back, {name}.": {
   "ur": "خوش آمدید، {name}۔",
-  "ar": "مرحبًا بعودتك يا {name}."
+  "ar": "مرحبًا بعودتك يا {name}.",
+  "id": "Selamat datang kembali, {name}."
  },
  "Welcome to Learned Ayahs": {
   "ur": "Learned Ayahs میں خوش آمدید",
-  "ar": "مرحبًا بك في Learned Ayahs"
+  "ar": "مرحبًا بك في Learned Ayahs",
+  "id": "Selamat datang di Learned Ayahs"
  },
  "What to read beside the Arabic, and who recites. All of it can be changed later in Settings.": {
   "ur": "عربی کے ساتھ کیا پڑھنا ہے، اور تلاوت کون کرے۔ یہ سب بعد میں سیٹنگز میں تبدیل کیا جا سکتا ہے۔",
-  "ar": "ماذا تقرأ بجانب العربية، ومن يتلو. ويمكن تغيير ذلك كله لاحقًا من الإعدادات."
+  "ar": "ماذا تقرأ بجانب العربية، ومن يتلو. ويمكن تغيير ذلك كله لاحقًا من الإعدادات.",
+  "id": "Apa yang dibaca di samping teks Arab, dan siapa qarinya. Semuanya dapat diubah nanti di Pengaturan."
  },
  "When you move through words in the word-by-word reader, jump the ayah audio to that word.": {
   "ur": "لفظ بہ لفظ ریڈر میں الفاظ پر چلتے وقت، آیت کی آڈیو اسی لفظ پر لے جائیں۔",
-  "ar": "عند التنقل بين الكلمات في قارئ كلمة بكلمة، انقل صوت الآية إلى تلك الكلمة."
+  "ar": "عند التنقل بين الكلمات في قارئ كلمة بكلمة، انقل صوت الآية إلى تلك الكلمة.",
+  "id": "Saat Anda berpindah kata di tampilan kata per kata, audio ayat melompat ke kata itu."
  },
  "Whole ayah": {
   "ur": "پوری آیت",
-  "ar": "الآية كاملة"
+  "ar": "الآية كاملة",
+  "id": "Ayat utuh"
  },
  "Whole surah": {
   "ur": "پوری سورت",
-  "ar": "السورة كاملة"
+  "ar": "السورة كاملة",
+  "id": "Surah penuh"
  },
  "Whole-ayah recitations from everyayah.com. Each one ships exact per-word timings, so the word being recited is highlighted.": {
   "ur": "everyayah.com سے پوری آیات کی تلاوت۔ ہر ایک کے ساتھ الفاظ کے درست اوقات ہیں، اس لیے پڑھا جانے والا لفظ نمایاں ہوتا ہے۔",
-  "ar": "تلاوات الآيات كاملة من everyayah.com. لكلٍّ منها توقيتات دقيقة للكلمات، فتُبرز الكلمة التي تُتلى."
+  "ar": "تلاوات الآيات كاملة من everyayah.com. لكلٍّ منها توقيتات دقيقة للكلمات، فتُبرز الكلمة التي تُتلى.",
+  "id": "Bacaan ayat utuh dari everyayah.com. Masing-masing memiliki waktu tiap kata yang tepat, sehingga kata yang sedang dibaca disorot."
  },
  "Whole-ayah recitations stream from everyayah.com. Each one ships exact word timings for optional highlight-while-playing.": {
   "ur": "پوری آیات کی تلاوت everyayah.com سے آن لائن چلتی ہے۔ ہر ایک کے ساتھ الفاظ کے درست اوقات ہیں تاکہ چلتے وقت لفظ نمایاں ہو سکے۔",
-  "ar": "تُبث تلاوات الآيات كاملة من everyayah.com. ولكلٍّ منها توقيتات دقيقة للكلمات لإبرازها أثناء التشغيل."
+  "ar": "تُبث تلاوات الآيات كاملة من everyayah.com. ولكلٍّ منها توقيتات دقيقة للكلمات لإبرازها أثناء التشغيل.",
+  "id": "Bacaan ayat utuh diputar online dari everyayah.com. Masing-masing memiliki waktu kata yang tepat untuk sorotan opsional saat diputar."
  },
  "Wikimedia Commons": {
   "ur": "Wikimedia Commons",
-  "ar": "Wikimedia Commons"
+  "ar": "Wikimedia Commons",
+  "id": "Wikimedia Commons"
  },
  "Wikimedia Commons · commons.wikimedia.org": {
   "ur": "Wikimedia Commons · commons.wikimedia.org",
-  "ar": "Wikimedia Commons · commons.wikimedia.org"
+  "ar": "Wikimedia Commons · commons.wikimedia.org",
+  "id": "Wikimedia Commons · commons.wikimedia.org"
  },
  "Will mark {0} ayahs · {1} new.": {
   "ur": "{0} آیات نشان زد ہوں گی · {1} نئی۔",
-  "ar": "ستُعلَّم {0} آية · {1} جديدة."
+  "ar": "ستُحدَّد {0} آية · {1} جديدة.",
+  "id": "Akan menandai {0} ayat · {1} baru."
  },
  "Will mark {n} ayahs · {fresh} new.": {
   "ur": "{n} آیات نشان زد ہوں گی · {fresh} نئی۔",
-  "ar": "ستُعلَّم {n} آية · {fresh} جديدة."
+  "ar": "ستُحدَّد {n} آية · {fresh} جديدة.",
+  "id": "Akan menandai {n} ayat · {fresh} baru."
  },
  "Word": {
   "ur": "لفظ",
-  "ar": "كلمة"
+  "ar": "كلمة",
+  "id": "Kata"
  },
  "Word by word": {
   "ur": "لفظ بہ لفظ",
-  "ar": "كلمة بكلمة"
+  "ar": "كلمة بكلمة",
+  "id": "Kata per kata"
  },
  "Word by word · repeat word": {
   "ur": "لفظ بہ لفظ · لفظ دہرائیں",
-  "ar": "كلمة بكلمة · تكرار الكلمة"
+  "ar": "كلمة بكلمة · تكرار الكلمة",
+  "id": "Kata per kata · ulangi kata"
  },
  "Word clips (Quran.com)": {
   "ur": "الفاظ کی آوازیں (Quran.com)",
-  "ar": "مقاطع الكلمات (Quran.com)"
+  "ar": "مقاطع الكلمات (Quran.com)",
+  "id": "Klip kata (Quran.com)"
  },
  "Word clips: {name}.": {
   "ur": "الفاظ کی آوازیں: {name}۔",
-  "ar": "مقاطع الكلمات: {name}."
+  "ar": "مقاطع الكلمات: {name}.",
+  "id": "Klip kata: {name}."
  },
  "Word meanings": {
   "ur": "الفاظ کے معانی",
-  "ar": "معاني الكلمات"
+  "ar": "معاني الكلمات",
+  "id": "Arti kata"
  },
  "Word meanings and the whole ayah": {
   "ur": "الفاظ کے معانی اور پوری آیت",
-  "ar": "معاني الكلمات والآية كاملة"
+  "ar": "معاني الكلمات والآية كاملة",
+  "id": "Arti kata dan ayat utuh"
  },
  "Word meanings in": {
   "ur": "الفاظ کے معانی کی زبان",
-  "ar": "معاني الكلمات بلغة"
+  "ar": "معاني الكلمات بلغة",
+  "id": "Bahasa arti kata"
  },
  "Word timings used to highlight each word": {
   "ur": "ہر لفظ کو نمایاں کرنے کے لیے الفاظ کے اوقات",
-  "ar": "توقيتات الكلمات المستخدمة لإبراز كل كلمة"
+  "ar": "توقيتات الكلمات المستخدمة لإبراز كل كلمة",
+  "id": "Waktu kata untuk menyorot tiap kata"
  },
  "Word-by-word meanings": {
   "ur": "لفظ بہ لفظ معانی",
-  "ar": "معاني كلمة بكلمة"
+  "ar": "معاني كلمة بكلمة",
+  "id": "Arti kata per kata"
  },
  "Word-by-word translation": {
   "ur": "لفظ بہ لفظ ترجمہ",
-  "ar": "ترجمة كلمة بكلمة"
+  "ar": "ترجمة كلمة بكلمة",
+  "id": "Terjemahan kata per kata"
  },
  "You can change these any time in Settings, or from the background button in the player.": {
   "ur": "آپ انہیں کسی بھی وقت سیٹنگز میں، یا پلیئر کے پس منظر بٹن سے تبدیل کر سکتے ہیں۔",
-  "ar": "يمكنك تغيير هذه في أي وقت من الإعدادات أو من زر الخلفية في المشغل."
+  "ar": "يمكنك تغيير هذه في أي وقت من الإعدادات أو من زر الخلفية في المشغل.",
+  "id": "Anda dapat mengubahnya kapan saja di Pengaturan, atau dari tombol latar belakang di pemutar."
  },
  "Your account": {
   "ur": "آپ کا اکاؤنٹ",
-  "ar": "حسابك"
+  "ar": "حسابك",
+  "id": "Akun Anda"
  },
  "Your learned ayahs": {
   "ur": "آپ کی یاد کی ہوئی آیات",
-  "ar": "آياتك المحفوظة"
+  "ar": "آياتك المحفوظة",
+  "id": "Ayat hafalan Anda"
  },
  "Your learned ayahs, bookmarks and settings are saved in this browser. Accounts — to sync between devices and share a server with family or a class — are available when the app is run with its server (python3 server.py).": {
   "ur": "آپ کی یاد کی ہوئی آیات، بک مارکس اور سیٹنگز اسی براؤزر میں محفوظ ہیں۔ اکاؤنٹس — ڈیوائسز کے درمیان ہم آہنگی اور خاندان یا جماعت کے ساتھ ایک سرور کے لیے — تب دستیاب ہیں جب ایپ اپنے سرور (python3 server.py) کے ساتھ چلائی جائے۔",
-  "ar": "آياتك المحفوظة ومفضلتك وإعداداتك محفوظة في هذا المتصفح. والحسابات — للمزامنة بين الأجهزة ومشاركة خادم مع العائلة أو الصف — متاحة عند تشغيل التطبيق مع خادمه (python3 server.py)."
+  "ar": "آياتك المحفوظة ومفضلتك وإعداداتك محفوظة في هذا المتصفح. والحسابات — للمزامنة بين الأجهزة ومشاركة خادم مع العائلة أو الصف — متاحة عند تشغيل التطبيق مع خادمه (python3 server.py).",
+  "id": "Ayat hafalan, markah, dan pengaturan Anda disimpan di browser ini. Akun — untuk sinkron antarperangkat dan berbagi server dengan keluarga atau kelas — tersedia saat aplikasi dijalankan dengan servernya (python3 server.py)."
  },
  "Your video is ready ({0} MB).": {
   "ur": "آپ کی ویڈیو تیار ہے ({0} MB)۔",
-  "ar": "الفيديو جاهز ({0} م.ب)."
+  "ar": "الفيديو جاهز ({0} م.ب).",
+  "id": "Video Anda siap ({0} MB)."
  },
  "Your video is ready ({size} MB, {format}).": {
   "ur": "آپ کی ویڈیو تیار ہے ({size} MB، {format})۔",
-  "ar": "الفيديو جاهز ({size} م.ب، {format})."
+  "ar": "الفيديو جاهز ({size} م.ب، {format}).",
+  "id": "Video Anda siap ({size} MB, {format})."
  },
  "YouTube": {
   "ur": "YouTube",
-  "ar": "YouTube"
+  "ar": "YouTube",
+  "id": "YouTube"
  },
  "{0} ayahs": {
   "ur": "{0} آیات",
-  "ar": "{0} آية"
+  "ar": "{0} آية",
+  "id": "{0} ayat"
  },
  "{0} ayahs + intro clips saved for offline playback": {
   "ur": "{0} آیات اور ابتدائی آوازیں آف لائن چلانے کے لیے محفوظ",
-  "ar": "حُفظت {0} آية ومقاطع الافتتاح للتشغيل دون اتصال"
- },
- "{0} ayahs marked": {
-  "ur": "{0} آیات نشان زد",
-  "ar": "{0} آية معلَّمة"
+  "ar": "حُفظت {0} آية ومقاطع الافتتاح للتشغيل دون اتصال",
+  "id": "{0} ayat + klip pembuka disimpan untuk diputar offline"
  },
  "{0} ayahs saved · intro clips need connection": {
   "ur": "{0} آیات محفوظ · ابتدائی آوازوں کو انٹرنیٹ درکار",
-  "ar": "حُفظت {0} آية · مقاطع الافتتاح تحتاج إلى اتصال"
+  "ar": "حُفظت {0} آية · مقاطع الافتتاح تحتاج إلى اتصال",
+  "id": "{0} ayat disimpan · klip pembuka perlu koneksi"
  },
  "{0} ayahs · {1} learned": {
   "ur": "{0} آیات · {1} یاد",
-  "ar": "{0} آية · {1} محفوظة"
+  "ar": "{0} آية · {1} محفوظة",
+  "id": "{0} ayat · {1} hafal"
  },
  "{0} by {1}, from {2}.": {
   "ur": "{0}، از {1}، بذریعہ {2}۔",
-  "ar": "{0} لـ{1}، من {2}."
+  "ar": "{0} لـ{1}، من {2}.",
+  "id": "{0} oleh {1}, dari {2}."
  },
  "{0} by {1}, from {2}. Opens from the Tafsir button in the player.": {
   "ur": "{0}، از {1}، بذریعہ {2}۔ پلیئر کے تفسیر بٹن سے کھلتی ہے۔",
-  "ar": "{0} لـ{1}، من {2}. يُفتح من زر التفسير في المشغل."
+  "ar": "{0} لـ{1}، من {2}. يُفتح من زر التفسير في المشغل.",
+  "id": "{0} oleh {1}, dari {2}. Dibuka dari tombol Tafsir di pemutar."
  },
  "{0} could not be loaded. {1}": {
   "ur": "{0} لوڈ نہیں ہو سکی۔ {1}",
-  "ar": "تعذّر تحميل {0}. {1}"
+  "ar": "تعذّر تحميل {0}. {1}",
+  "id": "{0} tidak dapat dimuat. {1}"
  },
  "{0} down": {
   "ur": "{0} نیچے",
-  "ar": "{0} للأسفل"
+  "ar": "{0} للأسفل",
+  "id": "Kurangi {0}"
  },
  "{0} is saved for offline use.": {
   "ur": "{0} آف لائن استعمال کے لیے محفوظ ہے۔",
-  "ar": "{0} محفوظ للاستخدام دون اتصال."
+  "ar": "{0} محفوظ للاستخدام دون اتصال.",
+  "id": "{0} disimpan untuk dipakai offline."
  },
  "{0} learned": {
   "ur": "{0} یاد",
-  "ar": "{0} محفوظة"
+  "ar": "{0} محفوظة",
+  "id": "{0} hafal"
  },
  "{0} of {1}": {
   "ur": "{1} میں سے {0}",
-  "ar": "{0} من {1}"
+  "ar": "{0} من {1}",
+  "id": "{0} dari {1}"
  },
  "{0} of {1} learned": {
   "ur": "{1} میں سے {0} یاد",
-  "ar": "{0} من {1} محفوظة"
+  "ar": "{0} من {1} محفوظة",
+  "id": "{0} dari {1} hafal"
  },
  "{0} saved · {1} failed · intro clips need connection": {
   "ur": "{0} محفوظ · {1} ناکام · ابتدائی آوازوں کو انٹرنیٹ درکار",
-  "ar": "{0} محفوظة · {1} فشلت · مقاطع الافتتاح تحتاج إلى اتصال"
+  "ar": "{0} محفوظة · {1} فشلت · مقاطع الافتتاح تحتاج إلى اتصال",
+  "id": "{0} disimpan · {1} gagal · klip pembuka perlu koneksi"
  },
  "{0} saved · {1} failed · intro clips saved": {
   "ur": "{0} محفوظ · {1} ناکام · ابتدائی آوازیں محفوظ",
-  "ar": "{0} محفوظة · {1} فشلت · مقاطع الافتتاح محفوظة"
+  "ar": "{0} محفوظة · {1} فشلت · مقاطع الافتتاح محفوظة",
+  "id": "{0} disimpan · {1} gagal · klip pembuka disimpan"
  },
  "{0} sections": {
   "ur": "{0} حصّے",
-  "ar": "{0} مقطع"
+  "ar": "{0} مقطع",
+  "id": "{0} bagian"
  },
  "{0} surahs · {1} ayahs · {2}": {
   "ur": "{0} سورتیں · {1} آیات · {2}",
-  "ar": "{0} سورة · {1} آية · {2}"
+  "ar": "{0} سورة · {1} آية · {2}",
+  "id": "{0} surah · {1} ayat · {2}"
  },
  "{0} surahs · {1} sections": {
   "ur": "{0} سورتیں · {1} حصّے",
-  "ar": "{0} سورة · {1} مقطع"
+  "ar": "{0} سورة · {1} مقطع",
+  "id": "{0} surah · {1} bagian"
  },
  "{0} up": {
   "ur": "{0} اوپر",
-  "ar": "{0} للأعلى"
+  "ar": "{0} للأعلى",
+  "id": "Tambah {0}"
  },
  "{0} word clips saved for learned ayahs": {
   "ur": "یاد کی ہوئی آیات کے لیے {0} الفاظ کی آوازیں محفوظ",
-  "ar": "{0} مقطع كلمات محفوظ للآيات المحفوظة"
+  "ar": "{0} مقطع كلمات محفوظ للآيات المحفوظة",
+  "id": "{0} klip kata disimpan untuk ayat hafalan"
  },
  "{0} word clips saved for offline playback": {
   "ur": "{0} الفاظ کی آوازیں آف لائن چلانے کے لیے محفوظ",
-  "ar": "حُفظ {0} مقطع كلمات للتشغيل دون اتصال"
+  "ar": "حُفظ {0} مقطع كلمات للتشغيل دون اتصال",
+  "id": "{0} klip kata disimpan untuk diputar offline"
  },
  "{0} word clips saved · {1} failed": {
   "ur": "{0} الفاظ کی آوازیں محفوظ · {1} ناکام",
-  "ar": "حُفظ {0} مقطع كلمات · {1} فشل"
+  "ar": "حُفظ {0} مقطع كلمات · {1} فشل",
+  "id": "{0} klip kata disimpan · {1} gagal"
  },
  "{0}, under the whole ayah": {
   "ur": "{0}، پوری آیت کے نیچے",
-  "ar": "{0}، تحت الآية كاملة"
+  "ar": "{0}، تحت الآية كاملة",
+  "id": "{0}, di bawah ayat utuh"
  },
  "{0}:{1} · word {2}": {
   "ur": "{0}:{1} · لفظ {2}",
-  "ar": "{0}:{1} · الكلمة {2}"
+  "ar": "{0}:{1} · الكلمة {2}",
+  "id": "{0}:{1} · kata {2}"
  },
  "{name} by {author}, from {source}. Opens from the Tafsir button in the player.": {
   "ur": "{name}، از {author}، بذریعہ {source}۔ پلیئر کے تفسیر بٹن سے کھلتی ہے۔",
-  "ar": "{name} لـ{author}، من {source}. يُفتح من زر التفسير في المشغل."
+  "ar": "{name} لـ{author}، من {source}. يُفتح من زر التفسير في المشغل.",
+  "id": "{name} oleh {author}, dari {source}. Dibuka dari tombol Tafsir di pemutar."
  },
  "{name} could not be loaded.": {
   "ur": "{name} لوڈ نہیں ہو سکی۔",
-  "ar": "تعذّر تحميل {name}."
+  "ar": "تعذّر تحميل {name}.",
+  "id": "{name} tidak dapat dimuat."
  },
  "{name} is saved for offline use.": {
   "ur": "{name} آف لائن استعمال کے لیے محفوظ ہے۔",
-  "ar": "{name} محفوظ للاستخدام دون اتصال."
+  "ar": "{name} محفوظ للاستخدام دون اتصال.",
+  "id": "{name} disimpan untuk dipakai offline."
  },
  "{name}, under the whole ayah": {
   "ur": "{name}، پوری آیت کے نیچے",
-  "ar": "{name}، تحت الآية كاملة"
+  "ar": "{name}، تحت الآية كاملة",
+  "id": "{name}, di bawah ayat utuh"
  },
  "{n} ayahs": {
   "ur": "{n} آیات",
-  "ar": "{n} آية"
+  "ar": "{n} آية",
+  "id": "{n} ayat"
  },
  "{n} ayahs in {surah}": {
   "ur": "{surah} میں {n} آیات",
-  "ar": "{n} آية في {surah}"
+  "ar": "{n} آية في {surah}",
+  "id": "{n} ayat di {surah}"
  },
  "{n} ayahs · {learned} learned": {
   "ur": "{n} آیات · {learned} یاد",
-  "ar": "{n} آية · {learned} محفوظة"
+  "ar": "{n} آية · {learned} محفوظة",
+  "id": "{n} ayat · {learned} hafal"
  },
  "{n} ayahs, {fresh} of them not marked yet.": {
   "ur": "{n} آیات، ان میں سے {fresh} ابھی نشان زد نہیں۔",
-  "ar": "{n} آية، منها {fresh} غير معلَّمة بعد."
+  "ar": "{n} آية، منها {fresh} غير محدَّدة بعد.",
+  "id": "{n} ayat, {fresh} di antaranya belum ditandai."
  },
  "{n} learned": {
   "ur": "{n} یاد",
-  "ar": "{n} محفوظة"
+  "ar": "{n} محفوظة",
+  "id": "{n} hafal"
  },
  "{n} learned ayahs": {
   "ur": "{n} یاد کی ہوئی آیات",
-  "ar": "{n} آية محفوظة"
+  "ar": "{n} آية محفوظة",
+  "id": "{n} ayat hafalan"
  },
  "{n} of {total}": {
   "ur": "{total} میں سے {n}",
-  "ar": "{n} من {total}"
+  "ar": "{n} من {total}",
+  "id": "{n} dari {total}"
  },
  "{n} of {total} learned": {
   "ur": "{total} میں سے {n} یاد",
-  "ar": "{n} من {total} محفوظة"
+  "ar": "{n} من {total} محفوظة",
+  "id": "{n} dari {total} hafal"
  },
  "{n} sections": {
   "ur": "{n} حصّے",
-  "ar": "{n} مقطع"
+  "ar": "{n} مقطع",
+  "id": "{n} bagian"
  },
  "{n} words": {
   "ur": "{n} الفاظ",
-  "ar": "{n} كلمات"
+  "ar": "{n} كلمات",
+  "id": "{n} kata"
  },
  "{percent}% · {perfect} of {total} ayahs perfect · {mistakes} to work on": {
   "ur": "{percent}% · {total} میں سے {perfect} آیات بہترین · {mistakes} پر محنت درکار",
-  "ar": "{percent}% · {perfect} من {total} آيات ممتازة · {mistakes} تحتاج إلى مراجعة"
+  "ar": "{percent}% · {perfect} من {total} آيات ممتازة · {mistakes} تحتاج إلى مراجعة",
+  "id": "{percent}% · {perfect} dari {total} ayat sempurna · {mistakes} perlu dilatih"
  },
  "{surahs} surahs · {n} ayahs · {mode}": {
   "ur": "{surahs} سورتیں · {n} آیات · {mode}",
-  "ar": "{surahs} سورة · {n} آية · {mode}"
+  "ar": "{surahs} سورة · {n} آية · {mode}",
+  "id": "{surahs} surah · {n} ayat · {mode}"
  },
  "{surahs} surahs · {n} sections": {
   "ur": "{surahs} سورتیں · {n} حصّے",
-  "ar": "{surahs} سورة · {n} مقطع"
+  "ar": "{surahs} سورة · {n} مقطع",
+  "id": "{surahs} surah · {n} bagian"
  },
  "‹ Previous surah": {
   "ur": "‹ پچھلی سورت",
-  "ar": "‹ السورة السابقة"
+  "ar": "‹ السورة السابقة",
+  "id": "‹ Surah sebelumnya"
  },
  "← Next ayah": {
   "ur": "← اگلی آیت",
-  "ar": "← الآية التالية"
+  "ar": "← الآية التالية",
+  "id": "← Ayat berikutnya"
  },
  "Audio unavailable. Connect to the internet or download this audio, then press Play to retry.": {
   "ur": "آواز دستیاب نہیں۔ انٹرنیٹ سے جڑیں یا یہ آواز ڈاؤن لوڈ کریں، پھر دوبارہ چلائیں۔",
-  "ar": "الصوت غير متاح. اتصل بالإنترنت أو نزّل هذا الصوت، ثم اضغط تشغيل للمحاولة مجدداً."
+  "ar": "الصوت غير متاح. اتصل بالإنترنت أو نزّل هذا الصوت، ثم اضغط تشغيل للمحاولة مجدداً.",
+  "id": "Audio tidak tersedia. Sambungkan ke internet atau unduh audio ini, lalu tekan Putar untuk mencoba lagi."
  },
  "Downloading word meanings…": {
   "ur": "الفاظ کے معنی ڈاؤن لوڈ ہو رہے ہیں…",
-  "ar": "جارٍ تنزيل معاني الكلمات…"
+  "ar": "جارٍ تنزيل معاني الكلمات…",
+  "id": "Mengunduh arti kata…"
  },
  "Show full-ayah translation": {
   "ur": "پوری آیت کا ترجمہ دکھائیں",
-  "ar": "إظهار ترجمة الآية كاملة"
+  "ar": "إظهار ترجمة الآية كاملة",
+  "id": "Tampilkan terjemahan ayat utuh"
  },
  "Show word meanings": {
   "ur": "الفاظ کے معنی دکھائیں",
-  "ar": "إظهار معاني الكلمات"
+  "ar": "إظهار معاني الكلمات",
+  "id": "Tampilkan arti kata"
  },
  "Word clips are unavailable for this ayah.": {
   "ur": "اس آیت کے لفظی صوتی کلپس دستیاب نہیں۔",
-  "ar": "المقاطع الصوتية للكلمات غير متاحة لهذه الآية."
+  "ar": "المقاطع الصوتية للكلمات غير متاحة لهذه الآية.",
+  "id": "Klip kata tidak tersedia untuk ayat ini."
  },
  "Word meanings saved for surah {0}. Missing meanings use English.": {
   "ur": "سورت {0} کے الفاظ کے معنی محفوظ ہیں۔ غیر دستیاب معنی انگریزی میں دکھائے جاتے ہیں۔",
-  "ar": "معاني الكلمات محفوظة للسورة {0}. تُعرض المعاني غير المتاحة بالإنجليزية."
+  "ar": "معاني الكلمات محفوظة للسورة {0}. تُعرض المعاني غير المتاحة بالإنجليزية.",
+  "id": "Arti kata untuk surah {0} disimpan. Arti yang tidak ada memakai bahasa Inggris."
  },
  "Word meanings unavailable for surah {0}. English is shown until they download.": {
   "ur": "سورت {0} کے الفاظ کے معنی دستیاب نہیں۔ ڈاؤن لوڈ ہونے تک انگریزی دکھائی جاتی ہے۔",
-  "ar": "معاني الكلمات غير متاحة للسورة {0}. تُعرض الإنجليزية حتى يكتمل تنزيلها."
+  "ar": "معاني الكلمات غير متاحة للسورة {0}. تُعرض الإنجليزية حتى يكتمل تنزيلها.",
+  "id": "Arti kata tidak tersedia untuk surah {0}. Bahasa Inggris ditampilkan sampai terunduh."
  },
  "Word timing is unavailable for this ayah and reciter. Turn off Repeat word or choose Word clips.": {
   "ur": "اس آیت اور قاری کے لیے الفاظ کے اوقات دستیاب نہیں۔ لفظ کی تکرار بند کریں یا لفظی صوتی کلپس منتخب کریں۔",
-  "ar": "توقيت الكلمات غير متاح لهذه الآية والقارئ. أوقف تكرار الكلمة أو اختر مقاطع الكلمات."
+  "ar": "توقيت الكلمات غير متاح لهذه الآية والقارئ. أوقف تكرار الكلمة أو اختر مقاطع الكلمات.",
+  "id": "Waktu kata tidak tersedia untuk ayat dan qari ini. Matikan Ulangi kata atau pilih Klip kata."
  },
  "Manage": {
   "ur": "انتظام",
-  "ar": "إدارة"
+  "ar": "إدارة",
+  "id": "Kelola"
  },
  "Revise": {
   "ur": "دہرائی",
-  "ar": "مراجعة"
+  "ar": "مراجعة",
+  "id": "Muraja'ah"
  },
  "One word at a time": {
   "ur": "ایک وقت میں ایک لفظ",
-  "ar": "كلمة واحدة في كل مرة"
+  "ar": "كلمة واحدة في كل مرة",
+  "id": "Satu kata demi satu"
  },
  "Each word full screen as it is recited": {
   "ur": "ہر لفظ پوری اسکرین پر، جیسے جیسے تلاوت ہو",
-  "ar": "كل كلمة بملء الشاشة أثناء تلاوتها"
+  "ar": "كل كلمة بملء الشاشة أثناء تلاوتها",
+  "id": "Tiap kata satu layar penuh saat dibaca"
  },
  "Full Surah Mode": {
   "ur": "پوری سورت موڈ",
-  "ar": "وضع السورة كاملة"
+  "ar": "وضع السورة كاملة",
+  "id": "Mode Surah Penuh"
  },
  "Revise Learned Ayahs": {
   "ur": "یاد کی ہوئی آیات دہرائیں",
-  "ar": "مراجعة الآيات المحفوظة"
+  "ar": "مراجعة الآيات المحفوظة",
+  "id": "Muraja'ah Ayat Hafalan"
  },
  "Word by Word": {
   "ur": "لفظ بہ لفظ",
-  "ar": "كلمة بكلمة"
+  "ar": "كلمة بكلمة",
+  "id": "Kata per Kata"
  },
  "View Full Ayah": {
   "ur": "پوری آیت دیکھیں",
-  "ar": "عرض الآية كاملة"
+  "ar": "عرض الآية كاملة",
+  "id": "Lihat Ayat Utuh"
  },
  "Show Translation": {
   "ur": "ترجمہ دکھائیں",
-  "ar": "إظهار الترجمة"
+  "ar": "إظهار الترجمة",
+  "id": "Tampilkan Terjemahan"
  },
  "Hide Translation": {
   "ur": "ترجمہ چھپائیں",
-  "ar": "إخفاء الترجمة"
+  "ar": "إخفاء الترجمة",
+  "id": "Sembunyikan Terjemahan"
  },
  "More options": {
   "ur": "مزید اختیارات",
-  "ar": "خيارات أخرى"
+  "ar": "خيارات أخرى",
+  "id": "Opsi lainnya"
  },
  "Dark or Light also colours a scene or photo.": {
   "ur": "گہرا یا ہلکا تھیم منظر یا تصویر کے رنگوں پر بھی لاگو ہوتا ہے۔",
-  "ar": "السمة الداكنة أو الفاتحة تلوّن المشهد أو الصورة أيضًا."
+  "ar": "السمة الداكنة أو الفاتحة تلوّن المشهد أو الصورة أيضًا.",
+  "id": "Gelap atau Terang juga mewarnai pemandangan atau foto."
  },
  "You can change these any time: the language in Settings, the theme and background from the three dots in the player.": {
   "ur": "آپ انہیں کسی بھی وقت بدل سکتے ہیں: زبان سیٹنگز میں، اور تھیم اور پس منظر پلیئر کے تین نقطوں سے۔",
-  "ar": "يمكنك تغييرها في أي وقت: اللغة من الإعدادات، والسمة والخلفية من النقاط الثلاث في المشغل."
+  "ar": "يمكنك تغييرها في أي وقت: اللغة من الإعدادات، والسمة والخلفية من النقاط الثلاث في المشغل.",
+  "id": "Anda dapat mengubahnya kapan saja: bahasa di Pengaturan, tema dan latar belakang dari tiga titik di pemutar."
  },
  "Make it yours. You can change these any time: the language in Settings, the theme and background from the three dots in the player.": {
   "ur": "اسے اپنی پسند کے مطابق بنائیں۔ آپ انہیں کسی بھی وقت بدل سکتے ہیں: زبان سیٹنگز میں، اور تھیم اور پس منظر پلیئر کے تین نقطوں سے۔",
-  "ar": "اجعله كما تحب. يمكنك تغييرها في أي وقت: اللغة من الإعدادات، والسمة والخلفية من النقاط الثلاث في المشغل."
+  "ar": "اجعله كما تحب. يمكنك تغييرها في أي وقت: اللغة من الإعدادات، والسمة والخلفية من النقاط الثلاث في المشغل.",
+  "id": "Sesuaikan dengan selera Anda. Semua ini dapat diubah kapan saja: bahasa di Pengaturan, tema dan latar belakang dari tiga titik di pemutar."
  },
  "Show Word Meanings": {
   "ur": "الفاظ کے معنی دکھائیں",
-  "ar": "إظهار معاني الكلمات"
+  "ar": "إظهار معاني الكلمات",
+  "id": "Tampilkan Arti Kata"
  },
  "Hide Word Meanings": {
   "ur": "الفاظ کے معنی چھپائیں",
-  "ar": "إخفاء معاني الكلمات"
+  "ar": "إخفاء معاني الكلمات",
+  "id": "Sembunyikan Arti Kata"
  },
  "Surah learned ayahs": {
   "ur": "سورت کی یاد شدہ آیات",
-  "ar": "آيات السورة المحفوظة"
+  "ar": "آيات السورة المحفوظة",
+  "id": "Hafalan surah ini"
  },
  "Full surah · repeat word": {
   "ur": "پوری سورت · لفظ دہرائیں",
-  "ar": "السورة كاملة · تكرار الكلمة"
+  "ar": "السورة كاملة · تكرار الكلمة",
+  "id": "Surah penuh · ulangi kata"
  },
  "Learned ayahs · repeat word": {
   "ur": "یاد کی ہوئی آیات · لفظ دہرائیں",
-  "ar": "الآيات المحفوظة · تكرار الكلمة"
+  "ar": "الآيات المحفوظة · تكرار الكلمة",
+  "id": "Ayat hafalan · ulangi kata"
  },
  "Each word from Quran.com, one at a time, in place of your reciter.": {
   "ur": "ہر لفظ Quran.com سے، ایک ایک کر کے، آپ کے قاری کی جگہ۔",
-  "ar": "كل كلمة من Quran.com، واحدة تلو الأخرى، بدلًا من قارئك."
+  "ar": "كل كلمة من Quran.com، واحدة تلو الأخرى، بدلًا من قارئك.",
+  "id": "Tiap kata dari Quran.com, satu demi satu, menggantikan qari Anda."
  },
  "Off: your ayah reciter. On: each word from Quran.com, one at a time.": {
   "ur": "بند: آپ کا منتخب قاری۔ آن: ہر لفظ Quran.com سے، ایک ایک کر کے۔",
-  "ar": "إيقاف: قارئك المختار. تشغيل: كل كلمة من Quran.com، واحدة تلو الأخرى."
+  "ar": "إيقاف: قارئك المختار. تشغيل: كل كلمة من Quran.com، واحدة تلو الأخرى.",
+  "id": "Mati: qari ayat Anda. Nyala: tiap kata dari Quran.com, satu demi satu."
  },
  "Previous word": {
   "ur": "پچھلا لفظ",
-  "ar": "الكلمة السابقة"
+  "ar": "الكلمة السابقة",
+  "id": "Kata sebelumnya"
  },
  "A closing page with the Android and web app links": {
   "ur": "آخر میں اینڈرائیڈ اور ویب ایپ کے لنکس والا صفحہ",
-  "ar": "صفحة ختامية برابطي تطبيق أندرويد وتطبيق الويب"
+  "ar": "صفحة ختامية برابطي تطبيق أندرويد وتطبيق الويب",
+  "id": "Halaman penutup dengan tautan aplikasi Android dan web"
  },
  "Word audio": {
   "ur": "الفاظ کی آواز",
-  "ar": "صوت الكلمات"
+  "ar": "صوت الكلمات",
+  "id": "Audio kata"
  },
  "Word-by-word playback uses one clip per word. Saving them lets it run without a connection.": {
   "ur": "لفظ بہ لفظ سماعت ہر لفظ کے لیے ایک آواز استعمال کرتی ہے۔ انہیں محفوظ کرنے سے یہ بغیر انٹرنیٹ کے چلتی ہے۔",
-  "ar": "يستخدم التشغيل كلمة بكلمة مقطعًا لكل كلمة. حفظها يتيح تشغيله دون اتصال."
+  "ar": "يستخدم التشغيل كلمة بكلمة مقطعًا لكل كلمة. حفظها يتيح تشغيله دون اتصال.",
+  "id": "Pemutaran kata per kata memakai satu klip untuk tiap kata. Dengan menyimpannya, pemutaran bisa berjalan tanpa koneksi."
  },
  "Save word clips for offline playback": {
   "ur": "آف لائن سماعت کے لیے الفاظ کی آوازیں محفوظ کریں",
-  "ar": "حفظ مقاطع الكلمات للتشغيل دون اتصال"
+  "ar": "حفظ مقاطع الكلمات للتشغيل دون اتصال",
+  "id": "Simpan klip kata untuk diputar offline"
  },
  "Not downloaded — word-by-word playback will stream": {
   "ur": "ڈاؤن لوڈ نہیں — لفظ بہ لفظ سماعت آن لائن چلے گی",
-  "ar": "غير منزَّل — سيُبث التشغيل كلمة بكلمة عبر الإنترنت"
+  "ar": "غير منزَّل — سيُبث التشغيل كلمة بكلمة عبر الإنترنت",
+  "id": "Belum diunduh — kata per kata akan diputar online"
  },
  "Word meanings are a study aid, not a translation of the Qur'an. Word highlighting is approximate.": {
   "ur": "الفاظ کے معانی مطالعے میں مدد ہیں، قرآن کا ترجمہ نہیں۔ الفاظ کا نمایاں ہونا تخمینی ہے۔",
-  "ar": "معاني الكلمات عون على الدراسة وليست ترجمة للقرآن. وإبراز الكلمات تقريبي."
+  "ar": "معاني الكلمات عون على الدراسة وليست ترجمة للقرآن. وإبراز الكلمات تقريبي.",
+  "id": "Arti kata adalah alat bantu belajar, bukan terjemahan Al-Qur'an. Sorotan kata bersifat perkiraan."
  },
  "Recite & review": {
   "ur": "تلاوت اور جائزہ",
-  "ar": "التسميع والمراجعة"
+  "ar": "التسميع والمراجعة",
+  "id": "Uji hafalan"
  },
  "This is a practice aid. It misses some mistakes and does not judge tajweed. It does not replace reciting to a teacher.": {
   "ur": "یہ مشق کے لیے ایک مددگار ہے۔ یہ کچھ غلطیاں نہیں پکڑ پاتا اور تجوید نہیں جانچتا۔ یہ استاد کو سنانے کا بدل نہیں۔",
-  "ar": "هذه أداة تدريب. تفوتها بعض الأخطاء ولا تقيّم التجويد، ولا تغني عن التسميع على معلّم."
+  "ar": "هذه أداة تدريب. تفوتها بعض الأخطاء ولا تقيّم التجويد، ولا تغني عن التسميع على معلّم.",
+  "id": "Ini alat bantu latihan. Sebagian kesalahan akan terlewat, dan tajwid tidak dinilai. Fitur ini tidak menggantikan setoran kepada guru."
  },
  "A practice aid: it misses some mistakes and does not judge tajweed.": {
   "ur": "مشق کا مددگار: یہ کچھ غلطیاں نہیں پکڑ پاتا اور تجوید نہیں جانچتا۔",
-  "ar": "أداة تدريب: تفوتها بعض الأخطاء ولا تقيّم التجويد."
+  "ar": "أداة تدريب: تفوتها بعض الأخطاء ولا تقيّم التجويد.",
+  "id": "Alat bantu latihan: sebagian kesalahan akan terlewat, dan tajwid tidak dinilai."
  },
  "Recite from memory, ayah after ayah. It goes on to the next ayah by itself, and plays a word back when it hears a mistake.": {
   "ur": "ایک کے بعد ایک آیت زبانی پڑھیں۔ یہ خود اگلی آیت پر چلا جاتا ہے، اور غلطی سننے پر وہ لفظ سنا دیتا ہے۔",
-  "ar": "سمِّع من حفظك آيةً بعد آية. ينتقل إلى الآية التالية تلقائيًا، ويُسمعك الكلمة عندما يسمع خطأ."
+  "ar": "سمِّع من حفظك آيةً بعد آية. ينتقل إلى الآية التالية تلقائيًا، ويُسمعك الكلمة عندما يسمع خطأ.",
+  "id": "Baca dari hafalan, ayat demi ayat. Aplikasi melanjutkan sendiri ke ayat berikutnya, dan memutar kata yang benar ketika mendengar kesalahan."
  },
  "Show the microphone button": {
   "ur": "مائیکروفون کا بٹن دکھائیں",
-  "ar": "إظهار زر الميكروفون"
+  "ar": "إظهار زر الميكروفون",
+  "id": "Tampilkan tombol mikrofon"
  },
  "In the player. The first time, it asks before downloading a listening model. Your voice stays on this device.": {
   "ur": "پلیئر میں۔ پہلی بار سننے کا ماڈل ڈاؤن لوڈ کرنے سے پہلے پوچھتا ہے۔ آپ کی آواز اسی آلے پر رہتی ہے۔",
-  "ar": "في المشغل. في المرة الأولى يستأذنك قبل تنزيل نموذج الاستماع. يبقى صوتك على هذا الجهاز."
+  "ar": "في المشغل. في المرة الأولى يستأذنك قبل تنزيل نموذج الاستماع. يبقى صوتك على هذا الجهاز.",
+  "id": "Di pemutar. Pertama kali, aplikasi bertanya dahulu sebelum mengunduh model pendengar. Suara Anda tetap di perangkat ini."
  },
  "Listen to this word, then recite from it.": {
   "ur": "یہ لفظ سنیں، پھر یہیں سے پڑھیں۔",
-  "ar": "استمع إلى هذه الكلمة، ثم اقرأ بدءًا منها."
+  "ar": "استمع إلى هذه الكلمة، ثم اقرأ بدءًا منها.",
+  "id": "Dengarkan kata ini, lalu baca mulai dari kata itu."
  },
  "Listening. Recite from the marked word.": {
   "ur": "سنا جا رہا ہے۔ نشان زدہ لفظ سے پڑھیں۔",
-  "ar": "جارٍ الاستماع. اقرأ بدءًا من الكلمة المعلَّمة."
+  "ar": "جارٍ الاستماع. اقرأ بدءًا من الكلمة المحدَّدة.",
+  "id": "Mendengarkan. Baca mulai dari kata yang ditandai."
  },
  "Mistakes were found and corrected.": {
   "ur": "غلطیاں ملیں اور درست کر لی گئیں۔",
-  "ar": "وُجدت أخطاء وصُحِّحت."
+  "ar": "وُجدت أخطاء وصُحِّحت.",
+  "id": "Ada kesalahan yang ditemukan dan sudah diperbaiki."
  },
  "Listening has stopped, because nothing was heard for a while.": {
   "ur": "سننا رک گیا ہے، کیونکہ کچھ دیر سے کچھ سنا نہیں گیا۔",
-  "ar": "توقف الاستماع لأنه لم يُسمع شيء منذ مدة."
+  "ar": "توقف الاستماع لأنه لم يُسمع شيء منذ مدة.",
+  "id": "Aplikasi berhenti mendengarkan karena beberapa saat tidak terdengar apa pun."
  },
  "Recite & review is not available for this ayah.": {
   "ur": "اس آیت کے لیے تلاوت اور جائزہ دستیاب نہیں۔",
-  "ar": "التسميع والمراجعة غير متاح لهذه الآية."
+  "ar": "التسميع والمراجعة غير متاح لهذه الآية.",
+  "id": "Uji hafalan tidak tersedia untuk ayat ini."
  },
  "Remove the listening model": {
   "ur": "سننے کا ماڈل ہٹائیں",
-  "ar": "إزالة نموذج الاستماع"
+  "ar": "إزالة نموذج الاستماع",
+  "id": "Hapus model pendengar"
  },
  "The listening model was removed.": {
   "ur": "سننے کا ماڈل ہٹا دیا گیا۔",
-  "ar": "أُزيل نموذج الاستماع."
+  "ar": "أُزيل نموذج الاستماع.",
+  "id": "Model pendengar telah dihapus."
  },
  "The listening model is not on this device.": {
   "ur": "سننے کا ماڈل اس آلے پر موجود نہیں۔",
-  "ar": "نموذج الاستماع غير موجود على هذا الجهاز."
+  "ar": "نموذج الاستماع غير موجود على هذا الجهاز.",
+  "id": "Model pendengar tidak ada di perangkat ini."
  },
  "Download the listening model?": {
   "ur": "سننے کا ماڈل ڈاؤن لوڈ کریں؟",
-  "ar": "تنزيل نموذج الاستماع؟"
+  "ar": "تنزيل نموذج الاستماع؟",
+  "id": "Unduh model pendengar?"
  },
  "To listen to you recite, the app needs a one-time download of up to {n} MB. It is then kept on this device and works offline.": {
   "ur": "آپ کی تلاوت سننے کے لیے ایپ کو ایک بار زیادہ سے زیادہ {n} MB ڈاؤن لوڈ کرنے ہوں گے۔ پھر یہ اسی آلے پر رہتا ہے اور انٹرنیٹ کے بغیر چلتا ہے۔",
-  "ar": "للاستماع إلى تلاوتك يحتاج التطبيق إلى تنزيل لمرة واحدة لا يتجاوز {n} م.ب. ثم يُحفظ على هذا الجهاز ويعمل دون اتصال."
+  "ar": "للاستماع إلى تلاوتك يحتاج التطبيق إلى تنزيل لمرة واحدة لا يتجاوز {n} م.ب. ثم يُحفظ على هذا الجهاز ويعمل دون اتصال.",
+  "id": "Untuk mendengarkan bacaan Anda, aplikasi perlu mengunduh sekali hingga {n} MB. Setelah itu disimpan di perangkat ini dan bisa dipakai offline."
  },
  "Not now": {
   "ur": "ابھی نہیں",
-  "ar": "ليس الآن"
+  "ar": "ليس الآن",
+  "id": "Nanti saja"
  },
  "Downloading the listening model…": {
   "ur": "سننے کا ماڈل ڈاؤن لوڈ ہو رہا ہے…",
-  "ar": "جارٍ تنزيل نموذج الاستماع…"
+  "ar": "جارٍ تنزيل نموذج الاستماع…",
+  "id": "Mengunduh model pendengar…"
  },
  "{n} of {total} MB": {
   "ur": "{total} میں سے {n} MB",
-  "ar": "{n} من {total} م.ب"
+  "ar": "{n} من {total} م.ب",
+  "id": "{n} dari {total} MB"
  },
  "Getting ready…": {
   "ur": "تیاری ہو رہی ہے…",
-  "ar": "جارٍ التجهيز…"
+  "ar": "جارٍ التجهيز…",
+  "id": "Menyiapkan…"
  },
  "Ready. The ayah will be covered while you recite it from memory.": {
   "ur": "تیار ہے۔ جب آپ آیت زبانی پڑھیں گے تو وہ ڈھکی رہے گی۔",
-  "ar": "جاهز. ستُغطّى الآية أثناء تسميعك لها من حفظك."
+  "ar": "جاهز. ستُغطّى الآية أثناء تسميعك لها من حفظك.",
+  "id": "Siap. Ayat akan ditutup selama Anda membacanya dari hafalan."
  },
  "Start reciting": {
   "ur": "تلاوت شروع کریں",
-  "ar": "ابدأ التسميع"
+  "ar": "ابدأ التسميع",
+  "id": "Mulai membaca"
  },
  "Listening. Recite the ayah from memory.": {
   "ur": "سنا جا رہا ہے۔ آیت زبانی پڑھیں۔",
-  "ar": "جارٍ الاستماع. سمِّع الآية من حفظك."
+  "ar": "جارٍ الاستماع. سمِّع الآية من حفظك.",
+  "id": "Mendengarkan. Baca ayat ini dari hafalan."
  },
  "Listening. Recite from the first covered word, or from the beginning.": {
   "ur": "سنا جا رہا ہے۔ پہلے ڈھکے ہوئے لفظ سے یا آیت کے شروع سے پڑھیں۔",
-  "ar": "جارٍ الاستماع. اقرأ من أول كلمة مغطّاة، أو من بداية الآية."
+  "ar": "جارٍ الاستماع. اقرأ من أول كلمة مغطّاة، أو من بداية الآية.",
+  "id": "Mendengarkan. Baca dari kata pertama yang tertutup, atau dari awal."
  },
  "Not listening while audio plays.": {
   "ur": "آواز چلنے کے دوران سنا نہیں جاتا۔",
-  "ar": "يتوقف الاستماع أثناء تشغيل الصوت."
+  "ar": "يتوقف الاستماع أثناء تشغيل الصوت.",
+  "id": "Tidak mendengarkan selama audio diputar."
  },
  "This device is catching up with you…": {
   "ur": "یہ آلہ آپ کی تلاوت سے کچھ پیچھے ہے…",
-  "ar": "هذا الجهاز متأخر قليلًا عن تلاوتك…"
+  "ar": "هذا الجهاز متأخر قليلًا عن تلاوتك…",
+  "id": "Perangkat ini sedang menyusul bacaan Anda…"
  },
- "Stop": {
-  "ur": "روکیں",
-  "ar": "إيقاف"
+ "Finish": {
+  "ur": "ختم کریں",
+  "ar": "إنهاء",
+  "id": "Selesai"
+ },
+ "Finish and see your marks": {
+  "ur": "ختم کریں اور نتیجہ دیکھیں",
+  "ar": "إنهاء وعرض النتيجة",
+  "id": "Selesai dan lihat hasilnya"
+ },
+ "Stuck? Tap the covered words to see the next one.": {
+  "ur": "اٹک گئے؟ اگلا لفظ دیکھنے کے لیے ڈھکے ہوئے الفاظ پر ٹیپ کریں۔",
+  "ar": "هل توقفت؟ انقر على الكلمات المغطاة لرؤية الكلمة التالية.",
+  "id": "Lupa? Ketuk kata-kata yang tertutup untuk melihat kata berikutnya."
  },
  "Correct": {
   "ur": "درست",
-  "ar": "صحيحة"
+  "ar": "صحيحة",
+  "id": "Benar"
  },
  "Mistake": {
   "ur": "غلطی",
-  "ar": "خطأ"
+  "ar": "خطأ",
+  "id": "Salah"
  },
  "Not reached": {
   "ur": "یہاں تک نہیں پہنچے",
-  "ar": "لم تصل إليها"
+  "ar": "لم تصل إليها",
+  "id": "Belum sampai"
  },
  "Not sure": {
   "ur": "یقینی نہیں",
-  "ar": "غير مؤكَّد"
+  "ar": "غير مؤكَّد",
+  "id": "Belum pasti"
  },
  "What the marks mean": {
   "ur": "نشانات کا مطلب",
-  "ar": "معنى العلامات"
+  "ar": "معنى العلامات",
+  "id": "Arti tanda-tanda"
  },
  "This word was heard as expected.": {
   "ur": "یہ لفظ توقع کے مطابق سنا گیا۔",
-  "ar": "سُمعت هذه الكلمة كما هو متوقَّع."
+  "ar": "سُمعت هذه الكلمة كما هو متوقَّع.",
+  "id": "Kata ini terdengar sesuai."
  },
  "You had stopped before this word, or it was not heard.": {
   "ur": "آپ اس لفظ سے پہلے رک گئے تھے، یا یہ سنا نہیں گیا۔",
-  "ar": "توقفت قبل هذه الكلمة، أو لم تُسمع."
+  "ar": "توقفت قبل هذه الكلمة، أو لم تُسمع.",
+  "id": "Anda berhenti sebelum kata ini, atau kata ini tidak terdengar."
  },
  "This word was not heard. It may have been skipped.": {
   "ur": "یہ لفظ سنا نہیں گیا۔ شاید یہ چھوٹ گیا ہو۔",
-  "ar": "لم تُسمع هذه الكلمة. ربما سقطت من التلاوة."
+  "ar": "لم تُسمع هذه الكلمة. ربما سقطت من التلاوة.",
+  "id": "Kata ini tidak terdengar. Mungkin terlewat."
  },
  "Something else was heard in place of this word.": {
   "ur": "اس لفظ کی جگہ کچھ اور سنا گیا۔",
-  "ar": "سُمع شيء آخر مكان هذه الكلمة."
+  "ar": "سُمع شيء آخر مكان هذه الكلمة.",
+  "id": "Yang terdengar di tempat kata ini adalah kata lain."
  },
  "Part of this word sounded different from what was expected.": {
   "ur": "اس لفظ کا کچھ حصہ توقع سے مختلف سنا گیا۔",
-  "ar": "سُمع جزء من هذه الكلمة مختلفًا عن المتوقَّع."
+  "ar": "سُمع جزء من هذه الكلمة مختلفًا عن المتوقَّع.",
+  "id": "Sebagian kata ini terdengar berbeda dari yang seharusnya."
  },
  "The first word was not heard. You may have skipped it, or said it just as listening began.": {
   "ur": "پہلا لفظ سنا نہیں گیا۔ شاید یہ چھوٹ گیا ہو، یا آپ نے اسے عین سننا شروع ہوتے وقت پڑھا ہو۔",
-  "ar": "لم تُسمع الكلمة الأولى. ربما سقطت، أو قرأتها لحظة بدء الاستماع."
+  "ar": "لم تُسمع الكلمة الأولى. ربما سقطت، أو قرأتها لحظة بدء الاستماع.",
+  "id": "Kata pertama tidak terdengar. Mungkin Anda melewatkannya, atau mengucapkannya tepat saat aplikasi mulai mendengarkan."
  },
  "This was the last thing heard, and it was not clear enough to judge.": {
   "ur": "یہ آخری چیز تھی جو سنی گئی، اور یہ اتنی واضح نہ تھی کہ فیصلہ کیا جا سکے۔",
-  "ar": "كان هذا آخر ما سُمع، ولم يكن واضحًا بما يكفي للحكم عليه."
+  "ar": "كان هذا آخر ما سُمع، ولم يكن واضحًا بما يكفي للحكم عليه.",
+  "id": "Ini bagian terakhir yang terdengar, dan tidak cukup jelas untuk dinilai."
  },
  "Some of this word sounded different, but not enough to call it a mistake.": {
   "ur": "اس لفظ کا کچھ حصہ مختلف سنا گیا، مگر اتنا نہیں کہ اسے غلطی کہا جائے۔",
-  "ar": "سُمع بعض هذه الكلمة مختلفًا، لكن ليس بما يكفي لعدّه خطأ."
+  "ar": "سُمع بعض هذه الكلمة مختلفًا، لكن ليس بما يكفي لعدّه خطأ.",
+  "id": "Sebagian kata ini terdengar berbeda, tetapi tidak cukup untuk disebut kesalahan."
  },
  "This word was not heard clearly enough to judge.": {
   "ur": "یہ لفظ اتنا واضح نہیں سنا گیا کہ فیصلہ کیا جا سکے۔",
-  "ar": "لم تُسمع هذه الكلمة بوضوح يكفي للحكم عليها."
+  "ar": "لم تُسمع هذه الكلمة بوضوح يكفي للحكم عليها.",
+  "id": "Kata ini tidak terdengar cukup jelas untuk dinilai."
  },
  "Some words may need another look.": {
   "ur": "کچھ الفاظ کو دوبارہ دیکھنے کی ضرورت ہو سکتی ہے۔",
-  "ar": "قد تحتاج بعض الكلمات إلى مراجعة."
+  "ar": "قد تحتاج بعض الكلمات إلى مراجعة.",
+  "id": "Beberapa kata mungkin perlu dilihat lagi."
  },
  "No mistakes were found, but some words were not clear.": {
   "ur": "کوئی غلطی نہیں ملی، مگر کچھ الفاظ واضح نہیں تھے۔",
-  "ar": "لم يُعثر على أخطاء، لكن بعض الكلمات لم تكن واضحة."
+  "ar": "لم يُعثر على أخطاء، لكن بعض الكلمات لم تكن واضحة.",
+  "id": "Tidak ditemukan kesalahan, tetapi beberapa kata tidak jelas."
  },
  "No mistakes were found in what you recited. You stopped before the end.": {
   "ur": "آپ نے جو پڑھا اس میں کوئی غلطی نہیں ملی۔ آپ آیت ختم ہونے سے پہلے رک گئے۔",
-  "ar": "لم يُعثر على أخطاء فيما قرأت. توقفت قبل نهاية الآية."
+  "ar": "لم يُعثر على أخطاء فيما قرأت. توقفت قبل نهاية الآية.",
+  "id": "Tidak ditemukan kesalahan pada bagian yang Anda baca. Anda berhenti sebelum akhir ayat."
  },
  "Every word was heard as expected.": {
   "ur": "ہر لفظ توقع کے مطابق سنا گیا۔",
-  "ar": "سُمعت كل الكلمات كما هو متوقَّع."
+  "ar": "سُمعت كل الكلمات كما هو متوقَّع.",
+  "id": "Setiap kata terdengar sesuai."
  },
  "Hear this word": {
   "ur": "یہ لفظ سنیں",
-  "ar": "استمع إلى هذه الكلمة"
+  "ar": "استمع إلى هذه الكلمة",
+  "id": "Dengarkan kata ini"
  },
  "Recite from this word": {
   "ur": "اس لفظ سے پڑھیں",
-  "ar": "اقرأ من هذه الكلمة"
+  "ar": "اقرأ من هذه الكلمة",
+  "id": "Baca mulai dari kata ini"
  },
  "Choose a word to hear it.": {
   "ur": "سننے کے لیے کوئی لفظ منتخب کریں۔",
-  "ar": "اختر كلمة للاستماع إليها."
+  "ar": "اختر كلمة للاستماع إليها.",
+  "id": "Pilih sebuah kata untuk mendengarnya."
  },
  "This is the last ayah here.": {
   "ur": "یہ یہاں کی آخری آیت ہے۔",
-  "ar": "هذه آخر آية هنا."
+  "ar": "هذه آخر آية هنا.",
+  "id": "Ini ayat terakhir di sini."
  },
  "That word's audio could not be loaded.": {
   "ur": "اس لفظ کی آواز لوڈ نہیں ہو سکی۔",
-  "ar": "تعذّر تحميل صوت هذه الكلمة."
+  "ar": "تعذّر تحميل صوت هذه الكلمة.",
+  "id": "Audio kata itu tidak dapat dimuat."
  },
  "The microphone needs a secure page. Open this app over HTTPS, or at localhost on this computer.": {
   "ur": "مائیکروفون کے لیے محفوظ صفحہ درکار ہے۔ یہ ایپ HTTPS پر کھولیں، یا اسی کمپیوٹر پر localhost سے۔",
-  "ar": "يحتاج الميكروفون إلى صفحة آمنة. افتح التطبيق عبر HTTPS، أو عبر localhost على هذا الحاسوب."
+  "ar": "يحتاج الميكروفون إلى صفحة آمنة. افتح التطبيق عبر HTTPS، أو عبر localhost على هذا الحاسوب.",
+  "id": "Mikrofon memerlukan halaman yang aman. Buka aplikasi ini lewat HTTPS, atau di localhost pada komputer ini."
  },
  "This browser cannot run Recite & review. Try an up-to-date Chrome, Edge, Firefox or Safari.": {
   "ur": "یہ براؤزر تلاوت اور جائزہ نہیں چلا سکتا۔ تازہ ترین Chrome، Edge، Firefox یا Safari آزمائیں۔",
-  "ar": "لا يستطيع هذا المتصفح تشغيل التسميع والمراجعة. جرّب إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari."
+  "ar": "لا يستطيع هذا المتصفح تشغيل التسميع والمراجعة. جرّب إصدارًا حديثًا من Chrome أو Edge أو Firefox أو Safari.",
+  "id": "Browser ini tidak dapat menjalankan Uji hafalan. Coba Chrome, Edge, Firefox, atau Safari versi terbaru."
  },
  "The microphone is blocked for this site. Allow it in your browser's site settings, then try again.": {
   "ur": "اس سائٹ کے لیے مائیکروفون بند ہے۔ براؤزر میں سائٹ کی ترتیبات سے اس کی اجازت دیں، پھر دوبارہ کوشش کریں۔",
-  "ar": "الميكروفون محظور لهذا الموقع. اسمح به من إعدادات الموقع في متصفحك، ثم حاول مجددًا."
+  "ar": "الميكروفون محظور لهذا الموقع. اسمح به من إعدادات الموقع في متصفحك، ثم حاول مجددًا.",
+  "id": "Mikrofon diblokir untuk situs ini. Izinkan di pengaturan situs pada browser Anda, lalu coba lagi."
  },
  "No microphone was found. Connect one, then try again.": {
   "ur": "کوئی مائیکروفون نہیں ملا۔ ایک جوڑیں، پھر دوبارہ کوشش کریں۔",
-  "ar": "لم يُعثر على ميكروفون. صِل واحدًا ثم حاول مجددًا."
+  "ar": "لم يُعثر على ميكروفون. صِل واحدًا ثم حاول مجددًا.",
+  "id": "Mikrofon tidak ditemukan. Sambungkan mikrofon, lalu coba lagi."
  },
  "The microphone could not be opened. Another app may be using it.": {
   "ur": "مائیکروفون نہیں کھل سکا۔ شاید کوئی اور ایپ اسے استعمال کر رہی ہے۔",
-  "ar": "تعذّر فتح الميكروفون. ربما يستخدمه تطبيق آخر."
+  "ar": "تعذّر فتح الميكروفون. ربما يستخدمه تطبيق آخر.",
+  "id": "Mikrofon tidak dapat dibuka. Mungkin sedang dipakai aplikasi lain."
  },
  "The microphone was disconnected.": {
   "ur": "مائیکروفون کا رابطہ ٹوٹ گیا۔",
-  "ar": "انقطع اتصال الميكروفون."
+  "ar": "انقطع اتصال الميكروفون.",
+  "id": "Mikrofon terputus."
  },
  "You are offline, and the listening model is not on this device yet. Connect to the internet to download it once.": {
   "ur": "آپ آف لائن ہیں، اور سننے کا ماڈل ابھی اس آلے پر نہیں۔ اسے ایک بار ڈاؤن لوڈ کرنے کے لیے انٹرنیٹ سے جڑیں۔",
-  "ar": "أنت دون اتصال، ونموذج الاستماع ليس على هذا الجهاز بعد. اتصل بالإنترنت لتنزيله مرة واحدة."
+  "ar": "أنت دون اتصال، ونموذج الاستماع ليس على هذا الجهاز بعد. اتصل بالإنترنت لتنزيله مرة واحدة.",
+  "id": "Anda sedang offline, dan model pendengar belum ada di perangkat ini. Sambungkan ke internet untuk mengunduhnya sekali saja."
  },
  "The download did not finish. Check your connection, then try again.": {
   "ur": "ڈاؤن لوڈ مکمل نہیں ہوا۔ اپنا کنکشن دیکھیں، پھر دوبارہ کوشش کریں۔",
-  "ar": "لم يكتمل التنزيل. تحقق من اتصالك ثم حاول مجددًا."
+  "ar": "لم يكتمل التنزيل. تحقق من اتصالك ثم حاول مجددًا.",
+  "id": "Unduhan tidak selesai. Periksa koneksi Anda, lalu coba lagi."
  },
  "The downloaded file was damaged, so it was not kept. Please try again.": {
   "ur": "ڈاؤن لوڈ شدہ فائل خراب تھی، اس لیے محفوظ نہیں کی گئی۔ براہ کرم دوبارہ کوشش کریں۔",
-  "ar": "كان الملف المنزَّل تالفًا، فلم يُحفظ. يرجى المحاولة مجددًا."
+  "ar": "كان الملف المنزَّل تالفًا، فلم يُحفظ. يرجى المحاولة مجددًا.",
+  "id": "Berkas yang diunduh rusak, jadi tidak disimpan. Silakan coba lagi."
  },
  "The listening model could not start on this device.": {
   "ur": "سننے کا ماڈل اس آلے پر شروع نہیں ہو سکا۔",
-  "ar": "تعذّر تشغيل نموذج الاستماع على هذا الجهاز."
+  "ar": "تعذّر تشغيل نموذج الاستماع على هذا الجهاز.",
+  "id": "Model pendengar tidak dapat dijalankan di perangkat ini."
  },
  "The ayah was not heard. Check that the right microphone is on and recite a little closer to it.": {
   "ur": "آیت سنی نہیں گئی۔ دیکھیں کہ درست مائیکروفون چل رہا ہے، اور اس کے کچھ قریب ہو کر پڑھیں۔",
-  "ar": "لم تُسمع الآية. تأكد من تشغيل الميكروفون الصحيح، واقترب منه قليلًا أثناء التلاوة."
+  "ar": "لم تُسمع الآية. تأكد من تشغيل الميكروفون الصحيح، واقترب منه قليلًا أثناء التلاوة.",
+  "id": "Ayat tidak terdengar. Pastikan mikrofon yang benar menyala, dan baca sedikit lebih dekat."
  },
  "Something went wrong while listening. Please try again.": {
   "ur": "سننے کے دوران کچھ خرابی ہوئی۔ براہ کرم دوبارہ کوشش کریں۔",
-  "ar": "حدث خطأ أثناء الاستماع. يرجى المحاولة مجددًا."
+  "ar": "حدث خطأ أثناء الاستماع. يرجى المحاولة مجددًا.",
+  "id": "Terjadi kesalahan saat mendengarkan. Silakan coba lagi."
  },
  "Your voice stays on this device and is never sent anywhere. Your recitation is kept only until you leave the player, so that you can hear a mistake again.": {
   "ur": "آپ کی آواز اسی ڈیوائس پر رہتی ہے اور کہیں نہیں بھیجی جاتی۔ آپ کی تلاوت صرف پلیئر چھوڑنے تک رکھی جاتی ہے تاکہ آپ غلطی دوبارہ سن سکیں۔",
-  "ar": "يبقى صوتك على هذا الجهاز ولا يُرسل إلى أي مكان. تُحفظ تلاوتك فقط إلى أن تغادر المشغّل، لتتمكن من سماع الخطأ مرة أخرى."
+  "ar": "يبقى صوتك على هذا الجهاز ولا يُرسل إلى أي مكان. تُحفظ تلاوتك فقط إلى أن تغادر المشغّل، لتتمكن من سماع الخطأ مرة أخرى.",
+  "id": "Suara Anda tetap di perangkat ini dan tidak pernah dikirim ke mana pun. Rekaman bacaan Anda hanya disimpan sampai Anda meninggalkan pemutar, supaya Anda dapat mendengar kembali sebuah kesalahan."
  },
  "Something was heard, but none of it was this ayah. Try again from its first word.": {
   "ur": "کچھ سنا گیا، لیکن وہ یہ آیت نہیں تھی۔ اس کے پہلے لفظ سے دوبارہ کوشش کریں۔",
-  "ar": "سُمع شيء، لكنه لم يكن من هذه الآية. حاول مرة أخرى من كلمتها الأولى."
+  "ar": "سُمع شيء، لكنه لم يكن من هذه الآية. حاول مرة أخرى من كلمتها الأولى.",
+  "id": "Ada yang terdengar, tetapi bukan ayat ini. Coba lagi dari kata pertamanya."
  },
  "No mistakes were found. You were reminded of a word.": {
   "ur": "کوئی غلطی نہیں ملی۔ آپ کو ایک لفظ یاد دلایا گیا۔",
-  "ar": "لم تُكتشف أخطاء. ذُكِّرتَ بكلمة."
+  "ar": "لم تُكتشف أخطاء. ذُكِّرتَ بكلمة.",
+  "id": "Tidak ditemukan kesalahan. Anda sempat dibantu dengan satu kata."
  },
  "Stuck? Listen to the next word, then go on from it.": {
   "ur": "اٹک گئے؟ اگلا لفظ سنیں، پھر اسی سے آگے پڑھیں۔",
-  "ar": "توقفت؟ استمع إلى الكلمة التالية، ثم تابع منها."
+  "ar": "توقفت؟ استمع إلى الكلمة التالية، ثم تابع منها.",
+  "id": "Lupa? Dengarkan kata berikutnya, lalu lanjutkan dari situ."
  },
  "Hear yourself": {
   "ur": "اپنی آواز سنیں",
-  "ar": "استمع إلى صوتك"
+  "ar": "استمع إلى صوتك",
+  "id": "Dengarkan suara Anda"
  },
  "Mistakes to review": {
   "ur": "دہرانے کے لیے غلطیاں",
-  "ar": "أخطاء للمراجعة"
+  "ar": "أخطاء للمراجعة",
+  "id": "Kesalahan yang perlu ditinjau"
  },
  "Mistakes to review ({n})": {
   "ur": "دہرانے کے لیے غلطیاں ({n})",
-  "ar": "أخطاء للمراجعة ({n})"
+  "ar": "أخطاء للمراجعة ({n})",
+  "id": "Kesalahan yang perlu ditinjau ({n})"
  },
  "You paused here, and the word was played.": {
   "ur": "آپ یہاں رکے تھے، اور یہ لفظ سنایا گیا۔",
-  "ar": "توقفتَ هنا، فشُغِّلت الكلمة."
+  "ar": "توقفتَ هنا، فشُغِّلت الكلمة.",
+  "id": "Anda berhenti di sini, dan kata ini diputar."
  },
  "Noted {n} times": {
   "ur": "{n} بار درج ہوئی",
-  "ar": "سُجِّلت {n} مرات"
+  "ar": "سُجِّلت {n} مرات",
+  "id": "Tercatat {n} kali"
  },
  "Recite this ayah": {
   "ur": "یہ آیت پڑھیں",
-  "ar": "اقرأ هذه الآية"
+  "ar": "اقرأ هذه الآية",
+  "id": "Baca dari hafalan"
  },
  "Nothing to review.": {
   "ur": "دہرانے کے لیے کچھ نہیں۔",
-  "ar": "لا شيء للمراجعة."
+  "ar": "لا شيء للمراجعة.",
+  "id": "Tidak ada yang perlu ditinjau."
  },
  "Clear the list": {
   "ur": "فہرست صاف کریں",
-  "ar": "مسح القائمة"
+  "ar": "مسح القائمة",
+  "id": "Kosongkan daftar"
  },
  "That recording could not be played.": {
   "ur": "وہ ریکارڈنگ چلائی نہیں جا سکی۔",
-  "ar": "تعذّر تشغيل ذلك التسجيل."
+  "ar": "تعذّر تشغيل ذلك التسجيل.",
+  "id": "Rekaman itu tidak dapat diputar."
  },
  "Words from Recite & review. The app can mishear, so listen before you trust it. The list stays on this device, and your own voice only until you leave the player.": {
   "ur": "تلاوت اور جائزے کے الفاظ۔ ایپ غلط سن سکتی ہے، اس لیے یقین کرنے سے پہلے خود سن لیں۔ فہرست اسی ڈیوائس پر رہتی ہے، اور آپ کی آواز صرف پلیئر چھوڑنے تک۔",
-  "ar": "كلمات من التسميع والمراجعة. قد يخطئ التطبيق في السمع، فاستمع قبل أن تعتمد عليه. تبقى القائمة على هذا الجهاز، ويبقى صوتك فقط إلى أن تغادر المشغّل."
+  "ar": "كلمات من التسميع والمراجعة. قد يخطئ التطبيق في السمع، فاستمع قبل أن تعتمد عليه. تبقى القائمة على هذا الجهاز، ويبقى صوتك فقط إلى أن تغادر المشغّل.",
+  "id": "Kata-kata dari Uji hafalan. Aplikasi bisa salah dengar, jadi dengarkan dahulu sebelum memercayainya. Daftar ini tetap di perangkat ini, dan suara Anda sendiri hanya sampai Anda meninggalkan pemutar."
+ },
+ "To listen to you recite, the app needs a one-time download of up to {0} MB. It is then kept on this device and works offline.": {
+  "ur": "آپ کی تلاوت سننے کے لیے ایپ کو ایک بار زیادہ سے زیادہ {0} MB ڈاؤن لوڈ کرنے ہوں گے۔ پھر یہ اسی آلے پر رہتا ہے اور انٹرنیٹ کے بغیر چلتا ہے۔",
+  "ar": "للاستماع إلى تلاوتك يحتاج التطبيق إلى تنزيل لمرة واحدة لا يتجاوز {0} م.ب. ثم يُحفظ على هذا الجهاز ويعمل دون اتصال.",
+  "id": "Untuk mendengarkan bacaan Anda, aplikasi perlu mengunduh sekali hingga {0} MB. Setelah itu disimpan di perangkat ini dan bisa dipakai offline."
+ },
+ "Mistakes to review ({0})": {
+  "ur": "دہرانے کے لیے غلطیاں ({0})",
+  "ar": "أخطاء للمراجعة ({0})",
+  "id": "Kesalahan yang perlu ditinjau ({0})"
+ },
+ "{0} of {1} MB": {
+  "ur": "{1} میں سے {0} MB",
+  "ar": "{0} من {1} م.ب",
+  "id": "{0} dari {1} MB"
+ },
+ "Noted {0} times": {
+  "ur": "{0} بار درج ہوئی",
+  "ar": "سُجِّلت {0} مرات",
+  "id": "Tercatat {0} kali"
+ },
+ "This phone's Android System WebView is too old for Recite & review. Update Android System WebView in the Play Store, then try again.": {
+  "ur": "اس فون کا Android System WebView «تلاوت اور جائزہ» کے لیے بہت پرانا ہے۔ Play Store میں Android System WebView کو اپ ڈیٹ کریں، پھر دوبارہ کوشش کریں۔",
+  "ar": "إصدار Android System WebView على هذا الهاتف قديم جدًا لميزة التسميع والمراجعة. حدّث Android System WebView من متجر Play ثم أعد المحاولة.",
+  "id": "Versi Android System WebView di ponsel ini sudah usang untuk Uji hafalan. Perbarui Android System WebView di Play Store, lalu coba lagi."
+ },
+ "Recite & review needs the microphone to hear you. Allow it, then try again.": {
+  "ur": "آپ کو سننے کے لیے مائیکروفون درکار ہے۔ اس کی اجازت دیں، پھر دوبارہ کوشش کریں۔",
+  "ar": "يحتاج التطبيق إلى الميكروفون ليسمع تلاوتك. اسمح باستخدامه ثم أعد المحاولة.",
+  "id": "Uji hafalan memerlukan mikrofon untuk mendengar Anda. Izinkan, lalu coba lagi."
+ },
+ "The microphone is turned off for this app. Open the app's settings, allow the microphone, then try again.": {
+  "ur": "اس ایپ کے لیے مائیکروفون بند ہے۔ ایپ کی سیٹنگز کھولیں، مائیکروفون کی اجازت دیں، پھر دوبارہ کوشش کریں۔",
+  "ar": "الميكروفون غير مسموح به لهذا التطبيق. افتح إعدادات التطبيق واسمح بالميكروفون ثم أعد المحاولة.",
+  "id": "Mikrofon dimatikan untuk aplikasi ini. Buka pengaturan aplikasi, izinkan mikrofon, lalu coba lagi."
+ },
+ "Listening has stopped, because the phone turned the microphone off. Check the microphone switch in quick settings, and that no other app is using it.": {
+  "ur": "سننا رک گیا ہے، کیونکہ فون نے مائیکروفون بند کر دیا۔ فوری ترتیبات میں مائیکروفون کا سوئچ دیکھیں، اور یہ کہ کوئی دوسری ایپ اسے استعمال نہ کر رہی ہو۔",
+  "ar": "توقف الاستماع لأن الهاتف أوقف الميكروفون. تحقّق من مفتاح الميكروفون في الإعدادات السريعة، ومن أن أي تطبيق آخر لا يستخدمه.",
+  "id": "Aplikasi berhenti mendengarkan karena ponsel mematikan mikrofon. Periksa tombol mikrofon di setelan cepat, dan pastikan tidak ada aplikasi lain yang memakainya."
+ },
+ "Listening has stopped, because a call or another app needed the sound.": {
+  "ur": "سننا رک گیا ہے، کیونکہ کسی کال یا دوسری ایپ کو آواز درکار تھی۔",
+  "ar": "توقف الاستماع لأن مكالمة أو تطبيقًا آخر احتاج إلى الصوت.",
+  "id": "Aplikasi berhenti mendengarkan karena ada panggilan atau aplikasi lain yang memerlukan suara."
+ },
+ "There is not enough free space on this phone for the listening model.": {
+  "ur": "اس فون پر سننے والے ماڈل کے لیے کافی خالی جگہ نہیں ہے۔",
+  "ar": "لا توجد مساحة كافية على هذا الهاتف لنموذج الاستماع.",
+  "id": "Ruang kosong di ponsel ini tidak cukup untuk model pendengar."
+ },
+ "Open the app's settings": {
+  "ur": "ایپ کی سیٹنگز کھولیں",
+  "ar": "افتح إعدادات التطبيق",
+  "id": "Buka pengaturan aplikasi"
+ },
+ "Know a lot by heart? Mark it here in one go.": {
+  "ur": "بہت کچھ یاد ہے؟ یہاں ایک ہی بار میں نشان زد کریں۔",
+  "ar": "تحفظ الكثير؟ حدِّده هنا دفعة واحدة.",
+  "id": "Sudah hafal banyak? Tandai di sini sekaligus."
+ },
+ "Every ayah is marked as learned.": {
+  "ur": "ہر آیت یاد کے طور پر نشان زد ہے۔",
+  "ar": "جميع الآيات محدَّدة كمحفوظة.",
+  "id": "Setiap ayat sudah ditandai hafal."
+ },
+ "Undo": {
+  "ur": "واپس لیں",
+  "ar": "تراجع",
+  "id": "Urungkan"
+ },
+ "Tap each juz you know. Tap it again to unmark it.": {
+  "ur": "جو پارے یاد ہیں ان پر ٹیپ کریں۔ نشان ہٹانے کے لیے دوبارہ ٹیپ کریں۔",
+  "ar": "المس كل جزء تحفظه، والمسه مرة أخرى لإلغاء تحديده.",
+  "id": "Ketuk setiap juz yang Anda hafal. Ketuk lagi untuk menghapus tandanya."
+ },
+ "Juz {0}": {
+  "ur": "پارہ {0}",
+  "ar": "الجزء {0}",
+  "id": "Juz {0}"
+ },
+ "Juz {n}": {
+  "ur": "پارہ {n}",
+  "ar": "الجزء {n}",
+  "id": "Juz {n}"
+ },
+ "Mark the whole Qur'an": {
+  "ur": "پورا قرآن نشان زد کریں",
+  "ar": "تحديد القرآن كاملًا",
+  "id": "Tandai seluruh Al-Qur'an"
+ },
+ "Mark by juz": {
+  "ur": "پارے کے حساب سے",
+  "ar": "التحديد بالأجزاء",
+  "id": "Tandai per juz"
+ },
+ "Mark the whole Qur'an as learned?": {
+  "ur": "پورا قرآن یاد کے طور پر نشان زد کریں؟",
+  "ar": "تحديد القرآن كاملًا كمحفوظ؟",
+  "id": "Tandai seluruh Al-Qur'an sudah hafal?"
+ },
+ "This marks all 6236 ayahs. If you know only part of the Qur'an, mark by juz or surah instead.": {
+  "ur": "اس سے تمام 6236 آیات نشان زد ہو جائیں گی۔ اگر آپ کو قرآن کا صرف کچھ حصّہ یاد ہے تو پارے یا سورت کے حساب سے نشان زد کریں۔",
+  "ar": "سيحدِّد هذا جميع الآيات وعددها 6236 كمحفوظة. إن كنت تحفظ بعض القرآن فقط، فحدِّد بالجزء أو السورة.",
+  "id": "Ini menandai semua 6236 ayat. Jika Anda hafal sebagian saja, tandai per juz atau per surah."
+ },
+ "This clears all {0} learned ayahs on this phone. Export first if you might want them back.": {
+  "ur": "یہ اس فون سے تمام {0} یاد کی ہوئی آیات صاف کر دے گا۔ اگر بعد میں واپس چاہییں تو پہلے ایکسپورٹ کر لیں۔",
+  "ar": "سيمحو هذا كل الآيات المحفوظة ({0}) في هذا الهاتف. صدِّرها أولًا إن كنت قد تحتاج إليها لاحقًا.",
+  "id": "Ini menghapus tanda {0} ayat hafalan di ponsel ini. Ekspor dahulu jika Anda mungkin membutuhkannya lagi."
+ },
+ "Recite from memory while the app listens. This is what you will see:": {
+  "ur": "زبانی تلاوت کریں اور ایپ سنتی رہے گی۔ آپ کو یہ نظر آئے گا:",
+  "ar": "اقرأ من حفظك والتطبيق يستمع. هذا ما ستراه:",
+  "id": "Baca dari hafalan sementara aplikasi mendengarkan. Inilah yang akan Anda lihat:"
+ },
+ "The ayah is covered. You recite it from memory.": {
+  "ur": "آیت چھپی ہوئی ہے۔ آپ اسے زبانی پڑھتے ہیں۔",
+  "ar": "الآية مغطّاة، وأنت تقرؤها من حفظك.",
+  "id": "Ayat ditutup. Anda membacanya dari hafalan."
+ },
+ "Each word appears once it is heard.": {
+  "ur": "ہر لفظ سنے جانے پر ظاہر ہوتا ہے۔",
+  "ar": "تظهر كل كلمة حين تُسمع.",
+  "id": "Tiap kata muncul setelah terdengar."
+ },
+ "A word that sounded wrong is played for you. Recite on from it.": {
+  "ur": "جو لفظ غلط لگا وہ آپ کو سنایا جاتا ہے۔ وہیں سے آگے پڑھیں۔",
+  "ar": "الكلمة التي بدت خاطئة تُشغَّل لك، فأكمل القراءة منها.",
+  "id": "Kata yang terdengar salah diputar untuk Anda. Lanjutkan membaca dari kata itu."
+ },
+ "The ayah is done, and it goes on to the next one by itself.": {
+  "ur": "آیت مکمل ہوئی، اور ایپ خود اگلی آیت پر چلی جاتی ہے۔",
+  "ar": "انتهت الآية، وينتقل التطبيق إلى التالية من تلقاء نفسه.",
+  "id": "Ayat selesai, dan aplikasi melanjutkan sendiri ke ayat berikutnya."
+ },
+ "Show it again": {
+  "ur": "دوبارہ دکھائیں",
+  "ar": "العرض مرة أخرى",
+  "id": "Tampilkan lagi"
+ },
+ "To begin, press the microphone at the top of the player.": {
+  "ur": "شروع کرنے کے لیے پلیئر میں سب سے اوپر مائیکروفون دبائیں۔",
+  "ar": "للبدء، اضغط الميكروفون أعلى المشغّل.",
+  "id": "Untuk memulai, tekan mikrofon di bagian atas pemutar."
+ },
+ "If you stop for a few seconds, the next word is played to help you. To see it sooner, tap the covered words.": {
+  "ur": "اگر آپ چند سیکنڈ رک جائیں تو مدد کے لیے اگلا لفظ سنایا جاتا ہے۔ اسے جلدی دیکھنے کے لیے ڈھکے ہوئے الفاظ پر ٹیپ کریں۔",
+  "ar": "إن توقفت بضع ثوانٍ، تُشغَّل الكلمة التالية لمساعدتك. ولرؤيتها قبل ذلك، انقر على الكلمات المغطاة.",
+  "id": "Jika Anda berhenti beberapa detik, kata berikutnya diputar untuk membantu. Untuk melihatnya lebih cepat, ketuk kata-kata yang tertutup."
+ },
+ "The first time, it asks before downloading a listening model. Your voice stays on this device.": {
+  "ur": "پہلی بار سننے کا ماڈل ڈاؤن لوڈ کرنے سے پہلے پوچھا جاتا ہے۔ آپ کی آواز اسی ڈیوائس پر رہتی ہے۔",
+  "ar": "في المرة الأولى يسألك قبل تنزيل نموذج الاستماع. ويبقى صوتك على هذا الجهاز.",
+  "id": "Pertama kali, aplikasi bertanya dahulu sebelum mengunduh model pendengar. Suara Anda tetap di perangkat ini."
+ },
+ "See the welcome guide again": {
+  "ur": "خوش آمدید گائیڈ دوبارہ دیکھیں",
+  "ar": "عرض دليل الترحيب مرة أخرى",
+  "id": "Lihat lagi panduan awal"
+ },
+ "Press play and your learned ayahs recite in order — turn on “Repeat: Ayah” to have each one repeat so it settles in.": {
+  "ur": "”چلائیں“ دبائیں اور آپ کی یاد کی ہوئی آیات ترتیب سے پڑھی جائیں گی — ”دہرائیں: آیت“ آن کریں تاکہ ہر آیت دہرائی جائے اور پختہ ہو جائے۔",
+  "ar": "اضغط تشغيل فتُتلى آياتك المحفوظة بالترتيب — فعِّل «تكرار: الآية» لتتكرر كل آية فترسخ.",
+  "id": "Tekan “Putar” dan ayat hafalan Anda dibacakan berurutan — nyalakan “Ulangi: Ayat” agar setiap ayat diulang sampai melekat."
+ },
+ "Juz are divided as in the Madinah mushaf; other mushafs can differ by a few ayahs.": {
+  "ur": "پاروں کی تقسیم مصحفِ مدینہ کے مطابق ہے؛ دوسرے مصاحف میں چند آیات کا فرق ہو سکتا ہے۔",
+  "ar": "تقسيم الأجزاء على مصحف المدينة، وقد تختلف مصاحف أخرى بآيات قليلة.",
+  "id": "Pembagian juz mengikuti Mushaf Madinah; mushaf lain bisa berbeda beberapa ayat."
+ },
+ "Review": {
+  "ur": "جائزہ لیں",
+  "ar": "مراجعة",
+  "id": "Tinjau"
+ },
+ "Hear each word again, and your own voice where it went wrong.": {
+  "ur": "ہر لفظ دوبارہ سنیں، اور جہاں غلطی ہوئی وہاں اپنی آواز بھی۔",
+  "ar": "استمع إلى كل كلمة مرة أخرى، وإلى صوتك حيث وقع الخطأ.",
+  "id": "Dengarkan lagi setiap kata, dan suara Anda sendiri di bagian yang salah."
+ },
+ "Mark many ayahs at once": {
+  "ur": "ایک ساتھ بہت سی آیات نشان زد کریں",
+  "ar": "حدِّد آيات كثيرة دفعة واحدة",
+  "id": "Tandai banyak ayat sekaligus"
+ },
+ "The whole Qur'an, by juz, or a typed list": {
+  "ur": "پورا قرآن، پارے کے حساب سے، یا لکھ کر",
+  "ar": "القرآن كاملًا، أو بالأجزاء، أو بكتابة قائمة",
+  "id": "Seluruh Al-Qur'an, per juz, atau daftar yang diketik"
+ },
+ "Tap a circle to mark the whole surah. Open a surah to mark single ayahs.": {
+  "ur": "پوری سورت نشان زد کرنے کے لیے دائرے پر ٹیپ کریں۔ الگ الگ آیات نشان زد کرنے کے لیے سورت کھولیں۔",
+  "ar": "اضغط الدائرة لتحديد السورة كاملة. افتح السورة لتحديد آيات بعينها.",
+  "id": "Ketuk lingkaran untuk menandai seluruh surah. Buka surah untuk menandai ayat satu per satu."
+ },
+ "Type the ayahs you know": {
+  "ur": "جو آیات یاد ہیں وہ لکھیں",
+  "ar": "اكتب الآيات التي تحفظها",
+  "id": "Ketik ayat yang Anda hafal"
+ },
+ "For example: 36, 2:255, 78-114": {
+  "ur": "مثلاً: ⁦36, 2:255, 78-114⁩",
+  "ar": "مثلًا: ⁦36, 2:255, 78-114⁩",
+  "id": "Misalnya: 36, 2:255, 78-114"
+ },
+ "Know only a few surahs? Press Next, and mark them in the surah list after this guide.": {
+  "ur": "صرف چند سورتیں یاد ہیں؟ ”اگلا“ دبائیں، اور اس رہنمائی کے بعد سورتوں کی فہرست میں انہیں نشان زد کریں۔",
+  "ar": "تحفظ بضع سور فقط؟ اضغط «التالي»، ثم حدِّدها في قائمة السور بعد هذا الدليل.",
+  "id": "Hanya hafal beberapa surah? Tekan “Berikutnya”, lalu tandai di daftar surah setelah panduan ini."
+ },
+ "Open a surah and tick the ayahs you have memorised, or mark many at once.": {
+  "ur": "کوئی سورت کھولیں اور جو آیات یاد ہیں انہیں نشان زد کریں، یا ایک ساتھ بہت سی نشان زد کریں۔",
+  "ar": "افتح سورة وحدِّد الآيات التي حفظتها، أو حدِّد آيات كثيرة دفعة واحدة.",
+  "id": "Buka surah dan tandai ayat yang sudah Anda hafal, atau tandai banyak sekaligus."
+ },
+ "Back up your list, or move it to another phone or the web app.": {
+  "ur": "اپنی فہرست کا بیک اپ لیں، یا اسے دوسرے فون یا ویب ایپ پر منتقل کریں۔",
+  "ar": "احتفظ بنسخة احتياطية من قائمتك، أو انقلها إلى هاتف آخر أو إلى تطبيق الويب.",
+  "id": "Cadangkan daftar Anda, atau pindahkan ke ponsel lain atau aplikasi web."
+ },
+ "ayahs marked learned, in {0} surahs": {
+  "ur": "آیات یاد کے طور پر نشان زد، {0} سورتوں میں",
+  "ar": "آية محدَّدة كمحفوظة، في {0} سورة",
+  "id": "ayat ditandai hafal, di {0} surah"
+ },
+ "Show next word": {
+  "ur": "اگلا لفظ دکھائیں",
+  "ar": "أظهر الكلمة التالية",
+  "id": "Tampilkan kata berikutnya"
+ },
+ "The next word is shown, and added to your mistakes to review.": {
+  "ur": "اگلا لفظ دکھا دیا گیا ہے، اور اسے دہرانے کے لیے غلطیوں میں شامل کر دیا گیا ہے۔",
+  "ar": "ظهرت الكلمة التالية، وأُضيفت إلى أخطائك للمراجعة.",
+  "id": "Kata berikutnya ditampilkan, dan ditambahkan ke kesalahan yang perlu Anda tinjau."
+ },
+ "You looked at this word before reciting it.": {
+  "ur": "آپ نے یہ لفظ پڑھنے سے پہلے دیکھ لیا تھا۔",
+  "ar": "نظرتَ إلى هذه الكلمة قبل أن تتلوها.",
+  "id": "Anda melihat kata ini sebelum membacanya."
+ },
+ "1 ayah + intro clips saved for offline playback": {
+  "ur": "1 آیت اور ابتدائی کلپس آف لائن چلانے کے لیے محفوظ",
+  "ar": "حُفظت آية واحدة ومقاطع الافتتاح للتشغيل دون اتصال",
+  "id": "1 ayat + klip pembuka disimpan untuk diputar offline"
+ },
+ "1 ayah saved · intro clips need connection": {
+  "ur": "1 آیت محفوظ · ابتدائی کلپس کے لیے انٹرنیٹ درکار ہے",
+  "ar": "حُفظت آية واحدة · مقاطع الافتتاح تحتاج إلى اتصال",
+  "id": "1 ayat disimpan · klip pembuka perlu koneksi"
+ },
+ "1 ayah, already marked.": {
+  "ur": "1 آیت، پہلے سے نشان زد۔",
+  "ar": "آية واحدة، محدَّدة مسبقًا.",
+  "id": "1 ayat, sudah ditandai."
+ },
+ "1 ayah, not marked yet.": {
+  "ur": "1 آیت، ابھی نشان زد نہیں۔",
+  "ar": "آية واحدة، غير محدَّدة بعد.",
+  "id": "1 ayat, belum ditandai."
+ },
+ "Account created.": {
+  "ur": "اکاؤنٹ بن گیا۔",
+  "ar": "أُنشئ الحساب.",
+  "id": "Akun dibuat."
+ },
+ "Add 1 ayah": {
+  "ur": "1 آیت شامل کریں",
+  "ar": "إضافة آية واحدة",
+  "id": "Tambah 1 ayat"
+ },
+ "Added 1 ayah.": {
+  "ur": "1 آیت شامل کر دی گئی۔",
+  "ar": "أُضيفت آية واحدة.",
+  "id": "1 ayat ditambahkan."
+ },
+ "Already marked · 1 ayah": {
+  "ur": "پہلے سے نشان زد · 1 آیت",
+  "ar": "محدَّدة مسبقًا · آية واحدة",
+  "id": "Sudah ditandai · 1 ayat"
+ },
+ "Anyone can now create an account.": {
+  "ur": "اب کوئی بھی اکاؤنٹ بنا سکتا ہے۔",
+  "ar": "يمكن لأي شخص الآن إنشاء حساب.",
+  "id": "Sekarang siapa pun dapat membuat akun."
+ },
+ "Before signing in you had marked 1 ayah in this browser, which is not in your account. Add it to your account?": {
+  "ur": "سائن ان سے پہلے آپ نے اس براؤزر میں 1 آیت نشان زد کی تھی جو آپ کے اکاؤنٹ میں نہیں ہے۔ اسے اکاؤنٹ میں شامل کریں؟",
+  "ar": "قبل تسجيل الدخول حدَّدت آية واحدة في هذا المتصفح، وهي ليست في حسابك. هل تضيفها إلى حسابك؟",
+  "id": "Sebelum masuk, Anda telah menandai 1 ayat di browser ini yang belum ada di akun Anda. Tambahkan ke akun Anda?"
+ },
+ "Couldn't read that file — it may have moved. Pick it again.": {
+  "ur": "یہ فائل پڑھی نہیں جا سکی — شاید اپنی جگہ سے ہٹ گئی ہے۔ اسے دوبارہ چنیں۔",
+  "ar": "تعذّرت قراءة هذا الملف — ربما نُقل من مكانه. اختره مرة أخرى.",
+  "id": "Berkas itu tidak dapat dibaca — mungkin sudah dipindahkan. Pilih lagi."
+ },
+ "Couldn't write to the chosen file.": {
+  "ur": "منتخب فائل میں لکھا نہیں جا سکا۔",
+  "ar": "تعذّرت الكتابة في الملف المختار.",
+  "id": "Tidak dapat menulis ke berkas yang dipilih."
+ },
+ "Created {name}.": {
+  "ur": "{name} بنا دیا گیا۔",
+  "ar": "أُنشئ {name}.",
+  "id": "{name} dibuat."
+ },
+ "Delete {name}": {
+  "ur": "{name} کو حذف کریں",
+  "ar": "حذف {name}",
+  "id": "Hapus {name}"
+ },
+ "Delete {name}?": {
+  "ur": "{name} کو حذف کریں؟",
+  "ar": "هل تريد حذف {name}؟",
+  "id": "Hapus {name}?"
+ },
+ "Disabled and signed out.": {
+  "ur": "غیر فعال کر کے سائن آؤٹ کر دیا گیا۔",
+  "ar": "عُطِّل الحساب وسُجِّل خروجه.",
+  "id": "Dinonaktifkan dan dikeluarkan."
+ },
+ "Enabled.": {
+  "ur": "فعال کر دیا گیا۔",
+  "ar": "فُعِّل الحساب.",
+  "id": "Diaktifkan."
+ },
+ "Exported 1 ayah.": {
+  "ur": "1 آیت ایکسپورٹ ہو گئی۔",
+  "ar": "صُدِّرت آية واحدة.",
+  "id": "1 ayat diekspor."
+ },
+ "Joined": {
+  "ur": "شمولیت",
+  "ar": "تاريخ الانضمام",
+  "id": "Bergabung"
+ },
+ "Last sign-in": {
+  "ur": "آخری سائن ان",
+  "ar": "آخر تسجيل دخول",
+  "id": "Terakhir masuk"
+ },
+ "Learned": {
+  "ur": "یاد کی ہوئی",
+  "ar": "المحفوظ",
+  "id": "Hafalan"
+ },
+ "Name": {
+  "ur": "نام",
+  "ar": "الاسم",
+  "id": "Nama"
+ },
+ "No file picker is available on this device.": {
+  "ur": "اس ڈیوائس پر فائل چننے کی کوئی ایپ موجود نہیں۔",
+  "ar": "لا يوجد منتقي ملفات على هذا الجهاز.",
+  "id": "Tidak ada pemilih berkas di perangkat ini."
+ },
+ "No permission to write to the chosen file.": {
+  "ur": "منتخب فائل میں لکھنے کی اجازت نہیں۔",
+  "ar": "لا إذن بالكتابة في الملف المختار.",
+  "id": "Tidak ada izin untuk menulis ke berkas yang dipilih."
+ },
+ "Nothing to play yet": {
+  "ur": "ابھی چلانے کے لیے کچھ نہیں",
+  "ar": "لا شيء للتشغيل بعد",
+  "id": "Belum ada yang dapat diputar"
+ },
+ "Password reset; their devices were signed out.": {
+  "ur": "پاس ورڈ بدل دیا گیا؛ ان کی ڈیوائسز سائن آؤٹ ہو گئیں۔",
+  "ar": "أُعيد تعيين كلمة المرور، وسُجِّل الخروج من أجهزة المستخدم.",
+  "id": "Kata sandi diatur ulang; perangkat mereka dikeluarkan."
+ },
+ "Plus 1 bookmark.": {
+  "ur": "اور 1 بک مارک۔",
+  "ar": "وآية واحدة في المفضلة.",
+  "id": "Ditambah 1 markah."
+ },
+ "Plus {n} bookmarks.": {
+  "ur": "اور {n} بک مارکس۔",
+  "ar": "وفي المفضلة: {n}.",
+  "id": "Ditambah {n} markah."
+ },
+ "Registration closed.": {
+  "ur": "رجسٹریشن بند کر دی گئی۔",
+  "ar": "أُغلق التسجيل.",
+  "id": "Pendaftaran ditutup."
+ },
+ "Role": {
+  "ur": "کردار",
+  "ar": "الدور",
+  "id": "Peran"
+ },
+ "Role updated.": {
+  "ur": "کردار بدل دیا گیا۔",
+  "ar": "حُدِّث الدور.",
+  "id": "Peran diperbarui."
+ },
+ "Saved as MP4.": {
+  "ur": "MP4 کے طور پر محفوظ ہوگی۔",
+  "ar": "يُحفظ بصيغة MP4.",
+  "id": "Disimpan sebagai MP4."
+ },
+ "Saved as WebM (this browser can’t write MP4; YouTube and most players take WebM).": {
+  "ur": "WebM کے طور پر محفوظ ہوگی (یہ براؤزر MP4 نہیں بنا سکتا؛ YouTube اور اکثر پلیئر WebM چلاتے ہیں)۔",
+  "ar": "يُحفظ بصيغة WebM (لا يستطيع هذا المتصفح إنشاء MP4؛ ويقبل YouTube ومعظم المشغلات WebM).",
+  "id": "Disimpan sebagai WebM (browser ini tidak dapat membuat MP4; YouTube dan kebanyakan pemutar menerima WebM)."
+ },
+ "Something went wrong.": {
+  "ur": "کچھ غلط ہو گیا۔",
+  "ar": "حدث خطأ ما.",
+  "id": "Terjadi kesalahan."
+ },
+ "The Qur'an text could not be loaded. Check your connection — once loaded it is kept for offline use.": {
+  "ur": "قرآن کا متن لوڈ نہیں ہو سکا۔ اپنا انٹرنیٹ دیکھیں — ایک بار لوڈ ہونے کے بعد یہ آف لائن استعمال کے لیے محفوظ رہتا ہے۔",
+  "ar": "تعذّر تحميل نص القرآن. تحقّق من اتصالك — وبعد تحميله مرة يبقى محفوظًا للاستخدام دون اتصال.",
+  "id": "Teks Al-Qur'an tidak dapat dimuat. Periksa koneksi Anda — setelah dimuat, teks disimpan untuk penggunaan offline."
+ },
+ "The download failed ({0}). Check your connection and try again.": {
+  "ur": "ڈاؤن لوڈ نہیں ہو سکا ({0})۔ اپنا انٹرنیٹ دیکھیں اور دوبارہ کوشش کریں۔",
+  "ar": "فشل التنزيل ({0}). تحقّق من اتصالك وحاول مرة أخرى.",
+  "id": "Unduhan gagal ({0}). Periksa koneksi Anda dan coba lagi."
+ },
+ "The video couldn't be made in this browser.": {
+  "ur": "اس براؤزر میں ویڈیو نہیں بن سکی۔",
+  "ar": "تعذّر إنشاء الفيديو في هذا المتصفح.",
+  "id": "Video tidak dapat dibuat di browser ini."
+ },
+ "This clears the 1 learned ayah in this browser. Export first if you might want it back.": {
+  "ur": "یہ اس براؤزر سے 1 یاد کی ہوئی آیت صاف کر دے گا۔ اگر بعد میں واپس چاہیے تو پہلے ایکسپورٹ کر لیں۔",
+  "ar": "سيمحو هذا الآية المحفوظة الوحيدة في هذا المتصفح. صدِّرها أولًا إن كنت قد تحتاج إليها لاحقًا.",
+  "id": "Ini menghapus tanda 1 ayat hafalan di browser ini. Ekspor dahulu jika Anda mungkin membutuhkannya lagi."
+ },
+ "This clears the 1 learned ayah in your account. Export first if you might want it back.": {
+  "ur": "یہ آپ کے اکاؤنٹ سے 1 یاد کی ہوئی آیت صاف کر دے گا۔ اگر بعد میں واپس چاہیے تو پہلے ایکسپورٹ کر لیں۔",
+  "ar": "سيمحو هذا الآية المحفوظة الوحيدة في حسابك. صدِّرها أولًا إن كنت قد تحتاج إليها لاحقًا.",
+  "id": "Ini menghapus tanda 1 ayat hafalan dari akun Anda. Ekspor dahulu jika Anda mungkin membutuhkannya lagi."
+ },
+ "This clears the 1 learned ayah on this phone. Export first if you might want it back.": {
+  "ur": "یہ اس فون سے 1 یاد کی ہوئی آیت صاف کر دے گا۔ اگر بعد میں واپس چاہیے تو پہلے ایکسپورٹ کر لیں۔",
+  "ar": "سيمحو هذا الآية المحفوظة الوحيدة في هذا الهاتف. صدِّرها أولًا إن كنت قد تحتاج إليها لاحقًا.",
+  "id": "Ini menghapus tanda 1 ayat hafalan di ponsel ini. Ekspor dahulu jika Anda mungkin membutuhkannya lagi."
+ },
+ "Try “Word by word”, in the player’s three-dot menu: one word at a time with its meaning. Next and Previous, even on headphones, step word by word.": {
+  "ur": "پلیئر کے تین نقطوں والے مینو میں ”لفظ بہ لفظ“ آزمائیں: ایک وقت میں ایک لفظ اس کے معنی کے ساتھ۔ اگلا اور پچھلا، ہیڈفون پر بھی، لفظ بہ لفظ چلتے ہیں۔",
+  "ar": "جرّب «كلمة بكلمة» من قائمة النقاط الثلاث في المشغل: كلمة واحدة في كل مرة مع معناها. ويتنقل «التالي» و«السابق»، حتى من السماعات، كلمةً كلمة.",
+  "id": "Coba “Kata per kata” di menu tiga titik pemutar: satu kata demi satu beserta artinya. Berikutnya dan Sebelumnya, juga di headphone, berpindah kata demi kata."
+ },
+ "User deleted.": {
+  "ur": "صارف حذف کر دیا گیا۔",
+  "ar": "حُذف المستخدم.",
+  "id": "Pengguna dihapus."
+ },
+ "Will mark 1 ayah.": {
+  "ur": "1 آیت نشان زد ہوگی۔",
+  "ar": "ستُحدَّد آية واحدة.",
+  "id": "Akan menandai 1 ayat."
+ },
+ "ayah marked learned": {
+  "ur": "آیت یاد کے طور پر نشان زد",
+  "ar": "آية محدَّدة كمحفوظة",
+  "id": "ayat ditandai hafal"
+ },
+ "username": {
+  "ur": "صارف نام",
+  "ar": "اسم المستخدم",
+  "id": "nama pengguna"
+ },
+ "word {n}": {
+  "ur": "لفظ {n}",
+  "ar": "الكلمة {n}",
+  "id": "kata {n}"
+ },
+ "{name} is a JSON list.": {
+  "ur": "{name} ایک JSON فہرست ہے۔",
+  "ar": "{name}: قائمة JSON.",
+  "id": "{name} adalah daftar JSON."
+ },
+ "{name} is a Learned Ayahs export.": {
+  "ur": "{name} Learned Ayahs کی ایکسپورٹ فائل ہے۔",
+  "ar": "{name}: ملف تصدير من Learned Ayahs.",
+  "id": "{name} adalah berkas ekspor Learned Ayahs."
+ },
+ "{name} is a Qur’an app library export (its \"Every Learned Ayah\" folders).": {
+  "ur": "{name} ایک قرآن ایپ کی لائبریری ایکسپورٹ ہے (اس کے \"Every Learned Ayah\" فولڈر)۔",
+  "ar": "{name}: تصدير مكتبة من تطبيق قرآن (مجلدات \"Every Learned Ayah\" فيه).",
+  "id": "{name} adalah ekspor pustaka aplikasi Al-Qur'an (folder \"Every Learned Ayah\"-nya)."
+ },
+ "{name} is a list of ayahs.": {
+  "ur": "{name} آیات کی فہرست ہے۔",
+  "ar": "{name}: قائمة آيات.",
+  "id": "{name} adalah daftar ayat."
+ },
+ "{name} is a list of references.": {
+  "ur": "{name} حوالوں کی فہرست ہے۔",
+  "ar": "{name}: قائمة مراجع آيات.",
+  "id": "{name} adalah daftar rujukan ayat."
  }
 }

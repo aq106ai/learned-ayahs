@@ -31,6 +31,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from http import HTTPStatus
+from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple
@@ -74,8 +75,28 @@ AYAH_AUDIO = re.compile(r"^(?P<folder>[A-Za-z0-9_\-]+)/(?P<file>\d{6}\.mp3)$")
 INTRO_AUDIO = re.compile(r"^(audhubillah|bismillah)\.mp3$")
 WORD_AUDIO = re.compile(r"^\d{3}_\d{3}_\d{3}\.mp3$")
 # Where Recite & review fetches its listening model, and the page's record of it: the browser
-# reads the <meta name="recite-models"> in index.html, and the CSP allows that one origin.
-RECITE_MODELS = "https://tilawa.dev/v3/"
+# reads the <meta name="recite-models"> in index.html, and the CSP allows that one origin. By default
+# it is this site: the server keeps a copy, because Tilawa removes a model from its own site once it
+# has a newer one, and browsers may not read the copy among its GitHub releases.
+RECITE_MODELS = "recite-models/"
+# Our own copy (.github/workflows/recite-models.yml), then the maker's.
+RECITE_SOURCES = (
+    "https://github.com/aq106ai/learned-ayahs/releases/download/recite-models-v3",
+    "https://github.com/yazinsai/tilawa/releases/download/models-v3",
+)
+# The models of static/js/core/reciteEngine.js: path, name in the release, bytes, SHA-256.
+RECITE_FILES = {
+    "models/tilawa-v3-lite-c16-l256-int8/1/model.onnx": (
+        "tilawa-v3-lite-c16-l256-int8-1.onnx",
+        24869045,
+        "532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a",
+    ),
+    "models/tilawa-v3-full-c16-l256-int8/1/model.onnx": (
+        "tilawa-v3-full-c16-l256-int8-1.onnx",
+        68114094,
+        "411d8e8b2767953c456bb0fe1daa937b7de8631f8e88e8fbed647c3b09c4f6b0",
+    ),
+}
 RECITE_META = '<meta name="recite-models" content="{}" />'
 USERNAME = re.compile(r"^[A-Za-z0-9_.\-]{3,32}$")
 
@@ -109,11 +130,15 @@ class Config:
     upstream: Dict[str, str] = field(default_factory=lambda: {"everyayah": EVERYAYAH, "wbw": WORD_CLIPS})
     export_static: Optional[Path] = None
     recite_models: str = RECITE_MODELS
+    recite_dir: Path = HERE / "data" / "recite-models"
+    recite_sources: Tuple[str, ...] = RECITE_SOURCES
 
 
 def recite_models_url(value: str) -> str:
     """Checks --recite-models: an http(s) URL, or a path on this app's own origin ("/models/").
     It ends up in a response header and in the page, so nothing else is accepted."""
+    if value == RECITE_MODELS:
+        return value
     if not re.fullmatch(r"https?://[A-Za-z0-9.\-]+(:\d+)?(/[A-Za-z0-9._~/\-]*)?|/([A-Za-z0-9._~\-][A-Za-z0-9._~/\-]*)?", value):
         raise ValueError(f"not a URL or path: {value!r}")
     return value if value.endswith("/") else value + "/"
@@ -327,10 +352,10 @@ def validate_ids(value: Any, key: str) -> List[int]:
     return sorted(ids)
 
 
-def validate_object(value: Any, key: str) -> dict:
+def validate_object(value: Any, key: str, limit: Optional[int] = MAX_SETTINGS_BYTES) -> dict:
     if not isinstance(value, dict):
         raise ApiError(400, "invalid_" + key, f"'{key}' must be an object.")
-    if len(json.dumps(value)) > MAX_SETTINGS_BYTES:
+    if limit is not None and len(json.dumps(value)) > limit:
         raise ApiError(413, "too_large", f"'{key}' is too large.")
     return value
 
@@ -491,6 +516,54 @@ class AudioCache:
         return path
 
 
+class ReciteModels:
+    """The server's own copy of the listening models: fetched once, checked, and kept on disk."""
+
+    def __init__(self, config: Config):
+        self.root = config.recite_dir
+        self.sources = config.recite_sources
+        self.lock = threading.Lock()
+
+    def ensure(self, rel: str) -> Path:
+        if rel not in RECITE_FILES:
+            raise ApiError(404, "not_found", "No such model.")
+        name, size, sha256 = RECITE_FILES[rel]
+        path = self.root / rel
+        with self.lock:
+            # Only a whole and checked file is ever given this name.
+            if path.is_file() and path.stat().st_size == size:
+                return path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp = path.with_name(f"{path.name}.{secrets.token_hex(4)}.part")
+            try:
+                for source in self.sources:
+                    try:
+                        self.fetch(f"{source}/{name}", tmp, size, sha256)
+                        os.replace(tmp, path)
+                        return path
+                    except (OSError, HTTPException) as exc:
+                        why = exc
+            finally:
+                if tmp.exists():
+                    tmp.unlink()
+        raise ApiError(502, "upstream_unreachable", f"Could not fetch the model: {why}")
+
+    @staticmethod
+    def fetch(url: str, tmp: Path, size: int, sha256: str):
+        """The whole file, checked, or an OSError."""
+        digest, written = hashlib.sha256(), 0
+        req = Request(url, headers={"User-Agent": f"LearnedAyahsWeb/{VERSION}"})
+        with urlopen(req, timeout=60) as resp, open(tmp, "wb") as out:
+            while chunk := resp.read(256 * 1024):
+                written += len(chunk)
+                if written > size:
+                    break
+                digest.update(chunk)
+                out.write(chunk)
+        if written != size or digest.hexdigest() != sha256:
+            raise OSError("the source returned something else")
+
+
 # --------------------------------------------------------------------------------------------
 # The application
 
@@ -505,6 +578,7 @@ class App:
         self.ip_throttle = LoginThrottle(limit=30)
         self.files = FileCache()
         self.audio = AudioCache(config)
+        self.models = ReciteModels(config)
         if self.store.one("SELECT 1 FROM app_settings WHERE key = 'registration_open'") is None:
             self.store.set_setting("registration_open", "1" if config.registration_default else "0")
 
@@ -554,16 +628,26 @@ class App:
         }
 
     def save_data(self, user_id: int, patch: dict) -> dict:
-        updates: Dict[str, str] = {}
-        if "learned" in patch:
-            updates["learned"] = json.dumps(validate_ids(patch["learned"], "learned"))
-        if "bookmarks" in patch:
-            updates["bookmarks"] = json.dumps(validate_ids(patch["bookmarks"], "bookmarks"))
-        if "settings" in patch:
-            updates["settings"] = json.dumps(validate_object(patch["settings"], "settings"))
-        if "progress" in patch:
-            updates["progress"] = json.dumps(validate_object(patch["progress"], "progress"))
-        if not updates:
+        """
+        A field sent whole replaces what is saved, as first clients did. ``changes`` says only what
+        changed: {"learned": {"add": [], "remove": []}, "bookmarks": {...}, "settings": {key: value}},
+        so that two devices saving to one account both keep their changes.
+        """
+        whole: Dict[str, Any] = {}
+        for key in ("learned", "bookmarks"):
+            if key in patch:
+                whole[key] = validate_ids(patch[key], key)
+        for key in ("settings", "progress"):
+            if key in patch:
+                whole[key] = validate_object(patch[key], key)
+        changes = validate_object(patch.get("changes", {}), "changes", limit=None)
+        lists: Dict[str, Tuple[set, set]] = {}
+        for key in ("learned", "bookmarks"):
+            if key in changes:
+                change = validate_object(changes[key], key, limit=None)
+                lists[key] = (set(validate_ids(change.get("add", []), key)), set(validate_ids(change.get("remove", []), key)))
+        settings = validate_object(changes["settings"], "settings") if "settings" in changes else None
+        if not whole and not lists and settings is None:
             raise ApiError(400, "empty_update", "Nothing to save.")
 
         def tx(c):
@@ -571,10 +655,19 @@ class App:
                 "INSERT INTO user_data(user_id, updated_at) VALUES (?, ?) ON CONFLICT(user_id) DO NOTHING",
                 (user_id, now_iso()),
             )
+            # Read and written in one transaction, or a save between the two would be lost.
+            row = c.execute("SELECT * FROM user_data WHERE user_id = ?", (user_id,)).fetchone()
+            updates = dict(whole)
+            for key, (add, remove) in lists.items():
+                saved = updates[key] if key in updates else json.loads(row[key])
+                updates[key] = sorted((set(saved) - remove) | add)
+            if settings is not None:
+                saved = updates["settings"] if "settings" in updates else json.loads(row["settings"])
+                updates["settings"] = validate_object({**saved, **settings}, "settings")
             assignments = ", ".join(f"{k} = ?" for k in updates)
             c.execute(
                 f"UPDATE user_data SET {assignments}, revision = revision + 1, updated_at = ? WHERE user_id = ?",
-                (*updates.values(), now_iso(), user_id),
+                (*(json.dumps(v) for v in updates.values()), now_iso(), user_id),
             )
 
         self.store.write(tx)
@@ -721,6 +814,8 @@ def make_handler(app: App):
                 elif path.startswith("/audio/"):
                     kind, _, rel = path[len("/audio/"):].partition("/")
                     self.serve_audio(kind, rel)
+                elif path.startswith("/recite-models/"):
+                    self.serve_model(path[len("/recite-models/"):])
                 elif path.startswith("/backgrounds/nature/"):
                     name = path[len("/backgrounds/nature/"):]
                     if not PHOTO_FILE.match(name):
@@ -831,6 +926,18 @@ def make_handler(app: App):
                 fh.seek(start)
                 body = fh.read(end - start + 1)
             self.send_bytes(status, body, ctype, headers)
+
+        def serve_model(self, rel: str):
+            path = app.models.ensure(rel)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(path.stat().st_size))
+            self.send_header("Cache-Control", "public, max-age=31536000, immutable")
+            self.security_headers()
+            self.end_headers()
+            if self.command != "HEAD":
+                with open(path, "rb") as fh:  # in pieces: it is up to 68 MB, and several may ask at once
+                    shutil.copyfileobj(fh, self.wfile, 256 * 1024)
 
         # -- API --------------------------------------------------------------------------
 
@@ -1121,6 +1228,12 @@ def export_static(config: Config, out: Path) -> int:
             if PHOTO_FILE.match(f.name):
                 shutil.copy2(f, out / "backgrounds" / "nature" / f.name)
                 photos += 1
+    if config.recite_models == RECITE_MODELS:
+        store = ReciteModels(config)
+        for rel in RECITE_FILES:
+            target = out / RECITE_MODELS / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(store.ensure(rel), target)
     print(f"Static app written to {out} ({copied} data files, {photos} photos). Serve the folder over HTTPS (or http://localhost).")
     return 0
 
@@ -1147,8 +1260,14 @@ def parse_args(argv: Optional[List[str]] = None) -> Config:
         "--recite-models",
         metavar="URL",
         default=env("LA_RECITE_MODELS", RECITE_MODELS),
-        help="where Recite & review fetches its listening model: a mirror of "
-        f"{RECITE_MODELS}, or a path on this site (default {RECITE_MODELS})",
+        help="where browsers fetch Recite & review's listening models: another host's URL, such as a "
+        "storage bucket's, or a path on this site (default: this server's own copy)",
+    )
+    p.add_argument(
+        "--recite-model-files",
+        metavar="DIR",
+        default=env("LA_RECITE_MODEL_FILES"),
+        help="where this server keeps its copy of those models (default data/recite-models)",
     )
     a = p.parse_args(argv)
     cfg = Config(host=a.host, port=a.port, registration_default=a.registration == "open")
@@ -1162,6 +1281,8 @@ def parse_args(argv: Optional[List[str]] = None) -> Config:
         cfg.recite_models = recite_models_url(a.recite_models)
     except ValueError as err:
         p.error(f"--recite-models: {err}")
+    if a.recite_model_files:
+        cfg.recite_dir = Path(a.recite_model_files)
     cfg.fetch_audio = not a.no_fetch_audio
     cfg.secure_cookies = a.secure_cookies
     cfg.quiet = a.quiet

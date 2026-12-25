@@ -17,7 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -92,45 +92,12 @@ fun AddByDescriptionScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Filled.ArrowBack, contentDescription = tx("Back"), tint = TextMuted)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx("Back"), tint = TextMuted)
             }
-            Text(tx("Add by description"), style = MaterialTheme.typography.titleLarge)
+            Text(tx("Type the ayahs you know"), style = MaterialTheme.typography.titleLarge)
         }
 
-        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-            // What is already marked, in the same grammar the box accepts. Without this the screen
-            // asks you to describe your selection while hiding the selection — you cannot tell
-            // whether something is already there, and the "new" count below has nothing to be read
-            // against. It doubles as a worked example of the syntax, using your own data.
-            if (currentRefs.isNotEmpty()) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Panel)
-                        .padding(12.dp)
-                        .semantics(mergeDescendants = true) {}
-                        .testTag(TAG_CURRENT_SELECTION),
-                ) {
-                    Text(
-                        text = if (currentSurahCount == 1) {
-                            tx("Already marked · {0} ayahs in 1 surah", learnedIds.size)
-                        } else {
-                            tx("Already marked · {0} ayahs in {1} surahs", learnedIds.size, currentSurahCount)
-                        },
-                        style = MaterialTheme.typography.labelLarge,
-                        color = AccentGreen,
-                    )
-                    Text(
-                        text = currentRefs.joinToString(", "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-            }
-
+        Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
             Text(
                 text = tx("Type what you've learned — for example:\n36:1-83,  2:255,  Al-Baqarah 1-5,  112,  78-114"),
                 style = MaterialTheme.typography.bodySmall,
@@ -147,7 +114,7 @@ fun AddByDescriptionScreen(
                     .padding(top = 12.dp)
                     .testTag(TAG_DESCRIPTION_FIELD),
                 placeholder = { Text(tx("36:1-83, Al-Mulk, 78-114")) },
-                label = { Text(tx("Ayah references, or JSON from an LLM")) },
+                label = { Text(tx("Ayah references, or JSON from an AI assistant")) },
             )
 
             Column(
@@ -162,10 +129,11 @@ fun AddByDescriptionScreen(
                     .testTag(TAG_DESCRIPTION_PREVIEW),
             ) {
                 Text(
-                    text = applied?.let { tx("Added {0} ayahs.", it) }
+                    text = applied?.let { if (it == 1) tx("Added 1 ayah.") else tx("Added {0} ayahs.", it) }
                         ?: when {
                             input.isBlank() -> tx("Nothing entered yet.")
                             parsed.ids.isEmpty() -> tx("Couldn't read any ayahs from that.")
+                            parsed.ids.size == 1 -> if (newCount == 1) tx("Will mark 1 ayah.") else tx("1 ayah, already marked.")
                             else -> tx("Will mark {0} ayahs · {1} new.", parsed.ids.size, newCount)
                         },
                     style = MaterialTheme.typography.bodyMedium,
@@ -181,39 +149,74 @@ fun AddByDescriptionScreen(
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Button(
+                onClick = {
+                    applied = newCount
+                    viewModel.addLearned(parsed.ids)
+                    input = ""
+                },
+                enabled = parsed.ids.isNotEmpty(),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = AccentGreen,
+                    contentColor = Panel,
+                ),
+                modifier = Modifier.padding(top = 12.dp).testTag(TAG_DESCRIPTION_APPLY),
             ) {
-                Button(
-                    onClick = {
-                        viewModel.addLearned(parsed.ids)
-                        applied = parsed.ids.size
-                        input = ""
-                    },
-                    enabled = parsed.ids.isNotEmpty(),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AccentGreen,
-                        contentColor = Panel,
-                    ),
-                    modifier = Modifier.testTag(TAG_DESCRIPTION_APPLY),
-                ) {
-                    Text(tx("Add"))
-                }
+                Text(tx("Add"))
+            }
+
+            Column(
+                Modifier.fillMaxWidth().padding(top = 16.dp).clip(RoundedCornerShape(12.dp)).background(Panel).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(tx("Describe it in your own words"), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = tx("Copy the prompt into any AI assistant, describe your memorisation in your own words, then paste its reply into the box above. Nothing is sent anywhere by this app."),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = TextMuted,
+                )
                 OutlinedButton(
                     onClick = { copyToClipboard(context, llmPrompt()) },
                     modifier = Modifier.testTag(TAG_COPY_LLM_PROMPT),
                 ) {
-                    Text(tx("Copy LLM prompt"))
+                    Text(tx("Copy AI prompt"))
                 }
             }
 
-            Text(
-                text = tx("Copy the prompt into any AI assistant, describe your memorisation in your own words, then paste its reply back into the box above. Nothing is sent anywhere by this app."),
-                style = MaterialTheme.typography.bodySmall,
-                color = TextMuted,
-                modifier = Modifier.padding(top = 12.dp, bottom = 24.dp),
-            )
+            // What is already marked, in the same grammar the box accepts. Without this the screen
+            // asks you to describe your selection while hiding the selection — you cannot tell
+            // whether something is already there, and the "new" count above has nothing to be read
+            // against. It doubles as a worked example of the syntax, using your own data.
+            if (currentRefs.isNotEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 16.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Panel)
+                        .padding(12.dp)
+                        .semantics(mergeDescendants = true) {}
+                        .testTag(TAG_CURRENT_SELECTION),
+                ) {
+                    Text(
+                        text = if (learnedIds.size == 1) {
+                            tx("Already marked · 1 ayah")
+                        } else if (currentSurahCount == 1) {
+                            tx("Already marked · {0} ayahs in 1 surah", learnedIds.size)
+                        } else {
+                            tx("Already marked · {0} ayahs in {1} surahs", learnedIds.size, currentSurahCount)
+                        },
+                        style = MaterialTheme.typography.labelLarge,
+                        color = AccentGreen,
+                    )
+                    Text(
+                        text = currentRefs.joinToString(", "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextMuted,
+                        modifier = Modifier.padding(top = 4.dp),
+                    )
+                }
+            }
         }
     }
 }

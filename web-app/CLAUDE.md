@@ -49,16 +49,19 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
 - `views/contentChoices.js` is the picker the intro and Settings share (Android:
   `ui/settings/ContentChoices.kt`).
 
-## Recite & review: web only so far
+## Recite & review
 
 **What changed.** The practice coach was removed from both apps, and rule 6 of `CONTRIBUTING.md` said
-not to bring it back. The owner has since approved this one, first as an opt-in beta and then, after
-trying it by voice, as part of the web app, because it does not have the fault that killed the other. That one used the browser's Arabic
-speech recognition, which would not return the word: reciting Al-Ikhlas 112:1 one word at a time it
-answered `والله` for قُلْ هُوَ ٱللَّهُ and never returned قُلْ. Nothing downstream could fix that. This one hears
-*sounds*, through a small model trained on Qur'an recitation, on the device. **Android does not have
-it yet.** The old coach is on the `archive/recite-review-word-by-word` branch; do not port it, or reach for
-`SpeechRecognition` here.
+not to bring it back. The owner has since approved this one for both apps, because it does not have the fault
+that killed the other. That one used the browser's Arabic speech recognition, which would not return the
+word: reciting Al-Ikhlas 112:1 one word at a time it answered `والله` for قُلْ هُوَ ٱللَّهُ and never returned قُلْ.
+Nothing downstream could fix that. This one hears *sounds*, through a small model trained on Qur'an
+recitation, on the device. Do not reach for `SpeechRecognition` here.
+
+**Android runs these same files** (`lib/recite/`, `core/reciteJudge.js`, `core/reciteEngine.js`,
+`services/reciteWorker.js`) in a hidden WebView, packaged by its build. A change to the judge, the engine
+or the worker's messages changes both apps: run the Android unit tests too. Its flow is
+`ReciteController.kt`, the counterpart of `views/recite.js`; change both.
 
 **The parts.** `views/recite.js` (the panel, in the place of the player's controls) →
 `services/recite.js` (consent size, microphone, worker) → `services/reciteWorker.js` →
@@ -101,13 +104,35 @@ it yet.** The old coach is on the `archive/recite-review-word-by-word` branch; d
   (`core/recording.js`) and must never be written to disk or sent.
 - Stuck for `PAUSE_SILENCE_MS`, `remind()` plays the next word. It is noted as forgotten only once the
   student goes on from it, because someone who has simply stopped forgot nothing.
+- **One way to end: Finish.** While reciting there is no Close: `back()` (Escape, the header's microphone;
+  on Android also Back) shows the marks first, or a mistake not yet acted on would be lost. A second press
+  leaves, and so does the first when nothing was recited.
+- Tapping any covered word asks for the next one (`askToPeek`): there is no visible button for it (the
+  owner's choice), only one that a keyboard or a screen reader reaches. How to do it is said (`.recite-tip`)
+  in the first `TIP_TIMES` visits, until it has been done once. A double tap shows one word, and the results'
+  buttons, which come up where Finish was, ignore the first `SETTLE_MS`.
+- **Whichever way it ends, `keepMistakes()`** puts what was already heard to be wrong in the list (`close()`,
+  `message()`), but not the last word heard, which may have been cut short. `noteGiven()` does the same for a
+  word that was given: it runs before every `given = -1`.
+- The card that offers the list lies over the top of the ayah, never over the header (its microphone is the
+  way out) or the results.
+- `peek()` uncovers the next word at the student's request and notes it at once, in the
+  same turn.
+- The page follows the last *confirmed* word, not the first covered one: an unclear word can stay covered,
+  and following it stopped a long ayah from scrolling. Once two later words are right it is uncovered as
+  *not sure* (`.unsure`), never as correct, and never noted as a mistake.
 
 **Engine files.** `static/js/lib/recite/` and `core/reciteEngine.js` are built by
 `tools/recite-engine/build.mjs` from versions pinned in its lockfile (`npm ci --ignore-scripts && node
 build.mjs`; CI runs `--check`). They are committed so the app keeps having no build step. The CSP rules
 out blob workers and inline import maps, which is why the worker and the audio worklet are files.
-The model is **never committed**: it comes from `--recite-models` (default `https://tilawa.dev/v3/`, in
-index.html's `recite-models` meta tag and the CSP) and is checksummed by the engine.
+The model is **never committed**. `server.py` keeps its own copy (`ReciteModels`, `RECITE_FILES`: the same paths,
+sizes and checksums as `reciteEngine.js`), from our `recite-models-v3` release
+(`.github/workflows/recite-models.yml` made it), then Tilawa's; `--recite-models` names another host
+instead, in index.html's meta tag and the CSP. The engine checks its checksum again.
+- **Never fetch from tilawa.dev, and never follow its latest model**: on 24 December 2026 it removed the v3 models
+  the day v6 came out, and nobody could start. Browsers cannot read a GitHub release (no CORS header);
+  Android can, and does (`ReciteModel.DOWNLOADS`). A new model is adopted only after `bench.mjs` favours it.
 - `sw.js` keeps `la-recite-v1` (the model) across updates, and names its engine cache after `ENGINE`,
   which must equal `ENGINE_VERSION` (`tests/unit/sw.test.js`).
 - Tilawa's telemetry is off (`telemetry: false`), and so are its pronunciation mode and word verifier.
@@ -115,6 +140,18 @@ index.html's `recite-models` meta tag and the CSP) and is checksummed by the eng
 **Word clips are a different feature and still work.** They serve word-by-word *playback*
 (`engine.wordPlayback`, `core/wordSync.js`); their Settings download sits in a **Word audio**
 section, named for playback, as it does on Android.
+
+## The account's data
+
+`state/store.js` keeps `base`, the account's data as this browser last saw it, and sends the server only
+what differs from it (`PUT /api/data` `changes`: ayahs and bookmarks added and removed, settings set).
+**Never send a whole list again**: it undoes what another device did since. What comes back, from a save
+or a `pull()`, becomes the new `base` with the changes not yet saved put on top. `server.py` still takes
+whole fields, for older pages. One save runs at a time.
+
+**Play follows the list** (`engine.js followList`): the first marks bring Learned ayahs mode, the last one
+gone brings Full Surah. A surah being listened to plays on, and `followOnPlay` makes the change when Play is
+next pressed, unless a mode or surah was chosen meanwhile.
 
 ## Player: views, word playback and colours
 

@@ -13,11 +13,12 @@ import { playerView } from './views/player.js';
 import { surahsView } from './views/surahs.js';
 import { surahView } from './views/surah.js';
 import { addByDescriptionView } from './views/addByDescription.js';
+import { markManyView } from './views/markMany.js';
 import { settingsView } from './views/settings.js';
 import { accountView } from './views/account.js';
 import { adminView } from './views/admin.js';
 import { videoView } from './views/video.js';
-import { showIntro } from './views/intro.js';
+import { introWasOpen, showIntro } from './views/intro.js';
 import { applySceneColours } from './views/sceneColours.js';
 
 import { applyDocumentLanguage, tx } from './core/i18n.js';
@@ -25,6 +26,7 @@ const ROUTES = {
   player: playerView,
   surahs: surahsView,
   surah: surahView,
+  many: markManyView,
   add: addByDescriptionView,
   settings: settingsView,
   account: accountView,
@@ -33,7 +35,7 @@ const ROUTES = {
 };
 
 // Views that live under a navigation item without having one of their own.
-const NAV_PARENT = { surah: 'surahs', add: 'surahs', video: 'player' };
+const NAV_PARENT = { surah: 'surahs', many: 'surahs', add: 'surahs', video: 'player' };
 
 const THEME_COLORS = { dark: '#0a1710', light: '#f1f8f3' };
 
@@ -165,7 +167,7 @@ function applySidebar(collapsed) {
   document.getElementById('app').classList.toggle('collapsed', collapsed);
   sidebarToggle.replaceChildren(icon('sidebar'), h('span', {}, collapsed ? tx('Expand') : tx('Collapse')));
   sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
-  sidebarToggle.setAttribute('aria-label', collapsed ? 'Expand the sidebar' : 'Collapse the sidebar');
+  sidebarToggle.setAttribute('aria-label', collapsed ? tx('Expand the sidebar') : tx('Collapse the sidebar'));
   sidebarToggle.title = collapsed ? tx('Expand the sidebar') : tx('Collapse the sidebar');
 }
 
@@ -212,7 +214,7 @@ async function boot() {
   try {
     await quran.loadText();
   } catch {
-    bootError("The Qur'an text could not be loaded. Check your connection — once loaded it is kept for offline use.");
+    bootError(tx("The Qur'an text could not be loaded. Check your connection — once loaded it is kept for offline use."));
     return;
   }
   // Word meanings are not needed for the first paint; fetch them alongside.
@@ -260,11 +262,16 @@ async function boot() {
   // Automated tests (?test) inspect the app's state through this handle.
   if (new URLSearchParams(location.search).has('test')) window.__app = { store, engine, server, go };
 
-  if (!store.settings.seenIntro) showIntro(store, () => store.setSetting('seenIntro', true));
+  if (!store.settings.seenIntro || introWasOpen()) {
+    showIntro(store, () => {
+      store.setSetting('seenIntro', true);
+      remount(); // Settings may be underneath, showing what the guide has just changed
+    });
+  }
   registerServiceWorker();
 }
 
 boot().catch((err) => {
   console.error(err);
-  bootError(err?.message ?? 'Something went wrong.');
+  bootError(err?.message ?? tx('Something went wrong.'));
 });

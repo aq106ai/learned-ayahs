@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TUNING, check, confirmed, judge, saidAround, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
+import { TUNING, check, confirmed, judge, nextToShow, saidAround, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
 import { ENGINE_VERSION, MODELS, UNAVAILABLE } from '../../static/js/core/reciteEngine.js';
 import { quranText } from './helpers.js';
 
@@ -422,6 +422,17 @@ test('stuck: after seven seconds, which word comes next', () => {
   const silent = (more) => whatNow(judge([], words, { from: 2 }), { heardAny: false, silenceMs: 7000, elapsedMs: 7000, ...more });
   assert.equal(silent({}), null, 'the microphone may only just have opened');
   assert.deepEqual(silent({ underWay: true }), { type: 'paused', word: 2 });
+});
+
+test('the next word to show passes over one that was said but not clear, not one that was something else', () => {
+  const w = (result, share = 0) => ({ result, share });
+  const [C, N] = [w('correct'), w('notReached')];
+  assert.equal(nextToShow({ from: 0, words: [C, C, N, N] }), 2);
+  assert.equal(nextToShow({ from: 0, words: [C, w('notSure', 0.3), N, N] }), 2);
+  assert.equal(nextToShow({ from: 0, words: [C, w('notSure', 1), N, N] }), 1);
+  assert.equal(nextToShow({ from: 0, words: [C, w('mistake', 1), N, N] }), 1);
+  assert.equal(nextToShow({ from: 2, words: [null, null, N, N] }), 2);
+  assert.equal(nextToShow({ from: 0, words: [C, w('notSure', 0.3)] }), 2);
 });
 
 test('what was said for a word runs from the word before to the word after', () => {

@@ -38,7 +38,9 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Height
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.SkipNext
@@ -61,6 +63,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -74,6 +77,9 @@ import androidx.compose.material3.SwitchDefaults
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.ui.zIndex
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -110,6 +116,15 @@ import com.quran.learnedplayer.ui.common.SidePanel
 import com.quran.learnedplayer.ui.common.SidePanelEdge
 import com.quran.learnedplayer.ui.player.BackgroundSheet
 import com.quran.learnedplayer.ui.player.ShareDialog
+import com.quran.learnedplayer.recite.ReciteViewModel
+import com.quran.learnedplayer.ui.recite.MistakesPanel
+import com.quran.learnedplayer.ui.recite.ReciteLifecycle
+import com.quran.learnedplayer.ui.recite.RecitePanel
+import com.quran.learnedplayer.ui.recite.ReviewOffer
+import com.quran.learnedplayer.ui.recite.ReviewPopup
+import com.quran.learnedplayer.ui.recite.ReciteReader
+import androidx.activity.compose.BackHandler
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.quran.learnedplayer.ui.player.TAG_AYAH_TRANSLATION_TOGGLE
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.video.PlayerBackgrounds
@@ -128,6 +143,8 @@ const val TAG_OPEN_SECTIONS = "open_sections"
 const val TAG_AYAH_OVERFLOW_MENU = "menu_ayah_overflow"
 
 fun ayahOverflowModeTag(mode: AyahOverflowMode) = "ayah_overflow_mode_${mode.name}"
+const val TAG_RECITE = "recite_from_player"
+const val TAG_MISTAKES_MENU = "menu_mistakes"
 const val TAG_OPEN_ACTIONS_MENU = "open_actions_menu"
 const val TAG_PLAYBACK_ERROR = "playback_error"
 const val TAG_PLAY_PAUSE = "play_pause"
@@ -167,8 +184,18 @@ fun PlayerScreen(
     onBrowseSurahs: () -> Unit,
     onOpenSettings: () -> Unit = {},
     onMakeVideo: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
+    reciteViewModel: ReciteViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
+    val recite = reciteViewModel.controller
+    val reciting by recite.ui.collectAsState()
+    val mistakes by recite.mistakes.collectAsState()
+    val showRecite by PlayerSettings.reciteFlow.collectAsState()
+    var showMistakes by remember { mutableStateOf(false) }
+    ReciteLifecycle(recite)
+    var offerReview by rememberSaveable { mutableStateOf(false) }
+    ReviewOffer(reciting?.phase) { offerReview = it && !showMistakes && recite.mistakes.value.isNotEmpty() }
+    BackHandler(enabled = reciting != null && !showMistakes) { recite.back() }
     val wordFileMode = state.wordPlayback
     val wordByWord by PlayerSettings.wordViewFlow.collectAsState()
     var panelExpanded by rememberSaveable { mutableStateOf(false) }
@@ -218,6 +245,7 @@ fun PlayerScreen(
         }
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val controlsMaxHeight = maxHeight * 0.5f
+            val reciteMaxHeight = maxOf(maxHeight * 0.6f, 220.dp)
             val headerMaxHeight = maxHeight * 0.4f
             Column(modifier = Modifier.fillMaxSize()) {
                 Column(Modifier.heightIn(max = headerMaxHeight).verticalScroll(rememberScrollState())) {
@@ -240,8 +268,30 @@ fun PlayerScreen(
                         onOpenBackground = { showBackgroundSheet = true },
                         onShare = if (state.currentTrack != null) ({ showShare = true }) else null,
                         onTafsir = if (state.currentTrack != null) ({ showTafsir = true }) else null,
+                        onRecite = state.currentTrack?.takeIf { showRecite && (reciting != null || recite.offers(it)) }?.let { track ->
+                            { if (recite.ui.value == null) recite.start(track) else recite.back() }
+                        },
+                        reciting = reciting != null,
+                        // Its items show or play the ayah, which would give it away.
+                        menuEnabled = reciting?.covering != true,
+                        mistakes = mistakes.size,
+                        onMistakes = { offerReview = false; recite.reviewing(); showMistakes = true },
                         chrome = chrome,
                     )
+                }
+
+                // Takes no room of its own: it lies over the top of the ayah.
+                if (offerReview && mistakes.isNotEmpty() && !showMistakes) {
+                    Box(
+                        Modifier.zIndex(1f).fillMaxWidth().height(0.dp).wrapContentHeight(Alignment.Top, unbounded = true),
+                        contentAlignment = Alignment.TopCenter,
+                    ) {
+                        ReviewPopup(
+                            mistakes.size,
+                            onLater = { offerReview = false },
+                            onReview = { offerReview = false; recite.reviewing(); showMistakes = true },
+                        )
+                    }
                 }
 
                 Box(
@@ -267,6 +317,7 @@ fun PlayerScreen(
                         // screen and shows above the controls instead.
                         state.error != null && state.tracks.isEmpty() -> CenteredMessage { ErrorContent(state, onBrowseSurahs) }
                         state.tracks.isEmpty() -> CenteredMessage { EmptyContent(onBrowseSurahs) }
+                        reciting != null -> ReciteReader(reciting!!, onSelect = recite::select, onPeek = recite::peek, modifier = Modifier.fillMaxSize())
                         else -> AyahReaderContent(
                             state = state,
                             wordByWord = wordByWord,
@@ -285,7 +336,17 @@ fun PlayerScreen(
                     }
                 }
 
-                Column(Modifier.heightIn(max = controlsMaxHeight)) {
+                // The recite panel takes the controls' place, so nothing below invites a tap that plays.
+                reciting?.let { ui ->
+                    RecitePanel(
+                        ui = ui,
+                        controller = recite,
+                        mistakes = mistakes.size,
+                        onReview = { offerReview = false; recite.reviewing(); showMistakes = true },
+                        modifier = Modifier.heightIn(max = reciteMaxHeight).background(chrome),
+                    )
+                }
+                if (reciting == null) Column(Modifier.heightIn(max = controlsMaxHeight)) {
                     val playbackError = state.error?.takeIf { state.tracks.isNotEmpty() }
                     if (playbackError != null) {
                         Text(
@@ -349,6 +410,14 @@ fun PlayerScreen(
         }
     }
 
+    SidePanel(
+        visible = showMistakes,
+        edge = SidePanelEdge.END,
+        onDismiss = { recite.stopClips(); showMistakes = false },
+    ) {
+        MistakesPanel(recite, onDismiss = { recite.stopClips(); showMistakes = false })
+    }
+
     if (showBackgroundSheet) BackgroundSheet(onDismiss = { showBackgroundSheet = false })
     SectionsScreen(
         visible = showSections,
@@ -409,6 +478,11 @@ private fun ReaderHeader(
     onOpenBackground: () -> Unit,
     onShare: (() -> Unit)?,
     onTafsir: (() -> Unit)? = null,
+    onRecite: (() -> Unit)? = null,
+    reciting: Boolean = false,
+    menuEnabled: Boolean = true,
+    mistakes: Int = 0,
+    onMistakes: () -> Unit = {},
     chrome: Color,
 ) {
     // The row keeps its order in every language; the menu reads in the app's own direction.
@@ -430,13 +504,18 @@ private fun ReaderHeader(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            if (onRecite != null) {
+                IconToggleButton(checked = reciting, onCheckedChange = { onRecite() }, modifier = Modifier.testTag(TAG_RECITE)) {
+                    Icon(Icons.Filled.Mic, contentDescription = tx("Recite & review"), tint = if (reciting) AccentGreen else TextMuted)
+                }
+            }
             IconButton(onClick = onOpenPlaylistPanel, modifier = Modifier.testTag(TAG_OPEN_PLAYLIST_PANEL)) {
                 Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = tx("Playlist"), tint = TextMuted)
             }
             var menuOpen by remember { mutableStateOf(false) }
             Box {
-                IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag(TAG_OPEN_ACTIONS_MENU)) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = tx("More options"), tint = TextMuted)
+                IconButton(onClick = { menuOpen = true }, enabled = menuEnabled, modifier = Modifier.testTag(TAG_OPEN_ACTIONS_MENU)) {
+                    Icon(Icons.Filled.MoreVert, contentDescription = tx("More options"), tint = TextMuted.copy(alpha = if (menuEnabled) 1f else 0.4f))
                 }
                 CompositionLocalProvider(LocalLayoutDirection provides direction) {
                     DropdownMenu(
@@ -482,6 +561,9 @@ private fun ReaderHeader(
                         androidx.compose.material3.HorizontalDivider(color = Border)
                         MenuAction(tx("Tafsir"), Icons.AutoMirrored.Filled.MenuBook, TAG_OPEN_TAFSIR, enabled = onTafsir != null) {
                             menuOpen = false; onTafsir?.invoke()
+                        }
+                        if (mistakes > 0) MenuAction(tx("Mistakes to review ({0})", mistakes), Icons.AutoMirrored.Filled.PlaylistAddCheck, TAG_MISTAKES_MENU) {
+                            menuOpen = false; onMistakes()
                         }
                         MenuAction(tx("Share"), Icons.Filled.Share, TAG_SHARE, enabled = onShare != null) {
                             menuOpen = false; onShare?.invoke()
@@ -540,7 +622,7 @@ private fun EmptyContent(onBrowseSurahs: () -> Unit) {
         textAlign = TextAlign.Center,
     )
     Text(
-        text = tx("Open a surah and tap the circle beside an ayah to add it to your revision. You can also add several at once from Settings."),
+        text = tx("Open a surah and tick the ayahs you have memorised, or mark many at once."),
         color = TextMuted,
         style = MaterialTheme.typography.bodySmall,
         textAlign = TextAlign.Center,

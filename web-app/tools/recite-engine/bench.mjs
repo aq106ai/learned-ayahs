@@ -7,10 +7,12 @@
 //   node bench.mjs --tune        # also searches the judge's thresholds, on the tuning ayahs only
 //   node bench.mjs --live        # the same clips as the app hears them, piece by piece: what it does
 //   node bench.mjs --runs        # ayah after ayah with hardly a breath between, as in a revision
+//   node bench.mjs --export DIR  # the reported clips as sound, with this computer's marks (`lite`), for
+//                                # the Android app's bench (android-app-quran-player/tools/recite-bench)
 //
 //   --tiers lite,full   --reciters MAHER_AL_MUAIQLY,AL_HUSARY,…   --ayahs 36   --jobs 4
 //
-// It downloads the reciters' public audio from everyayah.com and the models from tilawa.dev into
+// It downloads the reciters' public audio from everyayah.com and the models from Tilawa's GitHub release into
 // .cache/ (ignored by git; never commit either). What the model heard is kept there too, so a change
 // to the judge is measured again in seconds. Delete .cache/heard to listen afresh.
 //
@@ -35,7 +37,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { TUNING, WordResult, check, judge, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
-import { ENGINE_VERSION, UNAVAILABLE } from '../../static/js/core/reciteEngine.js';
+import { ENGINE_VERSION, MODELS, UNAVAILABLE } from '../../static/js/core/reciteEngine.js';
 import { RECITERS, REMOTE } from '../../static/js/core/reciters.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -53,6 +55,7 @@ const { values: args } = parseArgs({
     tune: { type: 'boolean', default: false },
     live: { type: 'boolean', default: false },
     runs: { type: 'boolean', default: false },
+    export: { type: 'string' },
     run: { type: 'string' },
     listen: { type: 'string' }, // internal: "tier reciter part parts"
   },
@@ -227,11 +230,11 @@ function saveSample(name, pcm) {
 
 /** One process: one model, one reciter, one part of the ayahs. */
 async function listen(tier, reciter, part, parts) {
-  const { createTilawa } = await import('@tilawa/core/node');
   const { folder } = RECITERS.find((r) => r.key === reciter);
-  const tilawa = await createTilawa({ ...ENGINE, tier });
+  const tilawa = args.export ? null : await (await import('@tilawa/core/node')).createTilawa({ ...ENGINE, tier });
 
   async function hear(pcm, ref) {
+    if (args.export) return { pcm }; // only the sound is wanted
     const [surah, ayah] = ref.split(':').map(Number);
     const session = tilawa.startMemorization({ surah, fromAyah: ayah, toAyah: ayah });
     const padded = join16([silence(300), pcm, silence(1000)]);
@@ -348,6 +351,9 @@ async function hearEverything(tiers, reciters) {
   const { createTilawa } = await import('@tilawa/core/node');
   for (const tier of tiers) {
     console.error(`Model: ${tier}`);
+    // From Tilawa's release: its own site only has its newest model. Kept where the engine looks for it.
+    const [id, version] = MODELS[tier].path.split('/').slice(1, 3);
+    await download(`https://github.com/yazinsai/tilawa/releases/download/models-v3/${id}-${version}.onnx`, join(ENGINE.cacheDir, `${id}@${version}`, 'model.onnx'));
     const tilawa = await createTilawa({ ...ENGINE, tier }); // downloads it once, before the processes share it
     await tilawa.dispose?.();
   }
@@ -448,9 +454,8 @@ function liveReport(clips) {
 /** Whole passages, [surah, first, last], and the silence between their ayahs in ms. */
 const RUNS = [[74, 1, 25, 100], [83, 1, 20, 100], [19, 1, 12, 700], [89, 1, 20, 0]];
 
-/** The recordings joined up, with the silence at their ends cut away, through the worker's own steps. */
-async function run(tier, reciter, [surah, first, last, gap]) {
-  const { createTilawa } = await import('@tilawa/core/node');
+/** The recordings joined up, with the silence at their ends cut away, and when each ayah ends. */
+async function joined(reciter, [surah, first, last, gap]) {
   const { folder } = RECITERS.find((r) => r.key === reciter);
   const parts = [silence(500)];
   const ends = [];
@@ -463,7 +468,14 @@ async function run(tier, reciter, [surah, first, last, gap]) {
     ends.push((parts.reduce((n, p) => n + p.length, 0) / RATE) * 1000);
     parts.push(silence(gap));
   }
-  const audio = join16([...parts, silence(3000)]);
+  return { audio: join16([...parts, silence(3000)]), ends };
+}
+
+/** Such a passage, through the worker's own steps. */
+async function run(tier, reciter, passage) {
+  const [surah, first, last] = passage;
+  const { createTilawa } = await import('@tilawa/core/node');
+  const { audio, ends } = await joined(reciter, passage);
   const session = (await createTilawa({ ...ENGINE, tier })).startMemorization({ surah, fromAyah: first, toAyah: Math.min(last, first + 9) });
   const out = { ayahs: last - first + 1, done: 0, unsure: 0, late: [], stopped: null };
   let ayah = first;
@@ -487,6 +499,38 @@ async function run(tier, reciter, [surah, first, last, gap]) {
     ayah++;
   }
   return out;
+}
+
+/** 16-bit samples with the silence hear() adds, as the Android bench plays them. */
+function savePcm(path, pcm) {
+  const buf = Buffer.alloc(pcm.length * 2);
+  pcm.forEach((x, i) => buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, x)) * 32767), i * 2));
+  writeFileSync(path, buf);
+}
+
+const LETTER = { [WordResult.CORRECT]: 'C', [WordResult.MISTAKE]: 'M', [WordResult.NOT_REACHED]: '.', [WordResult.NOT_SURE]: '?' };
+
+/** Every reported clip as sound, and plan.json with what this computer says of each. */
+async function exportClips(dir, reciters) {
+  const heard = (await hearEverything(['lite'], reciters)).lite.filter((c) => c.half === 'report' && KINDS[c.kind]);
+  mkdirSync(dir, { recursive: true });
+  const clips = [];
+  for (const { key, displayName, folder } of reciters) {
+    const sounds = await listen('lite', key, 0, 1);
+    for (const c of heard.filter((x) => x.reciter === displayName)) {
+      const pcm = c.kind === 'clean' ? await decode(audioPath(folder, file(c.ref))) : sounds.find((x) => x.kind === c.kind && x.ref === c.ref).pcm;
+      const name = `${c.kind}_${c.ref.replace(':', '-')}_${key}`;
+      savePcm(join(dir, `${name}.pcm`), join16([silence(300), pcm, silence(1000)]));
+      const [surah, ayah] = c.ref.split(':').map(Number);
+      const marks = judge(c.heard, wordsFor(c.ref), { from: c.from ?? 0, preceding: preceding(c.ref) }).words.map((w) => (w ? LETTER[w.result] : '-')).join('');
+      clips.push({ name, kind: c.kind, file: `${name}.pcm`, surah, ayah, from: c.from ?? 0, k: c.k, marks });
+    }
+  }
+  const { audio } = await joined(reciters[0].key, RUNS[1]);
+  savePcm(join(dir, 'run.pcm'), audio);
+  const [surah, first, last] = RUNS[1];
+  writeFileSync(join(dir, 'plan.json'), JSON.stringify({ engine: ENGINE_VERSION, clips, run: { name: `run_${surah}-${first}-${last}`, file: 'run.pcm', surah, ayah: first, lastAyah: last, from: 0, pace: 'live' } }));
+  console.error(`${clips.length} clips and a run of ${last - first + 1} ayahs in ${dir}`);
 }
 
 const table = (rows) => rows.map((r, i) => `| ${r.join(' | ')} |${i ? '' : `\n|${r.map(() => '---|').join('')}`}`).join('\n');
@@ -562,6 +606,9 @@ if (args.run) {
   const [tier, reciter, part, parts] = args.listen.split(' ');
   const result = await listen(tier, reciter, Number(part), Number(parts));
   process.stdout.write(JSON.stringify(result), () => process.exit(0));
+} else if (args.export) {
+  await exportClips(args.export, args.reciters.split(',').map((key) => RECITERS.find((r) => r.key === key)));
+  process.exit(0);
 } else {
   const tiers = args.tiers.split(',');
   const reciters = args.reciters.split(',').map((key) => RECITERS.find((r) => r.key === key) ?? (() => { throw new Error(`Unknown reciter ${key}`); })());

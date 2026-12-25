@@ -82,6 +82,8 @@ self.addEventListener('fetch', (event) => {
   const path = url.pathname;
 
   if (path.includes('/api/')) return;
+  // The listening model is kept by the engine itself (la-recite-v1), after checking it. Not twice.
+  if (path.includes('/recite-models/')) return;
 
   if (path.includes('/audio/')) {
     event.respondWith(

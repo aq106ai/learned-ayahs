@@ -17,11 +17,8 @@ export const VERSE_COUNTS = [
 export const SURAH_COUNT = 114;
 export const TOTAL_AYAHS = 6236;
 
-/**
- * Surahs whose intro skips the standalone Bismillah clip: surah 9 (At-Tawbah) is recited without
- * it, and surah 1 counts the Bismillah as its own ayah 1, so the clip would say it twice.
- */
-export const NO_BISMILLAH_INTRO_SURAHS = new Set([1, 9]);
+/** At-Tawbah is recited without Bismillah, and 1:1 is the Bismillah: the clip would say it twice. */
+export const takesBismillah = (surah, ayah) => surah !== 9 && !(surah === 1 && ayah === 1);
 
 const SURAH_NAMES = [
   'Al-Fatihah', 'Al-Baqarah', 'Al-Imran', 'An-Nisa', 'Al-Maidah', 'Al-Anam', 'Al-Araf', 'Al-Anfal',
@@ -56,11 +53,27 @@ const SURAH_NAMES_ARABIC = ["الفاتحة", "البقرة", "آل عمران",
 
 /** The transliterated name: for parsing refs ("Al-Baqarah 255"), search and file names. */
 export const surahNameLatin = (surah) => SURAH_NAMES[surah - 1] ?? `Surah ${surah}`;
+export const surahNameArabic = (surah) => SURAH_NAMES_ARABIC[surah - 1];
+
 /** The name to show: in Arabic script when the interface is Urdu or Arabic. */
 export const surahName = (surah) => (isRtlUi() ? SURAH_NAMES_ARABIC[surah - 1] : null) ?? surahNameLatin(surah);
 export const surahLabel = (surah) => `${surah} · ${surahName(surah)}`;
 export const surahTitle = (surah) => tx('Surah {n} · {name}', { n: surah, name: surahName(surah) });
 export const trackTitle = (surah, ayah) => `${surahTitle(surah)} · ${tx('Ayah {n}', { n: ayah })}`;
+/** Where each of the 30 juz begins, as [surah, ayah] (the Madinah mushaf's division, as Tanzil has it). */
+export const JUZ_STARTS = Object.freeze([
+  [1, 1], [2, 142], [2, 253], [3, 93], [4, 24], [4, 148], [5, 82], [6, 111], [7, 88], [8, 41],
+  [9, 93], [11, 6], [12, 53], [15, 1], [17, 1], [18, 75], [21, 1], [23, 1], [25, 21], [27, 56],
+  [29, 46], [33, 31], [36, 28], [39, 32], [41, 47], [46, 1], [51, 31], [58, 1], [67, 1], [78, 1],
+]);
+
+/** The global ids of every ayah in [juz] (1..30). */
+export function juzIds(juz) {
+  const first = surahAyahToGlobal(...JUZ_STARTS[juz - 1]);
+  const end = juz < 30 ? surahAyahToGlobal(...JUZ_STARTS[juz]) : TOTAL_AYAHS + 1;
+  return Array.from({ length: end - first }, (_, i) => first + i);
+}
+
 export const verseCount = (surah) => VERSE_COUNTS[surah - 1] ?? 0;
 
 export function isValidGlobalId(id) {

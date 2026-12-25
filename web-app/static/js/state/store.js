@@ -4,6 +4,10 @@
 // present and the user signs in, their account becomes the source of truth and every change is
 // saved to it (debounced), while a local copy keeps the app working offline.
 //
+// Two devices may use one account at once. So what is sent is what changed here since the account's
+// data was last seen (`base`), never the whole list, and what comes back is taken with the changes made
+// here meanwhile on top. `base` is kept with the local copy: a change made offline outlives a restart.
+//
 // The learned list is the user's and only the user's: nothing is ever marked on their behalf.
 
 import { api, ApiError } from '../services/api.js';
@@ -52,6 +56,7 @@ export const REVISION_DELAY_CHOICES = [0, 3, 5, 10];
 
 const STORAGE_PREFIX = 'la:v1:';
 const SAVE_DELAY_MS = 600;
+const RETRY_DELAY_MS = 15000;
 /** Words to look at again after Recite & review; the oldest make room. */
 const MAX_MISTAKES = 200;
 
@@ -76,6 +81,44 @@ function sanitizeSettings(raw) {
   }
   if (!REVISION_DELAY_CHOICES.includes(out.revisionDelaySeconds)) out.revisionDelaySeconds = 0;
   return out;
+}
+
+/** The account's data as last seen; an account nothing was ever saved to has none, not even settings. */
+const NOTHING_SAVED = { learned: [], bookmarks: [], settings: {}, progress: {} };
+
+function snapshot({ learned, bookmarks, settings, progress }) {
+  return { learned: [...learned], bookmarks: [...bookmarks], settings: { ...settings }, progress: { ...progress } };
+}
+
+/** What turns `before` into `after`, as PUT /api/data takes it; an empty object when nothing does. */
+function changesBetween(before, after) {
+  const changes = {};
+  for (const field of ['learned', 'bookmarks']) {
+    const had = new Set(before[field]);
+    const has = new Set(after[field]);
+    const add = [...has].filter((id) => !had.has(id)).sort((a, b) => a - b);
+    const remove = [...had].filter((id) => !has.has(id)).sort((a, b) => a - b);
+    if (add.length || remove.length) changes[field] = { add, remove };
+  }
+  const settings = Object.entries(after.settings).filter(([key, value]) => before.settings[key] !== value);
+  if (settings.length) changes.settings = Object.fromEntries(settings);
+  if (after.progress.lastGlobalId !== (before.progress.lastGlobalId ?? 0)) changes.progress = after.progress;
+  return changes;
+}
+
+function withChanges(data, changes) {
+  const ids = (field) => {
+    const out = sanitizeIds(data[field]);
+    changes[field]?.remove.forEach((id) => out.delete(id));
+    changes[field]?.add.forEach((id) => out.add(id));
+    return out;
+  };
+  return {
+    learned: ids('learned'),
+    bookmarks: ids('bookmarks'),
+    settings: sanitizeSettings({ ...data.settings, ...changes.settings }),
+    progress: { lastGlobalId: 0, ...data.progress, ...changes.progress },
+  };
 }
 
 function readLocal(key) {
@@ -112,9 +155,16 @@ export class Store extends EventTarget {
     this.settings = { ...DEFAULT_SETTINGS };
     this.progress = { lastGlobalId: 0 };
     this.mistakes = []; // newest first; on this device only, never part of an account's data
-    this.dirty = new Set();
+    this.base = snapshot(this);
     this.saveTimer = null;
+    this.saving = null; // the save under way, if any
+    this.saves = 0;
     this.syncState = 'local'; // local | synced | saving | offline | error
+  }
+
+  /** The fields with changes the account does not have yet. */
+  get dirty() {
+    return new Set(this.user ? Object.keys(changesBetween(this.base, this)) : []);
   }
 
   get profileKey() {
@@ -181,49 +231,49 @@ export class Store extends EventTarget {
     this.bookmarks = sanitizeIds(saved?.bookmarks);
     this.settings = sanitizeSettings(saved?.settings);
     this.progress = { lastGlobalId: 0, ...(saved?.progress ?? {}) };
+    this.base = saved?.base ? snapshot({ ...NOTHING_SAVED, ...saved.base }) : snapshot(this);
     this.loadMistakes();
     this.syncState = this.user ? 'synced' : 'local';
     this.emit('all');
   }
 
   persistLocal() {
-    writeLocal(this.profileKey, {
-      learned: [...this.learned],
-      bookmarks: [...this.bookmarks],
-      settings: this.settings,
-      progress: this.progress,
-    });
+    writeLocal(this.profileKey, { ...snapshot(this), ...(this.user ? { base: this.base } : {}) });
   }
 
-  applyRemote(data) {
-    this.learned = sanitizeIds(data.learned);
-    this.bookmarks = sanitizeIds(data.bookmarks);
-    this.settings = sanitizeSettings(data.settings);
-    this.progress = { lastGlobalId: 0, ...(data.progress ?? {}) };
+  /** The account's data, with the changes made here since `before` on top. */
+  applyRemote(data, before = this) {
+    const now = withChanges(data, changesBetween(before, this));
+    Object.assign(this, now);
+    this.base = snapshot(withChanges(data, {}));
     this.revision = data.revision;
     this.persistLocal();
-    this.emit('all');
   }
 
   /** Refreshes from the account (on sign-in, and when the tab regains focus). */
   async pull() {
-    if (!this.user || this.dirty.size) return;
+    if (!this.user) return;
+    if (this.saving) { await this.saving; return; } // its answer is the account's data too
+    const { user, saves } = this;
     try {
       const data = await api('GET', 'data');
-      if (this.dirty.size) return; // a local edit raced the fetch; it wins and will be saved
+      if (this.user !== user || this.saving || this.saves !== saves) return; // a save since then knows better
       if (data.revision === 0 && !data.updatedAt) {
-        // A brand-new account: seed it with this device's settings (not its ayahs).
-        this.dirty.add('settings');
-        this.scheduleSave();
+        // A brand-new account: what this device has for it is all there is, its settings included.
+        this.base = snapshot(NOTHING_SAVED);
       } else {
-        this.applyRemote(data);
+        this.applyRemote(data, this.base);
+        this.emit('all');
       }
+      if (this.dirty.size) this.scheduleSave();
       this.setSync('synced');
     } catch (err) {
+      if (this.user !== user) return;
       if (err instanceof ApiError && err.status === 401) {
         this.forgetSession(); // signed out elsewhere, password changed, or account disabled
       } else {
         this.setSync('offline');
+        if (this.dirty.size) this.scheduleSave(RETRY_DELAY_MS);
       }
     }
   }
@@ -237,43 +287,49 @@ export class Store extends EventTarget {
 
   touch(field) {
     this.persistLocal();
-    if (this.user) {
-      this.dirty.add(field);
-      this.scheduleSave();
-    }
+    if (this.user) this.scheduleSave();
     this.emit(field);
   }
 
-  scheduleSave() {
+  scheduleSave(delay = SAVE_DELAY_MS) {
     clearTimeout(this.saveTimer);
-    this.saveTimer = setTimeout(() => this.flush(), SAVE_DELAY_MS);
+    this.saveTimer = setTimeout(() => this.flush(), delay);
   }
 
+  /** Saves what changed here, one save at a time. */
   async flush() {
-    if (!this.user || !this.dirty.size) return;
-    const fields = [...this.dirty];
-    this.dirty.clear();
-    const patch = {};
-    for (const f of fields) {
-      if (f === 'learned') patch.learned = [...this.learned].sort((a, b) => a - b);
-      if (f === 'bookmarks') patch.bookmarks = [...this.bookmarks].sort((a, b) => a - b);
-      if (f === 'settings') patch.settings = this.settings;
-      if (f === 'progress') patch.progress = this.progress;
+    while (this.saving) await this.saving;
+    if (!this.dirty.size) return;
+    this.saving = this.save();
+    try {
+      await this.saving;
+    } finally {
+      this.saving = null;
     }
+  }
+
+  async save() {
+    const { user } = this;
+    const sent = snapshot(this);
+    const { progress, ...changes } = changesBetween(this.base, sent);
     this.setSync('saving');
     try {
-      const data = await api('PUT', 'data', patch);
-      this.revision = data.revision;
+      const data = await api('PUT', 'data', { ...(Object.keys(changes).length ? { changes } : {}), ...(progress ? { progress } : {}) });
+      this.saves++;
+      if (this.user !== user) return;
+      this.applyRemote(data, sent);
+      // Another device's changes came back with ours.
+      const others = changesBetween(sent, this);
+      if (others.learned || others.bookmarks || others.settings) this.emit('all');
       this.setSync(this.dirty.size ? 'saving' : 'synced');
     } catch (err) {
+      if (this.user !== user) return;
       if (err instanceof ApiError && err.status === 401) {
         this.forgetSession(); // the session ended on the server; nothing to retry
         return;
       }
-      fields.forEach((f) => this.dirty.add(f)); // retry later
       this.setSync(err.status === 0 ? 'offline' : 'error');
-      clearTimeout(this.saveTimer);
-      this.saveTimer = setTimeout(() => this.flush(), 15000);
+      this.scheduleSave(RETRY_DELAY_MS);
     }
   }
 
@@ -341,10 +397,10 @@ export class Store extends EventTarget {
     this.emit('mistakes');
   }
 
-  /** `kind`: a Reason of core/reciteJudge.js, or 'forgotten' for a word the app had to say. */
-  noteMistake({ id, word, kind }) {
+  /** `kind`: a Reason of core/reciteJudge.js, 'forgotten' for a word the app had to say, or 'peeked' for one the student asked to see. */
+  noteMistake({ id, word, kind, again = false }) {
     const same = (m) => m.id === id && m.word === word;
-    const times = (this.mistakes.find(same)?.times ?? 0) + 1;
+    const times = (this.mistakes.find(same)?.times ?? 0) + (again ? 0 : 1) || 1;
     this.saveMistakes([{ id, word, kind, times }, ...this.mistakes.filter((m) => !same(m))]);
   }
 
@@ -369,10 +425,7 @@ export class Store extends EventTarget {
     this.progress = { ...this.progress, lastGlobalId: id };
     // Progress changes on every ayah; save it, but don't wake every listener for it.
     this.persistLocal();
-    if (this.user) {
-      this.dirty.add('progress');
-      this.scheduleSave();
-    }
+    if (this.user) this.scheduleSave();
   }
 
   // -- accounts ----------------------------------------------------------------------------
@@ -396,12 +449,13 @@ export class Store extends EventTarget {
         this.learned = new Set();
         this.bookmarks = new Set();
       }
-      ['learned', 'bookmarks', 'settings', 'progress'].forEach((f) => this.dirty.add(f));
+      this.base = snapshot(NOTHING_SAVED);
       this.persistLocal();
       await this.flush();
       this.emit('all');
     } else {
       this.applyRemote(data);
+      this.emit('all');
     }
     this.setSync('synced');
     this.emit('session');
@@ -421,7 +475,6 @@ export class Store extends EventTarget {
   /** Leaves the account on this device: back to the guest profile, the account's copy removed. */
   forgetSession() {
     clearTimeout(this.saveTimer);
-    this.dirty.clear();
     removeLocal(this.profileKey);
     removeLocal(this.mistakesKey);
     this.rememberSession(null);

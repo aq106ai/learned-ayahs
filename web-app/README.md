@@ -46,23 +46,24 @@ The table compares the web app with the Android app.
 | | Android | Web |
 |---|---|---|
 | Mark ayahs per surah, whole surahs, bookmarks | ✓ | ✓ |
-| Add by description (`2:255, 36:1-83, Al-Mulk, 78-114`) + AI prompt | ✓ | ✓ |
+| Type the ayahs you know (`2:255, 36:1-83, Al-Mulk, 78-114`) + AI prompt | ✓ | ✓ |
 | Export / import the learned list | ✓ | ✓ (**same file format, both ways**) |
 | Import a Qur'an-app library export (`quran_library*.json`) | | ✓ |
 | Revise learned ayahs · Full surah · Word by word | ✓ | ✓ |
 | Repeat off / surah / ayah (word), pause before repeat (0/3/5/10 s) | ✓ | ✓ |
-| A'udhu + Bismillah before ayah 1 (not 1 or 9, never word by word) | ✓ | ✓ |
+| A'udhu + Bismillah once as listening opens, then Bismillah before each surah (not 1 or 9, never word by word) | ✓ | ✓ |
 | Fourteen reciters, validated per-word highlighting (never estimated) | ✓ | ✓ |
 | Translations (124), word meanings in 5 languages, tafsir, mushaf style | ✓ | ✓ |
-| App in English, Urdu or Arabic (right to left) | ✓ | ✓ |
+| App in English, Urdu, Arabic (both right to left) or Indonesian | ✓ | ✓ |
 | Word-by-word reader and overlay, word clips or cut from the ayah | ✓ | ✓ |
 | Surah navigator and playlist panels | ✓ | ✓ |
 | Swipe / tap to navigate, auto-scroll or fit long ayahs | ✓ | ✓ |
 | Lock screen, headset and car controls | ✓ (MediaSession) | ✓ (Media Session API) |
 | Keep the screen on while revising | ✓ | ✓ (Wake Lock) |
 | Offline: save learned ayahs and word clips | ✓ | ✓ (service worker) |
-| [Recite & review](#recite--review): recite from memory, ayah after ayah, and see each word marked | | ✓ |
+| [Recite & review](#recite--review): recite from memory, ayah after ayah, and see each word marked | ✓ | ✓ |
 | Dark / light / system theme, first-run introduction | ✓ | ✓ |
+| Mark the whole Qur'an, or juz by juz, in one tap | ✓ | ✓ |
 | **Make a video** of an ayah, a passage or a surah (Shorts, post, square, YouTube shapes) | ✓ (MP4) | ✓ (MP4 in Chrome, Edge, Safari; WebM elsewhere) |
 | Backgrounds behind the player, matched to each ayah: drawn scenes or nature photos | ✓ | ✓ |
 | The whole ayah's translation (Saheeh International) under the Arabic | ✓ | ✓ |
@@ -80,8 +81,9 @@ covered, and each word is uncovered as it is heard.
   that word. If you correct yourself first, it says nothing. After playing the same word twice it
   stops and shows the marks, because it may be mishearing you.
 - **If you are stuck for seven seconds**, the next word is played, and it listens on from there. After
-  the second time for the same word it stops.
-- **When you stop**, each word is marked **correct**, **mistake**, **not reached** or **not sure**.
+  the second time for the same word it stops. To see it sooner, tap the covered
+  words. It is kept under Mistakes to review.
+- **When you press Finish**, each word is marked **correct**, **mistake**, **not reached** or **not sure**.
   It also stops at the end of your list, or when nothing is heard for a while.
 - **Mistakes to review**, in the results and the player's menu, lists the words that were wrong or
   forgotten. You can hear each one, hear yourself (until you leave the player), recite the ayah again,
@@ -102,11 +104,14 @@ Settings can hide the button. About the listening itself:
 - **It needs a secure context** for the microphone; see
   [Trying the microphone from a phone](#trying-the-microphone-from-a-phone).
 
-To host the model yourself, copy the two files listed in `static/js/core/reciteEngine.js` from
-<https://tilawa.dev/v3/>, keeping their paths, and start the server or the export with
-`--recite-models https://your.host/path/`. A path on the app's own site (`/models/`) works too. The files
-are checked against the pinned SHA-256 wherever they come from. Another origin must send
-`Access-Control-Allow-Origin`.
+**The models come from your own site.** The first time one is asked for, `server.py` fetches it from this
+repository's `recite-models-v3` release (or Tilawa's), checks it and keeps it in `data/recite-models/`; `--export-static` puts both (93 MB) in the
+export. Tilawa's own site drops a model when it has a newer one, so do not point the app there.
+
+To serve them from a storage bucket or CDN instead, such as Amazon S3, copy the two files listed in
+`static/js/core/reciteEngine.js` to it, keeping their paths, and start the server or the export with
+`--recite-models https://your.host/path/`. It must send `Access-Control-Allow-Origin` for the app's origin.
+Browsers check the files against the pinned SHA-256 wherever they come from.
 
 ### Accounts and user management
 
@@ -135,8 +140,8 @@ Both apps read and write the same small JSON file:
 ```
 
 - **Android to web:** in the Android app open **Settings → Export**. Then in the web app open
-  **Surahs → Import** (or **Settings → Import**) and choose the file.
-- **Web to Android:** in the web app use **Export**. In the Android app use **Import**.
+  **Settings → Import** (or **Manage → Mark many ayahs at once → Import**) and choose the file.
+- **Web to Android:** in the web app open **Settings → Export**. In the Android app open **Settings → Import**.
 
 Importing only **adds** ayahs and never removes any. The web export also includes your
 `bookmarks`. The Android app ignores that extra field.
@@ -155,7 +160,8 @@ Importing only **adds** ayahs and never removes any. The web export also include
 | `--registration open\|closed` | `LA_REGISTRATION` | `open` | initial sign-up policy; changeable in the app |
 | `--no-fetch-audio` | | | serve only audio already in the cache |
 | `--secure-cookies` | | | mark the session cookie `Secure` (behind HTTPS) |
-| `--recite-models URL` | `LA_RECITE_MODELS` | `https://tilawa.dev/v3/` | where Recite & review fetches its model; also applies to `--export-static` |
+| `--recite-models URL` | `LA_RECITE_MODELS` | this server | where browsers fetch Recite & review's models; also applies to `--export-static` |
+| `--recite-model-files DIR` | `LA_RECITE_MODEL_FILES` | `data/recite-models` | where the server keeps its copy of them |
 | `--quiet` | | | don't log requests |
 | `--export-static DIR` | | | write a static copy of the app to `DIR` and exit |
 
@@ -249,7 +255,7 @@ All endpoints are JSON under `/api/`. Requests that change data need the header
 | `PATCH /api/account` | `{displayName}` |
 | `POST /api/account/password` | `{currentPassword, newPassword}` |
 | `DELETE /api/account` | `{password}` |
-| `GET /api/data` · `PUT /api/data` | `{learned, bookmarks, settings, progress}`; `PUT` takes any subset |
+| `GET /api/data` · `PUT /api/data` | `{learned, bookmarks, settings, progress}`; `PUT` takes any subset, or `changes`: `{learned: {add, remove}, bookmarks: {add, remove}, settings: {…}}`, applied to what is there now, and answers with the result |
 | `GET /api/admin/users` · `POST /api/admin/users` | list / create `{username, password, role}` |
 | `PATCH /api/admin/users/{id}` · `DELETE /api/admin/users/{id}` | `{role, disabled, displayName, password}` |
 | `GET /api/admin/settings` · `PATCH /api/admin/settings` | `{registrationOpen}` |

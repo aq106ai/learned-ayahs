@@ -101,7 +101,7 @@ test('a signed-in user stays signed in offline, and offline changes sync when ba
 
 test('Recite & review: its engine is there offline, and an app update keeps the model', async () => {
   const { context, page } = await freshContext();
-  await context.route('https://tilawa.dev/v3/**', (r) => r.fulfill({ body: 'not a model', headers: { 'access-control-allow-origin': '*' } }));
+  await context.route('**/recite-models/**', (r) => r.fulfill({ body: 'not a model', headers: { 'access-control-allow-origin': '*' } }));
   // One use of the feature, up to the point where the (damaged) model is refused.
   const problem = await page.evaluate(async () => {
     const { openEngine } = await import('./js/services/recite.js');

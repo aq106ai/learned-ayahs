@@ -182,8 +182,9 @@ fun PlaylistScreen(
                     Text(
                         // Full surah plays one surah, and the list below is all 114: counting the
                         // learned surahs here would describe neither.
-                        text = if (allSurahs) {
-                            "${tx("{0} ayahs", state.tracks.size)} · ${state.modeLabel}"
+                        text = if (allSurahs || surahs.size == 1) {
+                            val count = if (allSurahs) state.tracks.size else masterTracks.size
+                            "${if (count == 1) tx("1 ayah") else tx("{0} ayahs", count)} · ${state.modeLabel}"
                         } else {
                             tx("{0} surahs · {1} ayahs · {2}", surahs.size, masterTracks.size, state.modeLabel)
                         },

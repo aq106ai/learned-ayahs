@@ -1,5 +1,5 @@
 // Sources and disclaimer (port of ui/common/SourcesAndDisclaimer.kt; keep the two in step).
-// Always in Settings, and a tap away from the welcome's last page; nobody is asked to agree to it
+// Always in Settings, and a tap away from the welcome's revising page; nobody is asked to agree to it
 // before using the app (the licences need the sources credited, not accepted).
 
 import { h } from '../lib/dom.js';

@@ -18,7 +18,7 @@ import { editionNameSync, translationLanguageSync } from '../services/content.js
 import { tx } from '../core/i18n.js';
 const DEFAULT_SURAH_AYAHS = 10;
 const PREVIEW_W = 540;
-const STAGES = { DOWNLOADING: 'Downloading the recitation…', AUDIO: 'Preparing the audio…', VIDEO: 'Drawing the video…' };
+const STAGES = { DOWNLOADING: tx('Downloading the recitation…'), AUDIO: tx('Preparing the audio…'), VIDEO: tx('Drawing the video…') };
 
 /** Options like the player's: its background, translation, word meanings and word reader. */
 export function likeThePlayer(options, settings) {
@@ -78,7 +78,7 @@ export function videoView({ store, engine, server, go, params }) {
         img.getContext('2d').drawImage(canvas, 0, 0);
         previewBox.replaceChildren(img);
       } catch (e) {
-        if (token === previewToken) previewBox.replaceChildren(h('p', { class: 'muted small' }, e.message || "The preview couldn't be drawn."));
+        if (token === previewToken) previewBox.replaceChildren(h('p', { class: 'muted small' }, e.message || tx("The preview couldn't be drawn.")));
       }
     }, 150);
   }
@@ -158,19 +158,19 @@ export function videoView({ store, engine, server, go, params }) {
     const ayahs = section(tx('Ayahs'),
       surahSelect,
       h('div', { class: 'row' },
-        stepper('From ayah', options.fromAyah, 1, max, (v) => { update({ fromAyah: v, toAyah: Math.max(v, options.toAyah) }); refreshMatched(); }, 'video-from'),
-        stepper('To ayah', options.toAyah, options.fromAyah, max, (v) => update({ toAyah: v }), 'video-to'),
+        stepper(tx('From ayah'), options.fromAyah, 1, max, (v) => { update({ fromAyah: v, toAyah: Math.max(v, options.toAyah) }); refreshMatched(); }, 'video-from'),
+        stepper(tx('To ayah'), options.toAyah, options.fromAyah, max, (v) => update({ toAyah: v }), 'video-to'),
         h('button', { class: 'btn small', type: 'button', disabled: working, onClick: () => update({ fromAyah: 1, toAyah: max, opening: true, bismillah: bismillahAllowed(options.surah, 1) }) }, tx('Whole surah'))),
       h('p', { class: 'small muted' }, tx('{n} ayahs in {surah}', { n: max, surah: surahName(options.surah) })));
 
-    const shape = section(tx('Shape'), h('div', { class: 'chips' }, ASPECTS.map((a) => chip(`${a.ratio} · ${a.label}`, options.aspect === a.key, () => update({ aspect: a.key }), `video-aspect-${a.key}`))));
+    const shape = section(tx('Shape'), h('div', { class: 'chips' }, ASPECTS.map((a) => chip(`${a.ratio} · ${tx(a.label)}`, options.aspect === a.key, () => update({ aspect: a.key }), `video-aspect-${a.key}`))));
     const reciter = section(tx('Reciter'), h('div', { class: 'chips' }, RECITERS.map((r) => chip(r.displayName, options.reciter === r.key, () => update({ reciter: r.key }), `video-reciter-${r.key}`))));
     const allowed = bismillahAllowed(options.surah, options.fromAyah);
     const bismillahNote = options.surah === 9
-      ? 'At-Tawbah is recited without it'
+      ? tx('At-Tawbah is recited without it')
       : options.surah === 1 && options.fromAyah === 1
-        ? 'This ayah is the Bismillah'
-        : 'Recited before the ayahs';
+        ? tx('This ayah is the Bismillah')
+        : tx('Recited before the ayahs');
     const text = section(tx('Text'),
       toggle('wordByWord', tx('Word-by-word meanings'), tx('Under each Arabic word')),
       toggle('wordFocus', tx('One word at a time'), tx('Each word full screen as it is recited')),
@@ -235,7 +235,7 @@ export function videoView({ store, engine, server, go, params }) {
   const formatNote = h('p', { class: 'small muted', 'data-testid': 'video-format' });
   supportedFormat(aspectFromKey('PORTRAIT')).then((f) => {
     formatNote.textContent = f
-      ? (f.container === 'mp4' ? 'Saved as MP4.' : 'Saved as WebM (this browser can’t write MP4; YouTube and most players take WebM).')
+      ? (f.container === 'mp4' ? tx('Saved as MP4.') : tx('Saved as WebM (this browser can’t write MP4; YouTube and most players take WebM).'))
       : tx('This browser can’t make videos. Use a recent Chrome, Edge or Safari.');
   });
 
@@ -267,7 +267,7 @@ export function videoView({ store, engine, server, go, params }) {
       // Copy hands the clipboard the pending text inside the tap; sharing needs the words first.
       await (copy ? copyPlain(text) : sharePlain(await text));
     } catch (e) {
-      toast(e.message || "The text couldn't be shared.", { error: true });
+      toast(e.message || tx("The text couldn't be shared."), { error: true });
     }
   }
 
@@ -285,7 +285,7 @@ export function videoView({ store, engine, server, go, params }) {
         },
       });
     } catch (e) {
-      if (e.name !== 'AbortError') toast(e.message || "The video couldn't be made in this browser.", { error: true, timeout: 7000 });
+      if (e.name !== 'AbortError') toast(e.message || tx("The video couldn't be made in this browser."), { error: true, timeout: 7000 });
     } finally {
       job = null;
       render();

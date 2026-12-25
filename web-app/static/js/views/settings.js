@@ -13,6 +13,8 @@ import { uiLanguagePicker } from './uiLanguage.js';
 import { clearDownloaded, downloadedCount } from '../services/content.js';
 import { removeModel } from '../services/recite.js';
 
+import { showIntro } from './intro.js';
+import { unmarkEverything } from './markMany.js';
 import { tx } from '../core/i18n.js';
 const VERSION = '1.5.1';
 
@@ -171,17 +173,12 @@ export function settingsView({ store, engine, server }) {
       tx('Your learned ayahs'),
       tx('Back up your list, move it between devices, or bring it in from the Android app. Files are interchangeable with the Android app.'),
       h('div', { class: 'row wrap' },
-        h('button', { class: 'btn', type: 'button', onClick: () => exportFlow(store) }, icon('download'), tx('Export')),
+        h('button', { class: 'btn', type: 'button', 'data-testid': 'export', onClick: () => exportFlow(store) }, icon('download'), tx('Export')),
         h('button', { class: 'btn', type: 'button', onClick: () => importFlow(store) }, icon('upload'), tx('Import')),
         h('button', {
           class: 'btn danger',
           type: 'button',
-          onClick: async () => {
-            if (await confirmDialog(tx('Unmark every ayah?'), store.user ? tx('This clears all {n} learned ayahs from your account. Export first if you might want them back.', { n: store.learned.size }) : tx('This clears all {n} learned ayahs in this browser. Export first if you might want them back.', { n: store.learned.size }), { confirm: tx('Unmark all'), danger: true })) {
-              store.setLearnedIds([]);
-              toast(tx('All ayahs unmarked.'));
-            }
-          },
+          onClick: () => unmarkEverything(store),
         }, tx('Unmark all')),
       ),
     ),
@@ -190,6 +187,11 @@ export function settingsView({ store, engine, server }) {
       null,
       h('p', { class: 'small', style: { margin: 0 } }, tx('Learned Ayahs web v{version} · open source (MIT).', { version: VERSION })),
       h('p', { class: 'small muted' }, tx('Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: Scheherazade New (SIL OFL).')),
+      h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', 'data-testid': 'show-intro', onClick: () => showIntro(store, () => {
+        // What was chosen or marked in the guide shows here too: main.js draws the page again.
+        window.dispatchEvent(new Event('hashchange'));
+        document.querySelector('[data-testid=show-intro]')?.focus();
+      }) }, tx('See the welcome guide again'))),
       h('p', { class: 'small' }, h('a', { href: 'https://github.com/aq106ai/learned-ayahs', target: '_blank', rel: 'noopener' }, tx('Source code and Android app'))),
     ),
     card(tx('Sources and disclaimer'), null, h('div', { class: 'small' }, sourcesAndDisclaimer())),

@@ -50,6 +50,8 @@ test('first run: the welcome sets the theme and background, with the sources a t
   assert.match(sources, /Tanzil/);
   assert.match(sources, /Wikimedia Commons/);
   await page.click('[data-testid=sources-close]');
+  await page.click('[data-testid=intro-next]');
+  await page.waitForSelector('[data-testid=intro-recite] [data-testid=recite-demo]');
   await page.click('[data-testid=intro-next]'); // "Begin"
   await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
   await page.reload();
@@ -67,7 +69,7 @@ test('first run: the welcome sets the theme and background, with the sources a t
 test('first run shows the welcome, then lands on the surah list; it is not shown again', async () => {
   const { page, context, errors } = await openApp(browser, server, { seenIntro: false, query: '?test' });
   await page.waitForSelector('[data-testid=intro]');
-  for (let i = 0; i < 5; i++) await page.click('[data-testid=intro-next]'); // the last is "Begin"
+  for (let i = 0; i < 6; i++) await page.click('[data-testid=intro-next]'); // the last is "Begin"
   await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
   assert.equal(new URL(page.url()).hash, '#/surahs');
   // Left as they were: plain, and the default theme.
@@ -75,6 +77,112 @@ test('first run shows the welcome, then lands on the surah list; it is not shown
   await page.reload();
   await page.waitForSelector('#view > :not(.boot)');
   assert.equal(await page.locator('[data-testid=intro]').count(), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('a hafiz marks the whole Qur\'an in the welcome; Undo puts back what was there; a juz is one tap', async () => {
+  const { page, context, errors } = await openApp(browser, server, { seenIntro: false, query: '?test' });
+  await page.waitForSelector('[data-testid=intro]');
+  await page.evaluate(() => window.__app.store.setLearnedIds([1, 2, 3]));
+  for (let i = 0; i < 3; i++) await page.click('[data-testid=intro-next]');
+  // Undo goes with the page, so a list already in use is asked about first.
+  await page.click('[data-testid=whole-quran]');
+  assert.deepEqual(await learnedIds(page), [1, 2, 3]);
+  await page.click('.dialog .btn.primary:has-text("Mark all learned")');
+  await page.waitForSelector('[data-testid=whole-quran-undo]');
+  assert.equal((await learnedIds(page)).length, 6236);
+  assert.equal(await page.getAttribute('[data-testid=juz-17]', 'aria-pressed'), 'true');
+  await page.click('[data-testid=whole-quran-undo]');
+  assert.deepEqual(await learnedIds(page), [1, 2, 3]);
+  assert.equal(await page.getAttribute('[data-testid=juz-1]', 'aria-label'), 'Juz 1, 3 of 148 learned');
+  await page.click('[data-testid=juz-30]');
+  assert.equal((await learnedIds(page)).length, 567);
+  await page.click('[data-testid=juz-30]');
+  assert.deepEqual(await learnedIds(page), [1, 2, 3]);
+  // With nothing marked, one tap does it.
+  await page.evaluate(() => window.__app.store.setLearnedIds([]));
+  await page.click('[data-testid=whole-quran]');
+  assert.equal((await learnedIds(page)).length, 6236);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the welcome shows how Recite & review works, without a microphone or a download; Settings opens the guide again', async () => {
+  const { page, context, errors } = await openApp(browser, server, { path: 'settings', query: '?test' });
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => { throw new Error('the guide asked for the microphone'); }; });
+  await page.click('[data-testid=show-intro]');
+  // Choosing a language reloads the page; the guide is still open after it.
+  await page.click('[data-testid=intro-next]');
+  await Promise.all([page.waitForEvent('load'), page.click('[data-testid=intro] [data-testid=ui-language-en]')]);
+  await page.waitForSelector('[data-testid=intro]');
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => { throw new Error('the guide asked for the microphone'); }; });
+  for (let i = 0; i < 5; i++) await page.click('[data-testid=intro-next]');
+  const covered = () => page.locator('[data-testid=recite-demo] .word.covered').count();
+  assert.equal(await covered(), 4);
+  await page.waitForSelector('[data-testid=recite-demo] .word.fixing', { timeout: 10000 });
+  await page.waitForSelector('[data-testid=recite-demo][data-step="5"]', { timeout: 10000 });
+  assert.equal(await covered(), 0);
+  await page.click('[data-testid=recite-demo-again]');
+  assert.equal(await covered(), 4);
+  await page.click('[data-testid=intro-next]');
+  await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
+  assert.equal(await page.evaluate(() => document.querySelectorAll('audio').length), 0);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('marking many at once: a juz, then everything once asked, plays all of it, and asks before clearing it', async () => {
+  const { page, context, errors } = await openApp(browser, server, { path: 'surahs', query: '?test' });
+  assert.equal(await page.isVisible('[data-testid=revise]'), false);
+  assert.equal(await page.isVisible('[data-testid=surah-hint]'), true);
+  // A search has the page to itself.
+  await page.fill('.search input', 'ikhlas');
+  assert.equal(await page.isVisible('[data-testid=mark-many]'), false);
+  await page.fill('.search input', '');
+  await page.click('[data-testid=mark-many]');
+  await page.click('[data-testid=juz-1]');
+  assert.equal((await learnedIds(page)).length, 148);
+  assert.equal(await page.textContent('[data-testid=learned-count]'), '148');
+  await page.click('[data-testid=whole-quran]');
+  await page.click('.dialog .btn:has-text("Cancel")');
+  assert.equal((await learnedIds(page)).length, 148);
+  await page.click('[data-testid=whole-quran]');
+  await page.click('.dialog .btn.primary');
+  await page.waitForFunction(() => window.__app.store.learned.size === 6236);
+  // An empty list had started the player in Full Surah Mode; the first marks end that at once.
+  assert.equal(await page.evaluate(() => window.__app.engine.mode), 'REVISE');
+  await page.waitForFunction(() => window.__app?.engine.queue.length === 6236);
+  // Undo goes with the page. After that everything can be unmarked, with an export offered first.
+  await page.waitForSelector('[data-testid=whole-quran-undo]');
+  await page.click('.btn.ghost:has-text("Surahs")');
+  assert.equal(await page.isVisible('[data-testid=surah-hint]'), false);
+  await page.click('[data-testid=mark-many]');
+  await page.click('[data-testid=unmark-all]');
+  const saved = page.waitForEvent('download');
+  await page.click('.dialog .btn:has-text("Export")');
+  await saved;
+  await page.click('.dialog .btn.danger');
+  await page.waitForFunction(() => window.__app.store.learned.size === 0);
+  assert.equal(await page.evaluate(() => window.__app.engine.mode), 'FULL_SURAH');
+  // A surah already being listened to is left to play; the marks count once it is paused (player.test.js).
+  const during = await page.evaluate(() => {
+    const { engine, store } = window.__app;
+    engine.playSurahFrom(2, 1);
+    store.addLearned([1, 2, 3]);
+    const now = [engine.mode, engine.queue.length, store.settings.playbackMode];
+    engine.pause();
+    return now;
+  });
+  assert.deepEqual(during, ['FULL_SURAH', 286, 'REVISE']);
+  // Full Surah chosen with ayahs already marked is a choice, and marking more keeps it.
+  const chosen = await page.evaluate(() => {
+    const { engine, store } = window.__app;
+    engine.setMode('FULL_SURAH');
+    store.addLearned([4]);
+    return [engine.mode, store.settings.playbackMode];
+  });
+  assert.equal(chosen[0], 'FULL_SURAH');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -136,7 +244,7 @@ test('add by description marks references and surah names', async () => {
 });
 
 test('imports a file exported by the Android app, and exports one the Android app can read', async () => {
-  const { page, context, errors } = await openApp(browser, server, { path: 'surahs', query: '?test' });
+  const { page, context, errors } = await openApp(browser, server, { path: 'many', query: '?test' });
   // Exactly what LearnedAyahsExport.kt writes.
   const android = JSON.stringify({ format: 'learned-ayahs', version: 1, exportedAt: '2026-07-17T06:00:00Z', count: 12, ayahs: ['1', '2:255', '112:1-4'] });
   const chooser = page.waitForEvent('filechooser');
@@ -150,6 +258,7 @@ test('imports a file exported by the Android app, and exports one the Android ap
   const expected = await ids(page, [[1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7], [2, 255], [112, 1], [112, 2], [112, 3], [112, 4]]);
   assert.deepEqual(await learnedIds(page), expected);
 
+  await page.click('[data-testid=nav-settings]');
   const download = page.waitForEvent('download');
   await page.click('[data-testid=export]');
   const file = await download;

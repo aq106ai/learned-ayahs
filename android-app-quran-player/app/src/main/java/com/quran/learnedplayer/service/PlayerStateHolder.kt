@@ -25,6 +25,16 @@ object PlayerStateHolder {
     /** A service is running *and* has loaded a queue (see [PlaybackService.hasLoadedQueue]). */
     fun isServiceReady(): Boolean = service?.hasLoadedQueue == true
 
+    /** Playing, or between two sounds of it (loading, an opening clip, the revision gap). */
+    fun isListening(): Boolean = service?.playbackOngoing() == true
+
+    /**
+     * The first ayahs were marked, or the last unmarked, while a surah was being listened to. It plays
+     * on; the next Play after a pause uses the saved mode and the present list, unless the user has
+     * chosen a mode, a surah or an ayah by then, which clears this.
+     */
+    var followListOnPlay = false
+
     /** Whether a service is registered at all, loaded or not. For the instrumented tests' reset. */
     @androidx.annotation.VisibleForTesting
     fun hasService(): Boolean = service != null
@@ -84,6 +94,7 @@ object PlayerStateHolder {
     fun resetState() {
         wordStepHandler = null
         bypassWordStep = false
+        followListOnPlay = false
         _uiState.value = com.quran.learnedplayer.player.PlayerUiState()
     }
 
@@ -101,6 +112,22 @@ object PlayerStateHolder {
             )
         }
         snapshot.tracks.getOrNull(safeIndex)?.let { PlayerSettings.lastGlobalId = it.globalId }
+    }
+
+    /** Shows [track] without playing it, before or after the service has loaded a queue. */
+    fun moveTo(track: com.quran.learnedplayer.data.AyahTrack) {
+        val running = service?.takeIf { it.hasLoadedQueue }
+        if (running != null) {
+            running.moveTo(track.globalId)
+            return
+        }
+        val index = _uiState.value.tracks.indexOfFirst { it.globalId == track.globalId }
+        if (index >= 0) {
+            updateIndex(index)
+            return
+        }
+        updateMode(com.quran.learnedplayer.player.PlaybackMode.FULL_SURAH, _uiState.value.repeatMode)
+        updateQueue(com.quran.learnedplayer.data.QueueBuilder.surahAllAyahs(track.surah), track.ayah - 1)
     }
 
     fun updateIndex(index: Int) {

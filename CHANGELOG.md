@@ -6,9 +6,55 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 
 ## [Unreleased]
 
+### Added (Android)
+- **Recite & review**, as in the web app and with the same engine and rules. A microphone button in the player's header covers the ayah on screen while you recite it from memory, and uncovers each word as it is heard. An ayah with no mistake leads straight to the next, a wrong word is played to you before it listens again from there, and if you are stuck for seven seconds it plays the next word. When you stop, every word is marked **correct**, **mistake**, **not reached** or **not sure**. Words you got wrong or forgot are kept under **Mistakes to review**. It runs on the phone: the voice is never sent or saved, and the first use downloads a 25 MB model after asking. It is a practice aid that misses some mistakes and does not judge tajweed. The app asks for the microphone only when you use this. Settings can hide the button.
+
+### Added (both apps)
+- **For huffaz**: the welcome can mark the whole Qur'an in one tap, with Undo, or juz by juz. The same two are under **Mark many ayahs at once**, which asks first if you already have ayahs marked, and before clearing everything. Nothing is ever marked unless you ask.
+- The welcome has a page that shows how Recite & review works, with a short silent demonstration. Settings can open the welcome again.
+- The app in **Indonesian** (Bahasa Indonesia).
+- Once you mark your first ayahs, Play recites your learned ayahs instead of a whole surah. If you later choose Full surah, it stays.
+- When a Recite & review session ends with mistakes to review, a small card offers to open the list.
+- Recite & review: tap the covered words to see the next one when you have forgotten it. The word is kept under Mistakes to review.
+- Recite & review: one way to end, **Finish**, which shows your marks. Back does the same while you recite, and leaves when pressed again, so the marks and the last mistake are not lost. The results have larger buttons.
+
+### Changed (both apps)
+- **Manage learned ayahs** is simpler: how much you have marked, one button for **Mark many ayahs at once**, and your surahs. The whole Qur'an, juz by juz, typing the ayahs you know and importing a file are together on that new page, and the welcome uses the same design. **Export is now in Settings**, and is offered before you unmark everything.
+- Recite & review: a word that was not clear is now shown, underlined with dashes, once you have recited on past it. It is still not counted as a mistake.
+- Arabic: marking an ayah is now called "تحديد", since the earlier word could be read as "teaching".
+- Listening opens with A'udhu billah and Bismillah once, before the first ayah you play after opening the app, whichever ayah it is. After that only Bismillah is said, before each new surah.
+
+### Fixed (both apps)
+- Recite & review: a long ayah stopped scrolling with your recitation after a word that was not clear.
+- Recite & review: mistakes already heard are kept under Mistakes to review however it ends, also when you pick another ayah, leave the player or something goes wrong. A word you had to be given at the very end of an ayah is kept too.
+- The card that offers your mistakes no longer covers the microphone button, and a press just as it comes up does nothing.
+- After you unmark everything, Play falls back to the whole surah instead of doing nothing.
+- **Type the ayahs you know** reads what an Arabic or Urdu keyboard writes: its digits, commas and dashes, and surah names in Arabic script.
+- In the Light theme the covered words can be seen, with a line round each.
+- Messages and labels that were still in English in the Urdu, Arabic and Indonesian apps, and "1 ayahs".
+
+- Recite & review could not be started for the first time: Tilawa removed the listening model from its site when a newer one came out. The same checked model is now kept in a release of this repository, with Tilawa's own release as the second choice. Android fetches it from there, and `server.py` and `--export-static` keep a copy (`--recite-model-files`, `--recite-models`).
+
+### Fixed (Android)
+- When one surah ran on into the next, a sliver of its first word could be heard before its opening.
+- In Full Surah Mode, Next on a surah's last ayah started the next surah without its Bismillah.
+- After changing reciter, the ayah on screen could be cut short by the last reciter's timings.
+- A pause during A'udhu billah or Bismillah now sticks when the clip cannot be loaded, and the notification then offers Play.
+- After an ayah whose recording runs on past its words, a slow phone could wait seconds before the next ayah.
+- Playing a single ayah you have not marked, such as a bookmark, no longer changes Learned ayahs to Full Surah Mode for good.
+- Marking an ayah while paused keeps your place in the one you were hearing. Importing a list no longer stops a surah that is playing.
+- The welcome said that Word by word is in the player's header. It is in the three-dot menu.
+- Word meanings that begin with a bracket were shown in the wrong order: "Allah (is)" for "(is) Allah".
+- Recite & review: with little room, as on a phone held sideways, the word to look at could be partly out of sight.
+
 ### Added (web)
-- **Recite & review.** A microphone button in the player's header covers the ayah on screen while you recite it from memory, and uncovers each word as it is heard. It keeps listening as you go: an ayah with no mistake leads straight to the next, even if you do not pause, and a wrong word is played to you before it listens again from there. If you are stuck for seven seconds, it plays the next word. When you stop, or a word stays wrong, every word is marked **correct**, **mistake**, **not reached** or **not sure**, with what was wrong in plain words and the word's own audio. Words you got wrong or forgot are kept in **Mistakes to review**, on this device, where you can hear the word, hear yourself (until you leave the player) and recite the ayah again. Settings can hide the button. It replaces the version withdrawn in 1.5.1 and works differently: a small model trained on Qur'an recitation ([Tilawa](https://github.com/yazinsai/tilawa)) runs on your device, so your voice never leaves it. The first use asks before downloading the model, once. It is a practice aid: it misses some mistakes and does not judge tajweed, it gives no scores and it never changes your learned list. Android does not have it.
+- **Recite & review.** A microphone button in the player's header covers the ayah on screen while you recite it from memory, and uncovers each word as it is heard. It keeps listening as you go: an ayah with no mistake leads straight to the next, even if you do not pause, and a wrong word is played to you before it listens again from there. If you are stuck for seven seconds, it plays the next word. When you stop, or a word stays wrong, every word is marked **correct**, **mistake**, **not reached** or **not sure**, with what was wrong in plain words and the word's own audio. Words you got wrong or forgot are kept in **Mistakes to review**, on this device, where you can hear the word, hear yourself (until you leave the player) and recite the ayah again. Settings can hide the button. It replaces the version withdrawn in 1.5.1 and works differently: a small model trained on Qur'an recitation ([Tilawa](https://github.com/yazinsai/tilawa)) runs on your device, so your voice never leaves it. The first use asks before downloading the model, once. It is a practice aid: it misses some mistakes and does not judge tajweed, it gives no scores and it never changes your learned list.
 - `server.py --recite-models URL` (`LA_RECITE_MODELS`) fetches that model from a copy of your own.
+
+### Fixed (web)
+- Two devices signed in to one account no longer undo each other's changes: ayahs marked and unmarked on both, bookmarks and settings are put together, also after one was offline.
+- Once a new user has marked their first ayahs, Play recites them after the surah that was playing is paused.
+- Settings and the tab bar no longer make the page wider than a phone with long labels or large text.
 
 ## [1.5.1] - 2026-11-23
 

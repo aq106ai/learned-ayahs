@@ -32,6 +32,7 @@ import com.quran.learnedplayer.ui.home.TAG_INTRO_DIALOG
 import com.quran.learnedplayer.ui.home.TAG_INTRO_DISMISS
 import com.quran.learnedplayer.ui.home.TAG_INTRO_NEXT
 import com.quran.learnedplayer.ui.home.TAG_INTRO_SOURCES
+import com.quran.learnedplayer.ui.home.TAG_MARK_MANY
 import com.quran.learnedplayer.ui.home.introBackgroundTag
 import com.quran.learnedplayer.ui.home.introThemeTag
 import com.quran.learnedplayer.ui.home.TAG_SURAH_LIST
@@ -51,7 +52,9 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
 
     private fun openAddByDescription() {
         reachHome()
-        composeRule.onNodeWithTag(TAG_ADD_BY_DESCRIPTION).performClick()
+        composeRule.onNodeWithTag(TAG_MARK_MANY).performClick()
+        awaitTag(TAG_ADD_BY_DESCRIPTION)
+        composeRule.onNodeWithTag(TAG_ADD_BY_DESCRIPTION).performScrollTo().performClick()
         awaitTag(TAG_DESCRIPTION_FIELD)
     }
 
@@ -79,9 +82,11 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
         composeRule.onNodeWithTag(TAG_DESCRIPTION_APPLY).performClick()
         composeRule.waitForIdle()
         // Typing raised the soft keyboard, which eats the first back press — dismiss it first.
-        // Add by description is pushed straight from Home now, so one back press is enough.
+        // Then back to "Mark many ayahs at once", and from there to the surah list.
         androidx.test.espresso.Espresso.closeSoftKeyboard()
         composeRule.waitForIdle()
+        androidx.test.espresso.Espresso.pressBack()
+        awaitTag(TAG_ADD_BY_DESCRIPTION)
         androidx.test.espresso.Espresso.pressBack()
 
         awaitTag(TAG_SURAH_LIST)
@@ -122,7 +127,7 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
     }
 
     @Test
-    fun the_first_run_guide_walks_five_pages_and_then_never_shows_again() {
+    fun the_first_run_guide_walks_six_pages_and_then_never_shows_again() {
         // BaseAppTest pre-dismisses the intro for every other test; opt back in here.
         PlayerSettings.seenIntro = false
         composeRule.activityRule.scenario.recreate()
@@ -147,6 +152,11 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
         composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Revise and read").assertIsDisplayed()
+
+        composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Recite & review").assertIsDisplayed()
+        composeRule.onNodeWithTag(com.quran.learnedplayer.ui.recite.TAG_RECITE_DEMO).assertIsDisplayed()
 
         composeRule.onNodeWithTag(TAG_INTRO_DISMISS).performClick()
         composeRule.waitForIdle()
@@ -226,6 +236,8 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
         // Closing the sources leaves the guide where it was.
         composeRule.onNodeWithText("Revise and read").assertIsDisplayed()
 
+        composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag(TAG_INTRO_DISMISS).performClick()
         composeRule.activityRule.scenario.recreate()
         awaitTag(TAG_EMPTY_BROWSE)

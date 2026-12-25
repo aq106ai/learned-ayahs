@@ -1,6 +1,8 @@
 // Tiny DOM helpers: an element builder, icons, toasts and dialogs. No framework, no innerHTML
 // with untrusted data — text always goes in as text nodes.
 
+import { tx } from '../core/i18n.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 /**
@@ -56,6 +58,7 @@ const ICONS = {
     ['path', { d: 'M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z' }],
     ['path', { d: 'M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z' }],
   ],
+  eye: [['path', { d: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z' }], ['circle', { cx: 12, cy: 12, r: 3 }]],
   headphones: [
     ['path', { d: 'M3 18v-6a9 9 0 0 1 18 0v6' }],
     ['path', { d: 'M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z' }],
@@ -262,7 +265,7 @@ export function confirmDialog(title, message, { confirm = 'Confirm', danger = fa
     title,
     content: h('p', { class: 'muted' }, message),
     actions: [
-      { label: 'Cancel', value: false },
+      { label: tx('Cancel'), value: false },
       { label: confirm, value: true, primary: !danger, danger },
     ],
   });

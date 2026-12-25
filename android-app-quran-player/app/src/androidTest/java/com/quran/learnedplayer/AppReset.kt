@@ -34,6 +34,10 @@ internal object AppReset {
         PlayerSettings.showWordTranslations = true
         PlayerSettings.swipeToNavigate = true
         PlayerSettings.tapToAdvance = true
+        PlayerSettings.recite = true
+        PlayerSettings.microphoneRefused = false
+        com.quran.learnedplayer.recite.MistakesStore.of(context).clear()
+        com.quran.learnedplayer.recite.ReciteViewModel.partsForTest = null
         PlayerSettings.appTheme = com.quran.learnedplayer.data.AppTheme.DEFAULT
         PlayerSettings.ayahOverflowMode = com.quran.learnedplayer.player.AyahOverflowMode.DEFAULT
         PlayerSettings.wordReciter = com.quran.learnedplayer.data.WordReciter.DEFAULT

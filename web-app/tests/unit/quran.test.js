@@ -9,6 +9,7 @@ import {
   ayahFilename,
   buildMaster,
   globalToSurahAyah,
+  juzIds,
   makeTrack,
   surahAyahToGlobal,
 } from '../../static/js/core/quran.js';
@@ -120,4 +121,12 @@ test('an ayah file far longer than its timings ends with the ayah', async () => 
   assert.equal(ayahEndMs([[0, 32789]], 36545), null);
   assert.equal(ayahEndMs([[0, 1560]], 9000), 1960);
   assert.equal(ayahEndMs(null, 9000), null);
+});
+
+test('the 30 juz cover every ayah once, in order, and begin where the mushaf begins them', () => {
+  const juz = Array.from({ length: 30 }, (_, i) => juzIds(i + 1));
+  assert.deepEqual(juz.flat(), Array.from({ length: 6236 }, (_, i) => i + 1));
+  assert.equal(juz[1][0], surahAyahToGlobal(2, 142));
+  assert.equal(juz[21].at(-1), surahAyahToGlobal(36, 27));
+  assert.deepEqual(juz.map((j) => j.length), [148, 111, 126, 131, 124, 110, 149, 142, 159, 127, 151, 170, 154, 227, 185, 269, 190, 202, 339, 171, 178, 169, 357, 175, 246, 195, 399, 137, 431, 564]);
 });

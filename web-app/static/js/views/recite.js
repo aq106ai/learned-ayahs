@@ -18,7 +18,7 @@
 import { dialog, h, icon, toast } from '../lib/dom.js';
 import { surahName } from '../core/quran.js';
 import { Recording } from '../core/recording.js';
-import { Reason, WordResult, saidAround, whatNow } from '../core/reciteJudge.js';
+import { MOVED_ON, Reason, WordResult, nextToShow, saidAround, whatNow } from '../core/reciteJudge.js';
 import { downloadMegabytes, microphoneProblem, modelIsCached, modelTier, offersAyah, openEngine, openMicrophone, prepareAudio } from '../services/recite.js';
 import { wordClips } from './wordClip.js';
 import { tx } from '../core/i18n.js';
@@ -30,9 +30,21 @@ const BEHIND_MS = 4000;
 
 /** A word is played this often. Wrong again after that, the student decides: we may be mishearing. */
 const MAX_REPLAYS = 2;
+/** After the student has looked at a word: time to go on by themselves before it is also played. */
+const AFTER_PEEK_MS = 7000;
 /** Around a stretch of the student's own voice, so that it does not begin or end abruptly. */
 const MARGIN_MS = 250;
 const FRAME_MS = 40;
+/** Tapped again sooner than this it is a double tap, not a wish for one more word. */
+const DOUBLE_TAP_MS = 700;
+/** Buttons change under the finger: a second tap on one is not a choice of the next. */
+export const SETTLE_MS = 600;
+/** How to see the next word is said this many times, or until the student has done it. */
+const TIP_TIMES = 3;
+const TIP_KEY = 'la.reciteTips';
+
+const tipsSeen = () => { try { return Number(localStorage.getItem(TIP_KEY)) || 0; } catch { return TIP_TIMES; } };
+const setTipsSeen = (n) => { try { localStorage.setItem(TIP_KEY, String(n)); } catch { /* said again next time */ } };
 
 const problemText = (code) => ({
   insecure: tx('The microphone needs a secure page. Open this app over HTTPS, or at localhost on this computer.'),
@@ -59,6 +71,8 @@ const RESULT_LABEL = {
 
 /** What was wrong with a word, for the student. */
 export function explain(word) {
+  if (word.reason === 'forgotten') return tx('You paused here, and the word was played.');
+  if (word.reason === 'peeked') return tx('You looked at this word before reciting it.');
   if (word.result === WordResult.CORRECT) return tx('This word was heard as expected.');
   if (word.result === WordResult.NOT_REACHED) return tx('You had stopped before this word, or it was not heard.');
   if (word.result === WordResult.MISTAKE) {
@@ -107,17 +121,20 @@ export function closeListener(shared) {
 /**
  * Starts on engine.track, and moves the player on as the student goes (`globalId` says to which
  * ayah). `shared.listener` is the engine once it is loaded, which the player keeps for next time
- * (closeListener). `onClose()` runs once, after everything else is released; `onNext()` after the
+ * (closeListener), and `shared.tip` whether it says how to see the next word: true, 'done' once the
+ * student has, or false. `onClose()` runs once, after everything else is released; `onNext()` after the
  * student chose the next ayah. `onMistake({id, word, kind, wav})` for each word that was wrong or
  * had to be given; `onReview()` opens the list of them, when `mistakes()` of them are waiting.
- * @returns {{el, globalId, listening, attach(wordEls), focus(), keepInView(), refresh(), close()}}
+ * `onSession(on)` as the student begins to be heard, and once when that is over, however it ends.
+ * @returns {{el, globalId, listening, attach(wordEls), focus(), keepInView(), refresh(), back(), close()}}
  */
-export function recite({ engine, shared, onClose, onNext, onMistake, onReview, mistakes }) {
+export function recite({ engine, shared, onClose, onNext, onMistake, onReview, onSession = () => {}, mistakes }) {
   let track = engine.track;
   const tier = modelTier();
   const wordCount = engine.contentWords.length;
   let phase = null;
   let closed = false;
+  let heard = false; // a session is on: see onSession
   let loading = null; // the engine while it loads; shared.listener afterwards
   let context = null;
   let mic = null;
@@ -126,6 +143,10 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   let judged = null; // the latest turn's answer
   let words = null; // the results on show: earlier words keep theirs when resuming partway
   let open = new Set(); // words uncovered while listening
+  let unsure = new Set(); // words the student has gone past that were not clear: shown, but never as correct
+  let peeked = new Set(); // words the student asked to see
+  let quietUntil = 0; // see AFTER_PEEK_MS, by the audio sent
+  let prompt = '';
   let hint = -1;
   let selected = -1;
   let wordEls = [];
@@ -136,7 +157,12 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   let help = { corrected: false, reminded: false }; // what it was played for
   let reminder = false; // `fixing` was forgotten, not wrong
   let given = -1; // a word played because the student was stuck; noted once they go on from it
-  let noted = new Set(); // words of this ayah already in the list of mistakes
+  let behind = false; // the engine has yet to hear the last few seconds
+  let peekDue = false; // a look asked for meanwhile
+  let tapped = -Infinity; // when a look was last asked for, by the audio sent
+  let settled = 0; // when the buttons now on screen begin to count
+  let noted = new Map(); // words of this ayah already in the list of mistakes, and why
+  let kept = new Set(); // mistakes of an earlier attempt, dealt with then: not noted unless made again
   let carried = false; // this ayah was reached by reciting, not chosen
   let lastAyah = ''; // how the ayah before went
   let before = null; // that ayah and its marks, for a student who stops right after it
@@ -149,20 +175,45 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
 
   const clips = wordClips(engine);
   const button = (label, iconName, testid, onClick, cls = '') => h('button', { class: `btn ${cls}`.trim(), type: 'button', 'data-testid': testid, onClick }, iconName ? icon(iconName) : null, label);
-  const closeButton = () => button(tx('Close'), 'x', 'recite-close', close, 'ghost');
-  const row = (...buttons) => h('div', { class: 'row wrap recite-actions' }, buttons);
   /** The live region stays in place between draws, or screen readers would miss its changes. */
   const body = h('div', { class: 'recite-body' });
-  panel.append(status, body);
+  /** The way on: always in sight, while the rest scrolls. */
+  const foot = h('div', { class: 'recite-foot' });
+  /** The way out. Not while reciting: Finish shows the marks first, so that no mistake is lost. */
+  const leaveBtn = h('button', { class: 'btn ghost icon-only recite-leave', type: 'button', 'aria-label': tx('Close'), title: tx('Close'), 'data-testid': 'recite-close', onClick: () => close() }, icon('x'));
+  panel.append(h('div', { class: 'recite-said' }, status, h('div', { class: 'recite-scroll' }, body)), foot, leaveBtn);
   const focus = () => panel.focus({ preventScroll: true });
-  const show = (text, ...rest) => {
-    // Keyboard focus stays in the panel when the button that had it is replaced. On opening it
-    // moves here from the microphone button, where a stray Space would close the panel again.
-    const keep = !document.activeElement || document.activeElement === document.body || body.contains(document.activeElement);
+  const show = (text, rest, buttons, { leave = true } = {}) => {
+    // Keyboard focus stays on a button that is still there, else in the panel. On opening it moves
+    // here from the microphone button, where a stray Space would close the panel again.
+    const active = document.activeElement;
+    const keep = !active || active === document.body || body.contains(active) || foot.contains(active) || (active === leaveBtn && !leave);
+    const had = foot.contains(active) ? active.dataset.testid : null;
     status.textContent = text;
     body.replaceChildren(...rest.filter(Boolean));
-    if (keep) focus();
+    foot.replaceChildren(...buttons.filter(Boolean));
+    leaveBtn.hidden = !leave;
+    const same = had && foot.querySelector(`[data-testid="${had}"]:not(:disabled)`);
+    if (same) same.focus({ preventScroll: true });
+    else if (keep) focus();
   };
+
+  const settle = () => { settled = performance.now() + SETTLE_MS; };
+  const once = (act) => () => { if (performance.now() >= settled) act(); };
+
+  /**
+   * While reciting: Finish, in one place throughout. Tapping the covered words shows the next one; for
+   * those who cannot tap them there is a button that only a keyboard or a screen reader comes to.
+   */
+  function reciteButtons(onFinish) {
+    const end = button(tx('Finish'), 'square', 'recite-stop', once(onFinish));
+    end.setAttribute('aria-label', tx('Finish and see your marks'));
+    end.disabled = !onFinish;
+    end.firstElementChild.classList.add('filled');
+    const look = onFinish ? button(tx('Show next word'), null, 'recite-peek', askToPeek, 'recite-peek') : null;
+    look?.setAttribute('aria-disabled', String(phase !== 'listening'));
+    return [look, end];
+  }
 
   // -- words on screen ---------------------------------------------------------------------
 
@@ -170,16 +221,23 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   const covering = () => ['starting', 'listening', 'correcting', 'checking'].includes(phase);
 
   /** Covered words keep their place: only their visibility changes. */
+  const hiddenWord = (i) => i >= from && !open.has(i) && !unsure.has(i) && !peeked.has(i) && i !== fixing;
+  /** Not clear, in this turn or before the word this one began from. */
+  const unclear = (i) => !open.has(i) && i !== fixing && (unsure.has(i) || (i < from && words?.[i]?.result === WordResult.NOT_SURE));
+
   function paint() {
     const covered = covering();
     const results = phase === 'results' ? words : null;
     wordEls[0]?.parentElement?.classList.toggle('covering', covered); // hides the translation too
     wordEls.forEach((el, i) => {
-      const hidden = covered && i >= from && !open.has(i) && i !== fixing;
+      const hidden = covered && hiddenWord(i);
       el.classList.toggle('covered', hidden);
       el.classList.toggle('here', hidden && i === hint);
-      el.classList.toggle('fixing', covered && i === fixing && !open.has(i));
-      el.classList.toggle('given', reminder);
+      el.classList.toggle('tappable', hidden && phase === 'listening');
+      const shown = i === fixing || (peeked.has(i) && !unsure.has(i));
+      el.classList.toggle('fixing', covered && shown && !open.has(i));
+      el.classList.toggle('given', (shown && i !== fixing) || reminder);
+      el.classList.toggle('unsure', covered && unclear(i));
       const result = results?.[i];
       el.classList.toggle('selected', Boolean(result) && i === selected);
       if (result) {
@@ -197,6 +255,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
 
   /** A long ayah scrolls: keep the word that matters now in sight. */
   let inSight = -1;
+  let followed = -1; // the word after the last one heard
   function bringIntoView(i) {
     if (i === inSight || !wordEls[i]) return;
     inSight = i;
@@ -208,7 +267,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   function attach(els) {
     wordEls = els;
     els.forEach((el, i) => {
-      el.addEventListener('click', () => select(i));
+      el.addEventListener('click', () => { if (el.classList.contains('covered')) askToPeek(); else select(i); });
       el.addEventListener('keydown', (e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return;
         e.preventDefault();
@@ -234,13 +293,23 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     panel.dataset.phase = next;
     draw();
     paint();
+    if (['listening', 'correcting', 'checking'].includes(next)) session(true);
+    else if (next === 'results' || next === 'message') session(false);
+  }
+
+  function session(on) {
+    if (heard === on) return;
+    heard = on;
+    onSession(on);
   }
 
   function message(code, retry) {
+    keepMistakes();
     turn?.drop();
     turn = null;
     releaseMic();
-    go('message', () => show(problemText(code), carried && lastAyah ? h('p', { class: 'small muted', 'data-testid': 'recite-note' }, lastAyah) : null, row(retry ? button(tx('Try again'), 'refresh', 'recite-retry', retry, 'primary') : null, closeButton())));
+    settle();
+    go('message', () => show(problemText(code), [carried && lastAyah ? h('p', { class: 'small muted', 'data-testid': 'recite-note' }, lastAyah) : null], [retry ? button(tx('Try again'), 'refresh', 'recite-retry', once(retry), 'primary') : null]));
     panel.dataset.problem = code;
   }
 
@@ -261,7 +330,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     if (shared.listener) { await listen(); return; }
     if (await modelIsCached(tier)) {
       if (closed) return;
-      go('starting', () => show(tx('Getting ready…'), row(closeButton())));
+      go('starting', () => show(tx('Getting ready…'), [], reciteButtons(null)));
       if (await load()) await listen();
       return;
     }
@@ -276,7 +345,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     const note = h('p', { class: 'small muted', 'data-testid': 'recite-progress' });
     go('loading', () => {
       bar.style.width = '0%';
-      show(tx('Downloading the listening model…'), h('div', { class: 'progress' }, bar), note, row(button(tx('Cancel'), 'x', 'recite-cancel', close)));
+      show(tx('Downloading the listening model…'), [h('div', { class: 'progress' }, bar), note], [button(tx('Cancel'), 'x', 'recite-cancel', close)], { leave: false });
     });
     const ok = await load((loaded, total) => {
       bar.style.width = `${Math.round((loaded / total) * 100)}%`;
@@ -288,7 +357,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     if (ok) standBy();
   }
 
-  const standBy = () => go('ready', () => show(tx('Ready. The ayah will be covered while you recite it from memory.'), row(button(tx('Start reciting'), 'mic', 'recite-start', begin, 'primary'), closeButton())));
+  const standBy = () => go('ready', () => show(tx('Ready. The ayah will be covered while you recite it from memory.'), [], [button(tx('Start reciting'), 'mic', 'recite-start', begin, 'primary')]));
 
   async function load(onProgress) {
     loading = openEngine({ tier, onProgress });
@@ -320,7 +389,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     context ??= prepareAudio();
     fixing = -1;
     freshTurn();
-    go('starting', () => show(tx('Getting ready…'), row(closeButton())));
+    go('starting', () => show(tx('Getting ready…'), [], reciteButtons(null)));
     const myContext = context;
     let opened;
     try {
@@ -346,11 +415,18 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     if (closed || context !== myContext) { opened.release(); return; }
     mic = opened;
     if (outOfSight()) { releaseMic(); standBy(); return; }
+    settle();
     hearTurn();
   }
 
   function freshTurn() {
     open = new Set();
+    unsure = new Set();
+    peeked = new Set();
+    peekDue = false;
+    behind = false;
+    quietUntil = 0;
+    followed = -1;
     hint = -1;
     judged = null;
     inSight = -1;
@@ -361,18 +437,57 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     bringIntoView(from);
     if (after === null) {
       sentMs = 0;
+      tapped = -Infinity;
       recording = new Recording();
     }
+    if (shared.tip === undefined) {
+      const seen = tipsSeen();
+      shared.tip = seen < TIP_TIMES;
+      if (shared.tip) setTipsSeen(seen + 1);
+    }
     turn = shared.listener.begin({ surah: track.surah, ayah: track.ayah, from, after }, { update, done, error: stopped });
-    const prompt = fixing >= 0 ? tx('Listening. Recite from the marked word.')
+    const what = fixing >= 0 ? tx('Listening. Recite from the marked word.')
       : from ? tx('Listening. Recite from the first covered word, or from the beginning.') : tx('Listening. Recite the ayah from memory.');
-    go('listening', () => show(
-      carried ? `${tx('Ayah {n}', { n: track.ayah })} · ${prompt}` : prompt,
+    prompt = carried ? `${tx('Ayah {n}', { n: track.ayah })} · ${what}` : what;
+    go('listening', () => show(prompt, [
       lastAyah ? h('p', { class: 'small muted', 'data-testid': 'recite-note' }, lastAyah) : null,
       h('div', { class: 'recite-meter', 'aria-hidden': 'true' }, meter),
       h('p', { class: 'small muted recite-muted' }, tx('Not listening while audio plays.')),
       h('p', { class: 'small muted recite-behind', hidden: true }, tx('This device is catching up with you…')),
-      row(button(tx('Stop'), 'square', 'recite-stop', finish, 'primary'), closeButton())));
+      // Its room stays once it is no longer needed, so that nothing moves under the student's finger.
+      shared.tip ? h('p', { class: `small muted recite-tip${shared.tip === 'done' ? ' done' : ''}`, 'aria-hidden': 'true', 'data-testid': 'recite-tip' }, tx('Stuck? Tap the covered words to see the next one.')) : null,
+    ], reciteButtons(finish), { leave: false }));
+  }
+
+  /** The covered words were tapped: a double tap shows one word, not two. */
+  function askToPeek() {
+    if (phase !== 'listening' || sentMs - tapped < DOUBLE_TAP_MS) return;
+    tapped = sentMs;
+    if (shared.tip) shared.tip = 'done';
+    setTipsSeen(TIP_TIMES);
+    panel.querySelector('.recite-tip')?.classList.add('done');
+    peek();
+  }
+
+  /**
+   * A look at the next word, for a student who cannot recall it. Listening goes on undisturbed. It
+   * is in the list at once, unlike a word we chose to play: this student said they needed it.
+   */
+  function peek() {
+    if (phase !== 'listening') return;
+    // What was said last is not heard yet: showing "the next word" now could show, and note, one just recited.
+    if (behind) { peekDue = true; return; }
+    let i = judged ? nextToShow(judged) : from;
+    for (let k = from; k < i; k++) if (judged.words[k]?.result === WordResult.NOT_SURE) unsure.add(k);
+    while (i < wordEls.length && !hiddenWord(i)) i++;
+    if (i >= wordEls.length) { paint(); return; }
+    peeked.add(i);
+    help = { ...help, reminded: true };
+    quietUntil = sentMs + AFTER_PEEK_MS;
+    note(i, 'peeked');
+    status.textContent = tx('The next word is shown, and added to your mistakes to review.');
+    paint();
+    bringIntoView(i);
   }
 
   function update(data) {
@@ -380,21 +495,34 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     judged = data.judged;
     data.confirmed.forEach((i) => open.add(i));
     hint = data.hint;
-    const behind = panel.querySelector('.recite-behind');
-    if (behind) behind.hidden = sentMs - data.clockMs < BEHIND_MS;
+    behind = sentMs - data.clockMs >= BEHIND_MS;
+    const catchingUp = panel.querySelector('.recite-behind');
+    if (catchingUp) catchingUp.hidden = !behind;
+    for (const i of passed(data)) unsure.add(i);
+    if (peeked.size && [...peeked].every((i) => open.has(i) || unsure.has(i)) && status.textContent !== prompt) status.textContent = prompt;
     paint();
-    const next = wordEls.findIndex((el) => el.classList.contains('covered'));
-    if (next > from) bringIntoView(next);
+    // Follow the student, not the first covered word: one that was not clear may stay covered behind them.
+    const next = Math.min(Math.max(-1, ...data.confirmed) + 1, wordEls.length - 1);
+    if (data.confirmed.length && next !== followed) {
+      followed = next;
+      bringIntoView(next);
+    }
     if (given >= 0 && data.confirmed.length) {
       note(given, 'forgotten');
       given = -1;
     }
+    if (peekDue && !behind) { peekDue = false; peek(); }
     const now = whatNow(data.judged, { ...data, underWay: carried || fixing >= 0 });
+    // Someone who has just looked at a word is given time to say it.
+    if (sentMs < quietUntil && (now?.type === 'paused' || now?.type === 'nothing' || (now?.type === 'mistake' && peeked.has(now.word)))) return;
     if (now?.type === 'mistake') correct(now.word);
     else if (now?.type === 'next') moveOn();
     else if (now?.type === 'paused') remind(now.word);
     else if (now) finish();
   }
+
+  /** Words that were not clear, once two after them were right: nothing is given away by showing them. */
+  const passed = (data) => data.judged.words.flatMap((w, i) => (w?.result === WordResult.NOT_SURE && data.confirmed.filter((k) => k > i).length >= MOVED_ON ? [i] : []));
 
   /**
    * This turn's marks over those of earlier turns at the same ayah. A student who went back to the
@@ -403,6 +531,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   const merged = () => judged.words.map((w, i) => {
     const earlier = words?.[i] ?? null;
     if (!w || (earlier && w.result === WordResult.NOT_REACHED && (i <= from || earlier.result === WordResult.MISTAKE))) return earlier;
+    if (w.result === WordResult.MISTAKE) kept.delete(i);
     return w.result === WordResult.MISTAKE || w.result === WordResult.NOT_SURE ? { ...w, own: said(i) } : w;
   });
 
@@ -412,11 +541,15 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     return recording.wav(Math.max(0, a * FRAME_MS - MARGIN_MS), (b + 1) * FRAME_MS + MARGIN_MS);
   }
 
-  /** Into the list of words to look at again, once for each time the ayah is recited. */
+  /**
+   * Into the list of words to look at again, once for each time the ayah is recited. A word looked at
+   * and then recited wrongly says so instead, with the student's voice, and still counts once.
+   */
   function note(i, kind, own = null) {
-    if (noted.has(i)) return;
-    noted.add(i);
-    onMistake({ id: track.globalId, word: i, kind, wav: own });
+    const again = noted.has(i);
+    if (again && (noted.get(i) !== 'peeked' || kind === 'peeked' || kind === 'forgotten')) return;
+    noted.set(i, kind);
+    onMistake({ id: track.globalId, word: i, kind, wav: own, again });
   }
 
   /** The ayah is over without a mistake: on to the next, with no break in the listening. */
@@ -425,6 +558,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     if (!next || !offersAyah(next.surah, next.ayah)) { finish(); return; }
     const all = merged();
     lastAyah = `${tx('Ayah {n}', { n: track.ayah })}: ${summary(all, help)}`;
+    noteGiven();
     const after = judged.endFrame;
     before = { track, words: all, help };
     track = next; // before the player hears of it, or it would close this panel
@@ -434,6 +568,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     newCount();
     carried = true;
     freshTurn();
+    tapped = sentMs; // a tap meant for the ayah before is not one for this
     engine.stepAyah(1, { resume: false });
     hearTurn(after);
   }
@@ -442,7 +577,8 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     replays = new Map();
     help = { corrected: false, reminded: false };
     given = -1;
-    noted = new Set();
+    noted = new Map();
+    kept = new Set();
   }
 
   function correct(i) {
@@ -474,7 +610,28 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   }
 
   /** Every mistake about to be shown is in the list too. */
-  const noteAll = () => words.forEach((w, i) => { if (w?.result === WordResult.MISTAKE) note(i, w.reason, w.own); });
+  const noteAll = () => words.forEach((w, i) => { if (w?.result === WordResult.MISTAKE && !kept.has(i)) note(i, w.reason, w.own); });
+
+  /**
+   * Ended without the marks (the ayah changed, something was played, the engine failed): what was already
+   * heard to be wrong is in the list all the same. The last thing heard is left out unless the student
+   * had finished, because it may have been cut short.
+   */
+  function keepMistakes() {
+    if (!['listening', 'correcting', 'checking'].includes(phase)) return;
+    if (!judged || !begun(judged.words)) { if (words && begun(words)) noteAll(); return; }
+    noteGiven();
+    const last = phase === 'checking' ? Infinity : judged.words.findLastIndex((w) => w && w.result !== WordResult.NOT_REACHED);
+    merged().forEach((w, i) => {
+      if (w?.result === WordResult.MISTAKE && !kept.has(i) && (judged.words[i]?.result !== WordResult.MISTAKE || i < last)) note(i, w.reason, w.own);
+    });
+  }
+
+  /** The word given to a student who was stuck, if they have recited it since: they had forgotten it. */
+  function noteGiven() {
+    if (given >= 0 && judged?.words[given]?.result === WordResult.CORRECT) note(given, 'forgotten');
+    given = -1;
+  }
 
   /** Whether any word of this ayah was recited. */
   const begun = (list) => list.some((w) => w && w.result !== WordResult.NOT_REACHED);
@@ -487,10 +644,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     from = i;
     fixing = i;
     freshTurn();
-    go('correcting', () => show(
-      text,
-      card,
-      row(button(tx('Stop'), 'square', 'recite-stop', leaveWord, 'primary'), closeButton())));
+    go('correcting', () => show(text, [card], reciteButtons(leaveWord), { leave: false }));
     bringIntoView(i);
     hear(i, () => { if (phase === 'correcting') hearTurn(); });
   }
@@ -505,9 +659,8 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   function finish() {
     if (phase !== 'listening') return;
     const current = turn;
-    given = -1;
     releaseMic();
-    go('checking', () => show(tx('Checking…'), row(closeButton())));
+    go('checking', () => show(tx('Checking…'), [], reciteButtons(null)));
     current.stop();
   }
 
@@ -515,6 +668,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     if (phase !== 'checking') return;
     turn = null;
     judged = data.judged;
+    noteGiven();
     if (!begun(judged.words)) {
       nothingNew(data.heardAny);
       return;
@@ -558,6 +712,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     clips.stop();
     releaseMic();
     fixing = -1;
+    settle();
     const first = (r) => words.findIndex((w) => w?.result === r);
     selected = [WordResult.MISTAKE, WordResult.NOT_SURE].map(first).find((i) => i >= 0) ?? -1;
     go('results', drawResults);
@@ -576,25 +731,24 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   function drawResults() {
     const legend = h('ul', { class: 'recite-legend small', 'aria-label': tx('What the marks mean') },
       Object.values(WordResult).filter((r) => words.some((w) => w?.result === r)).map((r) => h('li', { 'data-result': r }, RESULT_LABEL[r]())));
-    const detail = words[selected] ? wordCard(selected, row(
-      button(tx('Hear this word'), 'volume', 'recite-hear', () => hear(selected), 'small'),
-      words[selected].own ? button(tx('Hear yourself'), 'headphones', 'recite-own', () => clips.own(words[selected].own), 'small') : null,
-      selected > 0 ? button(tx('Recite from this word'), 'mic', 'recite-from', () => again(selected), 'small') : null)) : h('p', { class: 'small muted' }, tx('Choose a word to hear it.'));
-    show(summary(words, help), legend, detail,
-      row(
-        button(tx('Try again'), 'refresh', 'recite-again', () => again(0), 'primary'),
-        button(tx('Next ayah'), 'next', 'recite-next', nextAyah),
-        h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Close'), title: tx('Close'), 'data-testid': 'recite-close', onClick: close }, icon('x'))),
+    const detail = words[selected] ? wordCard(selected, h('div', { class: 'recite-word-actions' },
+      button(tx('Hear this word'), 'volume', 'recite-hear', () => hear(selected)),
+      words[selected].own ? button(tx('Hear yourself'), 'headphones', 'recite-own', () => clips.own(words[selected].own)) : null,
+      selected > 0 ? button(tx('Recite from this word'), 'mic', 'recite-from', () => again(selected), 'whole') : null)) : h('p', { class: 'small muted' }, tx('Choose a word to hear it.'));
+    show(summary(words, help), [legend, detail,
       mistakes() ? button(tx('Mistakes to review ({n})', { n: mistakes() }), 'list', 'recite-mistakes', () => { clips.stop(); onReview(); }, 'small ghost') : null,
-      h('p', { class: 'small muted recite-note' }, tx('A practice aid: it misses some mistakes and does not judge tajweed.')));
+      h('p', { class: 'small muted recite-note' }, tx('A practice aid: it misses some mistakes and does not judge tajweed.'))], [
+      button(tx('Try again'), 'refresh', 'recite-again', once(() => again(0)), 'primary wide'),
+      button(tx('Next ayah'), null, 'recite-next', once(nextAyah), 'narrow'),
+    ]);
   }
 
   function again(start) {
     from = start;
     if (!start) words = null;
     newCount();
-    // Mistakes before that word are not being recited again, so they are not noted again.
-    if (start) noted = new Set(words.flatMap((w, i) => (i < start && w?.result === WordResult.MISTAKE ? [i] : [])));
+    // The marks stay, but they are in the list already, or were marked Done: only a new mistake is noted.
+    if (start) kept = new Set(words.flatMap((w, i) => (w?.result === WordResult.MISTAKE ? [i] : [])));
     carried = false;
     lastAyah = '';
     before = null;
@@ -621,8 +775,20 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     panel.classList.remove('muted-mic');
   }
 
+  /**
+   * Back, Escape and the microphone button: while reciting, first the marks, as Finish. With nothing
+   * to mark, or pressed again, out.
+   */
+  function back() {
+    const marks = (judged && begun(judged.words)) || (words && begun(words)) || (carried && before) || behind;
+    if (phase === 'listening' && marks) finish();
+    else if (phase === 'correcting' && marks) leaveWord();
+    else close();
+  }
+
   function close() {
     if (closed) return;
+    keepMistakes();
     closed = true;
     document.removeEventListener('visibilitychange', onHidden);
     window.removeEventListener('pagehide', close);
@@ -633,6 +799,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     loading?.close(); // cancels a download
     loading = null;
     onClose();
+    session(false);
   }
 
   // Out of sight, stop listening: what was heard so far is judged.
@@ -644,9 +811,10 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
   document.addEventListener('visibilitychange', onHidden);
   window.addEventListener('pagehide', close);
 
+  if (shared.tip === 'done') shared.tip = false;
   if (!wordCount) queueMicrotask(close);
   else {
-    go('opening', () => show(`${surahName(track.surah)} · ${tx('Ayah {n}', { n: track.ayah })}`, row(closeButton())));
+    go('opening', () => show(`${surahName(track.surah)} · ${tx('Ayah {n}', { n: track.ayah })}`, [], reciteButtons(null)));
     begin();
   }
 
@@ -659,6 +827,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, m
     keepInView,
     /** The list of mistakes may have changed. */
     refresh() { if (phase === 'results') drawResults(); },
+    back,
     close,
   };
 }

@@ -15,10 +15,11 @@ data class AyahRefResult(
  * - `36:1-83`    a range within a surah
  * - `112`        a whole surah
  * - `78-114`     a range of whole surahs
- * - `Al-Baqarah 255`, `Yasin 1-20`, `An-Nas`   by name, with an optional ayah/range
+ * - `Al-Baqarah 255`, `Yasin 1-20`, `البقرة ٢٥٥`   by name, with an optional ayah/range
  *
  * Surah names are matched loosely (case, spaces, hyphens and a leading "Al" are ignored) because
- * the input may be typed by hand or written by an LLM.
+ * the input may be typed by hand or written by an LLM. An Arabic or Urdu keyboard's own digits,
+ * commas and letters are read like the others.
  */
 object AyahRef {
 
@@ -26,7 +27,7 @@ object AyahRef {
         val ids = sortedSetOf<Int>()
         val unparsed = mutableListOf<String>()
 
-        for (token in tokenize(input)) {
+        for (token in tokenize(plain(input))) {
             val matched = parseToken(token, ids)
             if (!matched) unparsed += token
         }
@@ -58,6 +59,20 @@ object AyahRef {
 
     private fun range(surah: Int, from: Int, to: Int): String =
         if (from == to) "$surah:$from" else "$surah:$from-$to"
+
+    /** Arabic and Persian digits, commas and dashes as the grammar's own; invisible marks and vowel signs dropped. */
+    private fun plain(input: String): String = buildString(input.length) {
+        for (c in input) when (c) {
+            in '\u200B'..'\u200F', in '\u202A'..'\u202E', in '\u2060'..'\u2069', '\uFEFF', '\u061C', '\u0640',
+            in '\u064B'..'\u065F', '\u0670', in '\u06D6'..'\u06ED' -> Unit
+            in '\u0660'..'\u0669', in '\u06F0'..'\u06F9' -> append('0' + (c.code and 15))
+            '،' -> append(',')
+            '؛' -> append(';')
+            '۔' -> append('.')
+            in '\u2010'..'\u2015', '\u2212' -> append('-')
+            else -> append(c)
+        }
+    }
 
     /** Splits on separators and strips JSON punctuation, so a pasted LLM reply parses as-is. */
     private fun tokenize(input: String): List<String> =
@@ -93,6 +108,12 @@ object AyahRef {
             } else {
                 addRange(surah, from.toInt(), (to.ifEmpty { from }).toInt(), into)
             }
+        }
+        NAMED_ARABIC.matchEntire(token)?.let { m ->
+            // The whole name only: part of one could mark another surah.
+            val surah = arabicNames[normaliseArabic(m.groupValues[1])] ?: return false
+            val (_, from, to) = m.destructured
+            return if (from.isEmpty()) addWholeSurah(surah, into) else addRange(surah, from.toInt(), (to.ifEmpty { from }).toInt(), into)
         }
         return false
     }
@@ -134,9 +155,32 @@ object AyahRef {
             .removePrefix("at")
             .removePrefix("az")
 
+    /** One spelling for the ways Arabic and Urdu keyboards write a name: "سورۃ البقرہ", "البقرة" and "بقرة" are one key. */
+    private fun normaliseArabic(name: String): String =
+        name.replace(Regex("[أإآٱ]"), "ا")
+            .replace(Regex("[ىیئ]"), "ي")
+            .replace("ؤ", "و")
+            .replace("ک", "ك")
+            .replace(Regex("[ةہۂۃھۀە]"), "ه")
+            .replace(Regex("[ء\\s]"), "")
+            .removePrefix("سوره")
+            .replace(Regex("^ال(?=..)"), "")
+
+    /** By every name: the other names some surahs go by, too. */
+    private val arabicNames: Map<String, Int> by lazy {
+        val others = mapOf(
+            "بني إسرائيل" to 17, "ياسين" to 36, "يسين" to 36, "المؤمن" to 40, "حم السجدة" to 41,
+            "الدهر" to 76, "الانشراح" to 94, "ألم نشرح" to 94, "الزلزال" to 99, "اللهب" to 111,
+        )
+        others.mapKeys { normaliseArabic(it.key) } + (1..114).associateBy { normaliseArabic(SurahNames.arabic(it)) }
+    }
+
     private val NUMERIC_AYAH = Regex("""(\d{1,3})\s*:\s*(\d{1,3})(?:\s*-\s*(\d{1,3}))?""")
     private val SURAH_RANGE = Regex("""(\d{1,3})\s*-\s*(\d{1,3})""")
     private val WHOLE_SURAH = Regex("""(\d{1,3})""")
+    private val NAMED_ARABIC = Regex(
+        """([\u0621-\u06D3][\u0621-\u06D3 ]*?)\s*(?:(\d{1,3})(?:\s*-\s*(\d{1,3}))?)?""",
+    )
     private val NAMED = Regex(
         """([A-Za-z][A-Za-z\-' ]*?)\s*(?:(\d{1,3})(?:\s*-\s*(\d{1,3}))?)?""",
     )

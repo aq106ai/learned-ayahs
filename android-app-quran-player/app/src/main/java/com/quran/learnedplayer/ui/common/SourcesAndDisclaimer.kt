@@ -48,6 +48,8 @@ object SourcesAndDisclaimer {
         ),
         Source(tx("Nature photos for backgrounds (CC0)"), tx("Wikimedia Commons · commons.wikimedia.org")),
         Source(tx("Word timings used to highlight each word"), tx("Quranic Universal Library (QUL) by Tarteel · qul.tarteel.ai")),
+        Source(tx("Listening engine and model of Recite & review (MIT License)"), tx("Tilawa · github.com/yazinsai/tilawa")),
+        Source(tx("Software that runs the listening model (MIT License)"), tx("ONNX Runtime, Microsoft · github.com/microsoft/onnxruntime")),
         Source(tx("Arabic font Scheherazade New"), tx("SIL International · software.sil.org")),
         Source(tx("Arabic font Amiri Quran (the \"Amiri Quran\" mushaf style)"), tx("The Amiri Project, Khaled Hosny · github.com/aliftype/amiri")),
     )

@@ -29,15 +29,16 @@ export function exportFlow(store) {
   toast(store.learned.size === 1 ? tx('Exported 1 ayah.') : tx('Exported {n} ayahs.', { n: store.learned.size }));
 }
 
-/** Import an Android/web export, a quran_library export, or a plain list. Adds; never removes. */
+/** Import an Android/web export, a quran_library export, or a plain list. Adds; never removes.
+ *  True once ayahs from a file were added (or were all marked already). */
 export async function importFlow(store) {
   const file = await pickFile();
-  if (!file) return;
+  if (!file) return false;
   const parsed = parseImport(file.text);
   const ids = parsed.learned.ids;
   if (!ids.size && !parsed.bookmarks?.size) {
     toast(tx("No ayahs found in that file. Is it a Learned Ayahs export?"), { error: true });
-    return;
+    return false;
   }
   const fresh = [...ids].filter((id) => !store.learned.has(id)).length;
   const name = file.name;
@@ -68,10 +69,11 @@ export async function importFlow(store) {
       { label: fresh === 1 ? tx('Add 1 ayah') : tx('Add {n} ayahs', { n: fresh }), value: true, primary: true },
     ],
   });
-  if (!ok) return;
+  if (!ok) return false;
   const added = store.addLearned(ids);
   if (parsed.bookmarks?.size) store.addBookmarks(parsed.bookmarks);
   toast(addedText(added));
+  return ids.size > 0;
 }
 
 export const addedText = (n) => (n === 1 ? tx('Added 1 ayah.') : tx('Added {n} ayahs.', { n }));

@@ -20,9 +20,12 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -69,6 +72,9 @@ const val TAG_UNMARK_ALL = "unmark_all"
 const val TAG_UNMARK_EXPORT = "unmark_export"
 const val TAG_LEARNED_COUNT = "learned_count"
 const val TAG_REVISE = "revise"
+const val TAG_MARK_MYSELF = "mark_myself"
+const val TAG_ADD_BY_DESCRIPTION = "add_by_description"
+const val TAG_IMPORT = "import_learned"
 fun juzTag(juz: Int) = "juz_$juz"
 
 private val EVERY_AYAH = (1..LearnedAyahsStore.TOTAL_AYAHS).toList()
@@ -197,21 +203,26 @@ internal fun LearnedSummary(learned: Set<Int>, onRevise: () -> Unit, modifier: M
 }
 
 /**
- * The whole Qur'an as one row with a circle, like a surah, then the thirty juz: the top of
- * [MarkManyScreen], and the welcome's marking step. With nothing marked one tap does it, with Undo;
- * a list that already holds something is asked about first, because Undo goes with the page.
- * Nothing is marked that was not asked for. The web's views/markMany.js is the same.
+ * Every way to mark a lot: the whole Qur'an as one row with a circle, like a surah, the thirty juz, a
+ * typed list and a file. It is [MarkManyScreen] below its heading, and the welcome's last page. With
+ * nothing marked one tap marks everything, with Undo; a list that already holds something is asked about
+ * first, because Undo goes with the page. Nothing is marked that was not asked for. The web's
+ * waysToMark (views/markMany.js) is the same.
  *
- * [juzTitle] heads the juz on the page of its own; in the welcome's dialog the row needs another colour.
+ * In the welcome ([onMyself] given) the first row says "I'm a hafiz", and the next one leads to the
+ * surah list; in its dialog the rows need another colour.
  */
 @Composable
-fun MarkMany(
+fun WaysToMark(
     learned: Set<Int>,
     onMark: (Collection<Int>) -> Unit,
     onUnmark: (Collection<Int>) -> Unit,
     onExport: () -> Unit,
-    juzTitle: Boolean = false,
+    onType: () -> Unit,
+    onImport: () -> Unit,
+    onMyself: (() -> Unit)? = null,
 ) {
+    val welcome = onMyself != null
     // What was marked before "the whole Qur'an", for Undo.
     var before by rememberSaveable { mutableStateOf<IntArray?>(null) }
     var asking by rememberSaveable { mutableStateOf(false) }
@@ -220,7 +231,7 @@ fun MarkMany(
         onMark(EVERY_AYAH)
     }
     val all = learned.size == LearnedAyahsStore.TOTAL_AYAHS
-    val container = if (juzTitle) Panel else Border
+    val container = if (welcome) Border else Panel
     val shape = RoundedCornerShape(14.dp)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (all) {
@@ -251,25 +262,38 @@ fun MarkMany(
             }
         } else {
             MarkRow(
-                tx("Mark the whole Qur'an"), tx("{0} ayahs", LearnedAyahsStore.TOTAL_AYAHS), Icons.AutoMirrored.Filled.MenuBook,
+                if (welcome) tx("I'm a hafiz") else tx("Mark the whole Qur'an"),
+                if (welcome) tx("Mark the whole Qur'an") else tx("{0} ayahs", LearnedAyahsStore.TOTAL_AYAHS),
+                Icons.AutoMirrored.Filled.MenuBook,
                 onClick = { if (learned.isEmpty()) markAll() else asking = true },
                 modifier = Modifier.testTag(TAG_WHOLE_QURAN),
                 container = container,
                 checkbox = true,
             ) { MarkCircle(all = false) }
         }
-        val how = @Composable { Text(tx("Tap each juz you know. Tap it again to unmark it."), style = MaterialTheme.typography.bodySmall, color = TextMuted) }
-        val juz = @Composable { JuzPicker(learned, onMark, onUnmark = { before = null; onUnmark(it) }) }
-        if (juzTitle) {
-            Column(Modifier.fillMaxWidth().clip(shape).background(Panel).padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(tx("Mark by juz"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-                how()
-                Column { juz() }
-            }
-        } else {
-            how()
-            Column { juz() }
+        if (onMyself != null) {
+            MarkRow(
+                tx("Mark surahs and ayahs myself"), tx("Choose them in the surah list"), Icons.AutoMirrored.Filled.FormatListBulleted, onMyself,
+                Modifier.testTag(TAG_MARK_MYSELF), container,
+            )
         }
+        // A card on the page; in the dialog, which is one already, the juz need all of its width.
+        Column(
+            Modifier.fillMaxWidth().then(if (welcome) Modifier else Modifier.clip(shape).background(Panel).padding(14.dp)),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(tx("Mark by juz"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = TextPrimary)
+            Text(tx("Tap each juz you know. Tap it again to unmark it."), style = MaterialTheme.typography.bodySmall, color = TextMuted)
+            Column { JuzPicker(learned, onMark, onUnmark = { before = null; onUnmark(it) }) }
+        }
+        MarkRow(
+            tx("Type the ayahs you know"), tx("For example: 36, 2:255, 78-114"), Icons.Filled.Edit, onType,
+            Modifier.testTag(TAG_ADD_BY_DESCRIPTION), container,
+        )
+        MarkRow(
+            tx("Import learned ayahs"), tx("Importing adds to what you have already marked; nothing is removed."), Icons.Filled.FileUpload, onImport,
+            Modifier.testTag(TAG_IMPORT), container,
+        )
     }
     if (asking) {
         AlertDialog(

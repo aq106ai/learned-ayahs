@@ -7,23 +7,23 @@ import { RECITERS } from '../core/reciters.js';
 
 import { tx } from '../core/i18n.js';
 const SOURCES = [
-  ['Qur\'an text (Uthmani script) and English word-by-word meanings', tx('Quran.com'), 'https://quran.com'],
+  [tx('Qur\'an text (Uthmani script) and English word-by-word meanings'), tx('Quran.com'), 'https://quran.com'],
   [tx('Ayah recitations by {names}', { names: RECITERS.map((r) => r.displayName).join(', ') }), 'EveryAyah', 'https://everyayah.com'],
-  ['Single-word recitations', tx('Quran.com'), 'https://quran.com'],
-  ['English translation of whole ayahs (player and shared videos)', tx('Saheeh International, via Tanzil.net'), 'https://tanzil.net'],
-  ['Other translations, word meanings in other languages, and tafsir (downloaded when you choose them, each named where it is shown)', tx('Quran.com'), 'https://quran.com'],
-  ['Nature photos for backgrounds (CC0)', tx('Wikimedia Commons'), 'https://commons.wikimedia.org'],
-  ['Word timings used to highlight each word', tx('Quranic Universal Library (QUL) by Tarteel'), 'https://qul.tarteel.ai'],
-  ['Arabic font Scheherazade New', tx('SIL International'), 'https://software.sil.org/scheherazade/'],
-  ['Arabic font Amiri Quran (the "Amiri Quran" mushaf style)', tx('The Amiri Project, Khaled Hosny'), 'https://github.com/aliftype/amiri'],
+  [tx('Single-word recitations'), tx('Quran.com'), 'https://quran.com'],
+  [tx('English translation of whole ayahs (player and shared videos)'), tx('Saheeh International, via Tanzil.net'), 'https://tanzil.net'],
+  [tx('Other translations, word meanings in other languages, and tafsir (downloaded when you choose them, each named where it is shown)'), tx('Quran.com'), 'https://quran.com'],
+  [tx('Nature photos for backgrounds (CC0)'), tx('Wikimedia Commons'), 'https://commons.wikimedia.org'],
+  [tx('Word timings used to highlight each word'), tx('Quranic Universal Library (QUL) by Tarteel'), 'https://qul.tarteel.ai'],
+  [tx('Listening engine and model of Recite & review (MIT License)'), tx('Tilawa'), 'https://github.com/yazinsai/tilawa'],
+  [tx('Software that runs the listening model (MIT License)'), tx('ONNX Runtime, Microsoft'), 'https://github.com/microsoft/onnxruntime'],
+  [tx('Arabic font Scheherazade New'), tx('SIL International'), 'https://software.sil.org/scheherazade/'],
+  [tx('Arabic font Amiri Quran (the "Amiri Quran" mushaf style)'), tx('The Amiri Project, Khaled Hosny'), 'https://github.com/aliftype/amiri'],
 ];
 
-const INTRO = 'Learned Ayahs is a free tool that makes it easier to revise what you have memorised. ' +
-  'It does not author any of the Qur\'an text, meanings or recitations it shows and plays: ' +
-  'it gives you access to these public online sources.';
+const INTRO = tx('Learned Ayahs is a free tool that makes it easier to revise what you have memorised. It does not author any of the Qur\'an text, meanings or recitations it shows and plays: it gives you access to these public online sources.');
 
 const POINTS = [
-  'If you notice a mistake in the text, a meaning or a recitation, please report it to the source it comes from, listed above. Problems with the app itself can be reported at github.com/aq106ai/learned-ayahs/issues.',
+  tx('If you notice a mistake in the text, a meaning or a recitation, please report it to the source it comes from, listed above. Problems with the app itself can be reported at github.com/aq106ai/learned-ayahs/issues.'),
   tx('Word meanings are a study aid, not a translation of the Qur\'an. Word highlighting is approximate.'),
   tx('Always confirm your memorisation and recitation with a qualified teacher.'),
   tx('The app is provided free and "as is", without warranty of any kind. To the extent the law allows, its developers are not responsible for the content of these sources or for any loss arising from using the app.'),

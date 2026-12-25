@@ -1,6 +1,6 @@
 // Marking a lot at once: the page "Mark many ayahs at once", reached from "Manage learned ayahs", and
-// the welcome's marking step, which is its top half (port of ui/home/MarkMany.kt). Only ever what
-// the reader asks for.
+// the welcome's last page, which is the same (`waysToMark`; port of ui/home/MarkMany.kt). Only ever
+// what the reader asks for.
 
 import { confirmDialog, dialog, h, icon, toast } from '../lib/dom.js';
 import { TOTAL_AYAHS, juzIds } from '../core/quran.js';
@@ -42,12 +42,14 @@ export function juzPicker(store, onPicked = () => {}) {
 }
 
 /**
- * The whole Qur'an as one row with a circle, like a surah, then the thirty juz: the top of "Mark
- * many ayahs at once", and the welcome's marking step. With nothing marked one tap does it, with
+ * Every way to mark a lot: the whole Qur'an as one row with a circle, like a surah, the thirty juz, a
+ * typed list (`onType`) and a file (`onImport`). With nothing marked one tap marks everything, with
  * Undo; a list that already holds something is asked about first, because Undo goes with the page.
- * `juzTitle` heads the juz on the page of its own. Returns {el, draw}.
+ * In the welcome (`onMyself` given) the first row says "I'm a hafiz", and the next one leads to the
+ * surah list. Returns {el, draw}.
  */
-export function markMany(store, { juzTitle = false } = {}) {
+export function waysToMark(store, { onType, onImport, onMyself = null }) {
+  const welcome = Boolean(onMyself);
   let before = null; // what was marked before "the whole Qur'an", for Undo
   const whole = h('div', { 'aria-live': 'polite' });
   const juz = juzPicker(store, () => { before = null; draw(); });
@@ -67,7 +69,8 @@ export function markMany(store, { juzTitle = false } = {}) {
     button = !all
       ? h('button', { class: 'mark-row', type: 'button', role: 'checkbox', 'aria-checked': 'false', 'data-testid': 'whole-quran', onClick: markAll },
         h('span', { class: 'mark-icon' }, icon('book')),
-        h('span', { class: 'meta' }, h('span', { class: 'name' }, tx("Mark the whole Qur'an")), h('span', { class: 'sub' }, tx('{n} ayahs', { n: TOTAL_AYAHS }))),
+        h('span', { class: 'meta' }, h('span', { class: 'name' }, welcome ? tx("I'm a hafiz") : tx("Mark the whole Qur'an")),
+          h('span', { class: 'sub' }, welcome ? tx("Mark the whole Qur'an") : tx('{n} ayahs', { n: TOTAL_AYAHS }))),
         h('span', { class: 'check-btn', 'aria-hidden': 'true' }, icon('check')))
       : before ? small(tx('Undo'), 'whole-quran-undo', () => { const had = before; before = null; store.setLearnedIds(had); draw(true); })
         : small(tx('Unmark all'), 'unmark-all', async () => { if (await unmarkEverything(store)) draw(true); });
@@ -83,10 +86,17 @@ export function markMany(store, { juzTitle = false } = {}) {
     draw(true);
   }
   draw();
-  const how = h('p', { class: 'small muted', style: { margin: 0 } }, tx('Tap each juz you know. Tap it again to unmark it.'));
+  const row = (name, sub, iconName, testid, onClick) => h('button', { class: 'mark-row', type: 'button', 'data-testid': testid, onClick },
+    h('span', { class: 'mark-icon' }, icon(iconName)),
+    h('span', { class: 'meta' }, h('span', { class: 'name' }, name), h('span', { class: 'sub' }, sub)),
+    icon('chevronRight'));
   return {
     el: h('div', { class: 'stack' }, whole,
-      juzTitle ? h('section', { class: 'card stack' }, h('h2', { style: { margin: 0 } }, tx('Mark by juz')), how, juz.el) : [how, juz.el]),
+      welcome ? row(tx('Mark surahs and ayahs myself'), tx('Choose them in the surah list'), 'list', 'mark-myself', onMyself) : null,
+      h('section', { class: 'card stack' }, h(welcome ? 'h4' : 'h2', { style: { margin: 0 } }, tx('Mark by juz')),
+        h('p', { class: 'small muted', style: { margin: 0 } }, tx('Tap each juz you know. Tap it again to unmark it.')), juz.el),
+      row(tx('Type the ayahs you know'), tx('For example: 36, 2:255, 78-114'), 'edit', 'add-by-description', onType),
+      row(tx('Import learned ayahs'), tx('Importing adds to what you have already marked; nothing is removed.'), 'upload', 'import', onImport)),
     draw,
   };
 }
@@ -116,21 +126,14 @@ export async function unmarkEverything(store) {
 }
 
 /** "Mark many ayahs at once": the whole Qur'an, juz by juz, a typed list, or a file. */
-export function markManyView({ store }) {
+export function markManyView({ store, go }) {
   const summary = learnedSummary(store);
-  const parts = markMany(store, { juzTitle: true });
-  const row = (name, sub, iconName, attrs) => h(attrs.href ? 'a' : 'button', { class: 'mark-row', type: attrs.href ? undefined : 'button', ...attrs },
-    h('span', { class: 'mark-icon' }, icon(iconName)),
-    h('span', { class: 'meta' }, h('span', { class: 'name' }, name), h('span', { class: 'sub' }, sub)),
-    icon('chevronRight'));
+  const parts = waysToMark(store, { onType: () => go('/add'), onImport: () => importFlow(store) });
   const el = h('div', { class: 'page page-narrow' },
-    h('a', { class: 'btn ghost small', href: '#/surahs' }, icon('chevronLeft'), tx('Surahs')),
+    h('a', { class: 'btn ghost small back', href: '#/surahs' }, icon('chevronLeft'), tx('Surahs')),
     h('h1', { style: { margin: '12px 0 8px' } }, tx('Mark many ayahs at once')),
     summary.el,
-    h('div', { class: 'stack' },
-      parts.el,
-      row(tx('Type the ayahs you know'), tx('For example: 36, 2:255, 78-114'), 'edit', { href: '#/add', 'data-testid': 'add-by-description' }),
-      row(tx('Import learned ayahs'), tx('Importing adds to what you have already marked; nothing is removed.'), 'upload', { onClick: () => importFlow(store), 'data-testid': 'import' })));
+    parts.el);
   const off = store.on((what) => {
     if (what !== 'learned' && what !== 'all') return;
     summary.draw();

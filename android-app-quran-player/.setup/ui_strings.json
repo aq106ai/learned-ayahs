@@ -3154,11 +3154,6 @@
   "ar": "افتح إعدادات التطبيق",
   "id": "Buka pengaturan aplikasi"
  },
- "Know a lot by heart? Mark it here in one go.": {
-  "ur": "بہت کچھ یاد ہے؟ یہاں ایک ہی بار میں نشان زد کریں۔",
-  "ar": "تحفظ الكثير؟ حدِّده هنا دفعة واحدة.",
-  "id": "Sudah hafal banyak? Tandai di sini sekaligus."
- },
  "Every ayah is marked as learned.": {
   "ur": "ہر آیت یاد کے طور پر نشان زد ہے۔",
   "ar": "جميع الآيات محدَّدة كمحفوظة.",
@@ -3303,11 +3298,6 @@
   "ur": "مثلاً: ⁦36, 2:255, 78-114⁩",
   "ar": "مثلًا: ⁦36, 2:255, 78-114⁩",
   "id": "Misalnya: 36, 2:255, 78-114"
- },
- "Know only a few surahs? Press Next, and mark them in the surah list after this guide.": {
-  "ur": "صرف چند سورتیں یاد ہیں؟ ”اگلا“ دبائیں، اور اس رہنمائی کے بعد سورتوں کی فہرست میں انہیں نشان زد کریں۔",
-  "ar": "تحفظ بضع سور فقط؟ اضغط «التالي»، ثم حدِّدها في قائمة السور بعد هذا الدليل.",
-  "id": "Hanya hafal beberapa surah? Tekan “Berikutnya”, lalu tandai di daftar surah setelah panduan ini."
  },
  "Open a surah and tick the ayahs you have memorised, or mark many at once.": {
   "ur": "کوئی سورت کھولیں اور جو آیات یاد ہیں انہیں نشان زد کریں، یا ایک ساتھ بہت سی نشان زد کریں۔",
@@ -3593,5 +3583,60 @@
   "ur": "{name} حوالوں کی فہرست ہے۔",
   "ar": "{name}: قائمة مراجع آيات.",
   "id": "{name} adalah daftar rujukan ayat."
+ },
+ "I'm a hafiz": {
+  "ur": "میں حافظِ قرآن ہوں",
+  "ar": "أحفظ القرآن كاملًا",
+  "id": "Saya sudah hafal 30 juz"
+ },
+ "Mark surahs and ayahs myself": {
+  "ur": "سورتیں اور آیات خود نشان زد کریں",
+  "ar": "تحديد السور والآيات بنفسي",
+  "id": "Tandai surah dan ayat sendiri"
+ },
+ "Choose them in the surah list": {
+  "ur": "سورتوں کی فہرست میں سے چنیں",
+  "ar": "اخترها من قائمة السور",
+  "id": "Pilih di daftar surah"
+ },
+ "One surah or many, mark what you know. You can add more as you learn.": {
+  "ur": "ایک سورت ہو یا زیادہ، جو یاد ہے اسے نشان زد کریں۔ جیسے جیسے یاد کریں، مزید شامل کر سکتے ہیں۔",
+  "ar": "سورة واحدة أو أكثر، حدِّد ما تحفظه. ويمكنك إضافة المزيد كلما حفظت.",
+  "id": "Satu surah atau banyak, tandai yang Anda hafal. Anda bisa menambah lagi seiring hafalan bertambah."
+ },
+ "Start revising": {
+  "ur": "دہرائی شروع کریں",
+  "ar": "ابدأ المراجعة",
+  "id": "Mulai muraja'ah"
+ },
+ "Listening engine and model of Recite & review (MIT License)": {
+  "ur": "”تلاوت اور جائزہ“ کے سننے کا انجن اور ماڈل (MIT لائسنس)",
+  "ar": "محرك الاستماع ونموذجه في «التسميع والمراجعة» (رخصة MIT)",
+  "id": "Mesin dan model pendengar untuk Uji hafalan (Lisensi MIT)"
+ },
+ "Software that runs the listening model (MIT License)": {
+  "ur": "سننے کے ماڈل کو چلانے والا سافٹ ویئر (MIT لائسنس)",
+  "ar": "البرنامج الذي يشغّل نموذج الاستماع (رخصة MIT)",
+  "id": "Perangkat lunak yang menjalankan model pendengar (Lisensi MIT)"
+ },
+ "Tilawa": {
+  "ur": "Tilawa",
+  "ar": "Tilawa",
+  "id": "Tilawa"
+ },
+ "Tilawa · github.com/yazinsai/tilawa": {
+  "ur": "Tilawa · github.com/yazinsai/tilawa",
+  "ar": "Tilawa · github.com/yazinsai/tilawa",
+  "id": "Tilawa · github.com/yazinsai/tilawa"
+ },
+ "ONNX Runtime, Microsoft": {
+  "ur": "ONNX Runtime، Microsoft",
+  "ar": "ONNX Runtime، Microsoft",
+  "id": "ONNX Runtime, Microsoft"
+ },
+ "ONNX Runtime, Microsoft · github.com/microsoft/onnxruntime": {
+  "ur": "ONNX Runtime، Microsoft · github.com/microsoft/onnxruntime",
+  "ar": "ONNX Runtime، Microsoft · github.com/microsoft/onnxruntime",
+  "id": "ONNX Runtime, Microsoft · github.com/microsoft/onnxruntime"
  }
 }

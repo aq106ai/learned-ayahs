@@ -47,7 +47,7 @@ class MarkManyTest : BaseAppTest() {
         PlayerSettings.seenIntro = false
         composeRule.activityRule.scenario.recreate()
         awaitTag(TAG_INTRO_DIALOG)
-        repeat(3) {
+        repeat(5) {
             composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
             composeRule.waitForIdle()
         }

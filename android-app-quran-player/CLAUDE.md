@@ -197,10 +197,17 @@ background, applied as they are picked). Both are ordinary settings, changeable 
 and the player's background sheet. **Page 3 ("Read and listen") picks the content**
 (`ui/settings/ContentChoices.kt`, also a Settings section): translation language and edition,
 style, word-meaning language, tafsir and reciter (through `PlayerViewModel.setReciter`).
-**Page 4 marks** (`ui/home/MarkMany.kt`, web `views/markMany.js`): the whole Qur'an in one tap with Undo,
-or juz by juz (`data/Juz.kt`), for a hafiz. The same component is the top of "Mark many ayahs at once"; a list in use is asked about first. **Page 6 shows
+Page 4 is how to revise. **Page 5 shows
 Recite & review** (`ui/recite/ReciteDemo.kt`, web `views/reciteDemo.js`): a silent showing that opens no
-microphone and downloads nothing. Settings → About opens the guide again (`PlayerSettings.guideOpen`, not saved, so it is never taken for a first run).
+microphone and downloads nothing. **The last page marks, and is "Mark many ayahs at once" itself**
+(`WaysToMark` in `ui/home/MarkMany.kt`, web `waysToMark` in `views/markMany.js`): "I'm a hafiz" (the whole
+Qur'an, with Undo; a list in use is asked about first), "Mark surahs and ayahs myself" (ends the guide in the
+surah list), the juz (`data/Juz.kt`), typing and import. It is last so that marking leads straight on.
+**Where the guide ends is `guideEnd`** (web `core/welcome.js`): the player once something was marked in it
+(adding by typing or from a file goes there at once), else the surah list on a first run, else where it was
+opened. Whoever marked is not shown the surah list, by Back neither: the player replaces it. Typing is a screen
+of its own, so `AppNav` keeps the guide's page and `typingInGuide`; on the web it is a step inside the dialog.
+Keep the wording free of any test of how much someone knows. Settings → About opens the guide again (`PlayerSettings.guideOpen`, not saved, so it is never taken for a first run).
 
 ### Translations, word meanings and tafsir (`data/ContentCatalog.kt`, `data/ContentRepository.kt`)
 

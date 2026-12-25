@@ -263,9 +263,10 @@ async function boot() {
   if (new URLSearchParams(location.search).has('test')) window.__app = { store, engine, server, go };
 
   if (!store.settings.seenIntro || introWasOpen()) {
-    showIntro(store, () => {
+    showIntro(store, (to) => {
       store.setSetting('seenIntro', true);
-      remount(); // Settings may be underneath, showing what the guide has just changed
+      if (to) go(`/${to}`);
+      else remount(); // Settings may be underneath, showing what the guide has just changed
     });
   }
   registerServiceWorker();

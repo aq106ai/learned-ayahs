@@ -43,15 +43,18 @@ test('first run: the welcome sets the theme and background, with the sources a t
   await page.click('[data-testid=intro-next]');
   await page.waitForSelector('[data-testid=intro-content] [data-testid=content-translation]');
   await page.click('[data-testid=intro-next]');
-  await page.click('[data-testid=intro-next]');
   await page.click('[data-testid=intro-sources]');
   const sources = await page.textContent('[data-testid=sources-dialog]');
   assert.match(sources, /EveryAyah/);
   assert.match(sources, /Tanzil/);
   assert.match(sources, /Wikimedia Commons/);
+  assert.match(sources, /Recite & review \(MIT License\): Tilawa/);
+  assert.match(sources, /ONNX Runtime/);
   await page.click('[data-testid=sources-close]');
   await page.click('[data-testid=intro-next]');
   await page.waitForSelector('[data-testid=intro-recite] [data-testid=recite-demo]');
+  await page.click('[data-testid=intro-next]');
+  await page.waitForSelector('[data-testid=intro-mark]');
   await page.click('[data-testid=intro-next]'); // "Begin"
   await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
   await page.reload();
@@ -85,7 +88,7 @@ test('a hafiz marks the whole Qur\'an in the welcome; Undo puts back what was th
   const { page, context, errors } = await openApp(browser, server, { seenIntro: false, query: '?test' });
   await page.waitForSelector('[data-testid=intro]');
   await page.evaluate(() => window.__app.store.setLearnedIds([1, 2, 3]));
-  for (let i = 0; i < 3; i++) await page.click('[data-testid=intro-next]');
+  for (let i = 0; i < 5; i++) await page.click('[data-testid=intro-next]');
   // Undo goes with the page, so a list already in use is asked about first.
   await page.click('[data-testid=whole-quran]');
   assert.deepEqual(await learnedIds(page), [1, 2, 3]);
@@ -117,7 +120,7 @@ test('the welcome shows how Recite & review works, without a microphone or a dow
   await Promise.all([page.waitForEvent('load'), page.click('[data-testid=intro] [data-testid=ui-language-en]')]);
   await page.waitForSelector('[data-testid=intro]');
   await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => { throw new Error('the guide asked for the microphone'); }; });
-  for (let i = 0; i < 5; i++) await page.click('[data-testid=intro-next]');
+  for (let i = 0; i < 3; i++) await page.click('[data-testid=intro-next]');
   const covered = () => page.locator('[data-testid=recite-demo] .word.covered').count();
   assert.equal(await covered(), 4);
   await page.waitForSelector('[data-testid=recite-demo] .word.fixing', { timeout: 10000 });
@@ -125,6 +128,7 @@ test('the welcome shows how Recite & review works, without a microphone or a dow
   assert.equal(await covered(), 0);
   await page.click('[data-testid=recite-demo-again]');
   assert.equal(await covered(), 4);
+  await page.click('[data-testid=intro-next]');
   await page.click('[data-testid=intro-next]');
   await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
   assert.equal(await page.evaluate(() => document.querySelectorAll('audio').length), 0);

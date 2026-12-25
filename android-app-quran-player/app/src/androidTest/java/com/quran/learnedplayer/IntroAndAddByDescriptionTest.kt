@@ -24,7 +24,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.quran.learnedplayer.data.AyahMapping
 import com.quran.learnedplayer.data.LearnedAyahsStore
 import com.quran.learnedplayer.player.PlayerSettings
-import com.quran.learnedplayer.ui.TAG_EMPTY_BROWSE
 import com.quran.learnedplayer.data.AppTheme
 import com.quran.learnedplayer.ui.common.TAG_SOURCES_DIALOG
 import com.quran.learnedplayer.ui.home.TAG_ADD_BY_DESCRIPTION
@@ -147,16 +146,18 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
 
         composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
         composeRule.waitForIdle()
-        composeRule.onNodeWithText("Mark what you know").assertIsDisplayed()
-
-        composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
-        composeRule.waitForIdle()
         composeRule.onNodeWithText("Revise and read").assertIsDisplayed()
 
         composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithText("Recite & review").assertIsDisplayed()
         composeRule.onNodeWithTag(com.quran.learnedplayer.ui.recite.TAG_RECITE_DEMO).assertIsDisplayed()
+
+        // Marking comes last, so that it leads straight on. Nothing is marked here.
+        composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithText("Mark what you know").assertIsDisplayed()
+        composeRule.onNodeWithText("Begin").assertIsDisplayed()
 
         composeRule.onNodeWithTag(TAG_INTRO_DISMISS).performClick()
         composeRule.waitForIdle()
@@ -165,11 +166,10 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
         // Left as they were.
         assertEquals(PlayerBackgrounds.PLAIN, PlayerSettings.playerBackground)
 
-        // A relaunch must not show it again — and now that onboarding is done, it opens
-        // straight on the player (empty here, since nothing was marked) rather than the picker.
+        // Nothing was marked, so it leads to the surah list; and it does not come back.
+        awaitTag(TAG_SURAH_LIST)
         composeRule.activityRule.scenario.recreate()
-        awaitTag(TAG_EMPTY_BROWSE)
-        composeRule.onNodeWithTag(TAG_SURAH_LIST).assertDoesNotExist()
+        awaitTag(TAG_SURAH_LIST)
         composeRule.onNodeWithTag(TAG_INTRO_DIALOG).assertDoesNotExist()
     }
 
@@ -225,11 +225,11 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
         assertTrue(PlayerSettings.showWordTranslations && PlayerSettings.showAyahTranslation)
 
         composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
-        composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(TAG_INTRO_SOURCES).performClick()
         awaitTag(TAG_SOURCES_DIALOG)
         composeRule.onNodeWithText("everyayah.com", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithText("github.com/yazinsai/tilawa", substring = true).performScrollTo().assertIsDisplayed()
         composeRule.onNodeWithText("Close").performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(TAG_SOURCES_DIALOG).assertDoesNotExist()
@@ -238,9 +238,11 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
 
         composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
         composeRule.waitForIdle()
+        composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
+        composeRule.waitForIdle()
         composeRule.onNodeWithTag(TAG_INTRO_DISMISS).performClick()
         composeRule.activityRule.scenario.recreate()
-        awaitTag(TAG_EMPTY_BROWSE)
+        awaitTag(TAG_SURAH_LIST)
         assertEquals(AppTheme.LIGHT, PlayerSettings.appTheme)
         assertEquals(PlayerBackgrounds.MATCHED, PlayerSettings.playerBackground)
     }

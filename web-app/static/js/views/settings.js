@@ -18,7 +18,7 @@ import { unmarkEverything } from './markMany.js';
 import { tx } from '../core/i18n.js';
 const VERSION = '1.5.1';
 
-export function settingsView({ store, engine, server }) {
+export function settingsView({ store, engine, server, go }) {
   const s = () => store.settings;
 
   function toggle(key, title, description, { onTurnOn } = {}) {
@@ -187,7 +187,8 @@ export function settingsView({ store, engine, server }) {
       null,
       h('p', { class: 'small', style: { margin: 0 } }, tx('Learned Ayahs web v{version} · open source (MIT).', { version: VERSION })),
       h('p', { class: 'small muted' }, tx('Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: Scheherazade New (SIL OFL).')),
-      h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', 'data-testid': 'show-intro', onClick: () => showIntro(store, () => {
+      h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', 'data-testid': 'show-intro', onClick: () => showIntro(store, (to) => {
+        if (to) { go(`/${to}`); return; }
         // What was chosen or marked in the guide shows here too: main.js draws the page again.
         window.dispatchEvent(new Event('hashchange'));
         document.querySelector('[data-testid=show-intro]')?.focus();

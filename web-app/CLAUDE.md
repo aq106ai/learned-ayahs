@@ -46,6 +46,10 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   (a skip link at `left: -999px` widened the page by 999 px). Tables are generated:
   `android-app-quran-player/.setup/make_ui_strings.py`. `surahName` is Arabic script in Urdu and
   Arabic; `surahNameLatin` is for the ref parser and search.
+- **The welcome** (`views/intro.js`) ends with marking: its last page is `waysToMark` (`views/markMany.js`), the
+  same as `#/many`, and `core/welcome.js` says where it leads (`android-app-quran-player/CLAUDE.md` has the
+  rules). `sessionStorage` `la.introOpen` holds its page and what was marked before it, because choosing a
+  language reloads the page. Typing the ayahs is a step inside the dialog, not the `#/add` route.
 - `views/contentChoices.js` is the picker the intro and Settings share (Android:
   `ui/settings/ContentChoices.kt`).
 

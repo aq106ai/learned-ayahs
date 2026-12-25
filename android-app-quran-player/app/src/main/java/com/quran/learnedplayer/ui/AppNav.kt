@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import com.quran.learnedplayer.video.PlayerBackgrounds
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -19,9 +23,11 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
+import com.quran.learnedplayer.ui.home.GuideEnd
 import com.quran.learnedplayer.ui.home.IntroDialog
 import com.quran.learnedplayer.ui.home.MarkManyScreen
 import com.quran.learnedplayer.ui.home.SurahListScreen
+import com.quran.learnedplayer.ui.home.guideEnd
 import com.quran.learnedplayer.ui.settings.AddByDescriptionScreen
 import com.quran.learnedplayer.ui.settings.SettingsScreen
 import com.quran.learnedplayer.ui.surah.SurahDetailScreen
@@ -47,8 +53,8 @@ object Routes {
  * Top-level navigation. The merged player (Phase 2's immersive reader + panels) is the app's
  * default screen once onboarding is done — [Routes.HOME], the surah/juz browse-and-mark screen,
  * is then reached deliberately (the player's empty state, or the surah panel's "Manage ayahs"
- * button) rather than being the front door. A fresh install still opens on Home so the
- * first-run intro dialog and marking flow have somewhere to live.
+ * button) rather than being the front door. A fresh install still opens on Home, under the
+ * first-run guide: whoever marks something in it goes straight to the player ([guideEnd]).
  */
 @Composable
 fun AppNav(
@@ -72,20 +78,9 @@ fun AppNav(
     val seenIntro by PlayerSettings.seenIntroFlow.collectAsState()
     val guideOpen by PlayerSettings.guideOpen.collectAsState()
     val showGuide = !seenIntro || guideOpen
-    if (showGuide) {
-        val learned by viewModel.learnedIds.collectAsState()
-        IntroDialog(
-            learned = learned,
-            onMark = viewModel::addLearned,
-            onUnmark = viewModel::removeLearned,
-            onExport = onExportLearnedAyahs,
-            onDismiss = {
-                PlayerSettings.seenIntro = true
-                PlayerSettings.guideOpen.value = false
-            },
-            onReciter = viewModel::setReciter,
-        )
-    }
+    // The guide's "Type the ayahs you know" is a screen of its own: the guide waits behind it, and is
+    // there again, on its marking page, when that is left without adding.
+    var typingInGuide by rememberSaveable { mutableStateOf(false) }
 
     // Distinct from `seenIntro`, which flips the instant the modal is dismissed — before the
     // user has marked anything or ever seen the player. This tracks whether the player has
@@ -99,6 +94,60 @@ fun AppNav(
         if (!hasReachedPlayer || !navController.popBackStack(Routes.PLAYER, inclusive = false)) {
             hasReachedPlayer = true
             navController.navigate(Routes.PLAYER) { launchSingleTop = true }
+        }
+    }
+
+    val finishGuide: (GuideEnd) -> Unit = { end ->
+        typingInGuide = false
+        PlayerSettings.seenIntro = true
+        PlayerSettings.guideOpen.value = false
+        when (end) {
+            GuideEnd.PLAYER -> {
+                // As a cold start would open it: with nothing behind it, neither the surah list the first
+                // run started on nor the box the ayahs were typed in.
+                hasReachedPlayer = true
+                if (!navController.popBackStack(Routes.PLAYER, inclusive = false)) {
+                    navController.navigate(Routes.PLAYER) {
+                        popUpTo(Routes.HOME) { inclusive = true }
+                        launchSingleTop = true
+                    }
+                }
+            }
+            GuideEnd.SURAHS -> if (navController.currentDestination?.route != Routes.HOME) {
+                navController.navigate(Routes.HOME) { launchSingleTop = true }
+            }
+            GuideEnd.STAY -> Unit
+        }
+    }
+    // A file is read after its picker has closed. Always listened for, so that one imported from
+    // elsewhere is never taken for the guide's.
+    val onImported by rememberUpdatedState { if (showGuide) finishGuide(GuideEnd.PLAYER) }
+    LaunchedEffect(viewModel) { viewModel.imported.collect { onImported() } }
+
+    if (showGuide) {
+        val learned by viewModel.learnedIds.collectAsState()
+        val had = rememberSaveable { learned.toIntArray() }
+        val hadIds = remember(had) { had.toHashSet() }
+        var page by rememberSaveable { mutableIntStateOf(0) }
+        val end = remember(learned, seenIntro) { guideEnd(firstRun = !seenIntro, had = hadIds, learned = learned) }
+        if (!typingInGuide) {
+            IntroDialog(
+                learned = learned,
+                onMark = viewModel::addLearned,
+                onUnmark = viewModel::removeLearned,
+                onExport = onExportLearnedAyahs,
+                onDismiss = { finishGuide(end) },
+                page = page,
+                onPage = { page = it },
+                end = end,
+                onMyself = { finishGuide(GuideEnd.SURAHS) },
+                onType = {
+                    typingInGuide = true
+                    navController.navigate(Routes.ADD_BY_DESCRIPTION) { launchSingleTop = true }
+                },
+                onImport = onImportLearnedAyahs,
+                onReciter = viewModel::setReciter,
+            )
         }
     }
 
@@ -181,11 +230,15 @@ fun AppNav(
             composable(Routes.ADD_BY_DESCRIPTION) {
                 AddByDescriptionScreen(
                     viewModel = viewModel,
-                    onBack = { navController.popBackStack() },
+                    onBack = {
+                        navController.popBackStack()
+                        typingInGuide = false
+                    },
+                    onAdded = { if (typingInGuide) finishGuide(GuideEnd.PLAYER) },
                 )
             }
         }
-        if (showGuide && introBackground != PlayerBackgrounds.PLAIN) {
+        if (showGuide && !typingInGuide && introBackground != PlayerBackgrounds.PLAIN) {
             // Held still: nothing is being recited yet.
             PlayerBackground(choice = introBackground, surah = 1, ayah = 1, animating = false, modifier = Modifier.fillMaxSize())
         }

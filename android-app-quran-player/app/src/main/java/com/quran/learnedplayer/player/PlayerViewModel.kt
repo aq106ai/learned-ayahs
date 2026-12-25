@@ -26,9 +26,12 @@ import com.quran.learnedplayer.service.PlayerStateHolder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -307,6 +310,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         return true
     }
 
+    private val _imported = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** Ayahs were added from a file. The welcome guide, if that is where it was asked for, goes on to the player. */
+    val imported: SharedFlow<Unit> = _imported.asSharedFlow()
+
     /** Merges a previously exported selection (this app's own sync format) into the current one. */
     fun importExportedFile(uri: Uri) {
         viewModelScope.launch {
@@ -315,6 +323,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                     val fresh = ids.count { it !in LearnedAyahsStore.learnedIds.value }
                     addLearned(ids) // as marking them does, so that a surah being listened to plays on
                     say(if (fresh == 1) tx("Added 1 ayah.") else tx("Added {0} ayahs.", fresh))
+                    _imported.emit(Unit)
                 }
                 .onFailure { error -> say(error.message ?: tx("Couldn't import that file")) }
         }

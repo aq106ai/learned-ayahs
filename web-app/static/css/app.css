@@ -816,6 +816,7 @@ button.mark-row:hover,
   flex: none;
   color: var(--muted);
 }
+[dir='rtl'] .btn.back > .icon,
 [dir='rtl'] .mark-row > .icon {
   transform: scaleX(-1);
 }
@@ -2098,6 +2099,14 @@ details.group.current > summary {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+}
+/* The welcome is a card already; the juz need all of a small phone's width. */
+.dialog.intro .card {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
 }
 /* Too short for that (a sideways phone, a zoomed page): all of it scrolls. */
 @media (max-height: 420px) {

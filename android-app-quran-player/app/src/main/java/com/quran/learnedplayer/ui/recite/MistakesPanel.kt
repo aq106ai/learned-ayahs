@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -64,7 +63,7 @@ fun checkTag(id: Int, word: Int) = "check_${id}_$word"
 fun MistakesPanel(controller: ReciteController, onDismiss: () -> Unit) {
     val list by controller.mistakes.collectAsState()
     val checks by controller.checks.collectAsState()
-    val onlyChecks = rememberSaveable { list.isEmpty() && checks.isNotEmpty() } // as it opens: its title stays
+    val onlyChecks = remember { list.isEmpty() && checks.isNotEmpty() } // as it opens: its title stays
     val context = LocalContext.current
     val quran = remember { QuranDataRepository(context.applicationContext) }
     LazyColumn(

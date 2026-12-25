@@ -46,6 +46,16 @@ export function playerView({ store, engine, server, go }) {
   const reciteShared = { listener: null };
   // The student's own voice at each mistake: in memory, until the player is left.
   const ownVoice = new Map();
+  const MAX_VOICES = 40;
+  /** The oldest go when there are too many, those of words that were only not clear before any mistake's. */
+  function keepVoice(key, wav) {
+    ownVoice.delete(key);
+    if (wav) ownVoice.set(key, wav);
+    while (ownVoice.size > MAX_VOICES) {
+      const mistakes = new Set(store.mistakes.map((m) => mistakeKey(m.id, m.word)));
+      ownVoice.delete([...ownVoice.keys()].find((k) => k !== key && !mistakes.has(k)) ?? ownVoice.keys().next().value);
+    }
+  }
   const mistakeKey = (id, word) => `${id}:${word}`;
 
   // -- header ------------------------------------------------------------------------------
@@ -420,7 +430,7 @@ export function playerView({ store, engine, server, go }) {
   // -- recite & review ---------------------------------------------------------------------
 
   /** `start`: the word to begin from. */
-  function startReciting(start = 0) {
+  function startReciting(start = 0, onward = false) {
     const t = engine.track;
     if (!t || reciting || !store.settings.recite || !offersAyah(t.surah, t.ayah)) return;
     closePanel();
@@ -429,6 +439,7 @@ export function playerView({ store, engine, server, go }) {
       engine,
       shared: reciteShared,
       start,
+      onward,
       mistakes: () => store.mistakes.length,
       checks: () => store.checks.length,
       isLearned: (id) => store.learned.has(id),
@@ -439,15 +450,13 @@ export function playerView({ store, engine, server, go }) {
         // says of it. A later one may be a right recitation, misheard.
         const keeps = listed && ownVoice.has(key) && hearsMistake({ reason: listed.kind });
         if (keeps) { store.noteMistake({ id, word, kind: listed.kind, again }); return; }
-        if (wav) ownVoice.set(key, wav);
-        else ownVoice.delete(key);
         store.noteMistake({ id, word, kind, again });
+        keepVoice(key, wav);
       },
       onCheck: ({ id, word, kind, wav }) => {
         if (store.mistakes.some((m) => m.id === id && m.word === word)) return;
-        if (wav) ownVoice.set(mistakeKey(id, word), wav);
-        else ownVoice.delete(mistakeKey(id, word));
         store.noteCheck({ id, word, kind });
+        keepVoice(mistakeKey(id, word), wav);
       },
       onReview: () => openMistakesPanel(),
       onSession: (on) => {
@@ -462,7 +471,7 @@ export function playerView({ store, engine, server, go }) {
         if (document.activeElement === document.body) reciteBtn.focus({ preventScroll: true });
       },
       onNext: () => {
-        startReciting();
+        startReciting(0, true);
         if (!reciting) toast(tx('Recite & review is not available for this ayah.'));
       },
     });

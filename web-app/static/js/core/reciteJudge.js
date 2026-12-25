@@ -103,6 +103,7 @@ export const Reason = Object.freeze({
   UNCLEAR: 'unclear', // the engine was not confident of what it heard
   OPENING: 'opening', // the very first word was not heard: skipped, or said as listening began
   LAST: 'last', // the last word said, with nothing after it to confirm it
+  ENDING: 'ending', // the same, by so little that it is only not shown as right: never listed
 });
 
 /**
@@ -120,6 +121,7 @@ export const TUNING = Object.freeze({
   doubt: 0.3, // from this share of wrong sounds up to `bad` a word is "not sure"
   partly: 0.75, // a mistake below this is a word partly said, not another word
   lastDoubt: 0.1, // stricter for the last word said: nothing follows to confirm it
+  lastCheck: 0.25, // from this share of wrong sounds it is also worth listing to look at later
   minConf: 0.5, // below this mean confidence a word is "not sure", right or wrong
   soft: 0.75, // a vowel heard shorter or longer than expected is this much of a wrong sound
   tear: 0.5, // extra speech that begins or ends inside a heard word, not at its edge
@@ -441,8 +443,9 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
       // A turn's first word is easily cut by the start of listening. A few sounds of it, or a part of
       // it, do not show that something else was said.
       const turnStart = k === startWord && !(k === 0 && previous);
-      if (turnStart && reason === Reason.DIFFERENT && [...extra[k], ...got, ...extra[k + 1]].length <= T.stub) return { result: WordResult.NOT_SURE, reason: Reason.OPENING, share };
-      if (turnStart && got.length && got.length < w.p.length && isPartOf(plain(joined(k)), w.p, T.soft)) return { result: WordResult.NOT_SURE, reason: Reason.OPENING, share };
+      const cut = k ? Reason.PARTLY : Reason.OPENING; // only an ayah's first word can be said as listening began
+      if (turnStart && reason === Reason.DIFFERENT && [...extra[k], ...got, ...extra[k + 1]].length <= T.stub) return { result: WordResult.NOT_SURE, reason: cut, share };
+      if (turnStart && got.length && got.length < w.p.length && isPartOf(plain(joined(k)), w.p, T.soft)) return { result: WordResult.NOT_SURE, reason: cut, share };
       if (k === 0 && from === 0 && !previous && reason === Reason.MISSED) return { result: WordResult.NOT_SURE, reason: Reason.OPENING, share };
       // Run on from the ayah before, some of a first word is easily lost in the join, or all of a
       // short one. What is left still belongs to it; other sounds make it another word.
@@ -455,7 +458,7 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
     }
     if (share >= T.doubt) return { result: WordResult.NOT_SURE, reason: Reason.PARTLY, share };
     if (conf < T.minConf) return { result: WordResult.NOT_SURE, reason: Reason.UNCLEAR, share };
-    if (isLast && share >= T.lastDoubt) return { result: WordResult.NOT_SURE, reason: Reason.LAST, share };
+    if (isLast && share >= T.lastDoubt) return { result: WordResult.NOT_SURE, reason: share >= T.lastCheck ? Reason.LAST : Reason.ENDING, share };
     return { result: WordResult.CORRECT, reason: null, share };
   });
   // Going back over a phrase and then stopping leaves it lined up with the words that come next.
@@ -574,5 +577,6 @@ export function whatNow(judged, { silenceMs, elapsedMs, heardAny, underWay = fal
     const enough = !ended ? MISTAKE_SILENCE_MS : sure ? NEXT_SILENCE_MS : FINISH_SILENCE_MS;
     if (after >= RUN_ON || silenceMs >= enough) return { type: 'next' };
   }
-  return silenceMs >= PAUSE_SILENCE_MS ? { type: 'paused', word: next } : null;
+  // One said but not clear is not what a student is stuck on: the same rule as for a look.
+  return silenceMs >= PAUSE_SILENCE_MS ? { type: 'paused', word: nextToShow(judged) } : null;
 }

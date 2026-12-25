@@ -273,6 +273,16 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         parts.clips.stop()
     }
 
+    /** The oldest go when there are too many, those of words that were only not clear before any mistake's. */
+    private fun keepVoice(key: Pair<Int, Int>, own: OwnVoice?) {
+        voices.remove(key)
+        if (own != null) voices[key] = own
+        while (voices.size > MAX_VOICES) {
+            val mistakes = parts.mistakes.list.value.map { it.id to it.word }.toSet()
+            voices.remove(voices.keys.firstOrNull { it != key && it !in mistakes } ?: voices.keys.first())
+        }
+    }
+
     fun voiceOf(mistake: Mistake): OwnVoice? = voices[mistake.id to mistake.word]
 
     /** The list also opens over a playing ayah, which stops: only one thing sounds at a time. */
@@ -706,10 +716,8 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             if (listed != null && key in voices && Reason.hearsMistake(listed.kind)) {
                 return parts.mistakes.note(track.globalId, i, listed.kind, again = before != null)
             }
-            voices.remove(key)
-            if (own != null) voices[key] = own
-            while (voices.size > MAX_VOICES) voices.remove(voices.keys.first())
             parts.mistakes.note(track.globalId, i, kind, again = before != null)
+            keepVoice(key, own)
             parts.checks.remove(track.globalId, i) // a word is in one list only
         }
 
@@ -726,10 +734,8 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
                 checked += i
                 val key = track.globalId to i
                 if (parts.mistakes.list.value.any { it.id == key.first && it.word == i }) return@forEachIndexed
-                voices.remove(key)
-                if (w.own != null) voices[key] = w.own
-                while (voices.size > MAX_VOICES) voices.remove(voices.keys.first())
                 parts.checks.note(track.globalId, i, w.reason!!)
+                keepVoice(key, w.own)
             }
         }
 

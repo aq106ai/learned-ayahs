@@ -319,6 +319,14 @@ test('recited straight on, a first word whose beginning was lost is a doubt, ano
   assert.equal(judge(hear(`قIل|${rest}`), words).words[0].result, 'mistake', 'also where listening begins');
 });
 
+test('a word resumed from, and then only half said, is partly heard, not an opening word', () => {
+  const words = wordsFor('100:7');
+  const half = words[1].p.slice(0, 2);
+  const [, word] = judge(hear([half, ...words.slice(2).map((w) => w.p)].join('|')), words, { from: 1 }).words;
+  assert.notEqual(word.result, 'correct');
+  assert.notEqual(word.reason, 'opening');
+});
+
 test('the first word of a turn, cut as listening began, is a doubt; another word there is a mistake', () => {
   const words = wordsFor('100:7'); // وaءiنaهU …
   const rest = words.slice(1).map((w) => w.p).join('|');
@@ -442,6 +450,10 @@ test('stuck: after seven seconds, which word comes next', () => {
   const now = (heard, silenceMs) => whatNow(judge(hear(heard), words), { heardAny: true, silenceMs, elapsedMs: 9000 });
   assert.equal(now(p.slice(0, 2).join('|'), 6900), null);
   assert.deepEqual(now(p.slice(0, 2).join('|'), 7000), { type: 'paused', word: 2 });
+  // The last word was said, but not clearly: it is the one after it that the student is stuck on.
+  const w = (result, share = 0) => ({ result, share });
+  const stuck = { words: [w('correct'), w('correct'), w('notSure', 0.2), w('notReached')], from: 0, reached: 3, complete: false, ended: true, after: 0, lost: 0 };
+  assert.deepEqual(whatNow(stuck, { heardAny: true, silenceMs: 7000, elapsedMs: 9000 }), { type: 'paused', word: 3 });
   const silent = (more) => whatNow(judge([], words, { from: 2 }), { heardAny: false, silenceMs: 7000, elapsedMs: 7000, ...more });
   assert.equal(silent({}), null, 'the microphone may only just have opened');
   assert.deepEqual(silent({ underWay: true }), { type: 'paused', word: 2 });

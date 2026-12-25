@@ -112,7 +112,8 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
 - **Words that were not clear have a list of their own** (`store.checks`, "Words to check", below the mistakes
   in the same panel), under the same storage rules. They never interrupt, are never called or counted as
   mistakes, and bring up no card. `noteChecks()` takes *not sure* for `partly`, `unclear` and `missed`, and
-  `last` only when the ayah was completed; never `opening`. It runs when the ayah is over, so that a word put
+  `last` only when the ayah was completed; never `opening`, nor `ending` (a last word so little in doubt that
+  listing it would only be noise). It runs when the ayah is over, so that a word put
   right in the same attempt is not listed. A word is in one list only: the mistakes win.
 - **Hear yourself plays the recording in which something wrong was heard**, not the latest: a try after the
   word was played is likelier to be right, and flagged falsely. `merged()` keeps the first of an attempt; the
@@ -121,7 +122,8 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
   For a missed word the clip holds just its neighbours, and `explain()` says so. `saidAround()` keeps the
   stretch where the word went wrong when all of it is too long. `tools/recite-engine/own-voice.mjs` plants
   mistakes and listens to what the button would play.
-- Stuck for `PAUSE_SILENCE_MS`, `remind()` plays the next word. It is noted as forgotten only once the
+- Stuck for `PAUSE_SILENCE_MS`, `remind()` plays the next word (`nextToShow()`, as for a look: never one just
+  said that was only not clear). It is noted as forgotten only once the
   student goes on from it, because someone who has simply stopped forgot nothing.
 - **One way to end: Finish.** While reciting there is no Close: `back()` (Escape, the header's microphone;
   on Android also Back) shows the marks first, or a mistake not yet acted on would be lost. A second press

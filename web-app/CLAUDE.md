@@ -114,6 +114,10 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
 - **One way to end: Finish.** While reciting there is no Close: `back()` (Escape, the header's microphone;
   on Android also Back) shows the marks first, or a mistake not yet acted on would be lost. A second press
   leaves, and so does the first when nothing was recited.
+- **Covered if and only if the ayah is in the learned list** (`reading`, decided afresh for each ayah and each
+  attempt). Another is read aloud: its words are dimmed (`.to-read`, on the page's own colour so that 4.5:1
+  holds over any picture) until recited, there is no tip or look at the next word, and a word given to a
+  reader who paused is not noted as forgotten. Everything else, mistakes included, is the same.
 - Tapping any covered word asks for the next one (`askToPeek`): there is no visible button for it (the
   owner's choice), only one that a keyboard or a screen reader reaches. How to do it is said (`.recite-tip`)
   in the first `TIP_TIMES` visits, until it has been done once. A double tap shows one word, and the results'

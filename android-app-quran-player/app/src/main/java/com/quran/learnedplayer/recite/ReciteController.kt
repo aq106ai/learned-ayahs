@@ -1,6 +1,7 @@
 package com.quran.learnedplayer.recite
 
 import com.quran.learnedplayer.data.AyahTrack
+import com.quran.learnedplayer.data.LearnedAyahsStore
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.ui.i18n.tx
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +35,10 @@ data class ReciteUi(
     val reminder: Boolean = false,
     /** Words that may not be shown. */
     val covered: Set<Int> = emptySet(),
+    /** The ayah is not in the learned list: nothing is covered, and it is read aloud. */
+    val reading: Boolean = false,
+    /** Its words that have not been recited yet: dimmed. */
+    val toRead: Set<Int> = emptySet(),
     /** Words the student asked to see, until they are recited. */
     val peeked: Set<Int> = emptySet(),
     /** Words gone past that were not clear: shown, but never as correct. */
@@ -50,7 +55,7 @@ data class ReciteUi(
     val behind: Boolean = false,
     val tip: Tip = Tip.NONE,
 ) {
-    /** While true nothing of the ayah may be shown but the words already recited. */
+    /** While true nothing of the ayah may be shown but the words already recited, unless it is there to be read. */
     val covering get() = phase in COVERING
 
     /** Tapping the covered words shows the next one. */
@@ -93,11 +98,14 @@ class ReciteParts(
     val download: suspend (onProgress: (Long, Long) -> Unit) -> Unit,
     /** How often the student has been told how to see the next word. */
     val tipsSeen: KMutableProperty0<Int> = PlayerSettings::reciteTips,
+    /** By global id. Only learned ayahs are covered. */
+    val isLearned: (Int) -> Boolean = LearnedAyahsStore::isLearned,
 )
 
 /**
  * Recite & review: the conversation while a student recites from memory, starting with the ayah on
- * screen. A port of web-app/static/js/views/recite.js; keep the two alike.
+ * screen. A port of web-app/static/js/views/recite.js; keep the two alike. An ayah that is not in the
+ * learned list is not covered: it is there to be read aloud, and checked like any other.
  *
  * It keeps the student's flow. An ayah with no mistake leads straight to the next, with the
  * microphone open throughout. A word that was wrong is played, and so is the next word when the
@@ -301,6 +309,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
     data class Help(val corrected: Boolean = false, val reminded: Boolean = false)
 
     private inner class Recitation(var track: AyahTrack, var texts: List<String>) : TurnListener {
+        private var reading = !parts.isLearned(track.globalId) // its words stay in sight; decided afresh for each ayah
         private var phase: RecitePhase? = null
         private var closed = false
         private var status = ""
@@ -355,10 +364,11 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             publish()
         }
 
-        private fun covered(): Set<Int> =
-            if (phase !in ReciteUi.COVERING) emptySet() else (from until texts.size).filterTo(HashSet()) { hidden(it) }
+        /** Not recited yet. Covered, unless the ayah is there to be read: then dimmed. */
+        private fun waiting(): Set<Int> =
+            if (phase !in ReciteUi.COVERING) emptySet() else (from until texts.size).filterTo(HashSet()) { waiting(it) }
 
-        private fun hidden(i: Int) = i >= from && i !in open && i !in unsure && i !in peeked && i != fixing
+        private fun waiting(i: Int) = i >= from && i !in open && i !in unsure && i !in peeked && i != fixing
 
         /** Not clear, in this turn or before the word this one began from. */
         private fun unclear(): Set<Int> =
@@ -374,7 +384,9 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
                 note = lastAyah?.takeIf { phase == RecitePhase.LISTENING || (phase == RecitePhase.MESSAGE && carried) },
                 fixing = if (phase in ReciteUi.COVERING && fixing !in open) fixing else -1,
                 reminder = reminder,
-                covered = covered(),
+                covered = if (reading) emptySet() else waiting(),
+                reading = reading,
+                toRead = if (reading) waiting() else emptySet(),
                 peeked = if (phase in ReciteUi.COVERING) peeked - open - unsure else emptySet(),
                 unsure = if (phase in ReciteUi.COVERING) unclear() else emptySet(),
                 hint = hint,
@@ -384,7 +396,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
                 problem = problem.takeIf { phase == RecitePhase.MESSAGE },
                 canRetry = phase == RecitePhase.MESSAGE && problem != "unsupported",
                 behind = behind && phase == RecitePhase.LISTENING,
-                tip = tip?.takeIf { phase == RecitePhase.LISTENING } ?: Tip.NONE,
+                tip = tip?.takeIf { phase == RecitePhase.LISTENING && !reading } ?: Tip.NONE,
             )
         }
 
@@ -457,7 +469,11 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             }
         }
 
-        private fun standBy() = go(RecitePhase.READY, tx("Ready. The ayah will be covered while you recite it from memory."))
+        private fun standBy() = go(
+            RecitePhase.READY,
+            if (reading) tx("Ready. This ayah is not in your learned list, so its words stay in sight. Read it aloud.")
+            else tx("Ready. The ayah will be covered while you recite it from memory."),
+        )
 
         // -- listening --------------------------------------------------------------------------
 
@@ -537,7 +553,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
                 tapped = Double.NEGATIVE_INFINITY
                 recording = Recording()
             }
-            if (tip == null) {
+            if (tip == null && !reading) {
                 val seen = parts.tipsSeen.get()
                 tip = if (seen < TIP_TIMES) Tip.SHOWN else Tip.NONE
                 if (seen < TIP_TIMES) parts.tipsSeen.set(seen + 1)
@@ -545,6 +561,8 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             turn = ear.begin(track.surah, track.ayah, from, after, underWay = carried || fixing >= 0, this)
             val what = when {
                 fixing >= 0 -> tx("Listening. Recite from the marked word.")
+                reading && from > 0 -> tx("Listening. Read aloud from the first dimmed word, or from the beginning.")
+                reading -> tx("Listening. Read this ayah aloud.")
                 from > 0 -> tx("Listening. Recite from the first covered word, or from the beginning.")
                 else -> tx("Listening. Recite the ayah from memory.")
             }
@@ -554,7 +572,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
         /** The covered words were tapped: a double tap shows one word, not two. */
         fun askToPeek() {
-            if (phase != RecitePhase.LISTENING || sentMs - tapped < DOUBLE_TAP_MS) return
+            if (reading || phase != RecitePhase.LISTENING || sentMs - tapped < DOUBLE_TAP_MS) return
             tapped = sentMs
             if (tip == Tip.SHOWN) tip = Tip.DONE
             parts.tipsSeen.set(TIP_TIMES)
@@ -575,7 +593,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             }
             var i = look
             unsure = unsure + (from until i).filter { judged?.marks?.getOrNull(it)?.result == WordResult.NOT_SURE }
-            while (i < texts.size && !hidden(i)) i++
+            while (i < texts.size && !waiting(i)) i++
             if (i >= texts.size) return publish()
             peeked = peeked + i
             help = help.copy(reminded = true)
@@ -686,6 +704,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             val after = judged!!.endFrame
             before = Before(track, texts, all, help)
             track = next // before the player hears of it, or it would close this
+            reading = !parts.isLearned(track.globalId)
             texts = words
             from = 0
             marks = null
@@ -716,7 +735,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             playFrom(i, tx("Listen to this word, then recite from it."))
         }
 
-        /** Nothing for a while: the next word may have been forgotten. */
+        /** Nothing for a while: the next word may have been forgotten. Someone who is reading it forgot nothing. */
         private fun remind(i: Int) {
             if (i >= texts.size) return finish()
             if ((replays[i] ?: 0) >= MAX_REPLAYS) {
@@ -725,9 +744,9 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
                 marks = null
                 return message("idle")
             }
-            help = help.copy(reminded = true)
+            if (!reading) help = help.copy(reminded = true)
             reminder = true
-            given = i
+            given = if (reading) -1 else i
             marks = merged()
             playFrom(i, tx("Stuck? Listen to the next word, then go on from it."))
         }
@@ -813,6 +832,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         /** Stopped before the next ayah was begun: the marks to show are those of the ayah just recited. */
         private fun backToBefore(last: Before) {
             track = last.track // before the player hears of it, as in moveOn()
+            reading = !parts.isLearned(track.globalId)
             texts = last.texts
             marks = last.marks
             newCount()
@@ -881,6 +901,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         fun again(start: Int) {
             if (phase != RecitePhase.RESULTS || start < 0) return
             parts.clips.stop()
+            reading = !parts.isLearned(track.globalId)
             from = start
             newCount()
             // The marks stay, but they are in the list already, or were marked Done: only a new mistake is noted.

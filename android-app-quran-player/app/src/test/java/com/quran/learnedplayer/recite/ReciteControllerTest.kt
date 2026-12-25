@@ -41,6 +41,7 @@ class ReciteControllerTest {
     private lateinit var mistakes: MistakesStore
     private lateinit var recite: ReciteController
     private var tipsSeen = 0
+    private var learned: (Int) -> Boolean = { true }
 
     /** Three ayahs of four words each. */
     private val queue = (1..3).map { trackOf(83, it) }
@@ -70,7 +71,7 @@ class ReciteControllerTest {
                 player, mistakes, clips, mic,
                 newEngine = { FakeEngine().also { engines += it; it.prepareEngine() } },
                 supported = { supported }, online = { online }, modelIsHere = { modelHere }, download = { download(it) },
-                tipsSeen = ::tipsSeen,
+                tipsSeen = ::tipsSeen, isLearned = { learned(it) },
             ),
             scope,
         )
@@ -795,6 +796,65 @@ class ReciteControllerTest {
         assertNull(recite.voiceOf(listed))
         assertEquals("nothing but the list was written", listOf("mistakes.json"), folder.root.list()!!.toList())
     }
+
+    // -- an ayah that is not learned --------------------------------------------------------------
+
+    @Test fun an_ayah_that_is_not_learned_is_read_not_covered_and_checked_all_the_same() {
+        learned = { it != queue[1].globalId }
+        listening()
+        assertEquals(setOf(0, 1, 2, 3), ui.covered)
+        assertEquals(Tip.SHOWN, ui.tip)
+        engine.update("CCCC", next)
+        assertEquals(queue[1], ui.track)
+        assertTrue(ui.reading)
+        assertTrue("nothing is covered, so nothing can be uncovered", ui.covered.isEmpty() && !ui.canPeek)
+        assertEquals(setOf(0, 1, 2, 3), ui.toRead)
+        assertEquals("Ayah 2 · Listening. Read this ayah aloud.", ui.status)
+        assertEquals(Tip.NONE, ui.tip)
+        mic.say(1000)
+        recite.peek()
+        assertTrue(ui.peeked.isEmpty() && mistakes.list.value.isEmpty())
+        engine.update("C?CC", confirmed = listOf(0, 2, 3))
+        assertEquals("bright once recited; not clear keeps its own look", emptySet<Int>(), ui.toRead)
+        assertEquals(setOf(1), ui.unsure)
+
+        // Stuck: the word is played, and nobody forgot it.
+        engine.update("CC..", paused(2))
+        assertEquals("83:2:2", clips.played.last())
+        clips.end()
+        assertEquals("Listening. Recite from the marked word.", ui.status.substringAfter("· "))
+        assertEquals(setOf(3), ui.toRead)
+        engine.update("--CC", next)
+        assertTrue(mistakes.list.value.isEmpty())
+        assertEquals("Ayah 2: Every word was heard as expected.", ui.note)
+
+        // Learned: covered again.
+        assertEquals(setOf(0, 1, 2, 3), ui.covered)
+        assertTrue(!ui.reading && ui.toRead.isEmpty())
+    }
+
+    @Test fun a_mistake_in_an_ayah_that_is_not_learned_is_played_and_listed() {
+        learned = { false }
+        listening()
+        assertEquals("the tip is kept for a covered ayah", 0, tipsSeen)
+        engine.update("CMCC", mistake(1))
+        assertEquals("83:1:1", clips.played.last())
+        assertEquals(listOf(1), mistakes.list.value.map { it.word })
+        recite.stop()
+        assertEquals("CMCC", marks())
+        assertTrue(ui.toRead.isEmpty())
+        recite.select(2)
+        recite.reciteFromSelected()
+        assertEquals("Listening. Read aloud from the first dimmed word, or from the beginning.", ui.status)
+        assertEquals(setOf(2, 3), ui.toRead)
+        recite.stop()
+        engine.done("--CC")
+        // Marked as learned meanwhile, it is covered the next time.
+        learned = { true }
+        recite.tryAgain()
+        assertEquals(setOf(0, 1, 2, 3), ui.covered)
+    }
+
 
     // -- the microphone -------------------------------------------------------------------------
 

@@ -1752,6 +1752,15 @@ details.group.current > summary {
 .word.covered.tappable {
   cursor: pointer;
 }
+/* Not in the learned list, so not covered: there to be read, dimmed until it has been recited. On the page's
+   own colour, because over a photo a dimmed word alone could be hard to read. */
+.word.to-read {
+  border-radius: 8px;
+  background: var(--bg);
+}
+.word.to-read .ar {
+  color: color-mix(in srgb, var(--text) 72%, var(--bg));
+}
 /* The word being put right: shown, and marked until it is. */
 .word.fixing {
   border-radius: 8px;

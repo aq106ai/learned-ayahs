@@ -28,6 +28,7 @@ import com.quran.learnedplayer.recite.MistakesStore
 import com.quran.learnedplayer.recite.Reason
 import com.quran.learnedplayer.recite.ReciteParts
 import com.quran.learnedplayer.recite.ReciteViewModel
+import com.quran.learnedplayer.recite.trackOf
 import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_NEXT
 import com.quran.learnedplayer.ui.TAG_MISTAKES_MENU
@@ -303,6 +304,25 @@ class ReciteTest : BaseAppTest() {
         composeRule.waitUntil(5_000) { mistakes.list.value.map { it.id } == listOf(id(112, 2)) }
         tap(TAG_MISTAKES_CLEAR)
         assertTrue(mistakes.list.value.isEmpty())
+    }
+
+    /** Not learned: read aloud, so nothing is covered, from a screen reader either. */
+    @Test fun an_ayah_that_is_not_learned_stays_readable() {
+        composeRule.runOnUiThread { LearnedAyahsStore.remove(id(112, 2)) }
+        composeRule.runOnUiThread { PlayerStateHolder.moveTo(trackOf(112, 2)) }
+        composeRule.waitUntil(5_000) { ayahOnScreen() == 112 to 2 }
+        start()
+        assertTrue((0..1).none { exists(reciteCoveredTag(it)) })
+        val text = PlayerStateHolder.uiState.value.ayahWords.first().text
+        composeRule.onNodeWithTag(reciteWordTag(0)).assertIsDisplayed()
+        assertTrue("a screen reader finds the word", composeRule.onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty())
+        composeRule.onNodeWithTag(TAG_RECITE_STATUS).assertTextContains("Read this ayah aloud", substring = true)
+        assertFalse(exists(TAG_RECITE_TIP))
+        composeRule.onNodeWithTag(reciteWordTag(1)).performClick()
+        composeRule.waitForIdle()
+        assertTrue(mistakes.list.value.isEmpty())
+        hears { update("CM", Act("mistake", 1)) }
+        assertEquals("112:2:1", clips.played.last())
     }
 
     @Test fun settings_can_hide_the_button() {

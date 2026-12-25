@@ -788,6 +788,108 @@ test('Next ayah goes on to the next one; at the end of the list it says so', asy
 
 const ayah = (page, n) => page.waitForFunction((a) => window.__app.engine.track.ayah === a && document.querySelector('.ayah-caption')?.textContent.includes(`Ayah ${a}`), n);
 
+/** Al-Ikhlas with every ayah of the surah in the player, but only `learned` of it in the learned list. */
+async function wholeSurah(learned, options = {}) {
+  const got = await player({ refs: learned, ...options });
+  await got.page.evaluate(async () => { await window.__app.engine.setMode('FULL_SURAH'); });
+  return got;
+}
+const goTo = async (page, n) => {
+  await page.evaluate(async (a) => { const { surahAyahToGlobal } = await import('./js/core/quran.js'); window.__app.engine.playGlobal(surahAyahToGlobal(112, a), { autoplay: false }); }, n);
+  await ayah(page, n);
+};
+const toRead = (page) => page.$$eval('[data-testid=ayah-text] [data-index]', (els) => els.map((el) => el.classList.contains('to-read')));
+
+test('an ayah that is not learned is not covered: it is read aloud, and checked all the same', async () => {
+  const { page } = await wholeSurah([[112, 1], [112, 3]], { settings: { showAyahTranslation: true } });
+  await goTo(page, 1);
+  await listen(page);
+  assert.deepEqual(await covered(page), [true, true, true, true], 'learned');
+  assert.equal(await tip(page), true);
+  await say(page, sounds('112:1'), 800);
+  await ayah(page, 2);
+  // Not learned: in sight, for a screen reader too, and nothing to uncover.
+  assert.deepEqual(await covered(page), [false, false]);
+  assert.deepEqual(await toRead(page), [true, true]);
+  assert.equal(await page.isVisible('[data-testid=ayah-text] .ar >> nth=0'), true);
+  assert.equal(await page.isVisible('[data-testid=ayah-translation]'), true);
+  assert.match(await page.textContent('[data-testid=recite-status]'), /Ayah 2 · Listening\. Read this ayah aloud\./);
+  assert.equal(await page.locator('[data-testid=recite-tip]').count(), 0);
+  assert.equal(await page.locator('[data-testid=recite-peek]').count(), 0);
+  await page.waitForTimeout(800);
+  await page.locator('[data-index="1"]').click();
+  assert.equal(await page.evaluate(() => window.__app.store.mistakes.length), 0, 'a tap notes nothing');
+  // Stuck: the word is played, and nobody forgot it.
+  const heard = sounds('112:1');
+  const clip = page.waitForRequest(/112_002_002\.mp3/);
+  await say(page, [...heard, ...sounds('112:2', 0, 1)], 7200);
+  await clip;
+  await started(page, 2);
+  assert.deepEqual(await toRead(page), [false, false], 'the first was recited, and the second is marked');
+  await say(page, sounds('112:2', 1), 800);
+  await ayah(page, 3);
+  assert.match(await page.textContent('[data-testid=recite-note]'), /Ayah 2: Every word was heard as expected/);
+  assert.equal(await page.evaluate(() => window.__app.store.mistakes.length), 0);
+  // Learned again: covered again.
+  assert.deepEqual(await covered(page), [true, true, true, true]);
+  assert.deepEqual(await toRead(page), [false, false, false, false]);
+  assert.equal(await page.isVisible('[data-testid=ayah-translation]'), false);
+  assert.equal(await learnedCount(page), 2);
+  assert.deepEqual(open.errors, []);
+});
+
+test('a mistake in an ayah that is not learned is played, listed and marked', async () => {
+  const { page } = await wholeSurah([[112, 1]]);
+  await goTo(page, 4);
+  await listen(page);
+  assert.equal(await page.locator('[data-testid=recite-tip]').count(), 0);
+  await say(page, sounds('112:4', 0, 3));
+  await page.waitForSelector('[data-index="1"]:not(.to-read)');
+  assert.deepEqual(await toRead(page), [false, false, true, true, true], 'bright once recited');
+  const clip = page.waitForRequest(/112_004_002\.mp3/);
+  await say(page, [...sounds('112:4', 0, 1), ...sounds('112:4', 2, 4)], 2500);
+  await clip;
+  await started(page, 2);
+  await say(page, sounds('112:4', 1, 3));
+  await page.waitForTimeout(300);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  assert.deepEqual(await toRead(page), [false, false, false, false, false]);
+  assert.deepEqual(await page.evaluate(() => window.__app.store.mistakes.map((m) => m.word)), [1]);
+  // Marked as learned meanwhile, it is covered the next time.
+  await page.evaluate(() => { const { store, engine } = window.__app; store.setLearnedIds([...store.learned, engine.track.globalId]); });
+  await choose(page, 'recite-again');
+  await started(page, 3);
+  assert.deepEqual(await covered(page), [true, true, true, true, true]);
+});
+
+test('dimmed words are readable on light, dark and pictured pages, and plainly dimmer', async () => {
+  for (const theme of ['LIGHT', 'DARK']) {
+    for (const playerBackground of ['plain', 'matched', 'mercy', 'oneness']) {
+      const { page, context } = await wholeSurah([[112, 1]], { settings: { theme, playerBackground } });
+      await goTo(page, 2);
+      await listen(page);
+      await page.waitForTimeout(1200); // the colours ease in
+      const [dim, bright] = await page.evaluate(() => {
+        const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+        const light = (colour) => {
+          ctx.fillStyle = colour;
+          ctx.fillRect(0, 0, 1, 1);
+          const [r, g, b, a] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+          return a < 1 ? NaN : 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const word = document.querySelector('.word.to-read');
+        const under = light(getComputedStyle(word).backgroundColor);
+        const contrast = (c) => { const l = light(c); return (Math.max(l, under) + 0.05) / (Math.min(l, under) + 0.05); };
+        return [contrast(getComputedStyle(word.querySelector('.ar')).color), contrast(getComputedStyle(word).color)];
+      });
+      assert.ok(dim >= 4.5, `${theme} ${playerBackground}: ${dim}`);
+      assert.ok(bright > dim * 1.4, `${theme} ${playerBackground}: ${dim} is hardly dimmer than ${bright}`);
+      await context.close();
+    }
+  }
+});
+
 test('a word given at the very end is noted when the student recites straight on', async () => {
   const { page } = await player();
   await listen(page);

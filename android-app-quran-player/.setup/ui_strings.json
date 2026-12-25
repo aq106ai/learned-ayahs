@@ -3598,5 +3598,20 @@
   "ur": "آپ کی ریکارڈنگ میں اس کے آس پاس کے الفاظ سنائی دیں گے۔ اگر یہ لفظ اس میں سنائی دے تو ایپ اسے سن نہیں سکی۔",
   "ar": "يُسمعك تسجيلك الكلمات التي حولها. فإن سمعت هذه الكلمة فيه، فقد فات التطبيقَ سماعُها.",
   "id": "Rekaman Anda memutar kata-kata di sekitarnya. Jika kata ini terdengar di sana, berarti aplikasi melewatkannya."
+ },
+ "Ready. This ayah is not in your learned list, so its words stay in sight. Read it aloud.": {
+  "ur": "تیار ہے۔ یہ آیت آپ کی یاد کی ہوئی آیات میں نہیں، اس لیے اس کے الفاظ سامنے رہیں گے۔ اسے بلند آواز سے پڑھیں۔",
+  "ar": "جاهز. هذه الآية ليست من آياتك المحفوظة، فستبقى كلماتها ظاهرة. اقرأها بصوت مسموع.",
+  "id": "Siap. Ayat ini tidak ada dalam daftar ayat hafalan Anda, jadi kata-katanya tetap terlihat. Bacalah dengan suara keras."
+ },
+ "Listening. Read this ayah aloud.": {
+  "ur": "سنا جا رہا ہے۔ یہ آیت بلند آواز سے پڑھیں۔",
+  "ar": "جارٍ الاستماع. اقرأ هذه الآية بصوت مسموع.",
+  "id": "Mendengarkan. Baca ayat ini dengan suara keras."
+ },
+ "Listening. Read aloud from the first dimmed word, or from the beginning.": {
+  "ur": "سنا جا رہا ہے۔ پہلے مدھم لفظ سے یا آیت کے شروع سے بلند آواز سے پڑھیں۔",
+  "ar": "جارٍ الاستماع. اقرأ بصوت مسموع من أول كلمة باهتة، أو من بداية الآية.",
+  "id": "Mendengarkan. Baca dengan suara keras dari kata redup pertama, atau dari awal."
  }
 }

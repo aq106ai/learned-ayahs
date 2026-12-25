@@ -427,6 +427,7 @@ export function playerView({ store, engine, server, go }) {
       engine,
       shared: reciteShared,
       mistakes: () => store.mistakes.length,
+      isLearned: (id) => store.learned.has(id),
       onMistake: ({ id, word, kind, wav, again }) => {
         const key = mistakeKey(id, word);
         const listed = store.mistakes.find((m) => m.id === id && m.word === word);

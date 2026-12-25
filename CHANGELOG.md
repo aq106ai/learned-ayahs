@@ -19,6 +19,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - Recite & review: one way to end, **Finish**, which shows your marks. Back does the same while you recite, and leaves when pressed again, so the marks and the last mistake are not lost. The results have larger buttons.
 
 ### Changed (both apps)
+- Recite & review in Full surah: an ayah that is not in your learned list is no longer covered. Its words are shown slightly dimmed for you to read aloud, brighten as you recite them, and are checked for mistakes like any other. Learned ayahs are covered as before.
 - **Manage learned ayahs** is simpler: how much you have marked, one button for **Mark many ayahs at once**, and your surahs. The whole Qur'an, juz by juz, typing the ayahs you know and importing a file are together on that new page, and the welcome uses the same design. **Export is now in Settings**, and is offered before you unmark everything.
 - Recite & review: a word that was not clear is now shown, underlined with dashes, once you have recited on past it. It is still not counted as a mistake.
 - Arabic: marking an ayah is now called "تحديد", since the earlier word could be read as "teaching".

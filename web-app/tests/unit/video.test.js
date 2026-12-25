@@ -195,3 +195,18 @@ test('intro clips carry no label; ayahs keep their reference', () => {
   assert.equal(referenceOf({ kind: 'BISMILLAH' }, () => ''), '');
   assert.equal(referenceOf({ kind: 'AYAH', surah: 112, ayah: 1 }, () => 'Al-Ikhlas'), 'Al-Ikhlas · 112:1');
 });
+
+test('the dimmed words of Recite & review can be read on the page of every scene', () => {
+  const css = readFileSync(new URL('../../static/css/app.css', import.meta.url), 'utf8');
+  const share = Number(css.match(/var\(--text\) (\d+)%, var\(--bg\)/)[1]) / 100;
+  for (const theme of THEMES) {
+    for (let i = 0; i < theme.variants.length; i++) {
+      for (const light of [false, true]) {
+        const { bg, text } = paletteFor(variant(theme.key, i), light);
+        const dim = contrastRatio(bg.map((v, k) => v + (text[k] - v) * share), bg);
+        assert.ok(dim >= 4.5, `${theme.key} ${i}: ${dim}`);
+        assert.ok(contrastRatio(text, bg) > dim * 1.4, `${theme.key} ${i} is hardly dimmed`);
+      }
+    }
+  }
+});

@@ -214,7 +214,7 @@ class ReciteDataTest {
     @Test fun every_reason_the_judge_gives_has_an_explanation_of_its_own() {
         val js = web.resolve("core/reciteJudge.js").readText().substringAfter("Reason = Object.freeze({").substringBefore("});")
         val reasons = Regex("[A-Z]+: '(\\w+)'").findAll(js).map { it.groupValues[1] }.toSet()
-        assertEquals(setOf(Reason.MISSED, Reason.DIFFERENT, Reason.PARTLY, Reason.UNCLEAR, Reason.OPENING, Reason.LAST), reasons)
+        assertEquals(setOf(Reason.MISSED, Reason.DIFFERENT, Reason.PARTLY, Reason.UNCLEAR, Reason.OPENING, Reason.LAST, Reason.ENDING), reasons)
         if (reasons.map { ReciteTexts.explain(Mark(WordResult.NOT_SURE, it)) }.toSet().size < 4) fail("explanations run together")
     }
 }

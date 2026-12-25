@@ -801,18 +801,20 @@ class ReciteControllerTest {
 
     @Test fun words_that_were_not_clear_never_push_out_the_voice_of_a_mistake() {
         listening()
+        mic.say(500)
         engine.update("CMCC", mistake(1))
         recite.stop()
-        engine.done("CMCC")
         recite.close()
         for (ayah in 2..25) {
             recite.recite(trackOf(83, ayah), 0)
+            mic.say(500)
             recite.stop()
             engine.done("??C?", reason = Reason.PARTLY)
             recite.close()
         }
         assertTrue("more than are kept", checks.list.value.size > 60)
-        assertNotNull(recite.voiceOf(mistakes.list.value.single { it.word == 1 }))
+        assertEquals("only so many are kept", 39, checks.list.value.count { recite.voiceOf(it) != null })
+        assertNotNull(recite.voiceOf(mistakes.list.value.single()))
     }
 
     // -- words to check ---------------------------------------------------------------------------

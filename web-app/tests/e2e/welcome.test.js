@@ -180,6 +180,10 @@ test('no page of the welcome is wider than a small phone in large text, whatever
     if (n > 1) await page.click(NEXT);
     assert.equal(await page.$eval('.intro-body', (el) => el.scrollWidth - el.clientWidth), 0, `page ${n}`);
   }
+  await page.click('[data-testid=whole-quran]');
+  await page.waitForSelector('[data-testid=whole-quran-undo]');
+  assert.equal(await page.$eval('.intro-body', (el) => el.scrollWidth - el.clientWidth), 0, 'all marked');
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/all-marked.png` });
   await context.close();
 });
 

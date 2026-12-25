@@ -807,6 +807,14 @@ button.mark-row {
 }
 a.mark-row:hover,
 button.mark-row:hover,
+/* Done, with its Undo: in large text the button goes below the words. */
+div.mark-row {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+div.mark-row .meta {
+  flex-basis: 6em;
+}
 .mark-row.accent {
   border-color: var(--accent);
 }

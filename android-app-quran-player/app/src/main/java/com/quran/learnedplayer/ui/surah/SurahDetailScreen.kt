@@ -123,10 +123,10 @@ fun SurahDetailScreen(
             }
 
             if (!isOnboarding) {
-                // Plays this surah from its first ayah and goes back to the player (Revise).
+                // Plays what is learned of this surah, or all of it if nothing is, in the player.
                 IconButton(
                     onClick = {
-                        onPlayRequested { viewModel.playSurahFrom(surah, 1) }
+                        onPlayRequested { viewModel.reviseSurah(surah) }
                         onBackToMain()
                     },
                     modifier = Modifier.testTag(TAG_SURAH_REVISE),

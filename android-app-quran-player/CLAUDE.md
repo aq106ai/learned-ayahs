@@ -346,7 +346,7 @@ background is chosen, the app's colours come from the scene on screen (`ui/theme
 light version of that scene as the theme says (`paletteFor(scene, light)`); plain brings the green
 Dark or Light palette back. Dark/Light is picked in the same sheet ("Theme"), not
 in Settings, and the sheet opens from the three-dot menu in the player header, which also holds the
-mode switch (left out when the surah on screen is learned in full: both lists are the same), Word
+mode switch (left out only when the whole Qur'an is learned: it is the way to the other surahs), Word
 by Word / View Full Ayah, the translation and word-meanings switches, Tafsir, Share and Settings. The web app does the same
 (`views/sceneColours.js` puts the palette on the page root and remembers the last scene); only the
 picture itself stays in the player. The whole-ayah translation (`showAyahTranslation`, off by

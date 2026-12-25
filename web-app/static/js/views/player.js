@@ -6,6 +6,7 @@ import {
   PlaybackMode,
   QueueBuilder,
   RepeatMode,
+  TOTAL_AYAHS,
   VERSE_COUNTS,
   globalToSurahAyah,
   surahLabel,
@@ -67,9 +68,9 @@ export function playerView({ store, engine, server, go }) {
     const other = engine.mode === PlaybackMode.FULL_SURAH ? PlaybackMode.REVISE : PlaybackMode.FULL_SURAH;
     const translated = store.settings.showAyahTranslation;
     const meanings = store.settings.showWordTranslations;
-    const t = engine.track;
-    // A surah learned in full is the same list either way: no "Full Surah Mode".
-    const sameList = other === PlaybackMode.FULL_SURAH && t && learnedInSurah(t.surah) >= VERSE_COUNTS[t.surah - 1];
+    // Only with the whole Qur'an learned is it the same list either way. A surah learned in full is not
+    // enough: Full Surah Mode is also the way to all the other surahs.
+    const sameList = other === PlaybackMode.FULL_SURAH && store.learned.size >= TOTAL_AYAHS;
     menuItems.replaceChildren(...[
       sameList ? null : menuItem(other === PlaybackMode.REVISE ? tx('Revise Learned Ayahs') : tx('Full Surah Mode'), 'repeat', `mode-${other}`, () => engine.setMode(other)),
       wordView()

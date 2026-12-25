@@ -20,6 +20,8 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - Recite & review: one way to end, **Finish**, which shows your marks. Back does the same while you recite, and leaves when pressed again, so the marks and the last mistake are not lost. The results have larger buttons.
 
 ### Changed (both apps)
+- **Revise** on a surah's page plays the ayahs you have learned in it, in Learned ayahs mode. It used to switch to Full surah every time. A surah with nothing learned is still recited in full, and your mode stays as it was.
+- **Full Surah Mode** stays in the player's menu after you have learned a whole surah, since it is also the way to the other surahs. It is left out only when the whole Qur'an is learned.
 - **The welcome ends with marking what you know, and goes straight to the player.** Its last page now has every way of marking: **I'm a hafiz** marks the whole Qur'an, with Undo; **Mark surahs and ayahs myself** opens the surah list; and you can mark by juz, type the ayahs you know or import a file. Once something is marked you can start revising at once, without passing through the surah list. If nothing is marked, the surah list opens as before.
 - **Sources and disclaimer** now credits Tilawa, whose engine and model listen in Recite & review, and ONNX Runtime, which runs the model. In the web app the whole list is now translated.
 - Recite & review in Full surah: an ayah that is not in your learned list is no longer covered. Its words are shown slightly dimmed for you to read aloud, brighten as you recite them, and are checked for mistakes like any other. Learned ayahs are covered as before.

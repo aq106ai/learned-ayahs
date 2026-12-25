@@ -115,8 +115,9 @@ export function surahView({ store, engine, go, params }) {
         h('button', {
           class: 'btn primary',
           type: 'button',
+          'data-testid': 'revise-surah',
           onClick: () => {
-            engine.playSurahFrom(surah, 1);
+            engine.reviseSurah(surah);
             go('/player');
           },
         }, icon('book'), tx('Revise')),

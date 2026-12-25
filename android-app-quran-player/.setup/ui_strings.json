@@ -19,11 +19,6 @@
   "ar": " · توقف قبل التكرار",
   "id": " · jeda sebelum mengulang"
  },
- " — also in Settings.": {
-  "ur": " — یہ سیٹنگز میں بھی ہے۔",
-  "ar": " — وهي في الإعدادات أيضًا.",
-  "id": " — juga ada di Pengaturan."
- },
  "\"Keep refreshing your knowledge of the Qur'an, for by Him in Whose Hand my soul is, it is more liable to escape than camels which are tied.\"": {
   "ur": "”قرآن کی نگہداشت کرتے رہو، اس ذات کی قسم جس کے ہاتھ میں محمد کی جان ہے، یہ رسیوں میں بندھے اونٹوں سے بھی زیادہ تیزی سے نکل جاتا ہے۔“",
   "ar": "أي: داوموا على مراجعة القرآن، فإنه أسرع تفلتًا من الإبل المعقولة.",
@@ -1954,10 +1949,10 @@
   "ar": "تعذّر رسم المعاينة.",
   "id": "Pratinjau tidak dapat dibuat."
  },
- "The Qur'an text, meanings and recitations come from public sources, also listed in Settings.": {
-  "ur": "قرآن کا متن، معانی اور تلاوتیں عوامی ماخذوں سے آتی ہیں، جو سیٹنگز میں بھی درج ہیں۔",
-  "ar": "نص القرآن والمعاني والتلاوات من مصادر عامة، مذكورة أيضًا في الإعدادات.",
-  "id": "Teks Al-Qur'an, arti, dan bacaan berasal dari sumber publik, yang juga tercantum di Pengaturan."
+ "The Qur'an text, meanings and recitations come from public sources.": {
+  "ur": "قرآن کا متن، معانی اور تلاوتیں عوامی ماخذوں سے آتی ہیں۔",
+  "ar": "نص القرآن والمعاني والتلاوات من مصادر عامة.",
+  "id": "Teks Al-Qur'an, arti, dan bacaan berasal dari sumber publik."
  },
  "The Qur'an text, meanings and recitations come from public sources. ": {
   "ur": "قرآن کا متن، معانی اور تلاوتیں عوامی ماخذوں سے آتی ہیں۔ ",

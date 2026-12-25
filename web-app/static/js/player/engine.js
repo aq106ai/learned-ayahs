@@ -645,6 +645,24 @@ export class PlayerEngine extends EventTarget {
     this.loadIndex(ayah - 1, { autoplay: true });
   }
 
+  /**
+   * The surah screen's Revise: its learned ayahs, from the first, in Learned ayahs mode. A surah with none
+   * is recited in full, for now only: the saved mode stays, unless nothing at all is learned.
+   */
+  reviseSurah(surah) {
+    const first = this.master.find((t) => t.surah === surah);
+    if (first) {
+      this.setModeInternal(PlaybackMode.REVISE);
+      this.surah = surah;
+      this.rebuildQueue(first.globalId);
+      this.loadIndex(this.index, { autoplay: true });
+      return;
+    }
+    const saved = this.store.settings.playbackMode;
+    this.playSurahFrom(surah, 1);
+    if (this.master.length) this.store.setSetting('playbackMode', saved);
+  }
+
   jumpToSurah(surah) {
     this.followOnPlay = false;
     const wasPlaying = this.isActive;

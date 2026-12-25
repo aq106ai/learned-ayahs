@@ -795,6 +795,39 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /**
+     * The surah screen's Revise: plays its learned ayahs, from the first, in Learned ayahs mode. A surah
+     * with none is recited in full, for this once: the saved mode stays, unless nothing at all is learned.
+     */
+    fun reviseSurah(surah: Int) {
+        if (PlaylistStore.latest == null) return
+        viewModelScope.launch {
+            // Ayahs marked a moment ago may not be in the list yet ([rebuildMaster]): they are what is asked for.
+            val ids = LearnedAyahsStore.learnedIds.value
+            if (PlaylistStore.latest?.tracks?.size != ids.size || PlaylistStore.latest?.tracks?.all { it.globalId in ids } != true) {
+                masterJob?.cancel()
+                PlaylistStore.latest = repository.buildLocalSnapshot(ids)
+            }
+            val master = PlaylistStore.latest?.tracks.orEmpty()
+            val first = master.firstOrNull { it.surah == surah }
+            if (first == null) {
+                playSurahFrom(surah, 1, persistMode = master.isEmpty())
+                return@launch
+            }
+            val repeat = PlayerSettings.repeatMode
+            PlayerStateHolder.followListOnPlay = false
+            PlayerSettings.playbackMode = PlaybackMode.REVISE
+            PlayerStateHolder.updateMode(PlaybackMode.REVISE, repeat)
+            val queue = QueueBuilder.buildQueue(master, PlaybackMode.REVISE, repeat, surah)
+            PlayerStateHolder.updateQueue(queue, queue.indexOfFirst { it.globalId == first.globalId })
+            if (PlayerStateHolder.isServiceReady()) {
+                sendModeIntent(PlaybackMode.REVISE, repeat, surah, first.globalId, autoPlay = true, persistMode = true)
+            } else {
+                playWithServiceForUi()
+            }
+        }
+    }
+
+    /**
      * Jumps to a bookmarked ayah without starting playback. A learned bookmark moves
      * inside the current queue; one that isn't learned borrows full-surah for the
      * session but does not persist that mode.

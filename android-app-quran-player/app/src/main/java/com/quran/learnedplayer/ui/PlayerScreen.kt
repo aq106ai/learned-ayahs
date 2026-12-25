@@ -103,6 +103,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quran.learnedplayer.data.AyahMapping
+import com.quran.learnedplayer.data.LearnedAyahsStore
 import com.quran.learnedplayer.data.AyahSections
 import com.quran.learnedplayer.data.QuranConstants
 import com.quran.learnedplayer.data.SurahNames
@@ -211,14 +212,9 @@ fun PlayerScreen(
     val showTranslation by PlayerSettings.showAyahTranslationFlow.collectAsState()
     val showWordMeanings by PlayerSettings.showWordTranslationsFlow.collectAsState()
     val overflowMode by PlayerSettings.ayahOverflowModeFlow.collectAsState()
-    // How much of the surah on screen is learned: all of it makes "Full Surah Mode" the same
-    // list as the learned one, so the menu leaves it out.
+    // With the whole Qur'an learned "Full Surah Mode" is the same list, so the menu leaves it out.
     val learnedIds by viewModel.learnedIds.collectAsState()
-    val shownSurah = state.currentTrack?.surah
-    val learnedInSurah = remember(learnedIds, shownSurah) {
-        if (shownSurah == null) 0 else learnedIds.count { AyahMapping.globalToSurahAyah(it).first == shownSurah }
-    }
-    val surahAllLearned = shownSurah != null && learnedInSurah >= QuranConstants.VERSE_COUNTS[shownSurah - 1]
+    val allLearned = learnedIds.size >= LearnedAyahsStore.TOTAL_AYAHS
 
     // Revise by section: a full screen of every run of consecutive learned ayahs. Only offered
     // while revising those ayahs — Full surah streams every ayah, marked or not, so there is
@@ -258,7 +254,7 @@ fun PlayerScreen(
                         onOverflowModeChange = { PlayerSettings.ayahOverflowMode = it },
                         showTranslation = showTranslation,
                         showWordMeanings = showWordMeanings,
-                        surahAllLearned = surahAllLearned,
+                        allLearned = allLearned,
                         onToggleWordMeanings = { viewModel.setShowWordTranslations(!showWordMeanings) },
                         onModeChange = { viewModel.setMode(it) },
                         onWordViewChange = { viewModel.setWordView(it) },
@@ -471,7 +467,7 @@ private fun ReaderHeader(
     onOverflowModeChange: (AyahOverflowMode) -> Unit,
     showTranslation: Boolean,
     showWordMeanings: Boolean,
-    surahAllLearned: Boolean,
+    allLearned: Boolean,
     onToggleWordMeanings: () -> Unit,
     onModeChange: (PlaybackMode) -> Unit,
     onWordViewChange: (Boolean) -> Unit,
@@ -528,8 +524,9 @@ private fun ReaderHeader(
                         onDismissRequest = { menuOpen = false },
                     ) {
                         val other = if (state.mode == PlaybackMode.FULL_SURAH) PlaybackMode.REVISE else PlaybackMode.FULL_SURAH
-                        // A surah learned in full is the same list either way: no "Full Surah".
-                        if (other == PlaybackMode.REVISE || !surahAllLearned) MenuAction(
+                        // Only with the whole Qur'an learned is it the same list either way. A surah learned in
+                        // full is not enough: Full Surah is also the way to all the other surahs.
+                        if (other == PlaybackMode.REVISE || !allLearned) MenuAction(
                             label = if (other == PlaybackMode.REVISE) tx("Revise Learned Ayahs") else tx("Full Surah Mode"),
                             icon = Icons.Filled.Repeat,
                             tag = playbackModeTag(other),

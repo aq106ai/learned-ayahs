@@ -341,7 +341,7 @@ private fun RevisingPage() {
             tx("Try “Word by word”, in the player’s three-dot menu: one word at a time with its meaning. Next and Previous, even on headphones, step word by word."),
         )
         Text(
-            tx("The Qur'an text, meanings and recitations come from public sources, also listed in Settings."),
+            tx("The Qur'an text, meanings and recitations come from public sources."),
             style = MaterialTheme.typography.bodySmall,
             color = TextMuted,
             modifier = Modifier.padding(top = 14.dp),

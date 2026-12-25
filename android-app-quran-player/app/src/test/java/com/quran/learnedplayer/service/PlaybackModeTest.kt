@@ -151,6 +151,43 @@ class PlaybackModeTest {
     }
 
     @Test
+    fun `Revise on a surah plays what is learned of it`() {
+        open(id(110, 1))
+        model.addLearned(listOf(id(113, 2), id(113, 4)))
+        model.reviseSurah(113) // at once, before the list has settled
+        settle()
+        assertEquals(PlaybackMode.REVISE, state.mode)
+        assertEquals(id(113, 2), state.currentTrack!!.globalId)
+        assertTrue(PlayerStateHolder.isListening())
+        assertEquals(listOf(id(110, 1), id(113, 2), id(113, 4)), state.tracks.map { it.globalId })
+    }
+
+    @Test
+    fun `Revise on a surah leaves Full surah for its learned ayahs`() {
+        open(id(112, 1), id(112, 2), id(112, 3), id(112, 4))
+        play()
+        model.playSurahFrom(112, 1)
+        settle()
+        model.reviseSurah(112)
+        settle()
+        assertEquals(PlaybackMode.REVISE, state.mode)
+        assertEquals(PlaybackMode.REVISE, PlayerSettings.playbackMode)
+        repeat(3) { PlayerStateHolder.next() }
+        PlayerStateHolder.next() // the list ends here: 113 is not learned
+        assertEquals(112, state.currentTrack!!.surah)
+    }
+
+    @Test
+    fun `Revise on a surah with nothing learned recites it in full, this once`() {
+        open(id(113, 1))
+        model.reviseSurah(111)
+        settle()
+        assertEquals(PlaybackMode.FULL_SURAH, state.mode)
+        assertEquals(id(111, 1), state.currentTrack!!.globalId)
+        assertEquals(PlaybackMode.REVISE, PlayerSettings.playbackMode)
+    }
+
+    @Test
     fun `with every ayah unmarked Play goes on with the full surah`() {
         open(id(113, 4))
         model.removeLearned(listOf(id(113, 4)))

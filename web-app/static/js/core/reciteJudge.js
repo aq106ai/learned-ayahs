@@ -119,9 +119,9 @@ export const TUNING = Object.freeze({
   stop: 1, // ending before the ayah does costs this much, once
   doubt: 0.3, // from this share of wrong sounds up to `bad` a word is "not sure"
   partly: 0.75, // a mistake below this is a word partly said, not another word
-  lastDoubt: 0.25, // stricter for the last word said: nothing follows to confirm it
+  lastDoubt: 0.1, // stricter for the last word said: nothing follows to confirm it
   minConf: 0.5, // below this mean confidence a word is "not sure", right or wrong
-  soft: 0.5, // a vowel heard shorter or longer than expected is half a wrong sound
+  soft: 0.75, // a vowel heard shorter or longer than expected is this much of a wrong sound
   tear: 0.5, // extra speech that begins or ends inside a heard word, not at its edge
   pause: 8, // frames (40 ms) without a sound that end a heard word, whether or not marked
   trail: 12, // at most this many stray sounds after the last one lined up
@@ -130,6 +130,8 @@ export const TUNING = Object.freeze({
   repeat: 0.35, // extra speech this close to words already recited is a repeat
   runOn: 50, // frames after the ayah before, within which a first word may have been joined to it
   piece: 10, // speech that fits nowhere is looked for in pieces of this many sounds
+  stub: 2, // a turn's first word heard as at most this many sounds was cut as listening began
+  lead: 5, // from this many sounds run on into a word, a repeat of what came before is not part of it
   short: 4, // a first word of at most this many sounds can vanish altogether in such a join
   restart: 2, // words right from the beginning that make it a restart, not a wrong word
 });
@@ -385,7 +387,9 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
     // One stray sound over a boundary does not join two words.
     const said = slice[k].map((x) => heardWord.get(x));
     const same = (x) => said.filter((g) => g === heardWord.get(x)).length >= Math.min(2, said.length);
-    const lead = extra[k].filter(same);
+    let lead = extra[k].filter(same);
+    // Going back, or the basmalah, run straight on into this word is not part of it.
+    if (lead.length >= T.lead && strayShare(plain(lead), [...runUp, ...target.slice(0, startOf[k])], T.soft) <= T.repeat) lead = [];
     // Run on from the ayah before, the end of its last word joins this one's first: at most a vowel,
     // the noon of a tanween and the vowel that carries it over (112:1-2).
     return [...(k === 0 && runOn && lead.length <= 3 ? [] : lead), ...slice[k], ...extra[k + 1].filter(same)];
@@ -434,6 +438,11 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
     if (share >= T.bad) {
       const replaced = [...extra[k], ...extra[k + 1]].length >= T.inPlace;
       const reason = matched[k] && share < T.partly ? Reason.PARTLY : got.length || replaced ? Reason.DIFFERENT : Reason.MISSED;
+      // A turn's first word is easily cut by the start of listening. A few sounds of it, or a part of
+      // it, do not show that something else was said.
+      const turnStart = k === startWord && !(k === 0 && previous);
+      if (turnStart && reason === Reason.DIFFERENT && [...extra[k], ...got, ...extra[k + 1]].length <= T.stub) return { result: WordResult.NOT_SURE, reason: Reason.OPENING, share };
+      if (turnStart && got.length && got.length < w.p.length && isPartOf(plain(joined(k)), w.p, T.soft)) return { result: WordResult.NOT_SURE, reason: Reason.OPENING, share };
       if (k === 0 && from === 0 && !previous && reason === Reason.MISSED) return { result: WordResult.NOT_SURE, reason: Reason.OPENING, share };
       // Run on from the ayah before, some of a first word is easily lost in the join, or all of a
       // short one. What is left still belongs to it; other sounds make it another word.

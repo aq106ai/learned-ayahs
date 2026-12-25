@@ -171,6 +171,18 @@ test('opened again from Settings, it goes to the player only if something was ma
   await context.close();
 });
 
+test('no page of the welcome is wider than a small phone in large text, whatever its font', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'block', locale: 'id-ID', viewport: { width: 320, height: 568 } });
+  const { page } = await openApp(browser, server, { seenIntro: false, query: '?test', context });
+  // The system font differs: Verdana stands in for the widest.
+  await page.addStyleTag({ content: 'body, button { font-family: Verdana, "DejaVu Sans", sans-serif !important; } html { font-size: 200% !important; }' });
+  for (let n = 1; n <= 6; n++) {
+    if (n > 1) await page.click(NEXT);
+    assert.equal(await page.$eval('.intro-body', (el) => el.scrollWidth - el.clientWidth), 0, `page ${n}`);
+  }
+  await context.close();
+});
+
 test('the marking page fits small, sideways and enlarged screens, in every language and theme', async () => {
   for (const [locale, width, height, scale, theme] of [
     ['en-GB', 320, 568, 1, 'DARK'], ['ur-PK', 320, 568, 2, 'LIGHT'], ['ar-EG', 320, 568, 1, 'DARK'],

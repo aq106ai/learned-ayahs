@@ -504,6 +504,8 @@ h3 {
   gap: 8px;
 }
 .chip {
+  max-width: 100%;
+  overflow-wrap: anywhere;
   border: 1px solid var(--border);
   background: var(--panel-2);
   border-radius: 999px;
@@ -815,6 +817,7 @@ button.mark-row:hover,
 .mark-row .meta {
   flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere; /* one long word in large text */
 }
 .mark-row .meta > span {
   display: block;
@@ -1823,10 +1826,15 @@ details.group.current > summary {
 /* The welcome's silent showing of it (views/reciteDemo.js). */
 .recite-demo .arabic {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 6px;
   font-size: 1.8rem;
   text-align: center;
+}
+.recite-demo .btn {
+  max-width: 100%;
+  white-space: normal;
 }
 .recite-demo .word {
   padding: 0 6px;

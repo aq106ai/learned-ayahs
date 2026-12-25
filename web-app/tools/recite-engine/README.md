@@ -38,6 +38,9 @@ more wrong last words than `judge()`, and calls most early stops a mistake.
 On the tuning half, moving any one threshold a step gained at most 3%. `doubt` below 0.3 and `repeat`
 above 0.35 were clearly worse.
 
+**The `lite` tables are of the judge as it is now. The `full` ones were measured before its last change**
+(`stub`, `lead`, `soft` 0.75 and `lastDoubt` 0.1), and have not been run again.
+
 ### `full` model
 
 | Planted mistake | Exact word caught | Not caught, but not shown as correct | Shown as correct | Another word wrongly flagged | First alignment: caught | Tilawa's checker: caught |
@@ -68,23 +71,23 @@ By reciter (reporting ayahs): Maher Al Muaiqly caught 28/36, false 0/109; Mahmou
 |---|---|---|---|---|---|---|
 | Swapped word | 60/64 | 4/64 | 0/64 | 1/64 | 59/64 | 47/64 |
 | Missing word | 62/64 | 1/64 | 1/64 | 2/64 | 63/64 | 58/64 |
-| Wrong last word | 47/64 | 16/64 | 1/64 | 1/64 | 54/64 | 5/64 |
+| Wrong last word | 47/64 | 17/64 | 0/64 | 2/64 | 54/64 | 4/64 |
 
 | Nothing wrong | Clips with a false "mistake" | Words "not sure" | First alignment: false | Tilawa's checker: false |
 |---|---|---|---|---|
-| Clean ayah | 0/66 | 4/595 | 2/66 | 0/66 |
-| Stopped early, between words | 0/64 | 5/461 | 24/64 | 0/64 |
-| Stopped early, inside a word | 0/64 | 6/332 | 42/64 | 0/64 |
+| Clean ayah | 0/66 | 5/595 | 2/66 | 0/66 |
+| Stopped early, between words | 0/64 | 8/458 | 24/64 | 0/64 |
+| Stopped early, inside a word | 0/64 | 14/332 | 42/64 | 0/64 |
 | Phrase repeated | 0/64 | 4/574 | 1/64 | 0/64 |
 | Restarted from the beginning | 1/64 | 1/574 | 1/64 | 0/64 |
-| Wrong word, then corrected | 1/64 | 2/574 | 2/64 | 17/64 |
-| Isti'adhah first | 1/64 | 5/574 | 2/64 | 0/64 |
+| Wrong word, then corrected | 1/64 | 2/574 | 2/64 | 16/64 |
+| Isti'adhah first | 1/64 | 6/574 | 2/64 | 0/64 |
 | Basmalah first | 1/64 | 3/574 | 1/64 | 0/64 |
 | Resumed from a word | 2/64 | 19/299 | 4/64 | 1/64 |
 
 Left out, a phrase is repeated: Maher Al Muaiqly 89:15, Maher Al Muaiqly 11:59, Maher Al Muaiqly 38:15, Maher Al Muaiqly 12:72, Maher Al Muaiqly 2:161, Maher Al Muaiqly 18:32, Maher Al Muaiqly 56:70, Maher Al Muaiqly 21:41, Maher Al Muaiqly 40:71, Maher Al Muaiqly 2:155, Maher Al Muaiqly 3:90, Mishary Rashid Alafasy 12:72, Mishary Rashid Alafasy 3:90, Mishary Rashid Alafasy 2:40. Clean clip only, words not heard clearly enough to cut: Maher Al Muaiqly 26:124, Mohamed Siddiq Al-Minshawi (Murattal) 2:224.
 
-By reciter (reporting ayahs): Maher Al Muaiqly caught 28/36, false 0/109; Mahmoud Khalil Al-Husary caught 47/54, false 5/162; Mohamed Siddiq Al-Minshawi (Murattal) caught 47/51, false 0/154; Mishary Rashid Alafasy caught 47/51, false 1/153.
+By reciter (reporting ayahs): Maher Al Muaiqly caught 29/36, false 0/109; Mahmoud Khalil Al-Husary caught 47/54, false 5/162; Mohamed Siddiq Al-Minshawi (Murattal) caught 47/51, false 0/154; Mishary Rashid Alafasy caught 46/51, false 1/153.
 
 ### As it happens (`--live`, reporting ayahs)
 
@@ -115,7 +118,7 @@ said on screen. "Kept waiting" is right for a student who stopped.
 | Clean ayah |  | 0/66 | 66/66 | 0/66 |
 | Swapped word | 57/64 | 3/64 | 4/64 | 0/64 |
 | Missing word | 60/64 | 2/64 | 2/64 | 0/64 |
-| Wrong last word | 47/64 | 1/64 | 9/64 | 7/64 |
+| Wrong last word | 47/64 | 2/64 | 8/64 | 7/64 |
 | Stopped early, between words |  | 0/64 | 0/64 | 64/64 |
 | Stopped early, inside a word |  | 0/64 | 3/64 | 61/64 |
 | Phrase repeated |  | 0/64 | 64/64 | 0/64 |
@@ -137,10 +140,10 @@ and is not reported.
 | full | 83:1-20 | 0.1 s | 74/80 | 3 | 0.3 s, 1.0 s | 83:15 mistake at word 1 (AL_MINSHAWI) |
 | full | 19:1-12 | 0.7 s | 48/48 | 7 | -0.2 s, 0.5 s | - |
 | full | 89:1-20 | 0 s | 80/80 | 2 | 0.3 s, 0.8 s | - |
-| lite | 74:1-25 | 0.1 s | 100/100 | 3 | 0.3 s, 1.0 s | - |
-| lite | 83:1-20 | 0.1 s | 80/80 | 14 | 0.3 s, 1.5 s | - |
+| lite | 74:1-25 | 0.1 s | 100/100 | 8 | 0.3 s, 1.0 s | - |
+| lite | 83:1-20 | 0.1 s | 80/80 | 33 | 0.3 s, 1.7 s | - |
 | lite | 19:1-12 | 0.7 s | 39/48 | 3 | -0.2 s, 0.2 s | 19:4 mistake at word 6 (AL_AFASY) |
-| lite | 89:1-20 | 0 s | 80/80 | 11 | 0.3 s, 1.8 s | - |
+| lite | 89:1-20 | 0 s | 80/80 | 30 | 0.3 s, 1.8 s | - |
 
 ### Does "Hear yourself" play the mistake? (`own-voice.mjs`)
 
@@ -160,3 +163,21 @@ After the word was played and recited rightly, 1 of 93 was called wrong again, a
 ```bash
 node own-voice.mjs --tier lite --reciter MAHER_AL_MUAIQLY --ayahs 36 --cache SOME_TEMP_FOLDER
 ```
+
+### Ordinary people
+
+Public recordings of ordinary reciters, each played as it happens, half of the reciters for tuning and the
+other half reported. They are not in this repository, and v3 was trained on two of their three sources, so
+**expect worse in use**. Left out: 15 recordings that start partway or hold another ayah.
+
+| `lite`, reported half | Before the last change | Now |
+|---|---|---|
+| Correct ayah wrongly interrupted | 1/302 | 1/302 |
+| Correct, stopped early, wrongly interrupted | 2/226 | 2/226 |
+| Planted mistake: the exact word played | 446/678 | 447/678 |
+| Planted mistake: another word played | 14/678 | 14/678 |
+| Planted mistake: shown as correct | 79/678 | 46/678 |
+| Words "not sure" in the 302 correct ayahs | 6 | 22 |
+
+`full`: 2/302 interrupted before and now; of 223 planted mistakes 151 caught both times, and shown as correct
+31, now 23.

@@ -26,6 +26,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - **Manage learned ayahs** is simpler: how much you have marked, one button for **Mark many ayahs at once**, and your surahs. The whole Qur'an, juz by juz, typing the ayahs you know and importing a file are together on that new page, and the welcome uses the same design. **Export is now in Settings**, and is offered before you unmark everything.
 - Recite & review: a word that was not clear is now shown, underlined with dashes, once you have recited on past it. It is still not counted as a mistake.
 - Arabic: marking an ayah is now called "تحديد", since the earlier word could be read as "teaching".
+- Recite & review: when only a few sounds of your first word were caught as listening began, it is marked "not sure", not a mistake. The last word you say must be heard more clearly to be shown as correct.
 - Listening opens with A'udhu billah and Bismillah once, before the first ayah you play after opening the app, whichever ayah it is. After that only Bismillah is said, before each new surah.
 
 ### Fixed (both apps)

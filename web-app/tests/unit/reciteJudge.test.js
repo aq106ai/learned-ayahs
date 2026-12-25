@@ -316,7 +316,30 @@ test('recited straight on, a first word whose beginning was lost is a doubt, ano
   const rest = words.slice(1).map((w) => w.p).join('|');
   assert.equal(judge(hear(`مa|${rest}`), words, { previous }).words[0].result, 'notSure');
   assert.equal(judge(hear(`قIل|${rest}`), words, { previous }).words[0].result, 'mistake');
-  assert.equal(judge(hear(`مa|${rest}`), words).words[0].result, 'mistake', 'when it was not joined to anything');
+  assert.equal(judge(hear(`قIل|${rest}`), words).words[0].result, 'mistake', 'also where listening begins');
+});
+
+test('the first word of a turn, cut as listening began, is a doubt; another word there is a mistake', () => {
+  const words = wordsFor('100:7'); // وaءiنaهU …
+  const rest = words.slice(1).map((w) => w.p).join('|');
+  for (const cut of ['نaهU', 'هU', 'لi']) {
+    const [first, ...others] = judge(hear(`${cut}|${rest}`), words).words;
+    assert.deepEqual([first.result, first.reason], ['notSure', 'opening'], cut);
+    assert.ok(others.every((w) => w.result === 'correct'));
+  }
+  assert.equal(judge(hear(`لaقaدكA|${rest}`), words).words[0].result, 'mistake');
+  // The same where a word is said again: from there on, listening starts afresh.
+  const from = 2;
+  const again = [words[from].p.slice(-3), ...words.slice(from + 1).map((w) => w.p)].join('|');
+  assert.equal(judge(hear(again), words, { from }).words[from].result, 'notSure');
+});
+
+test('going back, run straight on into the next word, is not part of that word', () => {
+  const words = wordsFor('1:7');
+  const p = words.map((w) => w.p);
+  // The third word again, with no boundary heard before the fourth.
+  const j = judge(hear([p[0], p[1], p[2], p[2] + p[3], ...p.slice(4)].join('|')), words);
+  assert.equal(results(j), '✓'.repeat(9));
 });
 
 test('a first word joined to the ayah before may lose its hamza', () => {

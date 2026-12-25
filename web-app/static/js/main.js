@@ -18,6 +18,7 @@ import { settingsView } from './views/settings.js';
 import { accountView } from './views/account.js';
 import { adminView } from './views/admin.js';
 import { videoView } from './views/video.js';
+import { getAppOffer, getAppView } from './views/getApp.js';
 import { introWasOpen, showIntro } from './views/intro.js';
 import { applySceneColours } from './views/sceneColours.js';
 
@@ -32,6 +33,7 @@ const ROUTES = {
   account: accountView,
   admin: adminView,
   video: videoView,
+  android: getAppView,
 };
 
 // Views that live under a navigation item without having one of their own.
@@ -49,6 +51,7 @@ const mini = document.getElementById('mini-player');
 let server = { available: false };
 let engine = null;
 let current = null; // { name, params, view }
+let offer = null; // the card that offers the Android app (views/getApp.js)
 
 // -- navigation ------------------------------------------------------------------------------
 
@@ -62,12 +65,13 @@ function navItems() {
     items.push({ route: 'account', label: store.user ? tx('Account') : tx('Sign in'), icon: 'user' });
     if (store.user?.role === 'admin') items.push({ route: 'admin', label: tx('Users'), icon: 'users' });
   }
+  items.push({ route: 'android', label: tx('Get the Android app'), icon: 'phone' });
   return items;
 }
 
 function renderNav() {
   const active = current ? NAV_PARENT[current.name] ?? current.name : null;
-  const link = (item) =>
+  const link = (item, active) =>
     h('a', {
       href: `#/${item.route}`,
       'aria-current': item.route === active ? 'page' : undefined,
@@ -75,8 +79,9 @@ function renderNav() {
       title: item.label,
     }, icon(item.icon), h('span', {}, item.label));
   const items = navItems();
-  nav.replaceChildren(...items.map(link));
-  tabbar.replaceChildren(...items.map(link));
+  nav.replaceChildren(...items.map((item) => link(item, active)));
+  // A phone's tab bar has no room for the Android app: there it is in Settings.
+  tabbar.replaceChildren(...items.filter((item) => item.route !== 'android').map((item) => link(item, active === 'android' ? 'settings' : active)));
 
   const learned = store.learned.size === 1 ? tx('1 learned ayah') : tx('{n} learned ayahs', { n: store.learned.size });
   sidebarFoot.replaceChildren(
@@ -121,6 +126,8 @@ function mount(name, params, { focus = true } = {}) {
   renderMini();
   window.scrollTo(0, 0);
   if (focus) viewHost.focus({ preventScroll: true });
+  if (focus) view.arrived?.();
+  offer?.mounted(name, view.el);
 }
 
 function remount() {
@@ -269,6 +276,8 @@ async function boot() {
       else remount(); // Settings may be underneath, showing what the guide has just changed
     });
   }
+  offer = getAppOffer({ host: document.getElementById('get-app'), engine, leaveFocus: () => viewHost.focus({ preventScroll: true }) });
+  offer.mounted(current.name, current.view.el);
   registerServiceWorker();
 }
 

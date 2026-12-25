@@ -3678,5 +3678,80 @@
   "ur": "یہ لفظ بہت کم سنا گیا، یا بالکل نہیں سنا گیا۔",
   "ar": "بالكاد سُمعت هذه الكلمة، أو لم تُسمع أصلًا.",
   "id": "Kata ini hampir tidak terdengar, atau tidak terdengar sama sekali."
+ },
+ "Get the Android app": {
+  "ur": "اینڈرائیڈ ایپ حاصل کریں",
+  "ar": "احصل على تطبيق أندرويد",
+  "id": "Dapatkan aplikasi Android"
+ },
+ "This is an early test: some things may still change, and for now Google Play offers the app only to people who join as testers. It takes three steps.": {
+  "ur": "یہ ابتدائی آزمائش ہے: کچھ چیزیں ابھی بدل سکتی ہیں، اور فی الحال Google Play یہ ایپ صرف ان لوگوں کو دیتا ہے جو ٹیسٹر کے طور پر شامل ہوں۔ اس کے تین مرحلے ہیں۔",
+  "ar": "هذه نسخة تجريبية مبكرة: قد تتغير بعض الأشياء، ولا يتيح Google Play التطبيق حاليًا إلا لمن ينضم مختبِرًا. الأمر في ثلاث خطوات.",
+  "id": "Ini uji coba awal: beberapa hal masih bisa berubah, dan untuk saat ini Google Play hanya menawarkan aplikasi ini kepada orang yang bergabung sebagai penguji. Ada tiga langkah."
+ },
+ "Join the Google group": {
+  "ur": "گوگل گروپ میں شامل ہوں",
+  "ar": "انضم إلى مجموعة Google",
+  "id": "Bergabung dengan grup Google"
+ },
+ "Open the group signed in to the Google account you use on your phone, then tap \"Join group\". The group has another name because it also serves the tests of our other apps.": {
+  "ur": "گروپ کو اسی گوگل اکاؤنٹ سے سائن ان ہو کر کھولیں جو آپ اپنے فون پر استعمال کرتے ہیں، پھر ”گروپ میں شامل ہوں“ (Join group) پر ٹیپ کریں۔ گروپ کا نام مختلف ہے کیونکہ یہ ہماری دوسری ایپس کی آزمائش کے لیے بھی ہے۔",
+  "ar": "افتح المجموعة وأنت مسجّل الدخول بحساب Google الذي تستخدمه على هاتفك، ثم اضغط «الانضمام إلى المجموعة» (Join group). للمجموعة اسم مختلف لأنها تُستخدم أيضًا لاختبار تطبيقاتنا الأخرى.",
+  "id": "Buka grup dengan akun Google yang Anda pakai di ponsel, lalu ketuk \"Gabung ke grup\" (Join group). Nama grupnya berbeda karena grup ini juga dipakai untuk uji coba aplikasi kami yang lain."
+ },
+ "Open the Google group": {
+  "ur": "گوگل گروپ کھولیں",
+  "ar": "افتح مجموعة Google",
+  "id": "Buka grup Google"
+ },
+ "Become a tester and install the app": {
+  "ur": "ٹیسٹر بنیں اور ایپ انسٹال کریں",
+  "ar": "كن مختبِرًا وثبّت التطبيق",
+  "id": "Jadi penguji dan pasang aplikasinya"
+ },
+ "On Google Play, with the same account, tap \"Become a tester\", then install the app. If it says the app is not available yet, wait a few minutes after joining and try again.": {
+  "ur": "Google Play پر اسی اکاؤنٹ سے ”ٹیسٹر بنیں“ (Become a tester) پر ٹیپ کریں، پھر ایپ انسٹال کریں۔ اگر لکھا آئے کہ ایپ ابھی دستیاب نہیں تو شامل ہونے کے بعد چند منٹ انتظار کر کے دوبارہ کوشش کریں۔",
+  "ar": "في Google Play، وبالحساب نفسه، اضغط «كن مختبِرًا» (Become a tester)، ثم ثبّت التطبيق. إذا ظهر أن التطبيق غير متاح بعد، فانتظر بضع دقائق بعد الانضمام ثم حاول مرة أخرى.",
+  "id": "Di Google Play, dengan akun yang sama, ketuk \"Jadi penguji\" (Become a tester), lalu pasang aplikasinya. Jika tertulis aplikasi belum tersedia, tunggu beberapa menit setelah bergabung lalu coba lagi."
+ },
+ "Open Google Play": {
+  "ur": "Google Play کھولیں",
+  "ar": "افتح Google Play",
+  "id": "Buka Google Play"
+ },
+ "Keep it installed and use it": {
+  "ur": "اسے انسٹال رکھیں اور استعمال کریں",
+  "ar": "أبقه مثبَّتًا واستخدمه",
+  "id": "Biarkan terpasang dan gunakan"
+ },
+ "Please keep the app installed and revise with it: that helps it open to everyone.": {
+  "ur": "براہِ کرم ایپ کو انسٹال رکھیں اور اسی سے دہرائی کریں: اس سے ایپ کو سب کے لیے کھولنے میں مدد ملتی ہے۔",
+  "ar": "من فضلك أبقِ التطبيق مثبَّتًا وراجع به: فهذا يساعد على إتاحته للجميع.",
+  "id": "Mohon biarkan aplikasi terpasang dan gunakan untuk muraja'ah: ini membantu agar aplikasi bisa dibuka untuk semua orang."
+ },
+ "The app is free. To bring over the list you have marked here, use Export here, then Import in the app's Settings.": {
+  "ur": "ایپ مفت ہے۔ یہاں نشان زد کی ہوئی فہرست لے جانے کے لیے یہاں ایکسپورٹ کریں، پھر ایپ کی سیٹنگز میں امپورٹ کریں۔",
+  "ar": "التطبيق مجاني. لنقل القائمة التي حدَّدتها هنا، استخدم التصدير هنا ثم الاستيراد في إعدادات التطبيق.",
+  "id": "Aplikasi ini gratis. Untuk membawa daftar yang sudah Anda tandai di sini, gunakan Ekspor di sini, lalu Impor di Pengaturan aplikasi."
+ },
+ "Go to Export": {
+  "ur": "ایکسپورٹ پر جائیں",
+  "ar": "انتقل إلى التصدير",
+  "id": "Buka Ekspor"
+ },
+ "Learned Ayahs for Android": {
+  "ur": "Learned Ayahs برائے اینڈرائیڈ",
+  "ar": "Learned Ayahs لأجهزة أندرويد",
+  "id": "Learned Ayahs untuk Android"
+ },
+ "Free, and an early test for now.": {
+  "ur": "مفت، اور فی الحال ابتدائی آزمائش میں۔",
+  "ar": "مجاني، وهو حاليًا في تجربة مبكرة.",
+  "id": "Gratis, dan saat ini masih uji coba awal."
+ },
+ "Get the app": {
+  "ur": "ایپ حاصل کریں",
+  "ar": "احصل على التطبيق",
+  "id": "Dapatkan aplikasi"
  }
 }

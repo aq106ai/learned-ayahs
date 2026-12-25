@@ -50,6 +50,9 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   same as `#/many`, and `core/welcome.js` says where it leads (`android-app-quran-player/CLAUDE.md` has the
   rules). `sessionStorage` `la.introOpen` holds its page and what was marked before it, because choosing a
   language reloads the page. Typing the ayahs is a step inside the dialog, not the `#/add` route.
+- **The Android app is offered** by `views/getApp.js` (the `#/android` page and the card on Android devices);
+  `core/androidApp.js` has both links and the rule for when the card shows. The card is above the page, not over
+  it, and `.player` gives up its height (`--offer-height`), so it never covers a header's buttons.
 - `views/contentChoices.js` is the picker the intro and Settings share (Android:
   `ui/settings/ContentChoices.kt`).
 

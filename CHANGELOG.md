@@ -19,6 +19,9 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - Recite & review: tap the covered words to see the next one when you have forgotten it. The word is kept under Mistakes to review.
 - Recite & review: one way to end, **Finish**, which shows your marks. Back does the same while you recite, and leaves when pressed again, so the marks and the last mistake are not lost. The results have larger buttons.
 
+### Added (web)
+- **Get the Android app**: a page with the three steps for joining the app's early test on Google Play, in the side panel, and on phones in Settings. On an Android phone or tablet a small card at the top of the page offers it. It waits until the welcome is over, gives way to playing and to Recite & review, and once closed stays away for 30 days.
+
 ### Changed (both apps)
 - A surah's page shows its ayahs at once, without waiting for word meanings in another language to download.
 - Android: tapping Back twice quickly no longer leaves an empty screen.

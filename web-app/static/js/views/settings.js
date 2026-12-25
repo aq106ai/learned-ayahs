@@ -18,7 +18,8 @@ import { unmarkEverything } from './markMany.js';
 import { tx } from '../core/i18n.js';
 const VERSION = '1.5.1';
 
-export function settingsView({ store, engine, server, go }) {
+/** `#/settings/export` opens at Export, for the page that offers the Android app. */
+export function settingsView({ store, engine, server, go, params = [] }) {
   const s = () => store.settings;
 
   function toggle(key, title, description, { onTurnOn } = {}) {
@@ -187,17 +188,24 @@ export function settingsView({ store, engine, server, go }) {
       null,
       h('p', { class: 'small', style: { margin: 0 } }, tx('Learned Ayahs web v{version} · open source (MIT).', { version: VERSION })),
       h('p', { class: 'small muted' }, tx('Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: Scheherazade New (SIL OFL).')),
-      h('div', { class: 'row' }, h('button', { class: 'btn small', type: 'button', 'data-testid': 'show-intro', onClick: () => showIntro(store, (to) => {
+      h('div', { class: 'row wrap' }, h('button', { class: 'btn small', type: 'button', 'data-testid': 'show-intro', onClick: () => showIntro(store, (to) => {
         if (to) { go(`/${to}`); return; }
         // What was chosen or marked in the guide shows here too: main.js draws the page again.
         window.dispatchEvent(new Event('hashchange'));
         document.querySelector('[data-testid=show-intro]')?.focus();
-      }) }, tx('See the welcome guide again'))),
+      }) }, tx('See the welcome guide again')),
+      h('a', { class: 'btn small', href: '#/android', 'data-testid': 'settings-android' }, icon('phone'), tx('Get the Android app'))),
       h('p', { class: 'small' }, h('a', { href: 'https://github.com/aq106ai/learned-ayahs', target: '_blank', rel: 'noopener' }, tx('Source code and Android app'))),
     ),
     card(tx('Sources and disclaimer'), null, h('div', { class: 'small' }, sourcesAndDisclaimer())),
   );
 
   refreshOffline();
-  return { el, title: tx('Settings') };
+  const arrived = () => {
+    if (params[0] !== 'export') return;
+    const button = el.querySelector('[data-testid=export]');
+    button.focus({ preventScroll: true });
+    button.closest('.card').scrollIntoView({ block: 'center' });
+  };
+  return { el, title: tx('Settings'), arrived };
 }

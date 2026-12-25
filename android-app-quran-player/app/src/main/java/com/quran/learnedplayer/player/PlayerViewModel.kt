@@ -26,12 +26,12 @@ import com.quran.learnedplayer.service.PlayerStateHolder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -143,14 +143,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Every ayah of [surah] with its words, for the surah browse/mark screen. Served from the
      * bundled asset (all 6236 ayahs), so it works offline; the first call also warms the cache.
-     * Meanings in another language are fetched for the surah first when they can be (English
-     * stays under each word otherwise).
+     * Never waits for the network: [fetchSurahMeanings] brings meanings in another language.
      */
     suspend fun loadSurahWords(surah: Int): List<SurahAyah> = withContext(Dispatchers.IO) {
         val count = QuranConstants.VERSE_COUNTS.getOrNull(surah - 1) ?: return@withContext emptyList()
-        if (PlayerSettings.showWordTranslations) {
-            ContentRepository.ensureMeanings(surah) { s, a -> quranData.wordsForSync(s, a) }
-        }
         (1..count).map { ayah ->
             SurahAyah(
                 ayah = ayah,
@@ -158,6 +154,12 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 words = quranData.wordsFor(surah, ayah),
             )
         }
+    }
+
+    /** The chosen language's meanings for [surah], when they are shown; [ContentRepository.version] tells of them. */
+    suspend fun fetchSurahMeanings(surah: Int) {
+        if (!PlayerSettings.showWordTranslations) return
+        withContext(Dispatchers.IO) { ContentRepository.ensureMeanings(surah) { s, a -> quranData.wordsForSync(s, a) } }
     }
 
     init {
@@ -310,10 +312,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         return true
     }
 
-    private val _imported = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    private val _imported = Channel<Unit>(Channel.CONFLATED) // kept while the screen is being remade
 
     /** Ayahs were added from a file. The welcome guide, if that is where it was asked for, goes on to the player. */
-    val imported: SharedFlow<Unit> = _imported.asSharedFlow()
+    val imported: Flow<Unit> = _imported.receiveAsFlow()
 
     /** Merges a previously exported selection (this app's own sync format) into the current one. */
     fun importExportedFile(uri: Uri) {
@@ -323,7 +325,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                     val fresh = ids.count { it !in LearnedAyahsStore.learnedIds.value }
                     addLearned(ids) // as marking them does, so that a surah being listened to plays on
                     say(if (fresh == 1) tx("Added 1 ayah.") else tx("Added {0} ayahs.", fresh))
-                    _imported.emit(Unit)
+                    _imported.trySend(Unit)
                 }
                 .onFailure { error -> say(error.message ?: tx("Couldn't import that file")) }
         }

@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.navigation.NavHostController
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -97,6 +98,12 @@ fun AppNav(
         }
     }
 
+    // A page still fading away takes taps, so a double tap on Back would leave the page below it too, down
+    // to an empty screen. Only the page that is open goes back, and never the last one.
+    val back: (NavBackStackEntry) -> Unit = { from ->
+        if (navController.currentBackStackEntry == from && navController.previousBackStackEntry != null) navController.popBackStack()
+    }
+
     val finishGuide: (GuideEnd) -> Unit = { end ->
         typingInGuide = false
         PlayerSettings.seenIntro = true
@@ -174,7 +181,7 @@ fun AppNav(
                 SurahDetailScreen(
                     surah = surah,
                     viewModel = viewModel,
-                    onBack = { navController.popBackStack() },
+                    onBack = { back(entry) },
                     isOnboarding = isOnboarding,
                     onBackToMain = backToMain,
                     onPlayRequested = onPlayRequested,
@@ -203,23 +210,23 @@ fun AppNav(
                     surah = entry.arguments?.getInt("surah") ?: 1,
                     ayah = entry.arguments?.getInt("ayah") ?: 0,
                     fromPlayer = entry.arguments?.getBoolean("fromPlayer") ?: false,
-                    onBack = { navController.popBackStack() },
+                    onBack = { back(entry) },
                 )
             }
 
-            composable(Routes.SETTINGS) {
+            composable(Routes.SETTINGS) { entry ->
                 SettingsScreen(
                     viewModel = viewModel,
-                    onBack = { navController.popBackStack() },
+                    onBack = { back(entry) },
                     onExport = onExportLearnedAyahs,
                     onImport = onImportLearnedAyahs,
                 )
             }
 
-            composable(Routes.MARK_MANY) {
+            composable(Routes.MARK_MANY) { entry ->
                 MarkManyScreen(
                     viewModel = viewModel,
-                    onBack = { navController.popBackStack() },
+                    onBack = { back(entry) },
                     onRevise = backToMain,
                     onType = { navController.navigate(Routes.ADD_BY_DESCRIPTION) { launchSingleTop = true } },
                     onImport = onImportLearnedAyahs,
@@ -227,11 +234,11 @@ fun AppNav(
                 )
             }
 
-            composable(Routes.ADD_BY_DESCRIPTION) {
+            composable(Routes.ADD_BY_DESCRIPTION) { entry ->
                 AddByDescriptionScreen(
                     viewModel = viewModel,
                     onBack = {
-                        navController.popBackStack()
+                        back(entry)
                         typingInGuide = false
                     },
                     onAdded = { if (typingInGuide) finishGuide(GuideEnd.PLAYER) },

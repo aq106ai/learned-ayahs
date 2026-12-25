@@ -20,6 +20,8 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - Recite & review: one way to end, **Finish**, which shows your marks. Back does the same while you recite, and leaves when pressed again, so the marks and the last mistake are not lost. The results have larger buttons.
 
 ### Changed (both apps)
+- A surah's page shows its ayahs at once, without waiting for word meanings in another language to download.
+- Android: tapping Back twice quickly no longer leaves an empty screen.
 - **Revise** on a surah's page plays the ayahs you have learned in it, in Learned ayahs mode. It used to switch to Full surah every time. A surah with nothing learned is still recited in full, and your mode stays as it was.
 - **Full Surah Mode** stays in the player's menu after you have learned a whole surah, since it is also the way to the other surahs. It is left out only when the whole Qur'an is learned.
 - **The welcome ends with marking what you know, and goes straight to the player.** Its last page now has every way of marking: **I'm a hafiz** marks the whole Qur'an, with Undo; **Mark surahs and ayahs myself** opens the surah list; and you can mark by juz, type the ayahs you know or import a file. Once something is marked you can start revising at once, without passing through the surah list. If nothing is marked, the surah list opens as before.

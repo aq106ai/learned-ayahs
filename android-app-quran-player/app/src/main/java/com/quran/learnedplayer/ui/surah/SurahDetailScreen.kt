@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.quran.learnedplayer.data.ContentRepository
 import com.quran.learnedplayer.data.QuranConstants
 import com.quran.learnedplayer.data.SurahNames
 import com.quran.learnedplayer.player.PlayerViewModel
@@ -89,7 +90,10 @@ fun SurahDetailScreen(
     val showTranslations by viewModel.showWordTranslations.collectAsState()
 
     var ayahs by remember(surah) { mutableStateOf(emptyList<SurahAyah>()) }
-    LaunchedEffect(surah) { ayahs = viewModel.loadSurahWords(surah) }
+    // The bundled text at once; meanings in another language are put in when they arrive.
+    val contentVersion by ContentRepository.version.collectAsState()
+    LaunchedEffect(surah, contentVersion) { ayahs = viewModel.loadSurahWords(surah) }
+    LaunchedEffect(surah) { viewModel.fetchSurahMeanings(surah) }
     val learnedHere = ayahs.count { it.globalId in learnedIds }
 
     Column(modifier = Modifier.fillMaxSize().background(Bg)) {

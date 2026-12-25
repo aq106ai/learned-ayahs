@@ -27,6 +27,11 @@ import com.quran.learnedplayer.ui.repeatModeTag
 import com.quran.learnedplayer.ui.settings.TAG_USE_WORD_CLIPS
 import com.quran.learnedplayer.ui.surah.TAG_SURAH_DETAIL
 import com.quran.learnedplayer.ui.surah.TAG_SURAH_REVISE
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
+import com.quran.learnedplayer.ui.surah.TAG_BACK_TO_MAIN
+import com.quran.learnedplayer.ui.home.TAG_SURAH_LIST
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -144,6 +149,30 @@ class MenuAndRepeatTest : BaseAppTest() {
         awaitTag(TAG_EXPAND_PANEL)
         composeRule.waitUntil(10_000) { state().currentTrack?.surah == 1 && state().mode == PlaybackMode.FULL_SURAH }
         assertEquals(1, state().currentTrack?.ayah)
+        composeRule.runOnIdle { model().pause() }
+    }
+
+    @Test
+    fun a_double_tap_on_back_leaves_one_page_never_an_empty_app() {
+        reachHome()
+        composeRule.onNodeWithTag(surahRowTag(1)).performClick()
+        awaitTag(TAG_SURAH_DETAIL)
+        val back = composeRule.onNodeWithTag(TAG_BACK_TO_MAIN).fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        composeRule.runOnUiThread { back(); back() }
+        awaitTag(TAG_SURAH_LIST)
+    }
+
+    @Test
+    fun revise_on_a_surah_plays_its_learned_ayahs() {
+        reachHome()
+        composeRule.runOnIdle { model().playSurahFrom(1, 1, persistMode = true, startPlayback = false) }
+        composeRule.onNodeWithTag(TAG_SURAH_LIST).performScrollToNode(hasTestTag(surahRowTag(113)))
+        composeRule.onNodeWithTag(surahRowTag(113)).performClick()
+        awaitTag(TAG_SURAH_DETAIL)
+        composeRule.onNodeWithTag(TAG_SURAH_REVISE).performClick()
+        awaitTag(TAG_EXPAND_PANEL)
+        composeRule.waitUntil(10_000) { state().currentTrack?.surah == 113 && state().mode == PlaybackMode.REVISE }
+        assertEquals(5, state().tracks.size)
         composeRule.runOnIdle { model().pause() }
     }
 }

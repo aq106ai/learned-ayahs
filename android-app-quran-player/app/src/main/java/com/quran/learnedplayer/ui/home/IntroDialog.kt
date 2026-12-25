@@ -248,7 +248,7 @@ private fun LookPage() {
         }
         Text(tx("Behind the ayah while it plays"), style = MaterialTheme.typography.labelMedium, color = TextMuted)
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ThemeTile("Plain", null, background == PlayerBackgrounds.PLAIN, null, true, Modifier.testTag(introBackgroundTag(PlayerBackgrounds.PLAIN))) {
+            ThemeTile(tx("Plain"), null, background == PlayerBackgrounds.PLAIN, null, true, Modifier.testTag(introBackgroundTag(PlayerBackgrounds.PLAIN))) {
                 pick(PlayerBackgrounds.PLAIN)
             }
             ThemeTile(

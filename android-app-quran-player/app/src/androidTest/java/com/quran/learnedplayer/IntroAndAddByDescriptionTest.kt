@@ -86,6 +86,8 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
         composeRule.waitForIdle()
         androidx.test.espresso.Espresso.pressBack()
         awaitTag(TAG_ADD_BY_DESCRIPTION)
+        // A page still fading away ignores Back (AppNav's `back`), so let it go first.
+        composeRule.waitUntil(10_000) { composeRule.onAllNodes(androidx.compose.ui.test.hasTestTag(TAG_DESCRIPTION_FIELD)).fetchSemanticsNodes().isEmpty() }
         androidx.test.espresso.Espresso.pressBack()
 
         awaitTag(TAG_SURAH_LIST)

@@ -21,7 +21,7 @@ import { wordReader } from './wordReader.js';
 import { playerBackground } from './playerBackground.js';
 import { download } from './video.js';
 import { showTafsir } from './tafsir.js';
-import { SETTLE_MS, closeListener, explain, recite } from './recite.js';
+import { SETTLE_MS, closeListener, explain, hearsMistake, recite, reviewLabel } from './recite.js';
 import { wordClips } from './wordClip.js';
 import { offersAyah } from '../services/recite.js';
 import { WordResult } from '../core/reciteJudge.js';
@@ -84,8 +84,8 @@ export function playerView({ store, engine, server, go }) {
       ),
       menuItem(translated ? tx('Hide Translation') : tx('Show Translation'), 'globe', 'toggle-translation', () => store.setSetting('showAyahTranslation', !translated)),
       menuItem(meanings ? tx('Hide Word Meanings') : tx('Show Word Meanings'), 'layers', 'toggle-word-meanings', () => store.setSetting('showWordTranslations', !meanings)),
-      store.settings.recite && store.mistakes.length
-        ? menuItem(tx('Mistakes to review ({n})', { n: store.mistakes.length }), 'mic', 'open-mistakes', () => openMistakesPanel()) : null,
+      store.settings.recite && (store.mistakes.length || store.checks.length)
+        ? menuItem(reviewLabel(store.mistakes.length, store.checks.length), 'mic', 'open-mistakes', () => openMistakesPanel()) : null,
       h('hr'),
       menuItem(tx('Tafsir'), 'book', 'tafsir', () => { if (engine.track) showTafsir(store, engine.track.surah, engine.track.ayah); }, !engine.track),
       menuItem(tx('Share'), 'share', 'share', () => openShareDialog(), !engine.track),
@@ -418,7 +418,8 @@ export function playerView({ store, engine, server, go }) {
 
   // -- recite & review ---------------------------------------------------------------------
 
-  function startReciting() {
+  /** `start`: the word to begin from. */
+  function startReciting(start = 0) {
     const t = engine.track;
     if (!t || reciting || !store.settings.recite || !offersAyah(t.surah, t.ayah)) return;
     closePanel();
@@ -426,11 +427,26 @@ export function playerView({ store, engine, server, go }) {
     reciting = recite({
       engine,
       shared: reciteShared,
+      start,
       mistakes: () => store.mistakes.length,
+      checks: () => store.checks.length,
+      isLearned: (id) => store.learned.has(id),
       onMistake: ({ id, word, kind, wav, again }) => {
+        const key = mistakeKey(id, word);
+        const listed = store.mistakes.find((m) => m.id === id && m.word === word);
+        // Until it is Done, the list keeps the recording in which something wrong was heard, and what it
+        // says of it. A later one may be a right recitation, misheard.
+        const keeps = listed && ownVoice.has(key) && hearsMistake({ reason: listed.kind });
+        if (keeps) { store.noteMistake({ id, word, kind: listed.kind, again }); return; }
+        if (wav) ownVoice.set(key, wav);
+        else ownVoice.delete(key);
+        store.noteMistake({ id, word, kind, again });
+      },
+      onCheck: ({ id, word, kind, wav }) => {
+        if (store.mistakes.some((m) => m.id === id && m.word === word)) return;
         if (wav) ownVoice.set(mistakeKey(id, word), wav);
         else ownVoice.delete(mistakeKey(id, word));
-        store.noteMistake({ id, word, kind, again });
+        store.noteCheck({ id, word, kind });
       },
       onReview: () => openMistakesPanel(),
       onSession: (on) => {
@@ -612,14 +628,19 @@ export function playerView({ store, engine, server, go }) {
     body.querySelector('details[open]')?.scrollIntoView({ block: 'start' });
   }
 
-  /** Words that went wrong in Recite & review, to hear and recite again. The student clears them. */
+  /**
+   * Words that went wrong in Recite & review, to hear and recite again, and below them those that were not
+   * clear, which are never called mistakes. The student clears both.
+   */
   function openMistakesPanel() {
     // It shows and plays words, which would give away an ayah being recited.
     if (reciting?.listening) reciting.close();
     offerReview(false);
     const clips = wordClips(engine);
     const list = h('div', { class: 'stack' });
-    const row = ({ id, word, kind, times }) => {
+    /** `mistake`, or a word to `check`: the same row, but for what is said and how to recite it again. */
+    const row = (type) => ({ id, word, kind, times }) => {
+      const check = type === 'check';
       const [surah, ayah] = globalToSurahAyah(id);
       const text = h('span', { class: 'arabic', lang: 'ar' });
       const pick = (words) => { text.textContent = contentWords(words ?? [])[word]?.text ?? ''; };
@@ -628,41 +649,51 @@ export function playerView({ store, engine, server, go }) {
       if (loaded?.length) pick(loaded);
       else ayahWords(surah, ayah).then(pick).catch(() => {});
       const own = ownVoice.get(mistakeKey(id, word));
-      return h('div', { class: 'recite-word mistake-row', 'data-mistake': `${surah}:${ayah}:${word + 1}` },
+      return h('div', { class: 'recite-word mistake-row', [`data-${type}`]: `${surah}:${ayah}:${word + 1}` },
         h('div', { class: 'recite-word-head' }, text, h('span', { class: 'small muted' }, trackTitle(surah, ayah))),
-        h('p', { class: 'small' }, explain({ result: WordResult.MISTAKE, reason: kind })),
+        h('p', { class: 'small' }, explain({ result: check ? WordResult.NOT_SURE : WordResult.MISTAKE, reason: kind, own })),
         times > 1 ? h('p', { class: 'small muted' }, tx('Noted {n} times', { n: times })) : null,
         h('div', { class: 'row wrap recite-actions' },
-          h('button', { class: 'btn small', type: 'button', 'data-testid': 'mistake-hear', onClick: () => clips.word(surah, ayah, word) }, icon('volume'), tx('Hear this word')),
-          own ? h('button', { class: 'btn small', type: 'button', 'data-testid': 'mistake-own', onClick: () => clips.own(own) }, icon('headphones'), tx('Hear yourself')) : null,
+          h('button', { class: 'btn small', type: 'button', 'data-testid': `${type}-hear`, onClick: () => clips.word(surah, ayah, word) }, icon('volume'), tx('Hear this word')),
+          own ? h('button', { class: 'btn small', type: 'button', 'data-testid': `${type}-own`, onClick: () => clips.own(own) }, icon('headphones'), tx('Hear yourself')) : null,
           h('button', {
-            class: 'btn small', type: 'button', 'data-testid': 'mistake-recite',
+            class: 'btn small', type: 'button', 'data-testid': `${type}-recite`,
             onClick: () => {
               closePanel();
               reciting?.close();
               engine.playGlobal(id, { autoplay: false });
-              startReciting();
+              startReciting(check ? word : 0);
             },
-          }, icon('mic'), tx('Recite this ayah')),
+          }, icon('mic'), check && word ? tx('Recite from this word') : tx('Recite this ayah')),
           h('button', {
-            class: 'btn small ghost', type: 'button', 'data-testid': 'mistake-remove',
-            onClick: () => { clips.stop(); ownVoice.delete(mistakeKey(id, word)); store.removeMistake(id, word); draw(); },
+            class: 'btn small ghost', type: 'button', 'data-testid': `${type}-remove`,
+            onClick: () => { clips.stop(); ownVoice.delete(mistakeKey(id, word)); if (check) store.removeCheck(id, word); else store.removeMistake(id, word); draw(); },
           }, icon('check'), tx('Done'))));
     };
     function draw() {
-      const rows = store.mistakes.map(row).filter(Boolean);
+      const rows = store.mistakes.map(row('mistake')).filter(Boolean);
+      const doubtful = store.checks.map(row('check')).filter(Boolean);
       list.replaceChildren(...rows);
-      if (!rows.length) list.append(h('p', { class: 'muted' }, tx('Nothing to review.')));
+      if (!rows.length && !(onlyChecks && doubtful.length)) list.append(h('p', { class: 'muted' }, tx('Nothing to review.')));
       clear.hidden = !store.mistakes.length;
+      checks.hidden = !store.checks.length;
+      checks.replaceChildren(
+        ...(onlyChecks ? [] : [h('h3', {}, tx('Words to check'))]),
+        h('p', { class: 'small muted' }, tx('The app was not sure it heard these. They may be fine.')),
+        ...doubtful, clearChecks);
     }
-    const clear = h('button', {
-      class: 'btn ghost', type: 'button', 'data-testid': 'mistakes-clear',
-      onClick: () => { clips.stop(); ownVoice.clear(); store.clearMistakes(); draw(); },
+    const clearing = (testid, all, forget) => h('button', {
+      class: 'btn ghost', type: 'button', 'data-testid': testid,
+      onClick: () => { clips.stop(); for (const m of all()) ownVoice.delete(mistakeKey(m.id, m.word)); forget(); draw(); },
     }, icon('trash'), tx('Clear the list'));
+    const clear = clearing('mistakes-clear', () => store.mistakes, () => store.clearMistakes());
+    const clearChecks = clearing('checks-clear', () => store.checks, () => store.clearChecks());
+    const checks = h('section', { class: 'stack', 'aria-label': tx('Words to check'), 'data-testid': 'checks' });
+    const onlyChecks = !store.mistakes.length && store.checks.length > 0; // as it opens: its title stays
     draw();
-    openPanel('end', tx('Mistakes to review'), h('div', { class: 'stack', 'data-testid': 'mistakes' },
+    openPanel('end', onlyChecks ? tx('Words to check') : tx('Mistakes to review'), h('div', { class: 'stack', 'data-testid': 'mistakes' },
       h('p', { class: 'small muted' }, tx('Words from Recite & review. The app can mishear, so listen before you trust it. The list stays on this device, and your own voice only until you leave the player.')),
-      list, clear));
+      list, clear, checks));
     panelOff = () => { clips.stop(); reciting?.refresh(); };
   }
 

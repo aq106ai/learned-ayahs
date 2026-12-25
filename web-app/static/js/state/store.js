@@ -155,6 +155,7 @@ export class Store extends EventTarget {
     this.settings = { ...DEFAULT_SETTINGS };
     this.progress = { lastGlobalId: 0 };
     this.mistakes = []; // newest first; on this device only, never part of an account's data
+    this.checks = []; // likewise: words that were not clear, which may be fine
     this.base = snapshot(this);
     this.saveTimer = null;
     this.saving = null; // the save under way, if any
@@ -386,8 +387,14 @@ export class Store extends EventTarget {
     return `mistakes:${this.profileKey}`;
   }
 
+  /** Words that were not clear are a list of their own, so that a doubt is never counted as a mistake. */
+  get checksKey() {
+    return `checks:${this.profileKey}`;
+  }
+
   loadMistakes() {
     this.mistakes = sanitizeMistakes(readLocal(this.mistakesKey));
+    this.checks = sanitizeMistakes(readLocal(this.checksKey));
   }
 
   saveMistakes(list) {
@@ -402,6 +409,7 @@ export class Store extends EventTarget {
     const same = (m) => m.id === id && m.word === word;
     const times = (this.mistakes.find(same)?.times ?? 0) + (again ? 0 : 1) || 1;
     this.saveMistakes([{ id, word, kind, times }, ...this.mistakes.filter((m) => !same(m))]);
+    this.removeCheck(id, word); // a word is in one list only
   }
 
   removeMistake(id, word) {
@@ -410,6 +418,30 @@ export class Store extends EventTarget {
 
   clearMistakes() {
     this.saveMistakes([]);
+  }
+
+  saveChecks(list) {
+    this.checks = sanitizeMistakes(list);
+    if (this.checks.length) writeLocal(this.checksKey, this.checks);
+    else removeLocal(this.checksKey);
+    this.emit('mistakes');
+  }
+
+  /** A word that was not clear, unless it is among the mistakes already. `kind`: why, a Reason. */
+  noteCheck({ id, word, kind }) {
+    const same = (m) => m.id === id && m.word === word;
+    if (this.mistakes.some(same)) return;
+    const times = (this.checks.find(same)?.times ?? 0) + 1;
+    this.saveChecks([{ id, word, kind, times }, ...this.checks.filter((m) => !same(m))]);
+  }
+
+  removeCheck(id, word) {
+    const rest = this.checks.filter((m) => m.id !== id || m.word !== word);
+    if (rest.length < this.checks.length) this.saveChecks(rest);
+  }
+
+  clearChecks() {
+    this.saveChecks([]);
   }
 
   // -- settings / progress -----------------------------------------------------------------
@@ -477,6 +509,7 @@ export class Store extends EventTarget {
     clearTimeout(this.saveTimer);
     removeLocal(this.profileKey);
     removeLocal(this.mistakesKey);
+    removeLocal(this.checksKey);
     this.rememberSession(null);
     this.user = null;
     this.loadLocal();

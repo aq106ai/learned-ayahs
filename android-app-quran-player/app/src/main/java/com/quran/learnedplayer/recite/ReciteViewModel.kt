@@ -47,6 +47,7 @@ class ReciteViewModel(app: Application) : AndroidViewModel(app) {
             return ReciteParts(
                 player = AppPlayer(app),
                 mistakes = MistakesStore.of(app),
+                checks = MistakesStore.checksOf(app),
                 clips = clips,
                 microphone = PhoneMicrophone(app),
                 newEngine = { WebReciteEngine(app, model) },

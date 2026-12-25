@@ -34,19 +34,27 @@ object ReciteTexts {
     fun explain(mark: Mark) = when (mark.result) {
         WordResult.CORRECT -> tx("This word was heard as expected.")
         WordResult.NOT_REACHED -> tx("You had stopped before this word, or it was not heard.")
-        WordResult.MISTAKE -> mistake(mark.reason)
+        WordResult.MISTAKE -> mistake(mark.reason, mark.own != null)
         WordResult.NOT_SURE -> when (mark.reason) {
             Reason.OPENING -> tx("The first word was not heard. You may have skipped it, or said it just as listening began.")
             Reason.LAST -> tx("This was the last thing heard, and it was not clear enough to judge.")
             Reason.PARTLY -> tx("Some of this word sounded different, but not enough to call it a mistake.")
+            Reason.MISSED -> tx("This word was hardly heard, or not at all.") + if (mark.own != null) aroundIt() else ""
             else -> tx("This word was not heard clearly enough to judge.")
         }
     }
 
-    fun mistake(reason: String?) = when (reason) {
+    private fun aroundIt() = " " + tx("Your recording plays the words around it. If you hear this word there, the app missed it.")
+
+    /** The way to the lists. Words that were only unclear are never counted as mistakes. */
+    fun review(mistakes: Int, checks: Int) = if (mistakes > 0) tx("Mistakes to review ({0})", mistakes) else tx("Words to check ({0})", checks)
+
+    /** [own]: the student's voice at it can be heard. */
+    fun mistake(reason: String?, own: Boolean = false) = when (reason) {
         Reason.FORGOTTEN -> tx("You paused here, and the word was played.")
         Reason.PEEKED -> tx("You looked at this word before reciting it.")
-        Reason.MISSED -> tx("This word was not heard. It may have been skipped.")
+        Reason.MISSED -> tx("This word was not heard. It may have been skipped.") +
+            if (own) aroundIt() else ""
         Reason.DIFFERENT -> tx("Something else was heard in place of this word.")
         else -> tx("Part of this word sounded different from what was expected.")
     }
@@ -54,7 +62,7 @@ object ReciteTexts {
     /** Never says that mistakes were corrected while any word is still wrong or in doubt. */
     fun summary(marks: List<Mark?>, help: ReciteController.Help): String {
         fun has(r: WordResult) = marks.any { it?.result == r }
-        val doubt = has(WordResult.NOT_SURE) || marks.any { it == null }
+        val doubt = has(WordResult.NOT_SURE) || marks.drop(help.since).any { it == null }
         return when {
             has(WordResult.MISTAKE) || (help.corrected && doubt) -> tx("Some words may need another look.")
             help.corrected -> tx("Mistakes were found and corrected.")

@@ -327,6 +327,86 @@ test('mistakes are kept to review: heard, recited again, and cleared', async () 
   assert.deepEqual(open.errors, []);
 });
 
+test('Hear yourself plays the recording of the mistake, not a later one', async () => {
+  // Every recording is played in full: its size tells which it is.
+  const { page } = await player({ init: () => {
+    window.__own = [];
+    const make = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (b) => { if (b.type === 'audio/wav') window.__own.push(b.size); return make(b); };
+  } });
+  const plays = async (testid) => {
+    await page.click(`[data-testid=${testid}]`);
+    return page.evaluate(() => window.__own.at(-1));
+  };
+  const enough = async () => { const from = await page.evaluate(() => window.__stub.samples); await page.waitForFunction((n) => window.__stub.samples > n + 4.5 * 48000, from); };
+  const reviewing = async (act) => { await page.click('[data-testid=recite-mistakes]'); const got = await act(); await page.click('.panel-head button'); return got; };
+  const list = () => page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.kind, m.times]));
+  /** In place of the third word: a short other word, or two of them. */
+  const short = sounds('112:3', 0, 1);
+  const long = sounds('113:3', 1, 3);
+
+  await listen(page);
+  await enough();
+  await say(page, [...sounds('112:1', 0, 2), ...short, ...sounds('112:1', 3)], 2500);
+  // Wrong again, or misheard again, both times that the word has been played.
+  for (const n of [2, 3]) {
+    await started(page, n);
+    await enough();
+    await say(page, [...long, ...sounds('112:1', 3)], 2500);
+  }
+  await phase(page, 'results');
+  assert.deepEqual(await list(), [[2, 'partly', 1]]);
+  const first = await plays('recite-own');
+  // The words around it and a quarter of a second on each side: 48 frames of 40 ms, 16-bit at 16 kHz.
+  assert.ok(Math.abs(first - (48 * 40 + 500) * 32) < 2000, `the first recording: ${first}`);
+  assert.equal(await reviewing(() => plays('mistake-own')), first, 'the same in the list');
+
+  // Another attempt at the ayah: its results play it, and the list keeps the first until it is Done.
+  await choose(page, 'recite-again');
+  await started(page, 4);
+  await enough();
+  await say(page, [...sounds('112:1', 0, 2), ...long, ...sounds('112:1', 3)]);
+  await page.waitForTimeout(400);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  const second = await plays('recite-own');
+  assert.ok(second > first + 20000, 'this attempt');
+  assert.equal(await reviewing(() => plays('mistake-own')), first);
+  assert.deepEqual(await list(), [[2, 'partly', 2]], 'and what it says goes with what it plays');
+
+  await reviewing(() => page.click('[data-testid=mistake-remove]'));
+  await page.click('[data-testid=recite-from]');
+  await started(page, 5);
+  await enough();
+  await say(page, [...long, ...sounds('112:1', 3)]);
+  await page.waitForTimeout(400);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  assert.notEqual(await reviewing(() => plays('mistake-own')), first, 'after Done, the new one');
+  assert.deepEqual(await list(), [[2, 'different', 1]]);
+  assert.deepEqual(open.errors, []);
+});
+
+test('a word that was not heard gives way to a wrong one, and says what its recording holds', async () => {
+  const { page } = await player();
+  await listen(page);
+  await page.waitForFunction(() => window.__stub.samples > 3 * 48000);
+  await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)], 2500);
+  await started(page, 2);
+  const kinds = () => page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.kind, m.times]));
+  assert.deepEqual(await kinds(), [[2, 'missed', 1]]);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  assert.match(await page.textContent('[data-testid=recite-why]'), /was not heard.*plays the words around it/);
+  await choose(page, 'recite-again');
+  await started(page, 3);
+  await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)], 2500);
+  await started(page, 4);
+  await say(page, [...sounds('113:3', 1, 3), ...sounds('112:1', 3)], 2500);
+  await started(page, 5);
+  assert.deepEqual(await kinds(), [[2, 'different', 2]], 'counted once for each recitation');
+});
+
 test('every mistake in the results is in the list, and the count follows it', async () => {
   const { page } = await player({ refs: [[67, 2]] });
   await listen(page);
@@ -677,6 +757,105 @@ test('a word looked at and then recited wrongly is noted as wrong, once, with th
   assert.deepEqual(await page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.times])), [[2, 1]]);
 });
 
+const listed = (page) => page.evaluate(() => { const { mistakes, checks } = window.__app.store; return [mistakes, checks].map((l) => l.map((m) => [m.word, m.kind, m.times])); });
+/** An-Nas 1 with the first sound of its last word another one: not clear, and no mistake. */
+const unclearLast = [...sounds('114:1', 0, 3), 'ز', 'A', 'س', '|'];
+
+test('a word that was not clear interrupts nothing, and is listed apart from the mistakes', async () => {
+  const { page } = await player({ refs: [[114, 1], [114, 2]] });
+  await listen(page);
+  await page.waitForFunction(() => window.__stub.samples > 3 * 48000);
+  await say(page, unclearLast, 1300);
+  await ayah(page, 2);
+  assert.deepEqual(await listed(page), [[], [[3, 'partly', 1]]]);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  assert.equal(await page.locator('[data-testid=review-popup]').count(), 0, 'the card is for mistakes');
+  assert.match(await page.textContent('[data-testid=recite-mistakes]'), /Words to check \(1\)/);
+  await page.click('[data-testid=recite-mistakes]');
+  assert.equal(await page.textContent('.panel-head h2'), 'Words to check');
+  const row = page.locator('[data-check="114:1:4"]');
+  const text = await page.textContent('.panel-body');
+  assert.match(text, /The app was not sure it heard these\. They may be fine\./);
+  assert.match(await row.textContent(), /not enough to call it a mistake/);
+  const clip = page.waitForRequest(/114_001_004\.mp3/);
+  await row.locator('[data-testid=check-hear]').click();
+  await clip;
+  await row.locator('[data-testid=check-own]').click();
+
+  // Recited from that word alone: the words before it were not asked for, and are in no doubt.
+  await row.locator('[data-testid=check-recite]').click();
+  await started(page, 2);
+  assert.deepEqual(await covered(page), [false, false, false, true]);
+  await say(page, sounds('114:1', 3));
+  await page.waitForTimeout(400);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  assert.deepEqual(await results(page), [null, null, null, 'correct']);
+  assert.match(await page.textContent('[data-testid=recite-status]'), /Every word was heard as expected/);
+  assert.deepEqual(await listed(page), [[], [[3, 'partly', 1]]], 'it stays until Done');
+
+  // It outlives the page, on this device only; the voice does not.
+  await page.click('[data-testid=recite-close]');
+  await page.reload();
+  await page.click('[data-testid=open-actions-menu]');
+  assert.match(await page.textContent('[data-testid=open-mistakes]'), /Words to check \(1\)/);
+  await page.click('[data-testid=open-mistakes]');
+  await row.waitFor();
+  assert.equal(await row.locator('[data-testid=check-own]').count(), 0);
+  await row.locator('[data-testid=check-remove]').click();
+  await page.waitForSelector('text=Nothing to review.');
+  assert.equal(await page.evaluate(() => localStorage.getItem('la:v1:checks:guest')), null);
+  assert.deepEqual(open.errors, []);
+});
+
+test('mistakes and words to check share the panel, and a word is in one of them only', async () => {
+  const { page } = await player({ refs: [[114, 1], [114, 2]] });
+  await listen(page);
+  // The second word is left out, and the last is not clear.
+  await say(page, [...sounds('114:1', 0, 1), ...sounds('114:1', 2, 3), 'ز', 'A', 'س', '|']);
+  await page.waitForTimeout(400);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  assert.deepEqual(await listed(page), [[[1, 'missed', 1]], [[3, 'partly', 1]]]);
+  assert.match(await page.textContent('[data-testid=review-popup]'), /Mistakes to review \(1\)/, 'only the mistake is counted');
+  await choose(page, 'review-now');
+  assert.equal(await page.textContent('.panel-head h2'), 'Mistakes to review');
+  const order = await page.$$eval('[data-mistake], [data-check]', (els) => els.map((el) => el.dataset.mistake ?? `check ${el.dataset.check}`));
+  assert.deepEqual(order, ['114:1:2', 'check 114:1:4']);
+  assert.equal(await page.textContent('[data-testid=checks] h3'), 'Words to check');
+  // Clearing one leaves the other, and its recording.
+  await page.click('[data-testid=mistakes-clear]');
+  assert.equal(await page.locator('[data-check]').count(), 1);
+  assert.equal(await page.locator('[data-testid=check-own]').count(), 1);
+  await page.click('.panel-head button');
+
+  // Not clear again, it counts; wrong, it is a mistake and no longer a word to check; and then stays one.
+  const attempt = async (heard, n) => {
+    await choose(page, 'recite-again');
+    await started(page, n);
+    await say(page, heard);
+    await page.waitForTimeout(400);
+    await choose(page, 'recite-stop');
+    await phase(page, 'results');
+    return listed(page);
+  };
+  assert.deepEqual(await attempt(unclearLast, 2), [[], [[3, 'partly', 2]]]);
+  assert.deepEqual(await attempt([...sounds('114:1', 0, 3), ...sounds('113:3', 1, 3)], 3), [[[3, 'different', 1]], []]);
+  assert.deepEqual(await attempt(unclearLast, 4), [[[3, 'different', 1]], []]);
+});
+
+test('a last word cut short by stopping, and a first one said as listening began, are not listed', async () => {
+  const { page } = await player({ refs: [[67, 2]] });
+  await listen(page);
+  await say(page, [...sounds('67:2', 1, 5), ...sounds('67:2', 5, 6).slice(0, 3)]);
+  await page.waitForTimeout(400);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  assert.equal((await results(page))[0], 'notSure');
+  assert.deepEqual(await listed(page), [[], []]);
+});
+
 test('nothing heard is said plainly, not marked', async () => {
   const { page } = await player();
   await listen(page);
@@ -707,6 +886,108 @@ test('Next ayah goes on to the next one; at the end of the list it says so', asy
 });
 
 const ayah = (page, n) => page.waitForFunction((a) => window.__app.engine.track.ayah === a && document.querySelector('.ayah-caption')?.textContent.includes(`Ayah ${a}`), n);
+
+/** Al-Ikhlas with every ayah of the surah in the player, but only `learned` of it in the learned list. */
+async function wholeSurah(learned, options = {}) {
+  const got = await player({ refs: learned, ...options });
+  await got.page.evaluate(async () => { await window.__app.engine.setMode('FULL_SURAH'); });
+  return got;
+}
+const goTo = async (page, n) => {
+  await page.evaluate(async (a) => { const { surahAyahToGlobal } = await import('./js/core/quran.js'); window.__app.engine.playGlobal(surahAyahToGlobal(112, a), { autoplay: false }); }, n);
+  await ayah(page, n);
+};
+const toRead = (page) => page.$$eval('[data-testid=ayah-text] [data-index]', (els) => els.map((el) => el.classList.contains('to-read')));
+
+test('an ayah that is not learned is not covered: it is read aloud, and checked all the same', async () => {
+  const { page } = await wholeSurah([[112, 1], [112, 3]], { settings: { showAyahTranslation: true } });
+  await goTo(page, 1);
+  await listen(page);
+  assert.deepEqual(await covered(page), [true, true, true, true], 'learned');
+  assert.equal(await tip(page), true);
+  await say(page, sounds('112:1'), 800);
+  await ayah(page, 2);
+  // Not learned: in sight, for a screen reader too, and nothing to uncover.
+  assert.deepEqual(await covered(page), [false, false]);
+  assert.deepEqual(await toRead(page), [true, true]);
+  assert.equal(await page.isVisible('[data-testid=ayah-text] .ar >> nth=0'), true);
+  assert.equal(await page.isVisible('[data-testid=ayah-translation]'), true);
+  assert.match(await page.textContent('[data-testid=recite-status]'), /Ayah 2 · Listening\. Read this ayah aloud\./);
+  assert.equal(await page.locator('[data-testid=recite-tip]').count(), 0);
+  assert.equal(await page.locator('[data-testid=recite-peek]').count(), 0);
+  await page.waitForTimeout(800);
+  await page.locator('[data-index="1"]').click();
+  assert.equal(await page.evaluate(() => window.__app.store.mistakes.length), 0, 'a tap notes nothing');
+  // Stuck: the word is played, and nobody forgot it.
+  const heard = sounds('112:1');
+  const clip = page.waitForRequest(/112_002_002\.mp3/);
+  await say(page, [...heard, ...sounds('112:2', 0, 1)], 7200);
+  await clip;
+  await started(page, 2);
+  assert.deepEqual(await toRead(page), [false, false], 'the first was recited, and the second is marked');
+  await say(page, sounds('112:2', 1), 800);
+  await ayah(page, 3);
+  assert.match(await page.textContent('[data-testid=recite-note]'), /Ayah 2: Every word was heard as expected/);
+  assert.equal(await page.evaluate(() => window.__app.store.mistakes.length), 0);
+  // Learned again: covered again.
+  assert.deepEqual(await covered(page), [true, true, true, true]);
+  assert.deepEqual(await toRead(page), [false, false, false, false]);
+  assert.equal(await page.isVisible('[data-testid=ayah-translation]'), false);
+  assert.equal(await learnedCount(page), 2);
+  assert.deepEqual(open.errors, []);
+});
+
+test('a mistake in an ayah that is not learned is played, listed and marked', async () => {
+  const { page } = await wholeSurah([[112, 1]]);
+  await goTo(page, 4);
+  await listen(page);
+  assert.equal(await page.locator('[data-testid=recite-tip]').count(), 0);
+  await say(page, sounds('112:4', 0, 3));
+  await page.waitForSelector('[data-index="1"]:not(.to-read)');
+  assert.deepEqual(await toRead(page), [false, false, true, true, true], 'bright once recited');
+  const clip = page.waitForRequest(/112_004_002\.mp3/);
+  await say(page, [...sounds('112:4', 0, 1), ...sounds('112:4', 2, 4)], 2500);
+  await clip;
+  await started(page, 2);
+  await say(page, sounds('112:4', 1, 3));
+  await page.waitForTimeout(300);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  assert.deepEqual(await toRead(page), [false, false, false, false, false]);
+  assert.deepEqual(await page.evaluate(() => window.__app.store.mistakes.map((m) => m.word)), [1]);
+  // Marked as learned meanwhile, it is covered the next time.
+  await page.evaluate(() => { const { store, engine } = window.__app; store.setLearnedIds([...store.learned, engine.track.globalId]); });
+  await choose(page, 'recite-again');
+  await started(page, 3);
+  assert.deepEqual(await covered(page), [true, true, true, true, true]);
+});
+
+test('dimmed words are readable on light, dark and pictured pages, and plainly dimmer', async () => {
+  for (const theme of ['LIGHT', 'DARK']) {
+    for (const playerBackground of ['plain', 'matched', 'mercy', 'oneness']) {
+      const { page, context } = await wholeSurah([[112, 1]], { settings: { theme, playerBackground } });
+      await goTo(page, 2);
+      await listen(page);
+      await page.waitForTimeout(1200); // the colours ease in
+      const [dim, bright] = await page.evaluate(() => {
+        const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+        const light = (colour) => {
+          ctx.fillStyle = colour;
+          ctx.fillRect(0, 0, 1, 1);
+          const [r, g, b, a] = [...ctx.getImageData(0, 0, 1, 1).data].map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; });
+          return a < 1 ? NaN : 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const word = document.querySelector('.word.to-read');
+        const under = light(getComputedStyle(word).backgroundColor);
+        const contrast = (c) => { const l = light(c); return (Math.max(l, under) + 0.05) / (Math.min(l, under) + 0.05); };
+        return [contrast(getComputedStyle(word.querySelector('.ar')).color), contrast(getComputedStyle(word).color)];
+      });
+      assert.ok(dim >= 4.5, `${theme} ${playerBackground}: ${dim}`);
+      assert.ok(bright > dim * 1.4, `${theme} ${playerBackground}: ${dim} is hardly dimmer than ${bright}`);
+      await context.close();
+    }
+  }
+});
 
 test('a word given at the very end is noted when the student recites straight on', async () => {
   const { page } = await player();

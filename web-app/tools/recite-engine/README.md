@@ -141,3 +141,22 @@ and is not reported.
 | lite | 83:1-20 | 0.1 s | 80/80 | 14 | 0.3 s, 1.5 s | - |
 | lite | 19:1-12 | 0.7 s | 39/48 | 3 | -0.2 s, 0.2 s | 19:4 mistake at word 6 (AL_AFASY) |
 | lite | 89:1-20 | 0 s | 80/80 | 11 | 0.3 s, 1.8 s | - |
+
+### Does "Hear yourself" play the mistake? (`own-voice.mjs`)
+
+One wrong word is planted in each ayah, the app's own steps find it, and the recording that the button would
+play is listened to afresh. Three runs: `lite` with MAHER_AL_MUAIQLY (26 ayahs) and AL_HUSARY (34), `full`
+with AL_MINSHAWI (36).
+
+| Planted | Caught | The wrong word is heard in the recording |
+|---|---|---|
+| Another word, and the ayah goes on | 91/96 | 88/91 |
+| Another word said twice, and the ayah goes on | 91/96 | 89/91 |
+| Another word in place of the last | 75/93 | 72/75 |
+| The word left out | 90/96 | nothing wrong to hear: only right words in 89/90 |
+
+After the word was played and recited rightly, 1 of 93 was called wrong again, and once another word was.
+
+```bash
+node own-voice.mjs --tier lite --reciter MAHER_AL_MUAIQLY --ayahs 36 --cache SOME_TEMP_FOLDER
+```

@@ -25,18 +25,23 @@ object Reason {
     const val LAST = "last"
     const val FORGOTTEN = "forgotten"
     const val PEEKED = "peeked"
+
+    /** Whether the student's own voice at a word that is in the list for this reason holds something wrong. */
+    fun hearsMistake(reason: String?) = reason != MISSED && reason != FORGOTTEN && reason != PEEKED
 }
 
 /** The student's own voice as a WAV file, in memory only. */
 class OwnVoice(val wav: ByteArray)
 
-data class Mark(val result: WordResult, val reason: String? = null, val own: OwnVoice? = null)
+/** [past]: from an attempt before this one. */
+data class Mark(val result: WordResult, val reason: String? = null, val own: OwnVoice? = null, val past: Boolean = false)
 
 /**
  * The judge's answer for one turn. A null mark: this turn did not hear the word (it began later).
- * [around]: for a wrong or doubtful word, the first and last frame of what was said there.
+ * [around]: for a wrong or doubtful word, the first and last frame of what was said there. [complete]:
+ * the whole ayah was recited.
  */
-data class Judged(val marks: List<Mark?>, val endFrame: Int, val around: List<IntRange?>)
+data class Judged(val marks: List<Mark?>, val endFrame: Int, val around: List<IntRange?>, val complete: Boolean = false)
 
 /** What to do next: whatNow() in reciteJudge.js. */
 data class Act(val type: String, val word: Int = -1)
@@ -194,6 +199,7 @@ object ReciteMessages {
                 },
                 endFrame = judged.optInt("endFrame", -1),
                 around = List(words.length()) { i -> around.optJSONArray(i)?.let { it.getInt(0)..it.getInt(1) } },
+                complete = judged.optBoolean("complete"),
             ),
             confirmed = m.optJSONArray("confirmed")?.let { a -> List(a.length()) { a.getInt(it) } }.orEmpty(),
             hint = m.optInt("hint", -1),

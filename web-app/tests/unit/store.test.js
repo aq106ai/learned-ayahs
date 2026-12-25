@@ -139,3 +139,25 @@ test('an account nothing was saved to gets everything this browser had', async (
   assert.equal(server.settings.theme, 'LIGHT');
   assert.equal(server.settings.reciter, 'MAHER_AL_MUAIQLY');
 });
+
+test('words to check are a list of their own, on this device only, and an old list of mistakes still loads', async () => {
+  storages.a = new Map([['la:v1:mistakes:user:1', JSON.stringify([{ id: 5, word: 1, kind: 'missed' }, { id: 6, word: 0, kind: 'peeked', times: 3 }])]]);
+  const a = await device('a');
+  assert.deepEqual(a.mistakes.map((m) => [m.id, m.times]), [[5, 1], [6, 3]]);
+  assert.deepEqual(a.checks, []);
+  a.noteCheck({ id: 7, word: 2, kind: 'unclear' });
+  a.noteCheck({ id: 7, word: 2, kind: 'partly' });
+  a.noteCheck({ id: 5, word: 1, kind: 'partly' });
+  assert.deepEqual(a.checks, [{ id: 7, word: 2, kind: 'partly', times: 2 }], 'one among the mistakes stays there');
+  a.noteMistake({ id: 7, word: 2, kind: 'different' });
+  assert.deepEqual([a.mistakes.length, a.checks.length], [3, 0], 'a mistake is no longer a word to check');
+  for (let id = 100; id < 305; id++) a.noteCheck({ id, word: 0, kind: 'unclear' });
+  assert.equal(a.checks.length, 200);
+  assert.equal(a.mistakes.length, 3);
+  await a.flush();
+  assert.doesNotMatch(JSON.stringify(server), /unclear|checks|mistakes/);
+  assert.equal((await device('a')).checks.length, 200, 'kept for the next time');
+  a.use();
+  a.clearChecks();
+  assert.equal(storages.a.has('la:v1:checks:user:1'), false);
+});

@@ -160,7 +160,7 @@ fun ReciteLifecycle(controller: ReciteController) {
  * so that no mistake is lost.
  */
 @Composable
-fun RecitePanel(ui: ReciteUi, controller: ReciteController, mistakes: Int, onReview: () -> Unit, modifier: Modifier = Modifier) {
+fun RecitePanel(ui: ReciteUi, controller: ReciteController, mistakes: Int, checks: Int, onReview: () -> Unit, modifier: Modifier = Modifier) {
     val canLeave = ui.phase !in setOf(RecitePhase.CONSENT, RecitePhase.LOADING, RecitePhase.LISTENING, RecitePhase.CORRECTING)
     BoxWithConstraints(modifier.fillMaxWidth().testTag(TAG_RECITE_PANEL)) {
         val sideways = maxWidth >= 600.dp && maxHeight < 300.dp
@@ -172,13 +172,13 @@ fun RecitePanel(ui: ReciteUi, controller: ReciteController, mistakes: Int, onRev
         }
         if (sideways) {
             Row(inside, horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                Said(ui, controller, mistakes, onReview, 0.dp, Modifier.weight(1f))
+                Said(ui, controller, mistakes, checks, onReview, 0.dp, Modifier.weight(1f))
                 Box(Modifier.width(300.dp)) { Actions(ui, controller) }
                 if (canLeave) leave(Modifier)
             }
         } else {
             Column(inside, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Said(ui, controller, mistakes, onReview, if (canLeave) 36.dp else 0.dp, Modifier.weight(1f, fill = false).widthIn(max = 640.dp))
+                Said(ui, controller, mistakes, checks, onReview, if (canLeave) 36.dp else 0.dp, Modifier.weight(1f, fill = false).widthIn(max = 640.dp))
                 Box(Modifier.widthIn(max = 640.dp)) { Actions(ui, controller) }
             }
             if (canLeave) leave(Modifier.align(Alignment.TopEnd))
@@ -187,7 +187,7 @@ fun RecitePanel(ui: ReciteUi, controller: ReciteController, mistakes: Int, onRev
 }
 
 @Composable
-private fun Said(ui: ReciteUi, controller: ReciteController, mistakes: Int, onReview: () -> Unit, clear: Dp, modifier: Modifier) {
+private fun Said(ui: ReciteUi, controller: ReciteController, mistakes: Int, checks: Int, onReview: () -> Unit, clear: Dp, modifier: Modifier) {
     val style = MaterialTheme.typography.titleSmall
     // Room for two lines, so that a change of words does not move the ayah.
     val steady = ui.phase == RecitePhase.STARTING || ui.phase == RecitePhase.LISTENING
@@ -220,7 +220,7 @@ private fun Said(ui: ReciteUi, controller: ReciteController, mistakes: Int, onRe
                 RecitePhase.LOADING -> Progress(controller)
                 RecitePhase.LISTENING -> Listening(ui, controller)
                 RecitePhase.CORRECTING -> WordCard(ui.words[ui.fixing], ui.card)
-                RecitePhase.RESULTS -> Results(ui, controller, mistakes, onReview)
+                RecitePhase.RESULTS -> Results(ui, controller, mistakes, checks, onReview)
                 else -> Unit
             }
         }
@@ -274,7 +274,7 @@ private fun Listening(ui: ReciteUi, controller: ReciteController) {
     }
 }
 
-/** A word, its mark and what was wrong. */
+/** A word, its mark and what was wrong. [buttons]: once there is time to listen back. */
 @Composable
 private fun WordCard(word: String, mark: Mark?, buttons: (@Composable () -> Unit)? = null) {
     val shape = RoundedCornerShape(14.dp)
@@ -287,14 +287,14 @@ private fun WordCard(word: String, mark: Mark?, buttons: (@Composable () -> Unit
             Text(word, style = quranArabicStyle(24f), color = TextPrimary)
             mark?.let { Text(ReciteTexts.label(it.result), fontWeight = FontWeight.Bold, color = markColour(it.result)) }
         }
-        mark?.let { Text(ReciteTexts.explain(it), style = MaterialTheme.typography.bodySmall, color = TextPrimary, textAlign = TextAlign.Center) }
+        mark?.let { Text(ReciteTexts.explain(if (buttons == null) it.copy(own = null) else it), style = MaterialTheme.typography.bodySmall, color = TextPrimary, textAlign = TextAlign.Center) }
         buttons?.invoke()
     }
 }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Results(ui: ReciteUi, controller: ReciteController, mistakes: Int, onReview: () -> Unit) {
+private fun Results(ui: ReciteUi, controller: ReciteController, mistakes: Int, checks: Int, onReview: () -> Unit) {
     val marks = ui.marks.orEmpty()
     FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally)) {
         WordResult.entries.filter { r -> marks.any { it?.result == r } }.forEach { r ->
@@ -314,7 +314,7 @@ private fun Results(ui: ReciteUi, controller: ReciteController, mistakes: Int, o
             Plain(tx("Recite from this word"), Icons.Filled.Mic, TAG_RECITE_FROM, Modifier.fillMaxWidth(), tint = AccentGreen, onClick = controller::reciteFromSelected)
         }
     }
-    if (mistakes > 0) Quiet(tx("Mistakes to review ({0})", mistakes), TAG_RECITE_MISTAKES, onReview)
+    if (mistakes > 0 || checks > 0) Quiet(ReciteTexts.review(mistakes, checks), TAG_RECITE_MISTAKES, onReview)
     Small(tx("A practice aid: it misses some mistakes and does not judge tajweed."))
 }
 

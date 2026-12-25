@@ -10,6 +10,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - **Recite & review**, as in the web app and with the same engine and rules. A microphone button in the player's header covers the ayah on screen while you recite it from memory, and uncovers each word as it is heard. An ayah with no mistake leads straight to the next, a wrong word is played to you before it listens again from there, and if you are stuck for seven seconds it plays the next word. When you stop, every word is marked **correct**, **mistake**, **not reached** or **not sure**. Words you got wrong or forgot are kept under **Mistakes to review**. It runs on the phone: the voice is never sent or saved, and the first use downloads a 25 MB model after asking. It is a practice aid that misses some mistakes and does not judge tajweed. The app asks for the microphone only when you use this. Settings can hide the button.
 
 ### Added (both apps)
+- Recite & review: **Words to check**. Words the app was not sure it heard are now listed on their own, below Mistakes to review, with the word, your own voice and a button to recite from there. They are not counted as mistakes, nothing interrupts you for them, and you clear them when you have looked.
 - **For huffaz**: the welcome can mark the whole Qur'an in one tap, with Undo, or juz by juz. The same two are under **Mark many ayahs at once**, which asks first if you already have ayahs marked, and before clearing everything. Nothing is ever marked unless you ask.
 - The welcome has a page that shows how Recite & review works, with a short silent demonstration. Settings can open the welcome again.
 - The app in **Indonesian** (Bahasa Indonesia).
@@ -21,12 +22,14 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 ### Changed (both apps)
 - **The welcome ends with marking what you know, and goes straight to the player.** Its last page now has every way of marking: **I'm a hafiz** marks the whole Qur'an, with Undo; **Mark surahs and ayahs myself** opens the surah list; and you can mark by juz, type the ayahs you know or import a file. Once something is marked you can start revising at once, without passing through the surah list. If nothing is marked, the surah list opens as before.
 - **Sources and disclaimer** now credits Tilawa, whose engine and model listen in Recite & review, and ONNX Runtime, which runs the model. In the web app the whole list is now translated.
+- Recite & review in Full surah: an ayah that is not in your learned list is no longer covered. Its words are shown slightly dimmed for you to read aloud, brighten as you recite them, and are checked for mistakes like any other. Learned ayahs are covered as before.
 - **Manage learned ayahs** is simpler: how much you have marked, one button for **Mark many ayahs at once**, and your surahs. The whole Qur'an, juz by juz, typing the ayahs you know and importing a file are together on that new page, and the welcome uses the same design. **Export is now in Settings**, and is offered before you unmark everything.
 - Recite & review: a word that was not clear is now shown, underlined with dashes, once you have recited on past it. It is still not counted as a mistake.
 - Arabic: marking an ayah is now called "تحديد", since the earlier word could be read as "teaching".
 - Listening opens with A'udhu billah and Bismillah once, before the first ayah you play after opening the app, whichever ayah it is. After that only Bismillah is said, before each new surah.
 
 ### Fixed (both apps)
+- Recite & review: **Hear yourself** now plays the recitation in which the word went wrong. When the word was marked wrong more than once, or the ayah was recited again, it used to play the latest one, which could sound right. For a word that was not heard at all, it says that the recording holds the words around it.
 - Recite & review: a long ayah stopped scrolling with your recitation after a word that was not clear.
 - Recite & review: mistakes already heard are kept under Mistakes to review however it ends, also when you pick another ayah, leave the player or something goes wrong. A word you had to be given at the very end of an ayah is kept too.
 - The card that offers your mistakes no longer covers the microphone button, and a press just as it comes up does nothing.

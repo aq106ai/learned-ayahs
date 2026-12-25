@@ -25,12 +25,16 @@ object Reason {
     const val LAST = "last"
     const val FORGOTTEN = "forgotten"
     const val PEEKED = "peeked"
+
+    /** Whether the student's own voice at a word that is in the list for this reason holds something wrong. */
+    fun hearsMistake(reason: String?) = reason != MISSED && reason != FORGOTTEN && reason != PEEKED
 }
 
 /** The student's own voice as a WAV file, in memory only. */
 class OwnVoice(val wav: ByteArray)
 
-data class Mark(val result: WordResult, val reason: String? = null, val own: OwnVoice? = null)
+/** [past]: from an attempt before this one. */
+data class Mark(val result: WordResult, val reason: String? = null, val own: OwnVoice? = null, val past: Boolean = false)
 
 /**
  * The judge's answer for one turn. A null mark: this turn did not hear the word (it began later).

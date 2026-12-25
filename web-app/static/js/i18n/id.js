@@ -659,6 +659,7 @@ export default {
 "Your account": "Akun Anda",
 "Your learned ayahs": "Ayat hafalan Anda",
 "Your learned ayahs, bookmarks and settings are saved in this browser. Accounts — to sync between devices and share a server with family or a class — are available when the app is run with its server (python3 server.py).": "Ayat hafalan, markah, dan pengaturan Anda disimpan di browser ini. Akun — untuk sinkron antarperangkat dan berbagi server dengan keluarga atau kelas — tersedia saat aplikasi dijalankan dengan servernya (python3 server.py).",
+"Your recording plays the words around it. If you hear this word there, the app missed it.": "Rekaman Anda memutar kata-kata di sekitarnya. Jika kata ini terdengar di sana, berarti aplikasi melewatkannya.",
 "Your video is ready ({0} MB).": "Video Anda siap ({0} MB).",
 "Your video is ready ({size} MB, {format}).": "Video Anda siap ({size} MB, {format}).",
 "Your voice stays on this device and is never sent anywhere. Your recitation is kept only until you leave the player, so that you can hear a mistake again.": "Suara Anda tetap di perangkat ini dan tidak pernah dikirim ke mana pun. Rekaman bacaan Anda hanya disimpan sampai Anda meninggalkan pemutar, supaya Anda dapat mendengar kembali sebuah kesalahan.",

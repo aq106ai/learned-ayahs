@@ -69,14 +69,20 @@ const RESULT_LABEL = {
   [WordResult.NOT_SURE]: () => tx('Not sure'),
 };
 
-/** What was wrong with a word, for the student. */
+/** Whether the student's own voice at a word that is in the list for this reason holds something wrong. */
+export const hearsMistake = ({ reason }) => ![Reason.MISSED, 'forgotten', 'peeked'].includes(reason);
+
+/** What was wrong with a word, for the student. `own`: their voice at it can be heard. */
 export function explain(word) {
   if (word.reason === 'forgotten') return tx('You paused here, and the word was played.');
   if (word.reason === 'peeked') return tx('You looked at this word before reciting it.');
   if (word.result === WordResult.CORRECT) return tx('This word was heard as expected.');
   if (word.result === WordResult.NOT_REACHED) return tx('You had stopped before this word, or it was not heard.');
   if (word.result === WordResult.MISTAKE) {
-    if (word.reason === Reason.MISSED) return tx('This word was not heard. It may have been skipped.');
+    if (word.reason === Reason.MISSED) {
+      const missed = tx('This word was not heard. It may have been skipped.');
+      return word.own ? `${missed} ${tx('Your recording plays the words around it. If you hear this word there, the app missed it.')}` : missed;
+    }
     if (word.reason === Reason.DIFFERENT) return tx('Something else was heard in place of this word.');
     return tx('Part of this word sounded different from what was expected.');
   }
@@ -526,12 +532,15 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, o
 
   /**
    * This turn's marks over those of earlier turns at the same ayah. A student who went back to the
-   * beginning and stopped has not unsaid the words up to the one resumed from.
+   * beginning and stopped has not unsaid the words up to the one resumed from. Wrong again after it was
+   * played, a word keeps the first recording: that is what went wrong, and a later try may be right and
+   * misheard.
    */
   const merged = () => judged.words.map((w, i) => {
     const earlier = words?.[i] ?? null;
     if (!w || (earlier && w.result === WordResult.NOT_REACHED && (i <= from || earlier.result === WordResult.MISTAKE))) return earlier;
     if (w.result === WordResult.MISTAKE) kept.delete(i);
+    if (w.result === WordResult.MISTAKE && earlier?.result === WordResult.MISTAKE && earlier.own && !earlier.past && hearsMistake(earlier)) return earlier;
     return w.result === WordResult.MISTAKE || w.result === WordResult.NOT_SURE ? { ...w, own: said(i) } : w;
   });
 
@@ -542,12 +551,13 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, o
   }
 
   /**
-   * Into the list of words to look at again, once for each time the ayah is recited. A word looked at
-   * and then recited wrongly says so instead, with the student's voice, and still counts once.
+   * Into the list of words to look at again, once for each time the ayah is recited. A word looked at,
+   * given or not heard, and then recited wrongly says so instead, with the student's voice, and still
+   * counts once.
    */
   function note(i, kind, own = null) {
     const again = noted.has(i);
-    if (again && (noted.get(i) !== 'peeked' || kind === 'peeked' || kind === 'forgotten')) return;
+    if (again && (hearsMistake({ reason: noted.get(i) }) || !hearsMistake({ reason: kind }))) return;
     noted.set(i, kind);
     onMistake({ id: track.globalId, word: i, kind, wav: own, again });
   }
@@ -720,12 +730,12 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, o
     bringIntoView(Math.max(selected, 0));
   }
 
-  /** A word, its mark and what was wrong. */
+  /** A word, its mark and what was wrong. `more`: its buttons, once there is time to listen back. */
   const wordCard = (i, ...more) => h('div', { class: 'recite-word', 'data-testid': 'recite-word', 'data-result': words[i].result },
     h('div', { class: 'recite-word-head' },
       h('span', { class: 'arabic', lang: 'ar' }, engine.contentWords[i]?.text ?? ''),
       h('strong', {}, RESULT_LABEL[words[i].result]())),
-    h('p', { class: 'small', 'data-testid': 'recite-why' }, explain(words[i])),
+    h('p', { class: 'small', 'data-testid': 'recite-why' }, explain(more.length ? words[i] : { ...words[i], own: null })),
     ...more);
 
   function drawResults() {
@@ -748,7 +758,10 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onReview, o
     if (!start) words = null;
     newCount();
     // The marks stay, but they are in the list already, or were marked Done: only a new mistake is noted.
-    if (start) kept = new Set(words.flatMap((w, i) => (w?.result === WordResult.MISTAKE ? [i] : [])));
+    if (start) {
+      kept = new Set(words.flatMap((w, i) => (w?.result === WordResult.MISTAKE ? [i] : [])));
+      words = words.map((w) => w && { ...w, past: true }); // see merged()
+    }
     carried = false;
     lastAyah = '';
     before = null;

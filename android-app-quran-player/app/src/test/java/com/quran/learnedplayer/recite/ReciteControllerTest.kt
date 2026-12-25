@@ -798,6 +798,72 @@ class ReciteControllerTest {
 
     // -- the microphone -------------------------------------------------------------------------
 
+    /** The length of what is played: each attempt here has its own. */
+    private fun voiceNow() = ui.card!!.own!!.wav.size
+    private fun voiceInList() = recite.voiceOf(mistakes.list.value.single())!!.wav.size
+
+    @Test fun hear_yourself_plays_the_recording_of_the_mistake_not_a_later_one() {
+        listening()
+        mic.say(300)
+        engine.update("CMCC", mistake(1))
+        // Wrong again, or misheard again, both times that the word has been played.
+        for (ms in listOf(200, 250)) {
+            clips.end()
+            mic.say(ms)
+            engine.turn.on.onUpdate(engine.heard("-MCC", mistake(1), reason = Reason.PARTLY))
+        }
+        engine.done("-MCC", reason = Reason.PARTLY)
+        assertEquals(RecitePhase.RESULTS, phase)
+        val first = voiceNow()
+        assertEquals("300 ms", 44 + 300 * 32, first)
+        assertEquals(first, voiceInList())
+        assertEquals(Mistake(queue[0].globalId, 1, Reason.DIFFERENT, 1), mistakes.list.value.single())
+
+        // Another attempt: its results play it, and the list keeps the first until it is Done.
+        fun attempt(ms: Int) {
+            recite.tryAgain()
+            mic.say(ms)
+            recite.stop()
+            engine.done("CMCC", reason = Reason.PARTLY)
+        }
+        attempt(100)
+        assertEquals(44 + 100 * 32, voiceNow())
+        assertEquals(first, voiceInList())
+        assertEquals("what it says goes with what it plays", Mistake(queue[0].globalId, 1, Reason.DIFFERENT, 2), mistakes.list.value.single())
+        recite.reviewed(mistakes.list.value.single())
+        attempt(120)
+        assertEquals(44 + 120 * 32, voiceInList())
+        assertEquals(Mistake(queue[0].globalId, 1, Reason.PARTLY, 1), mistakes.list.value.single())
+
+        // Resumed from the word, this attempt's recording is the one in the results.
+        recite.reciteFromSelected()
+        mic.say(80)
+        recite.stop()
+        engine.done("-MCC")
+        assertEquals(44 + 80 * 32, voiceNow())
+        assertEquals(44 + 120 * 32, voiceInList())
+    }
+
+    @Test fun a_word_not_heard_gives_way_to_a_wrong_one_and_says_what_its_recording_holds() {
+        listening()
+        mic.say(300)
+        engine.turn.on.onUpdate(engine.heard("CMCC", mistake(1), reason = Reason.MISSED))
+        assertEquals(Reason.MISSED, mistakes.list.value.single().kind)
+        assertTrue("words around it", ReciteTexts.explain(ui.card!!).contains("words around it"))
+        clips.end()
+        mic.say(200)
+        engine.update("-MCC", mistake(1))
+        assertEquals(Mistake(queue[0].globalId, 1, Reason.DIFFERENT, 1), mistakes.list.value.single())
+        assertEquals(44 + 200 * 32, voiceInList())
+        // Given or not heard later, it still says what the recording holds.
+        recite.stop()
+        recite.tryAgain()
+        mic.say(100)
+        engine.turn.on.onUpdate(engine.heard("CMCC", mistake(1), reason = Reason.MISSED))
+        assertEquals(Mistake(queue[0].globalId, 1, Reason.DIFFERENT, 2), mistakes.list.value.single())
+        assertEquals(44 + 200 * 32, voiceInList())
+    }
+
     @Test fun tapping_twice_opens_one_microphone() {
         prepareEngine = { answersOpen = false }
         recite.start(queue[0])

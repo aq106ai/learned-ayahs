@@ -3593,5 +3593,10 @@
   "ur": "{name} حوالوں کی فہرست ہے۔",
   "ar": "{name}: قائمة مراجع آيات.",
   "id": "{name} adalah daftar rujukan ayat."
+ },
+ "Your recording plays the words around it. If you hear this word there, the app missed it.": {
+  "ur": "آپ کی ریکارڈنگ میں اس کے آس پاس کے الفاظ سنائی دیں گے۔ اگر یہ لفظ اس میں سنائی دے تو ایپ اسے سن نہیں سکی۔",
+  "ar": "يُسمعك تسجيلك الكلمات التي حولها. فإن سمعت هذه الكلمة فيه، فقد فات التطبيقَ سماعُها.",
+  "id": "Rekaman Anda memutar kata-kata di sekitarnya. Jika kata ini terdengar di sana, berarti aplikasi melewatkannya."
  }
 }

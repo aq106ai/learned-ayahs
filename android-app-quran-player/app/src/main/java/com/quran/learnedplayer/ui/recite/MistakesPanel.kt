@@ -91,7 +91,7 @@ private fun MistakeRow(mistake: Mistake, surah: Int, ayah: Int, word: String, co
             Text(word, style = quranArabicStyle(24f), color = TextPrimary)
             Text("${SurahNames.name(surah)} · ${tx("Ayah {0}", ayah)}", style = MaterialTheme.typography.bodySmall, color = TextMuted)
         }
-        Text(ReciteTexts.mistake(mistake.kind), style = MaterialTheme.typography.bodySmall, color = TextPrimary)
+        Text(ReciteTexts.mistake(mistake.kind, controller.voiceOf(mistake) != null), style = MaterialTheme.typography.bodySmall, color = TextPrimary)
         if (mistake.times > 1) Text(tx("Noted {0} times", mistake.times), style = MaterialTheme.typography.bodySmall, color = TextMuted)
         FlowRow {
             Quiet(tx("Hear this word"), TAG_MISTAKE_HEAR) { controller.hear(mistake, surah, ayah) }

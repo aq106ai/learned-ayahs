@@ -102,6 +102,13 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
 - It never touches the learned list and gives no score. The owner asked for a list of mistakes: it is
   `store.mistakes`, on this device only, never in the account's data. The student's voice stays in memory
   (`core/recording.js`) and must never be written to disk or sent.
+- **Hear yourself plays the recording in which something wrong was heard**, not the latest: a try after the
+  word was played is likelier to be right, and flagged falsely. `merged()` keeps the first of an attempt; the
+  list keeps its own until Done, with the reason that goes with it (`onMistake` in `views/player.js`, `note()`
+  on Android). Only a word that was missed, given or looked at (`hearsMistake`) gives way to a later one.
+  For a missed word the clip holds just its neighbours, and `explain()` says so. `saidAround()` keeps the
+  stretch where the word went wrong when all of it is too long. `tools/recite-engine/own-voice.mjs` plants
+  mistakes and listens to what the button would play.
 - Stuck for `PAUSE_SILENCE_MS`, `remind()` plays the next word. It is noted as forgotten only once the
   student goes on from it, because someone who has simply stopped forgot nothing.
 - **One way to end: Finish.** While reciting there is no Close: `back()` (Escape, the header's microphone;

@@ -327,6 +327,86 @@ test('mistakes are kept to review: heard, recited again, and cleared', async () 
   assert.deepEqual(open.errors, []);
 });
 
+test('Hear yourself plays the recording of the mistake, not a later one', async () => {
+  // Every recording is played in full: its size tells which it is.
+  const { page } = await player({ init: () => {
+    window.__own = [];
+    const make = URL.createObjectURL.bind(URL);
+    URL.createObjectURL = (b) => { if (b.type === 'audio/wav') window.__own.push(b.size); return make(b); };
+  } });
+  const plays = async (testid) => {
+    await page.click(`[data-testid=${testid}]`);
+    return page.evaluate(() => window.__own.at(-1));
+  };
+  const enough = async () => { const from = await page.evaluate(() => window.__stub.samples); await page.waitForFunction((n) => window.__stub.samples > n + 4.5 * 48000, from); };
+  const reviewing = async (act) => { await page.click('[data-testid=recite-mistakes]'); const got = await act(); await page.click('.panel-head button'); return got; };
+  const list = () => page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.kind, m.times]));
+  /** In place of the third word: a short other word, or two of them. */
+  const short = sounds('112:3', 0, 1);
+  const long = sounds('113:3', 1, 3);
+
+  await listen(page);
+  await enough();
+  await say(page, [...sounds('112:1', 0, 2), ...short, ...sounds('112:1', 3)], 2500);
+  // Wrong again, or misheard again, both times that the word has been played.
+  for (const n of [2, 3]) {
+    await started(page, n);
+    await enough();
+    await say(page, [...long, ...sounds('112:1', 3)], 2500);
+  }
+  await phase(page, 'results');
+  assert.deepEqual(await list(), [[2, 'partly', 1]]);
+  const first = await plays('recite-own');
+  // The words around it and a quarter of a second on each side: 48 frames of 40 ms, 16-bit at 16 kHz.
+  assert.ok(Math.abs(first - (48 * 40 + 500) * 32) < 2000, `the first recording: ${first}`);
+  assert.equal(await reviewing(() => plays('mistake-own')), first, 'the same in the list');
+
+  // Another attempt at the ayah: its results play it, and the list keeps the first until it is Done.
+  await choose(page, 'recite-again');
+  await started(page, 4);
+  await enough();
+  await say(page, [...sounds('112:1', 0, 2), ...long, ...sounds('112:1', 3)]);
+  await page.waitForTimeout(400);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  const second = await plays('recite-own');
+  assert.ok(second > first + 20000, 'this attempt');
+  assert.equal(await reviewing(() => plays('mistake-own')), first);
+  assert.deepEqual(await list(), [[2, 'partly', 2]], 'and what it says goes with what it plays');
+
+  await reviewing(() => page.click('[data-testid=mistake-remove]'));
+  await page.click('[data-testid=recite-from]');
+  await started(page, 5);
+  await enough();
+  await say(page, [...long, ...sounds('112:1', 3)]);
+  await page.waitForTimeout(400);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  assert.notEqual(await reviewing(() => plays('mistake-own')), first, 'after Done, the new one');
+  assert.deepEqual(await list(), [[2, 'different', 1]]);
+  assert.deepEqual(open.errors, []);
+});
+
+test('a word that was not heard gives way to a wrong one, and says what its recording holds', async () => {
+  const { page } = await player();
+  await listen(page);
+  await page.waitForFunction(() => window.__stub.samples > 3 * 48000);
+  await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)], 2500);
+  await started(page, 2);
+  const kinds = () => page.evaluate(() => window.__app.store.mistakes.map((m) => [m.word, m.kind, m.times]));
+  assert.deepEqual(await kinds(), [[2, 'missed', 1]]);
+  await choose(page, 'recite-stop');
+  await phase(page, 'results');
+  assert.match(await page.textContent('[data-testid=recite-why]'), /was not heard.*plays the words around it/);
+  await choose(page, 'recite-again');
+  await started(page, 3);
+  await say(page, [...sounds('112:1', 0, 2), ...sounds('112:1', 3)], 2500);
+  await started(page, 4);
+  await say(page, [...sounds('113:3', 1, 3), ...sounds('112:1', 3)], 2500);
+  await started(page, 5);
+  assert.deepEqual(await kinds(), [[2, 'different', 2]], 'counted once for each recitation');
+});
+
 test('every mistake in the results is in the list, and the count follows it', async () => {
   const { page } = await player({ refs: [[67, 2]] });
   await listen(page);

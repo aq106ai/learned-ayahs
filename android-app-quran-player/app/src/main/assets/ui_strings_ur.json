@@ -658,6 +658,7 @@
 "Your account": "آپ کا اکاؤنٹ",
 "Your learned ayahs": "آپ کی یاد کی ہوئی آیات",
 "Your learned ayahs, bookmarks and settings are saved in this browser. Accounts — to sync between devices and share a server with family or a class — are available when the app is run with its server (python3 server.py).": "آپ کی یاد کی ہوئی آیات، بک مارکس اور سیٹنگز اسی براؤزر میں محفوظ ہیں۔ اکاؤنٹس — ڈیوائسز کے درمیان ہم آہنگی اور خاندان یا جماعت کے ساتھ ایک سرور کے لیے — تب دستیاب ہیں جب ایپ اپنے سرور (python3 server.py) کے ساتھ چلائی جائے۔",
+"Your recording plays the words around it. If you hear this word there, the app missed it.": "آپ کی ریکارڈنگ میں اس کے آس پاس کے الفاظ سنائی دیں گے۔ اگر یہ لفظ اس میں سنائی دے تو ایپ اسے سن نہیں سکی۔",
 "Your video is ready ({0} MB).": "آپ کی ویڈیو تیار ہے ({0} MB)۔",
 "Your video is ready ({size} MB, {format}).": "آپ کی ویڈیو تیار ہے ({size} MB، {format})۔",
 "Your voice stays on this device and is never sent anywhere. Your recitation is kept only until you leave the player, so that you can hear a mistake again.": "آپ کی آواز اسی ڈیوائس پر رہتی ہے اور کہیں نہیں بھیجی جاتی۔ آپ کی تلاوت صرف پلیئر چھوڑنے تک رکھی جاتی ہے تاکہ آپ غلطی دوبارہ سن سکیں۔",

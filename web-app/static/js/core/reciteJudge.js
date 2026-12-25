@@ -483,6 +483,9 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
   };
 }
 
+const LONGEST_SAID = 300; // frames: twelve seconds of the student's own voice at most …
+const RUN_IN = 50; // … of which up to two lead up to what was wrong
+
 /** The frames to play to hear what was said for word `k`: from the word before it to the one after. */
 export function saidAround({ spans, firstFrame, lastFrame }, k) {
   const before = spans.slice(0, k).findLast(Boolean);
@@ -490,8 +493,13 @@ export function saidAround({ spans, firstFrame, lastFrame }, k) {
   const to = after?.[1] ?? lastFrame;
   // What was said instead of a word is in no span: with none before it, begin at the beginning.
   const from = before?.[0] ?? firstFrame;
-  // A long search for the word is not worth hearing again: ten seconds at most.
-  return [Math.max(from, to - 250), to];
+  if (to - from <= LONGEST_SAID) return [from, to];
+  // Too long to hear again. What must stay in is what was wrong: where the word was heard, or else what
+  // came straight after the word before (the later tries are nearer to right), or else what came just
+  // before the word after, because an ayah may begin with the isti'adhah.
+  if (!spans[k] && !before) return [to - LONGEST_SAID, to];
+  const start = Math.max(from, (spans[k]?.[0] ?? before[1]) - RUN_IN);
+  return [start, Math.min(to, start + LONGEST_SAID)];
 }
 
 // -- while listening --------------------------------------------------------------------------

@@ -658,6 +658,7 @@
 "Your account": "حسابك",
 "Your learned ayahs": "آياتك المحفوظة",
 "Your learned ayahs, bookmarks and settings are saved in this browser. Accounts — to sync between devices and share a server with family or a class — are available when the app is run with its server (python3 server.py).": "آياتك المحفوظة ومفضلتك وإعداداتك محفوظة في هذا المتصفح. والحسابات — للمزامنة بين الأجهزة ومشاركة خادم مع العائلة أو الصف — متاحة عند تشغيل التطبيق مع خادمه (python3 server.py).",
+"Your recording plays the words around it. If you hear this word there, the app missed it.": "يُسمعك تسجيلك الكلمات التي حولها. فإن سمعت هذه الكلمة فيه، فقد فات التطبيقَ سماعُها.",
 "Your video is ready ({0} MB).": "الفيديو جاهز ({0} م.ب).",
 "Your video is ready ({size} MB, {format}).": "الفيديو جاهز ({size} م.ب، {format}).",
 "Your voice stays on this device and is never sent anywhere. Your recitation is kept only until you leave the player, so that you can hear a mistake again.": "يبقى صوتك على هذا الجهاز ولا يُرسل إلى أي مكان. تُحفظ تلاوتك فقط إلى أن تغادر المشغّل، لتتمكن من سماع الخطأ مرة أخرى.",

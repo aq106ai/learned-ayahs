@@ -34,7 +34,7 @@ object ReciteTexts {
     fun explain(mark: Mark) = when (mark.result) {
         WordResult.CORRECT -> tx("This word was heard as expected.")
         WordResult.NOT_REACHED -> tx("You had stopped before this word, or it was not heard.")
-        WordResult.MISTAKE -> mistake(mark.reason)
+        WordResult.MISTAKE -> mistake(mark.reason, mark.own != null)
         WordResult.NOT_SURE -> when (mark.reason) {
             Reason.OPENING -> tx("The first word was not heard. You may have skipped it, or said it just as listening began.")
             Reason.LAST -> tx("This was the last thing heard, and it was not clear enough to judge.")
@@ -43,10 +43,12 @@ object ReciteTexts {
         }
     }
 
-    fun mistake(reason: String?) = when (reason) {
+    /** [own]: the student's voice at it can be heard. */
+    fun mistake(reason: String?, own: Boolean = false) = when (reason) {
         Reason.FORGOTTEN -> tx("You paused here, and the word was played.")
         Reason.PEEKED -> tx("You looked at this word before reciting it.")
-        Reason.MISSED -> tx("This word was not heard. It may have been skipped.")
+        Reason.MISSED -> tx("This word was not heard. It may have been skipped.") +
+            if (own) " " + tx("Your recording plays the words around it. If you hear this word there, the app missed it.") else ""
         Reason.DIFFERENT -> tx("Something else was heard in place of this word.")
         else -> tx("Part of this word sounded different from what was expected.")
     }

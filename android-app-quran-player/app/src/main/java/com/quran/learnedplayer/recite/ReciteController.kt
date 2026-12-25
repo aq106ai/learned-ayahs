@@ -629,7 +629,9 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
         /**
          * This turn's marks over those of earlier turns at the same ayah. A student who went back to
-         * the beginning and stopped has not unsaid the words up to the one resumed from.
+         * the beginning and stopped has not unsaid the words up to the one resumed from. Wrong again after
+         * it was played, a word keeps the first recording: that is what went wrong, and a later try may be
+         * right and misheard.
          */
         private fun merged(): List<Mark?> = judged!!.marks.mapIndexed { i, w ->
             val earlier = marks?.getOrNull(i)
@@ -637,8 +639,10 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
                 w == null -> earlier
                 earlier != null && w.result == WordResult.NOT_REACHED && (i <= from || earlier.result == WordResult.MISTAKE) -> earlier
                 w.result == WordResult.MISTAKE || w.result == WordResult.NOT_SURE -> {
-                    if (w.result == WordResult.MISTAKE) kept.remove(i)
-                    w.copy(own = said(i))
+                    val again = w.result == WordResult.MISTAKE
+                    if (again) kept.remove(i)
+                    if (again && earlier?.result == WordResult.MISTAKE && earlier.own != null && !earlier.past && Reason.hearsMistake(earlier.reason)) earlier
+                    else w.copy(own = said(i))
                 }
                 else -> w
             }
@@ -652,13 +656,19 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
         /**
          * Into the list of words to look at again, once for each time the ayah is recited. A word looked
-         * at and then recited wrongly says so instead, with the student's voice, and still counts once.
+         * at, given or not heard, and then recited wrongly says so instead, with the student's voice, and
+         * still counts once. Until it is Done, the list keeps the recording in which something wrong was
+         * heard, and what it says of it: a later one may be a right recitation, misheard.
          */
         private fun note(i: Int, kind: String, own: OwnVoice? = null) {
             val before = noted[i]
-            if (before != null && (before != Reason.PEEKED || kind == Reason.PEEKED || kind == Reason.FORGOTTEN)) return
+            if (before != null && (Reason.hearsMistake(before) || !Reason.hearsMistake(kind))) return
             noted[i] = kind
             val key = track.globalId to i
+            val listed = parts.mistakes.list.value.find { it.id == key.first && it.word == i }
+            if (listed != null && key in voices && Reason.hearsMistake(listed.kind)) {
+                return parts.mistakes.note(track.globalId, i, listed.kind, again = before != null)
+            }
             voices.remove(key)
             if (own != null) voices[key] = own
             while (voices.size > MAX_VOICES) voices.remove(voices.keys.first())
@@ -874,8 +884,10 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             from = start
             newCount()
             // The marks stay, but they are in the list already, or were marked Done: only a new mistake is noted.
-            if (start > 0) marks!!.forEachIndexed { i, w -> if (w?.result == WordResult.MISTAKE) kept.add(i) }
-            else marks = null
+            if (start > 0) {
+                marks!!.forEachIndexed { i, w -> if (w?.result == WordResult.MISTAKE) kept.add(i) }
+                marks = marks!!.map { it?.copy(past = true) } // see merged()
+            } else marks = null
             carried = false
             lastAyah = null
             before = null

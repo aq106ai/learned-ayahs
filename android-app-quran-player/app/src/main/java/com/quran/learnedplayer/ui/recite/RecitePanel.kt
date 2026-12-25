@@ -274,7 +274,7 @@ private fun Listening(ui: ReciteUi, controller: ReciteController) {
     }
 }
 
-/** A word, its mark and what was wrong. */
+/** A word, its mark and what was wrong. [buttons]: once there is time to listen back. */
 @Composable
 private fun WordCard(word: String, mark: Mark?, buttons: (@Composable () -> Unit)? = null) {
     val shape = RoundedCornerShape(14.dp)
@@ -287,7 +287,7 @@ private fun WordCard(word: String, mark: Mark?, buttons: (@Composable () -> Unit
             Text(word, style = quranArabicStyle(24f), color = TextPrimary)
             mark?.let { Text(ReciteTexts.label(it.result), fontWeight = FontWeight.Bold, color = markColour(it.result)) }
         }
-        mark?.let { Text(ReciteTexts.explain(it), style = MaterialTheme.typography.bodySmall, color = TextPrimary, textAlign = TextAlign.Center) }
+        mark?.let { Text(ReciteTexts.explain(if (buttons == null) it.copy(own = null) else it), style = MaterialTheme.typography.bodySmall, color = TextPrimary, textAlign = TextAlign.Center) }
         buttons?.invoke()
     }
 }

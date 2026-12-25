@@ -455,3 +455,17 @@ test('another word said in place of the first of a turn is in what is played bac
     assert.equal(saidAround(judged, from)[0], heard[0].start);
   }
 });
+
+test('a long stretch played back keeps what was wrong, not the tries that came after it', () => {
+  const spans = (list) => ({ spans: list, firstFrame: 0, lastFrame: 1000 });
+  // Another word at once, in no span, then a long search before the ayah went on.
+  assert.deepEqual(saidAround(spans([[0, 20], [25, 40], null, [500, 520]]), 2), [25, 325]);
+  // The word before was very long: its end is enough.
+  assert.deepEqual(saidAround(spans([[0, 200], null, [320, 340]]), 1), [150, 340]);
+  // Where the word itself was heard is known.
+  assert.deepEqual(saidAround(spans([[0, 20], [600, 620], [900, 920]]), 1), [550, 850]);
+  // Nothing before it: the isti'adhah may come first, so what is nearest to the next word.
+  assert.deepEqual(saidAround(spans([null, [500, 520]]), 0), [220, 520]);
+  // Short enough: from the word before to the word after, whole.
+  assert.deepEqual(saidAround(spans([[0, 20], null, [100, 300]]), 1), [0, 300]);
+});

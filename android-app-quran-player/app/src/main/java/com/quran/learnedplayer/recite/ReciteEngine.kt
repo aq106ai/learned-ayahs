@@ -23,6 +23,7 @@ object Reason {
     const val UNCLEAR = "unclear"
     const val OPENING = "opening"
     const val LAST = "last"
+    const val ENDING = "ending"
     const val FORGOTTEN = "forgotten"
     const val PEEKED = "peeked"
 

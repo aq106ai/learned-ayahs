@@ -88,7 +88,7 @@ export function explain(word) {
     return tx('Part of this word sounded different from what was expected.');
   }
   if (word.reason === Reason.OPENING) return tx('The first word was not heard. You may have skipped it, or said it just as listening began.');
-  if (word.reason === Reason.LAST) return tx('This was the last thing heard, and it was not clear enough to judge.');
+  if (word.reason === Reason.LAST || word.reason === Reason.ENDING) return tx('This was the last thing heard, and it was not clear enough to judge.');
   if (word.reason === Reason.PARTLY) return tx('Some of this word sounded different, but not enough to call it a mistake.');
   if (word.reason === Reason.MISSED) {
     const hardly = tx('This word was hardly heard, or not at all.');
@@ -143,10 +143,11 @@ export function closeListener(shared) {
  * student chose the next ayah. `onMistake({id, word, kind, wav})` for each word that was wrong or
  * had to be given; `onCheck` likewise for each that was not clear, which is no mistake; `onReview()` opens
  * the list of them, when `mistakes()` or `checks()` of them are waiting. `start`: the word to begin from.
+ * `onward`: reached by "Next ayah", so it is covered from the first moment, before the checks are done.
  * `isLearned(globalId)`: only those ayahs are covered. `onSession(on)` as the student begins to be heard, and once when that is over, however it ends.
  * @returns {{el, globalId, listening, attach(wordEls), focus(), keepInView(), refresh(), back(), close()}}
  */
-export function recite({ engine, shared, onClose, onNext, onMistake, onCheck = () => {}, onReview, onSession = () => {}, mistakes, checks = () => 0, isLearned = () => true, start = 0 }) {
+export function recite({ engine, shared, onClose, onNext, onMistake, onCheck = () => {}, onReview, onSession = () => {}, mistakes, checks = () => 0, isLearned = () => true, start = 0, onward = false }) {
   let track = engine.track;
   let reading = !isLearned(track.globalId); // its words stay in sight; decided afresh for each ayah
   const tier = modelTier();
@@ -238,7 +239,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onCheck = (
   // -- words on screen ---------------------------------------------------------------------
 
   /** While true nothing of the ayah may be shown but the words already recited. */
-  const covering = () => ['starting', 'listening', 'correcting', 'checking'].includes(phase);
+  const covering = () => ['starting', 'listening', 'correcting', 'checking'].includes(phase) || (onward && phase === 'opening');
 
   /** Not recited yet. Covered, unless the ayah is there to be read: then dimmed. */
   const waiting = (i) => i >= from && !open.has(i) && !unsure.has(i) && !peeked.has(i) && i !== fixing;

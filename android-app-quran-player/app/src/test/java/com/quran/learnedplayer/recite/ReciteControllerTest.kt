@@ -799,6 +799,22 @@ class ReciteControllerTest {
         assertEquals("nothing but the list was written", listOf("mistakes.json"), folder.root.list()!!.toList())
     }
 
+    @Test fun words_that_were_not_clear_never_push_out_the_voice_of_a_mistake() {
+        listening()
+        engine.update("CMCC", mistake(1))
+        recite.stop()
+        engine.done("CMCC")
+        recite.close()
+        for (ayah in 2..25) {
+            recite.recite(trackOf(83, ayah), 0)
+            recite.stop()
+            engine.done("??C?", reason = Reason.PARTLY)
+            recite.close()
+        }
+        assertTrue("more than are kept", checks.list.value.size > 60)
+        assertNotNull(recite.voiceOf(mistakes.list.value.single { it.word == 1 }))
+    }
+
     // -- words to check ---------------------------------------------------------------------------
 
     private fun MistakesStore.words() = list.value.map { it.word to it.kind }
@@ -880,6 +896,7 @@ class ReciteControllerTest {
         assertFalse("said as listening began", listedFor("?CCC", Reason.OPENING))
         assertFalse("cut short by stopping", listedFor("CC?.", Reason.LAST))
         assertTrue("the end of the ayah", listedFor("CCC?", Reason.LAST))
+        assertFalse("hardly in doubt", listedFor("CCC?", Reason.ENDING))
         assertTrue(mistakes.list.value.isEmpty())
         // Put right in the same attempt, it is not listed; left standing, however it ends, it is.
         checks.clear()

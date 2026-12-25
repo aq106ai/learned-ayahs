@@ -37,7 +37,7 @@ object ReciteTexts {
         WordResult.MISTAKE -> mistake(mark.reason, mark.own != null)
         WordResult.NOT_SURE -> when (mark.reason) {
             Reason.OPENING -> tx("The first word was not heard. You may have skipped it, or said it just as listening began.")
-            Reason.LAST -> tx("This was the last thing heard, and it was not clear enough to judge.")
+            Reason.LAST, Reason.ENDING -> tx("This was the last thing heard, and it was not clear enough to judge.")
             Reason.PARTLY -> tx("Some of this word sounded different, but not enough to call it a mistake.")
             Reason.MISSED -> tx("This word was hardly heard, or not at all.") + if (mark.own != null) aroundIt() else ""
             else -> tx("This word was not heard clearly enough to judge.")

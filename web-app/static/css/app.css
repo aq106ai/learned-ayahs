@@ -2284,8 +2284,11 @@ button.link {
 }
 
 /* Mushaf style tiles (views/contentChoices.js): each sample in its own face. */
+/* Three wide ones: below each other rather than wider than the page. */
+.mushaf-row { flex-wrap: wrap; overflow-x: visible; }
 .mushaf-tile {
   width: auto;
+  max-width: 100%;
   min-width: 150px;
   padding: 8px 12px;
   border: 1px solid var(--border);
@@ -2297,7 +2300,6 @@ button.link {
 .mushaf-sample {
   font-size: 1.25rem;
   line-height: 1.8;
-  white-space: nowrap;
 }
 
 .word-reader .big, .word-reader .meaning { max-width: 100%; overflow-wrap: anywhere; }

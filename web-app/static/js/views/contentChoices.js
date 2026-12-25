@@ -78,7 +78,7 @@ export function contentChoices(store, { reciter = false, style: offerStyle = tru
     el.replaceChildren();
     append(el, [
       styles.length > 1 ? h('div', { class: 'small muted' }, tx('Mushaf style')) : null,
-      styles.length > 1 ? h('div', { class: 'theme-row', role: 'radiogroup', 'aria-label': tx('Mushaf style') }, styles.map((m) => h('button', {
+      styles.length > 1 ? h('div', { class: 'theme-row mushaf-row', role: 'radiogroup', 'aria-label': tx('Mushaf style') }, styles.map((m) => h('button', {
         class: `theme-tile mushaf-tile${m.id === chosenStyle ? ' selected' : ''}`, type: 'button', role: 'radio',
         'aria-checked': String(m.id === chosenStyle), 'aria-pressed': String(m.id === chosenStyle), title: `${m.name} — ${m.author}, ${m.licence}`,
         'data-testid': `content-mushaf-${m.id}`, onClick: () => set('mushafStyle', m.id),

@@ -102,6 +102,11 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
 - It never touches the learned list and gives no score. The owner asked for a list of mistakes: it is
   `store.mistakes`, on this device only, never in the account's data. The student's voice stays in memory
   (`core/recording.js`) and must never be written to disk or sent.
+- **Words that were not clear have a list of their own** (`store.checks`, "Words to check", below the mistakes
+  in the same panel), under the same storage rules. They never interrupt, are never called or counted as
+  mistakes, and bring up no card. `noteChecks()` takes *not sure* for `partly`, `unclear` and `missed`, and
+  `last` only when the ayah was completed; never `opening`. It runs when the ayah is over, so that a word put
+  right in the same attempt is not listed. A word is in one list only: the mistakes win.
 - **Hear yourself plays the recording in which something wrong was heard**, not the latest: a try after the
   word was played is likelier to be right, and flagged falsely. `merged()` keeps the first of an attempt; the
   list keeps its own until Done, with the reason that goes with it (`onMistake` in `views/player.js`, `note()`

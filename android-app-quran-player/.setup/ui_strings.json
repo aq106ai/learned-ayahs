@@ -3613,5 +3613,30 @@
   "ur": "سنا جا رہا ہے۔ پہلے مدھم لفظ سے یا آیت کے شروع سے بلند آواز سے پڑھیں۔",
   "ar": "جارٍ الاستماع. اقرأ بصوت مسموع من أول كلمة باهتة، أو من بداية الآية.",
   "id": "Mendengarkan. Baca dengan suara keras dari kata redup pertama, atau dari awal."
+ },
+ "Words to check": {
+  "ur": "جانچنے کے الفاظ",
+  "ar": "كلمات للتحقق",
+  "id": "Kata yang perlu dicek"
+ },
+ "Words to check ({n})": {
+  "ur": "جانچنے کے الفاظ ({n})",
+  "ar": "كلمات للتحقق ({n})",
+  "id": "Kata yang perlu dicek ({n})"
+ },
+ "Words to check ({0})": {
+  "ur": "جانچنے کے الفاظ ({0})",
+  "ar": "كلمات للتحقق ({0})",
+  "id": "Kata yang perlu dicek ({0})"
+ },
+ "The app was not sure it heard these. They may be fine.": {
+  "ur": "ایپ کو یقین نہیں کہ اس نے یہ الفاظ ٹھیک سنے۔ ہو سکتا ہے یہ درست ہوں۔",
+  "ar": "لم يتأكد التطبيق من سماع هذه الكلمات. قد تكون صحيحة.",
+  "id": "Aplikasi tidak yakin mendengar kata-kata ini. Mungkin saja sudah benar."
+ },
+ "This word was hardly heard, or not at all.": {
+  "ur": "یہ لفظ بہت کم سنا گیا، یا بالکل نہیں سنا گیا۔",
+  "ar": "بالكاد سُمعت هذه الكلمة، أو لم تُسمع أصلًا.",
+  "id": "Kata ini hampir tidak terdengar, atau tidak terdengar sama sekali."
  }
 }

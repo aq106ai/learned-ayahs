@@ -116,6 +116,7 @@ import com.quran.learnedplayer.ui.common.SidePanel
 import com.quran.learnedplayer.ui.common.SidePanelEdge
 import com.quran.learnedplayer.ui.player.BackgroundSheet
 import com.quran.learnedplayer.ui.player.ShareDialog
+import com.quran.learnedplayer.recite.ReciteTexts
 import com.quran.learnedplayer.recite.ReciteViewModel
 import com.quran.learnedplayer.ui.recite.MistakesPanel
 import com.quran.learnedplayer.ui.recite.ReciteLifecycle
@@ -190,6 +191,7 @@ fun PlayerScreen(
     val recite = reciteViewModel.controller
     val reciting by recite.ui.collectAsState()
     val mistakes by recite.mistakes.collectAsState()
+    val checks by recite.checks.collectAsState()
     val showRecite by PlayerSettings.reciteFlow.collectAsState()
     var showMistakes by remember { mutableStateOf(false) }
     ReciteLifecycle(recite)
@@ -275,6 +277,7 @@ fun PlayerScreen(
                         // Its items show or play the ayah, which would give it away.
                         menuEnabled = reciting?.covering != true,
                         mistakes = mistakes.size,
+                        checks = checks.size,
                         onMistakes = { offerReview = false; recite.reviewing(); showMistakes = true },
                         chrome = chrome,
                     )
@@ -342,6 +345,7 @@ fun PlayerScreen(
                         ui = ui,
                         controller = recite,
                         mistakes = mistakes.size,
+                        checks = checks.size,
                         onReview = { offerReview = false; recite.reviewing(); showMistakes = true },
                         modifier = Modifier.heightIn(max = reciteMaxHeight).background(chrome),
                     )
@@ -482,6 +486,7 @@ private fun ReaderHeader(
     reciting: Boolean = false,
     menuEnabled: Boolean = true,
     mistakes: Int = 0,
+    checks: Int = 0,
     onMistakes: () -> Unit = {},
     chrome: Color,
 ) {
@@ -562,7 +567,7 @@ private fun ReaderHeader(
                         MenuAction(tx("Tafsir"), Icons.AutoMirrored.Filled.MenuBook, TAG_OPEN_TAFSIR, enabled = onTafsir != null) {
                             menuOpen = false; onTafsir?.invoke()
                         }
-                        if (mistakes > 0) MenuAction(tx("Mistakes to review ({0})", mistakes), Icons.AutoMirrored.Filled.PlaylistAddCheck, TAG_MISTAKES_MENU) {
+                        if (mistakes > 0 || checks > 0) MenuAction(ReciteTexts.review(mistakes, checks), Icons.AutoMirrored.Filled.PlaylistAddCheck, TAG_MISTAKES_MENU) {
                             menuOpen = false; onMistakes()
                         }
                         MenuAction(tx("Share"), Icons.Filled.Share, TAG_SHARE, enabled = onShare != null) {

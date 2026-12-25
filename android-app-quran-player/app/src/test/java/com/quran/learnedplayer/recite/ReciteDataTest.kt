@@ -127,6 +127,7 @@ class ReciteDataTest {
         val safe = context.noBackupFilesDir.canonicalPath + File.separator
         assertTrue(ReciteModel.of(context).file.canonicalPath.startsWith(safe))
         assertTrue(MistakesStore.file(context).canonicalPath.startsWith(safe))
+        assertTrue(MistakesStore.checksFile(context).canonicalPath.startsWith(safe))
         // And the backup rules still name only the preferences and the saved recitations.
         for (rules in listOf("backup_rules", "data_extraction_rules")) {
             val included = Regex("<include domain=\"(\\w+)\" path=\"([^\"]+)\"").findAll(File("src/main/res/xml/$rules.xml").readText()).map { it.groupValues[1] to it.groupValues[2] }.toSet()
@@ -158,10 +159,14 @@ class ReciteDataTest {
 
     @Test fun the_list_is_in_no_export() {
         MistakesStore.of(context).note(5, 1, Reason.MISSED)
+        MistakesStore.checksOf(context).note(6, 1, Reason.UNCLEAR)
+        assertEquals("two lists", listOf(5), MistakesStore.of(context).list.value.map { it.id })
         val export = LearnedAyahsExport.export(setOf(1, 2))
         assertFalse("missed" in export)
         assertFalse("mistake" in export.lowercase())
+        assertFalse("unclear" in export || "check" in export.lowercase())
         MistakesStore.of(context).clear()
+        MistakesStore.checksOf(context).clear()
     }
 
     // -- the student's voice --------------------------------------------------------------------

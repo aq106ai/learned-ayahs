@@ -39,6 +39,7 @@ class ReciteControllerTest {
     private var supported = true
     private var download: suspend ((Long, Long) -> Unit) -> Unit = { modelHere = true }
     private lateinit var mistakes: MistakesStore
+    private lateinit var checks: MistakesStore
     private lateinit var recite: ReciteController
     private var tipsSeen = 0
     private var learned: (Int) -> Boolean = { true }
@@ -66,9 +67,10 @@ class ReciteControllerTest {
 
     @Before fun setUp() {
         mistakes = MistakesStore(folder.root.resolve("mistakes.json"))
+        checks = MistakesStore(folder.root.resolve("checks.json"))
         recite = ReciteController(
             ReciteParts(
-                player, mistakes, clips, mic,
+                player, mistakes, checks, clips, mic,
                 newEngine = { FakeEngine().also { engines += it; it.prepareEngine() } },
                 supported = { supported }, online = { online }, modelIsHere = { modelHere }, download = { download(it) },
                 tipsSeen = ::tipsSeen, isLearned = { learned(it) },
@@ -796,6 +798,117 @@ class ReciteControllerTest {
         assertNull(recite.voiceOf(listed))
         assertEquals("nothing but the list was written", listOf("mistakes.json"), folder.root.list()!!.toList())
     }
+
+    // -- words to check ---------------------------------------------------------------------------
+
+    private fun MistakesStore.words() = list.value.map { it.word to it.kind }
+
+    @Test fun a_word_that_was_not_clear_interrupts_nothing_and_is_listed_apart_from_the_mistakes() {
+        listening()
+        mic.say(400)
+        engine.update("CC?C", next)
+        assertEquals(queue[1], ui.track)
+        assertTrue(clips.played.isEmpty() && mistakes.list.value.isEmpty())
+        assertEquals(listOf(2 to Reason.UNCLEAR), checks.words())
+        assertNotNull(recite.voiceOf(checks.list.value.single()))
+        assertEquals("Words to check (1)", ReciteTexts.review(0, 1))
+        assertEquals("Mistakes to review (2)", ReciteTexts.review(2, 1))
+
+        // Recited from that word alone: the words before it were not asked for, and are in no doubt.
+        recite.recite(queue[0], 2)
+        assertEquals(2, engine.turn.from)
+        assertEquals(setOf(2, 3), ui.covered)
+        recite.stop()
+        engine.done("--CC")
+        assertEquals("--CC", marks())
+        assertEquals("Every word was heard as expected.", ui.status)
+        assertEquals("it stays until Done", 1, checks.list.value.size)
+        val word = checks.list.value.single()
+        recite.checked(word)
+        assertTrue(checks.list.value.isEmpty())
+        assertNull(recite.voiceOf(word))
+    }
+
+    @Test fun nothing_heard_from_the_chosen_word_can_be_tried_again_from_it() {
+        recite.recite(queue[0], 2)
+        recite.stop()
+        engine.done("--..", heardAny = false)
+        assertEquals(RecitePhase.MESSAGE, phase)
+        recite.beginNow()
+        assertEquals(2, engine.turn.from)
+        recite.stop()
+        engine.done("--CC")
+        assertEquals("Every word was heard as expected.", ui.status)
+    }
+
+    @Test fun a_word_is_in_one_list_only_and_the_mistakes_win() {
+        listening()
+        mic.say(400)
+        recite.stop()
+        engine.done("CM?C")
+        assertEquals(listOf(1 to Reason.DIFFERENT), mistakes.words())
+        assertEquals(listOf(2 to Reason.UNCLEAR), checks.words())
+        recite.clearMistakes()
+        assertEquals(1, checks.list.value.size)
+        assertNotNull("clearing one leaves the other's voice", recite.voiceOf(checks.list.value.single()))
+        fun attempt(heard: String) {
+            recite.tryAgain()
+            mic.say(400)
+            recite.stop()
+            engine.done(heard)
+        }
+        attempt("CC?C")
+        assertEquals(2, checks.list.value.single().times)
+        attempt("CCMC")
+        assertEquals(listOf(2 to Reason.DIFFERENT), mistakes.words())
+        assertTrue(checks.list.value.isEmpty())
+        attempt("CC?C")
+        assertEquals(1, mistakes.list.value.size)
+        assertTrue(checks.list.value.isEmpty())
+    }
+
+    @Test fun what_a_word_to_check_is_and_is_not() {
+        fun listedFor(heard: String, reason: String): Boolean {
+            checks.clear()
+            listening()
+            recite.stop()
+            engine.done(heard, reason = reason)
+            recite.close()
+            return checks.list.value.isNotEmpty()
+        }
+        for (reason in listOf(Reason.PARTLY, Reason.UNCLEAR, Reason.MISSED)) assertTrue(reason, listedFor("C?CC", reason))
+        assertFalse("said as listening began", listedFor("?CCC", Reason.OPENING))
+        assertFalse("cut short by stopping", listedFor("CC?.", Reason.LAST))
+        assertTrue("the end of the ayah", listedFor("CCC?", Reason.LAST))
+        assertTrue(mistakes.list.value.isEmpty())
+        // Put right in the same attempt, it is not listed; left standing, however it ends, it is.
+        checks.clear()
+        listening()
+        engine.update("C?MC", mistake(2))
+        clips.end()
+        assertTrue("not before it is over", checks.list.value.isEmpty())
+        recite.close()
+        assertEquals(listOf(1 to Reason.UNCLEAR), checks.words())
+        checks.clear()
+        listening()
+        engine.update("C?..")
+        recite.close()
+        assertTrue("the last word heard may have been cut short", checks.list.value.isEmpty())
+    }
+
+    @Test fun a_word_marked_done_is_not_listed_again_by_reciting_from_a_later_one() {
+        listening()
+        recite.stop()
+        engine.done("C?CM")
+        recite.clearChecks()
+        recite.select(3)
+        recite.reciteFromSelected()
+        recite.stop()
+        engine.done("---C")
+        assertEquals("C?CC", marks())
+        assertTrue(checks.list.value.isEmpty())
+    }
+
 
     // -- an ayah that is not learned --------------------------------------------------------------
 

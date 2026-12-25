@@ -34,9 +34,13 @@ import com.quran.learnedplayer.ui.TAG_FULLSCREEN_NEXT
 import com.quran.learnedplayer.ui.TAG_MISTAKES_MENU
 import com.quran.learnedplayer.ui.TAG_OPEN_ACTIONS_MENU
 import com.quran.learnedplayer.ui.TAG_RECITE
+import com.quran.learnedplayer.ui.recite.TAG_CHECKS
 import com.quran.learnedplayer.ui.recite.TAG_MISTAKES
 import com.quran.learnedplayer.ui.recite.TAG_MISTAKES_CLEAR
 import com.quran.learnedplayer.ui.recite.TAG_MISTAKE_DONE
+import com.quran.learnedplayer.ui.recite.TAG_MISTAKE_RECITE
+import com.quran.learnedplayer.ui.recite.checkTag
+import com.quran.learnedplayer.ui.recite.mistakeTag
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_CARD
 import com.quran.learnedplayer.ui.recite.TAG_REVIEW_LATER
 import com.quran.learnedplayer.ui.recite.TAG_REVIEW_NOW
@@ -79,7 +83,7 @@ class ReciteTest : BaseAppTest() {
         PlayerSettings.reciteTips = 0
         ReciteViewModel.partsForTest = { app ->
             ReciteParts(
-                AppPlayer(app), MistakesStore.of(app), clips, mic,
+                AppPlayer(app), MistakesStore.of(app), MistakesStore.checksOf(app), clips, mic,
                 newEngine = { FakeEngine().also { engines += it } },
                 supported = { true }, online = { true }, modelIsHere = { modelHere },
                 download = { it(1, 1); modelHere = true },
@@ -304,6 +308,35 @@ class ReciteTest : BaseAppTest() {
         composeRule.waitUntil(5_000) { mistakes.list.value.map { it.id } == listOf(id(112, 2)) }
         tap(TAG_MISTAKES_CLEAR)
         assertTrue(mistakes.list.value.isEmpty())
+    }
+
+    /** Never counted as mistakes, and no card for them; the menu still leads to them. */
+    @Test fun words_to_check_are_listed_below_the_mistakes_or_alone() {
+        val checks = MistakesStore.checksOf(InstrumentationRegistry.getInstrumentation().targetContext)
+        start()
+        hears { update("CC?C") }
+        tap(TAG_RECITE_STOP)
+        hears { done("CC?C") }
+        awaitTag(TAG_RECITE_AGAIN)
+        assertFalse(exists(TAG_REVIEW_POPUP))
+        tap(TAG_RECITE_CLOSE)
+        assertTrue(mistakes.list.value.isEmpty())
+        tapMenuItem(TAG_MISTAKES_MENU)
+        awaitTag(TAG_CHECKS)
+        awaitTag(checkTag(id(112, 1), 2))
+        assertEquals(1, composeRule.onAllNodes(hasText("Words to check")).fetchSemanticsNodes().size)
+        tap(TAG_MISTAKE_RECITE)
+        awaitTag(TAG_RECITE_STOP)
+        assertEquals(2, engine.turn.from)
+        tap(TAG_RECITE)
+        composeRule.runOnUiThread { mistakes.note(id(112, 2), 1, Reason.MISSED) }
+        tapMenuItem(TAG_MISTAKES_MENU)
+        awaitTag(mistakeTag(id(112, 2), 1))
+        awaitTag(TAG_CHECKS)
+        tap(TAG_MISTAKES_CLEAR)
+        assertEquals(1, checks.list.value.size)
+        composeRule.onNodeWithTag(TAG_MISTAKE_DONE).performClick()
+        composeRule.waitUntil(5_000) { checks.list.value.isEmpty() }
     }
 
     /** Not learned: read aloud, so nothing is covered, from a screen reader either. */

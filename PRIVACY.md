@@ -16,8 +16,8 @@ receive any information about you or how you use the app.
 
 - **Your learned ayahs, bookmarks and settings** are stored on your phone only.
 - **Downloaded recitation audio** is stored in the app's private storage.
-- **Your mistakes to review**, from Recite & review: which word, what was wrong and how often. This list
-  is left out of Android's backups and of exports.
+- **Your mistakes to review and words to check**, from Recite & review: which word, what was wrong or not
+  clear, and how often. These lists are left out of Android's backups and of exports.
 - **Crash reports.** If the app crashes, it saves a description of the error on your phone and
   shows it to you the next time it opens. It is only sent anywhere if you choose to copy or share
   it yourself.
@@ -49,11 +49,11 @@ Both apps use the microphone only for Recite & review, and only after you press 
 
 - **Your voice stays on your device.** The recitation is processed on your phone, or in your browser, as
   you speak. It is never sent anywhere or saved to disk. The last two minutes, and a few seconds around
-  each mistake, are held in memory so that you can hear yourself, and are gone when you leave the player.
+  each mistake or unclear word, are held in memory so that you can hear yourself, and are gone when you leave the player.
 - Words you got wrong, or needed to be reminded of, are kept in a list on your device for you to
-  review: which word, what was wrong and how often. The list is not sent anywhere and is not part of
-  exports, of Android's backups or of a web app account. You can clear it at any time. In the web app,
-  signing out removes your account's list.
+  review: which word, what was wrong and how often. Words the app did not hear clearly are kept in a second
+  list in the same way. Neither list is sent anywhere or is part of exports, of Android's backups or of a
+  web app account. You can clear them at any time. In the web app, signing out removes your account's lists.
 - The microphone stays on from ayah to ayah while you recite, including while a word is played to
   you, when nothing it picks up is used. It is turned off when you stop, reach the end of your list,
   close Recite & review, change ayah yourself or leave the player, or when nothing is heard for a

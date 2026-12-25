@@ -38,9 +38,10 @@ data class Mark(val result: WordResult, val reason: String? = null, val own: Own
 
 /**
  * The judge's answer for one turn. A null mark: this turn did not hear the word (it began later).
- * [around]: for a wrong or doubtful word, the first and last frame of what was said there.
+ * [around]: for a wrong or doubtful word, the first and last frame of what was said there. [complete]:
+ * the whole ayah was recited.
  */
-data class Judged(val marks: List<Mark?>, val endFrame: Int, val around: List<IntRange?>)
+data class Judged(val marks: List<Mark?>, val endFrame: Int, val around: List<IntRange?>, val complete: Boolean = false)
 
 /** What to do next: whatNow() in reciteJudge.js. */
 data class Act(val type: String, val word: Int = -1)
@@ -198,6 +199,7 @@ object ReciteMessages {
                 },
                 endFrame = judged.optInt("endFrame", -1),
                 around = List(words.length()) { i -> around.optJSONArray(i)?.let { it.getInt(0)..it.getInt(1) } },
+                complete = judged.optBoolean("complete"),
             ),
             confirmed = m.optJSONArray("confirmed")?.let { a -> List(a.length()) { a.getInt(it) } }.orEmpty(),
             hint = m.optInt("hint", -1),

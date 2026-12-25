@@ -37,6 +37,7 @@ internal object AppReset {
         PlayerSettings.recite = true
         PlayerSettings.microphoneRefused = false
         com.quran.learnedplayer.recite.MistakesStore.of(context).clear()
+        com.quran.learnedplayer.recite.MistakesStore.checksOf(context).clear()
         com.quran.learnedplayer.recite.ReciteViewModel.partsForTest = null
         PlayerSettings.appTheme = com.quran.learnedplayer.data.AppTheme.DEFAULT
         PlayerSettings.ayahOverflowMode = com.quran.learnedplayer.player.AyahOverflowMode.DEFAULT

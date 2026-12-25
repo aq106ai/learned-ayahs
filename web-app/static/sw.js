@@ -29,6 +29,7 @@ const SHELL = [
   'icons/logo.svg',
   'fonts/scheherazade_new.ttf',
   'fonts/amiri_quran.ttf',
+  'fonts/kfgqpc_hafs.ttf',
 ];
 
 self.addEventListener('install', (event) => {

@@ -76,13 +76,11 @@ class ContentCatalogTest {
 
     @Test
     fun every_mushaf_style_has_a_bundled_font_and_unknown_ids_draw_the_default() {
-        assertEquals(
-            listOf(com.quran.learnedplayer.ui.theme.QuranFonts.SCHEHERAZADE, com.quran.learnedplayer.ui.theme.QuranFonts.AMIRI),
-            catalog.mushafStyles.map { it.id },
-        )
-        catalog.mushafStyles.forEach { assertTrue(it.id, it.licence.contains("Open Font License")) }
-        assertEquals(com.quran.learnedplayer.R.font.amiri_quran, com.quran.learnedplayer.ui.theme.QuranFonts.fontRes("uthmani-amiri"))
-        assertEquals(com.quran.learnedplayer.R.font.scheherazade_new, com.quran.learnedplayer.ui.theme.QuranFonts.fontRes("gone"))
+        val fonts = com.quran.learnedplayer.ui.theme.QuranFonts
+        assertEquals(listOf(fonts.SCHEHERAZADE, fonts.AMIRI, fonts.MADINAH), catalog.mushafStyles.map { it.id })
+        assertEquals("only the Madinah font writes the marks its own way", listOf(fonts.MADINAH), catalog.mushafStyles.filter { catalog.coding(it.id) != null }.map { it.id })
+        assertEquals(com.quran.learnedplayer.R.font.amiri_quran, fonts.face("uthmani-amiri").fontRes)
+        assertEquals(com.quran.learnedplayer.R.font.scheherazade_new, fonts.face("gone").fontRes)
         assertEquals("uthmani-scheherazade", catalog.mushafStyle("gone")?.id)
     }
 

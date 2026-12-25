@@ -190,7 +190,8 @@ This project stands on the generous work of others:
   [Quran.com](https://quran.com/) API & CDN
 - **Word timing segments:** [QUL, Quranic Universal Library](https://qul.tarteel.ai/) by Tarteel
 - **Arabic font:** [Scheherazade New](https://software.sil.org/scheherazade/) by SIL
-  International, under the SIL Open Font License 1.1
+  International, under the SIL Open Font License 1.1. Also Amiri Quran, and the Madinah mushaf
+  font of the King Fahd Glorious Qur'an Printing Complex
 
 See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for details. These resources keep their own
 terms. The MIT license below covers this project's source code.

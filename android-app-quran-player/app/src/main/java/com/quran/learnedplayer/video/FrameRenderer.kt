@@ -28,7 +28,9 @@ class ClipText(
     val translation: String?,
     /** "Al-Mulk · 67:3"; empty for A'udhu and Bismillah, which show no label. */
     val reference: String,
-)
+) {
+    fun drawnWith(pen: QuranPen) = ClipText(words.map { it.copy(arabic = pen.draw(it.arabic)) }, segments, translation, reference)
+}
 
 /**
  * Draws one frame of the video: the background, then a translucent card holding the Arabic, with
@@ -44,7 +46,7 @@ class FrameRenderer(
     private val timeline: VideoTimeline,
     private val slots: List<BackgroundSlot>,
     private val textFor: (TimelineClip) -> ClipText,
-    arabicTypeface: Typeface,
+    private val pen: QuranPen,
     private val latinTypeface: Typeface = Typeface.DEFAULT,
     /** The background for a theme key and variant: drawn, or a nature photo. */
     private val sceneFor: (String, Int) -> SceneSpec = VideoThemes::variant,
@@ -58,7 +60,7 @@ class FrameRenderer(
     private val scenes = BackgroundScenes(width, height)
 
     private val arabicPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-        typeface = arabicTypeface
+        typeface = pen.typeface
         textAlign = Paint.Align.CENTER
     }
     private val glossPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -119,7 +121,8 @@ class FrameRenderer(
 
         val clip = timeline.clipAt(ms) ?: return
         val (text, pages) = pagesCache.getOrPut(clip) {
-            val t = textFor(clip)
+            // Here and nowhere else: everything below measures and draws the words as the font writes them.
+            val t = textFor(clip).drawnWith(pen)
             t to AyahLayout.layout(t.words, measurer, arabicBox.width(), arabicBox.height(), arabicSize, request.wordByWord)
         }
         val position = (ms - clip.startMs).coerceIn(0, clip.durationMs)

@@ -38,8 +38,11 @@ data class Edition(
 
 data class WordMeanings(val id: String, val language: String, val source: String, val bundled: Boolean)
 
-/** How the Arabic is drawn: a bundled font for a script (`ui/theme/Type.kt` QuranFonts). */
-data class MushafStyle(val id: String, val name: String, val author: String, val licence: String, val script: String)
+/**
+ * How the Arabic is drawn: a bundled font for a script (`ui/theme/Type.kt` QuranFonts), and for a font
+ * that writes the marks its own way, which of [ContentCatalog.codings] our text is put in to be drawn.
+ */
+data class MushafStyle(val id: String, val name: String, val author: String, val licence: String, val script: String, val coding: String? = null)
 
 data class CatalogReciter(val id: String, val name: String, val folder: String, val timingsAsset: String, val highlighting: Boolean)
 
@@ -78,9 +81,13 @@ class ContentCatalog(
     val retired: Map<String, String>,
     val mushafStyles: List<MushafStyle> = emptyList(),
     val defaultMushafStyle: String = "uthmani-scheherazade",
+    val codings: Map<String, QuranCoding> = emptyMap(),
 ) {
     fun mushafStyle(id: String?): MushafStyle? =
         mushafStyles.firstOrNull { it.id == id } ?: mushafStyles.firstOrNull { it.id == defaultMushafStyle }
+
+    /** The coding [styleId]'s font needs our text in to draw it; null for one that takes it as it is. */
+    fun coding(styleId: String): QuranCoding? = mushafStyles.firstOrNull { it.id == styleId }?.coding?.let(codings::get)
 
     private fun follow(id: String?): String? {
         var current = id
@@ -197,7 +204,13 @@ class ContentCatalog(
             val styles = root.optJSONArray("mushafStyles")?.let { arr ->
                 List(arr.length()) { i ->
                     val m = arr.getJSONObject(i)
-                    MushafStyle(m.getString("id"), m.getString("name"), m.optString("author"), m.optString("licence"), m.optString("script"))
+                    MushafStyle(m.getString("id"), m.getString("name"), m.optString("author"), m.optString("licence"), m.optString("script"), m.optString("coding").ifEmpty { null })
+                }
+            }.orEmpty()
+            val codings = root.optJSONObject("codings")?.let { o ->
+                o.keys().asSequence().associateWith { id ->
+                    val rules = o.getJSONArray(id)
+                    QuranCoding(List(rules.length()) { i -> rules.getJSONArray(i).let { it.getString(0) to it.getString(1) } })
                 }
             }.orEmpty()
             val retired = root.optJSONObject("retired")?.let { o -> o.keys().asSequence().associateWith { o.getString(it) } }.orEmpty()
@@ -214,6 +227,7 @@ class ContentCatalog(
                 retired = retired,
                 mushafStyles = styles,
                 defaultMushafStyle = defaults.optString("mushafStyle", "uthmani-scheherazade"),
+                codings = codings,
             )
         }
 

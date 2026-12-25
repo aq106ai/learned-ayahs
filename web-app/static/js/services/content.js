@@ -6,6 +6,7 @@
 // offline from then on. A failed or partial download is never kept.
 
 import * as catalogRules from '../core/catalog.js';
+import { quranFace } from '../core/quranCoding.js';
 import { tafsirBlocks } from '../core/tafsirText.js';
 import { surahAyahToGlobal, verseCount } from '../core/quran.js';
 import { tx } from '../core/i18n.js';
@@ -27,11 +28,23 @@ export const loadCatalog = () => loadData('content_catalog.json').then((c) => (c
 export function currentEditionSync() {
   return catalogLoaded ? catalogRules.translationById(catalogLoaded, getSettings().translationEdition) : null;
 }
-/** The chosen mushaf style's CSS font family (the default face until the catalog loads). */
+/** How the chosen mushaf style draws our text (`quranFace`; the default face until the catalog loads). */
+export const quranFaceSync = () => quranFace(catalogLoaded, getSettings().mushafStyle);
+/**
+ * The CSS font family for Arabic drawn as it is written. A font with a coding of its own is not one:
+ * views/quranText.js draws with it, and the default draws everything else.
+ */
 export function mushafFamilySync() {
-  const id = getSettings().mushafStyle;
-  const style = catalogLoaded?.mushafStyles?.find((m) => m.id === id) ?? catalogLoaded?.mushafStyles?.[0];
-  return `"${style?.family ?? 'Scheherazade New'}"`;
+  const face = quranFaceSync();
+  return `"${(face.draw ? quranFace(catalogLoaded, null) : face).family}"`;
+}
+/**
+ * [face] if it can be used, else null. A font with a coding has to be here first: until then, or
+ * offline without it, another font would draw the coding, with wrong marks. Any font reads our text.
+ */
+export async function usableFace(face) {
+  if (!face.draw || !document.fonts) return face;
+  return document.fonts.load(`30px "${face.family}"`).then((faces) => (faces.length ? face : null), () => null);
 }
 
 /** For labels: the chosen edition's name, before and after the catalog loads. */

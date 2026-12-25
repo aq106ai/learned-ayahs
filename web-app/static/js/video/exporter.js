@@ -10,7 +10,7 @@ import { frameLevels, estimateWordTimings, letterWeight } from './introTimings.j
 import { audioUrls } from '../core/reciters.js';
 import { loadText, loadTimings, loadTranslations, segmentsSync, wordsSync } from '../services/quranData.js';
 import { ayahEndMs } from '../core/wordSync.js';
-import { currentEdition, ensureMeanings, loadCatalog, loadEdition, mushafFamilySync } from '../services/content.js';
+import { currentEdition, ensureMeanings, loadCatalog, loadEdition, mushafFamilySync, quranFaceSync, usableFace } from '../services/content.js';
 import { creditOf, isRtl } from '../core/catalog.js';
 import { ArrayBufferTarget as Mp4Target, Muxer as Mp4Muxer } from '../lib/mp4-muxer.mjs';
 import { ArrayBufferTarget as WebmTarget, Muxer as WebmMuxer } from '../lib/webm-muxer.mjs';
@@ -101,7 +101,11 @@ export class VideoExporter {
     if (request.surah) await ensureMeanings(request.surah).catch(() => {});
     request.translationCredit = creditOf(edition);
     request.translationRtl = isRtl(catalog, edition.language);
-    request.arabicFont = mushafFamilySync();
+    // The mushaf style's font, with how it writes our words (null: as they are). One that cannot be
+    // had leaves the default, which needs no coding.
+    const face = await usableFace(quranFaceSync());
+    request.arabicFont = face ? `"${face.family}"` : mushafFamilySync();
+    request.drawQuran = face?.draw ?? null;
     await fontReady(request.arabicFont);
   }
 

@@ -1,5 +1,6 @@
 package com.quran.learnedplayer.ui
 
+import com.quran.learnedplayer.ui.common.saysQuran
 import com.quran.learnedplayer.ui.i18n.tx
 import android.os.SystemClock
 import androidx.compose.foundation.ScrollState
@@ -60,7 +61,7 @@ import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
 import com.quran.learnedplayer.ui.theme.findActivity
-import com.quran.learnedplayer.ui.theme.quranArabicStyle
+import com.quran.learnedplayer.ui.theme.quranFace
 import com.quran.learnedplayer.video.VideoTexts
 import kotlin.math.abs
 import kotlinx.coroutines.Dispatchers
@@ -430,10 +431,14 @@ private fun AyahWordsContent(
             // whole words via spans doesn't break ligatures (unlike per-word layouts).
             // The colours are keys too: the spans bake them in, so a theme switch must
             // rebuild the string or a paused ayah keeps the old theme's highlight colours.
-            val text = remember(words, activeIndex, AccentGreen, TextMuted) {
+            // The words as the mushaf style's font writes them ([QuranText]); [plain] is our own text.
+            val face = quranFace()
+            val drawn = remember(words, face) { words.map { it.copy(text = face.draw(it.text)) } }
+            val plain = remember(words) { words.joinToString("") { if (it.isEnd) " ${it.text}" else "${it.text} " } }
+            val text = remember(drawn, activeIndex, AccentGreen, TextMuted) {
                 buildAnnotatedString {
                     var wordIndex = 0
-                    words.forEach { word ->
+                    drawn.forEach { word ->
                         if (word.isEnd) {
                             append(" ${word.text}")
                         } else {
@@ -456,11 +461,11 @@ private fun AyahWordsContent(
             // Character offset of each content word's first glyph within [text], in the exact
             // append order used above — the lookup that turns "which word is active" into
             // "which line is it on" once the real layout is known.
-            val wordStartOffsets = remember(words) {
+            val wordStartOffsets = remember(drawn) {
                 val offsets = IntArray(contentWordCount)
                 var wordIndex = 0
                 var charIndex = 0
-                words.forEach { word ->
+                drawn.forEach { word ->
                     if (word.isEnd) {
                         charIndex += 1 + word.text.length
                     } else {
@@ -500,9 +505,10 @@ private fun AyahWordsContent(
                         } else {
                             Modifier
                         },
-                    ),
+                    )
+                    .saysQuran(plain, text.text),
                 textAlign = TextAlign.Center,
-                style = quranArabicStyle(fontSize),
+                style = face.style(fontSize),
                 onTextLayout = { textLayout = it },
             )
         }

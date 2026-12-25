@@ -42,7 +42,7 @@ import com.quran.learnedplayer.ui.theme.Border
 import com.quran.learnedplayer.ui.theme.Panel
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
-import com.quran.learnedplayer.ui.theme.quranArabicStyle
+import com.quran.learnedplayer.ui.theme.arabicStyle
 import com.quran.learnedplayer.ui.video.ThemeThumbnails
 import com.quran.learnedplayer.ui.video.ThemeTile
 import com.quran.learnedplayer.ui.video.photoTileColor
@@ -177,7 +177,7 @@ private fun HadithPage() {
         Text(
             text = "تَعَاهَدُوا هَذَا الْقُرْآنَ، فَوَالَّذِي نَفْسُ مُحَمَّدٍ بِيَدِهِ " +
                 "لَهُوَ أَشَدُّ تَفَلُّتًا مِنَ الْإِبِلِ فِي عُقُلِهَا",
-            style = quranArabicStyle(22f),
+            style = arabicStyle(22f),
             color = TextPrimary,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),

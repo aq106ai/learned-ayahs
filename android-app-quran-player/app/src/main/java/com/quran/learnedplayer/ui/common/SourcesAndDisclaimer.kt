@@ -52,6 +52,7 @@ object SourcesAndDisclaimer {
         Source(tx("Software that runs the listening model (MIT License)"), tx("ONNX Runtime, Microsoft · github.com/microsoft/onnxruntime")),
         Source(tx("Arabic font Scheherazade New"), tx("SIL International · software.sil.org")),
         Source(tx("Arabic font Amiri Quran (the \"Amiri Quran\" mushaf style)"), tx("The Amiri Project, Khaled Hosny · github.com/aliftype/amiri")),
+        Source(tx("Arabic font of the Madinah mushaf (KFGQPC HAFS Uthmanic Script, the \"Madinah mushaf\" style)"), tx("King Fahd Glorious Qur'an Printing Complex, Madinah · fonts.qurancomplex.gov.sa")),
     )
 
     val INTRO get() =

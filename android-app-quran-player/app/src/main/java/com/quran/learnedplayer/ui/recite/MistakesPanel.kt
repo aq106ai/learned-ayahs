@@ -39,11 +39,11 @@ import com.quran.learnedplayer.recite.Mistake
 import com.quran.learnedplayer.recite.ReciteController
 import com.quran.learnedplayer.recite.ReciteTexts
 import com.quran.learnedplayer.recite.WordResult
+import com.quran.learnedplayer.ui.common.QuranText
 import com.quran.learnedplayer.ui.i18n.tx
 import com.quran.learnedplayer.ui.theme.Border
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
-import com.quran.learnedplayer.ui.theme.quranArabicStyle
 
 const val TAG_MISTAKES = "mistakes_panel"
 const val TAG_MISTAKES_CLEAR = "mistakes_clear"
@@ -111,7 +111,7 @@ private fun MistakeRow(mistake: Mistake, check: Boolean, surah: Int, ayah: Int, 
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(word, style = quranArabicStyle(24f), color = TextPrimary)
+            QuranText(word, 24f)
             Text("${SurahNames.name(surah)} · ${tx("Ayah {0}", ayah)}", style = MaterialTheme.typography.bodySmall, color = TextMuted)
         }
         val mark = Mark(if (check) WordResult.NOT_SURE else WordResult.MISTAKE, mistake.kind, controller.voiceOf(mistake))

@@ -1,5 +1,6 @@
 package com.quran.learnedplayer.ui.settings
 
+import com.quran.learnedplayer.ui.common.saysQuran
 import com.quran.learnedplayer.ui.i18n.tx
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.unit.sp
@@ -232,10 +233,14 @@ private fun MushafTile(style: com.quran.learnedplayer.data.MushafStyle, selected
             .padding(horizontal = 14.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
+        val face = com.quran.learnedplayer.ui.theme.QuranFonts.face(style.id)
+        val sample = "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ"
+        val drawn = remember(face) { face.draw(sample) }
         Text(
-            "بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ",
+            drawn,
+            modifier = Modifier.saysQuran(sample, drawn),
             style = androidx.compose.ui.text.TextStyle(
-                fontFamily = com.quran.learnedplayer.ui.theme.QuranFonts.family(style.id),
+                fontFamily = face.family,
                 fontSize = 20.sp,
                 textDirection = TextDirection.Rtl,
             ),

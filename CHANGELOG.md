@@ -18,6 +18,9 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - Recite & review: tap the covered words to see the next one when you have forgotten it. The word is kept under Mistakes to review.
 - Recite & review: one way to end, **Finish**, which shows your marks. Back does the same while you recite, and leaves when pressed again, so the marks and the last mistake are not lost. The results have larger buttons.
 
+### Added (web)
+- **Get the Android app**: a page with the three steps for joining the app's early test on Google Play, in the side panel, and on phones in Settings. On an Android phone or tablet a small card at the top of the page offers it. It waits until the welcome is over, gives way to playing and to Recite & review, and once closed stays away for 30 days.
+
 ### Changed (both apps)
 - **The welcome ends with marking what you know, and goes straight to the player.** Its last page now has every way of marking: **I'm a hafiz** marks the whole Qur'an, with Undo; **Mark surahs and ayahs myself** opens the surah list; and you can mark by juz, type the ayahs you know or import a file. Once something is marked you can start revising at once, without passing through the surah list. If nothing is marked, the surah list opens as before.
 - **Sources and disclaimer** now credits Tilawa, whose engine and model listen in Recite & review, and ONNX Runtime, which runs the model. In the web app the whole list is now translated.

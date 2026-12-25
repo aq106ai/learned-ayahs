@@ -187,6 +187,9 @@ function tips(items) {
 // reloads the page, and the guide opens again where it was.
 const OPEN_KEY = 'la.introOpen';
 const session = (fn) => { try { return fn(sessionStorage); } catch { return null; } };
+/** On screen now. `la:intro` on window says that this has changed. */
+export const introIsOpen = () => Boolean(document.querySelector('.dialog.intro'));
+const changed = () => window.dispatchEvent(new Event('la:intro'));
 export const introWasOpen = () => session((s) => s.getItem(OPEN_KEY)) != null;
 
 /** `onDone` is told where to go: 'player', 'surahs', or null to stay (core/welcome.js). */
@@ -215,6 +218,7 @@ export function showIntro(store, onDone) {
     backdropToken++;
     off();
     wrap.remove();
+    changed();
     session((s) => s.removeItem(OPEN_KEY));
     if (!to && previous?.isConnected) previous.focus?.();
     onDone(to);
@@ -244,6 +248,7 @@ export function showIntro(store, onDone) {
   skip.addEventListener('click', () => finish(null));
   draw();
   document.body.append(wrap);
+  changed();
   if (store.settings.playerBackground !== PlayerBackgrounds.PLAIN) onBackground(store.settings.playerBackground);
   next.focus();
 }

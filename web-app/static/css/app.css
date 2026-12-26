@@ -16,9 +16,11 @@
 @font-face {
   font-family: 'KFGQPC Hafs';
   src: url('../fonts/kfgqpc_hafs.ttf') format('truetype');
+  size-adjust: 114%; /* letters as large as Scheherazade New's; `scale` in content_catalog.json */
   font-display: block;
 }
-/* The mushaf style (content_catalog.json "mushafStyles"), set by main.js from the settings. */
+/* The mushaf style (content_catalog.json "mushafStyles"), set by main.js from the settings. The default
+   style's font has a coding of its own, so other Arabic, and all of it until that has arrived, has this one. */
 :root {
   --quran-font: 'Scheherazade New';
   --inline-sign: 1;

@@ -7,7 +7,7 @@
   "wordMeanings": "en",
   "tafsir": "",
   "reciter": "MAHER_AL_MUAIQLY",
-  "mushafStyle": "uthmani-scheherazade"
+  "mushafStyle": "uthmani-madinah"
  },
  "languages": {
   "am": {
@@ -2124,6 +2124,18 @@
  ],
  "mushafStyles": [
   {
+   "id": "uthmani-madinah",
+   "name": "Uthmani · Madinah King Fahd",
+   "family": "KFGQPC Hafs",
+   "font": "kfgqpc_hafs.ttf",
+   "author": "King Fahd Glorious Qur'an Printing Complex",
+   "source": "fonts.qurancomplex.gov.sa",
+   "licence": "Free to use and distribute, unmodified and not sold (KFGQPC)",
+   "script": "uthmani",
+   "coding": "kfgqpc-hafs",
+   "scale": 1.14
+  },
+  {
    "id": "uthmani-scheherazade",
    "name": "Uthmani · Scheherazade New",
    "family": "Scheherazade New",
@@ -2135,24 +2147,13 @@
   },
   {
    "id": "uthmani-amiri",
-   "name": "Uthmani · Amiri Quran",
+   "name": "Uthmani · Classical Amiri",
    "family": "Amiri Quran",
    "font": "amiri_quran.ttf",
    "author": "Khaled Hosny (The Amiri Project, 1.003)",
    "source": "github.com/aliftype/amiri",
    "licence": "SIL Open Font License 1.1",
    "script": "uthmani"
-  },
-  {
-   "id": "uthmani-madinah",
-   "name": "Uthmani · Madinah mushaf (KFGQPC Hafs)",
-   "family": "KFGQPC Hafs",
-   "font": "kfgqpc_hafs.ttf",
-   "author": "King Fahd Glorious Qur'an Printing Complex",
-   "source": "fonts.qurancomplex.gov.sa",
-   "licence": "Free to use and distribute, unmodified and not sold (KFGQPC)",
-   "script": "uthmani",
-   "coding": "kfgqpc-hafs"
   }
  ],
  "codings": {

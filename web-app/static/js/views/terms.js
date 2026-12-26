@@ -16,9 +16,9 @@ const SOURCES = [
   [tx('Word timings used to highlight each word'), tx('Quranic Universal Library (QUL) by Tarteel'), 'https://qul.tarteel.ai'],
   [tx('Listening engine and model of Recite & review (MIT License)'), tx('Tilawa'), 'https://github.com/yazinsai/tilawa'],
   [tx('Software that runs the listening model (MIT License)'), tx('ONNX Runtime, Microsoft'), 'https://github.com/microsoft/onnxruntime'],
+  [tx('Arabic font of the Madinah mushaf (KFGQPC HAFS Uthmanic Script, the "Madinah King Fahd" style)'), tx('King Fahd Glorious Qur\'an Printing Complex, Madinah'), 'https://fonts.qurancomplex.gov.sa/'],
   [tx('Arabic font Scheherazade New'), tx('SIL International'), 'https://software.sil.org/scheherazade/'],
-  [tx('Arabic font Amiri Quran (the "Amiri Quran" mushaf style)'), tx('The Amiri Project, Khaled Hosny'), 'https://github.com/aliftype/amiri'],
-  [tx('Arabic font of the Madinah mushaf (KFGQPC HAFS Uthmanic Script, the "Madinah mushaf" style)'), tx('King Fahd Glorious Qur\'an Printing Complex, Madinah'), 'https://fonts.qurancomplex.gov.sa/'],
+  [tx('Arabic font Amiri Quran (the "Classical Amiri" mushaf style)'), tx('The Amiri Project, Khaled Hosny'), 'https://github.com/aliftype/amiri'],
 ];
 
 const INTRO = tx('Learned Ayahs is a free tool that makes it easier to revise what you have memorised. It does not author any of the Qur\'an text, meanings or recitations it shows and plays: it gives you access to these public online sources.');

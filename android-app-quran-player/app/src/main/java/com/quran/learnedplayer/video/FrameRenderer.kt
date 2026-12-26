@@ -73,7 +73,7 @@ class FrameRenderer(
 
     private val measurer = object : TextMeasurer {
         override fun arabicWidth(text: String, sizePx: Float): Float {
-            arabicPaint.textSize = sizePx
+            arabicPaint.textSize = pen.size(sizePx)
             return arabicPaint.measureText(text)
         }
 
@@ -247,7 +247,7 @@ class FrameRenderer(
     private fun drawArabic(canvas: Canvas, pages: AyahPages, page: TextPage, active: Int) {
         val used = page.lines * pages.lineHeight
         val top = arabicBox.top + (arabicBox.height() - used) / 2f
-        arabicPaint.textSize = pages.arabicSize
+        arabicPaint.textSize = pen.size(pages.arabicSize)
         glossPaint.textSize = pages.glossSize
         for (placed in page.words) {
             val lineTop = top + placed.line * pages.lineHeight
@@ -286,10 +286,10 @@ class FrameRenderer(
         arabicPaint.color = Color.WHITE
         arabicPaint.setShadowLayer(12f * u, 0f, 3f * u, Color.argb(170, 0, 0, 0))
         var arabicPx = arabicSize * 2.6f
-        arabicPaint.textSize = arabicPx
+        arabicPaint.textSize = pen.size(arabicPx)
         while (arabicPaint.measureText(word.arabic) > maxWidth && arabicPx > arabicSize) {
             arabicPx *= 0.92f
-            arabicPaint.textSize = arabicPx
+            arabicPaint.textSize = pen.size(arabicPx)
         }
         val gloss = word.gloss?.takeIf { request.wordByWord }
         var glossPx = arabicSize * 0.75f

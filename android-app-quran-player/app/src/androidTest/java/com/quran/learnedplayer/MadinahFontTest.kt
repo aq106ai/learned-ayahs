@@ -81,6 +81,20 @@ class MadinahFontTest {
         }
     }
 
+    /** Changing the style does not change how large the Qur'an is: the same words take as much room. */
+    @Test fun its_letters_are_as_large_as_scheherazades() {
+        fun widthIn(style: String): Float {
+            val pen = QuranFonts.face(style).pen(context)
+            val paint = Paint(Paint.LINEAR_TEXT_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = pen.typeface; textSize = pen.size(100f) }
+            return listOf(2, 18, 36, 67, 78).sumOf { surah ->
+                (1..QuranConstants.VERSE_COUNTS[surah - 1]).sumOf { ayah ->
+                    paint.measureText(pen.draw(quran.wordsForSync(surah, ayah).joinToString(" ") { it.text })).toDouble()
+                }
+            }.toFloat()
+        }
+        assertEquals(1f, widthIn(QuranFonts.MADINAH) / widthIn(QuranFonts.SCHEHERAZADE), 0.03f)
+    }
+
     /** Long ayahs fit their layout. `reader.png` shows whether the lines leave room for the highest and lowest marks. */
     @Test fun the_reader_draws_whole_ayahs_in_the_fonts_coding() {
         val texts = listOf(2 to 72, 2 to 104, 34 to 54, 6 to 99).map { (s, a) -> quran.wordsForSync(s, a).joinToString(" ") { it.text } }

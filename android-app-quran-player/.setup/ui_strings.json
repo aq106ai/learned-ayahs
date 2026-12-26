@@ -169,15 +169,15 @@
   "ar": "العربية",
   "id": "Arab"
  },
- "Arabic font Amiri Quran (the \"Amiri Quran\" mushaf style)": {
-  "ur": "عربی فونٹ امیری قرآن (”امیری قرآن“ مصحف انداز)",
-  "ar": "الخط العربي «أميري قرآن» (نمط المصحف «أميري قرآن»)",
-  "id": "Font Arab Amiri Quran (gaya mushaf \"Amiri Quran\")"
+ "Arabic font Amiri Quran (the \"Classical Amiri\" mushaf style)": {
+  "ur": "عربی فونٹ امیری قرآن (”Classical Amiri“ مصحف انداز)",
+  "ar": "الخط العربي «أميري قرآن» (نمط المصحف «Classical Amiri»)",
+  "id": "Font Arab Amiri Quran (gaya mushaf \"Classical Amiri\")"
  },
- "Arabic font of the Madinah mushaf (KFGQPC HAFS Uthmanic Script, the \"Madinah mushaf\" style)": {
-  "ur": "مدنی مصحف کا عربی فونٹ (KFGQPC HAFS Uthmanic Script، ”مدنی مصحف“ انداز)",
-  "ar": "الخط العربي لمصحف المدينة (KFGQPC HAFS Uthmanic Script، نمط «مصحف المدينة»)",
-  "id": "Font Arab mushaf Madinah (KFGQPC HAFS Uthmanic Script, gaya \"mushaf Madinah\")"
+ "Arabic font of the Madinah mushaf (KFGQPC HAFS Uthmanic Script, the \"Madinah King Fahd\" style)": {
+  "ur": "مدنی مصحف کا عربی فونٹ (KFGQPC HAFS Uthmanic Script، ”Madinah King Fahd“ انداز)",
+  "ar": "الخط العربي لمصحف المدينة (KFGQPC HAFS Uthmanic Script، نمط «Madinah King Fahd»)",
+  "id": "Font Arab mushaf Madinah (KFGQPC HAFS Uthmanic Script, gaya \"Madinah King Fahd\")"
  },
  "Arabic font Scheherazade New": {
   "ur": "عربی فونٹ شہرزاد نیو",
@@ -1399,15 +1399,15 @@
   "ar": "جاهز — اضغط تشغيل",
   "id": "Siap — tekan Putar"
  },
- "Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: Scheherazade New (SIL OFL).": {
-  "ur": "تلاوت: everyayah.com · الفاظ کی آواز، متن اور معانی: Quran.com · الفاظ کے اوقات: ترتیل کی QUL · عربی: Scheherazade New (SIL OFL)۔",
-  "ar": "التلاوة: everyayah.com · صوت الكلمات والنص والمعاني: Quran.com · توقيتات الكلمات: QUL من ترتيل · الخط العربي: Scheherazade New (SIL OFL).",
-  "id": "Bacaan: everyayah.com · Audio kata, teks, dan arti: Quran.com · Waktu kata: QUL oleh Tarteel · Arab: Scheherazade New (SIL OFL)."
+ "Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: KFGQPC Hafs (King Fahd Complex).": {
+  "ur": "تلاوت: everyayah.com · الفاظ کی آواز، متن اور معانی: Quran.com · الفاظ کے اوقات: ترتیل کی QUL · عربی: KFGQPC Hafs (King Fahd Complex)۔",
+  "ar": "التلاوة: everyayah.com · صوت الكلمات والنص والمعاني: Quran.com · توقيتات الكلمات: QUL من ترتيل · الخط العربي: KFGQPC Hafs (King Fahd Complex).",
+  "id": "Bacaan: everyayah.com · Audio kata, teks, dan arti: Quran.com · Waktu kata: QUL oleh Tarteel · Arab: KFGQPC Hafs (King Fahd Complex)."
  },
- "Recitation: {0} (everyayah.com)\nArabic: Scheherazade New (SIL OFL)": {
-  "ur": "تلاوت: {0} (everyayah.com)\nعربی: Scheherazade New (SIL OFL)",
-  "ar": "التلاوة: {0} (everyayah.com)\nالخط العربي: Scheherazade New (SIL OFL)",
-  "id": "Bacaan: {0} (everyayah.com)\nArab: Scheherazade New (SIL OFL)"
+ "Recitation: {0} (everyayah.com)\nArabic: KFGQPC Hafs (King Fahd Complex)": {
+  "ur": "تلاوت: {0} (everyayah.com)\nعربی: KFGQPC Hafs (King Fahd Complex)",
+  "ar": "التلاوة: {0} (everyayah.com)\nالخط العربي: KFGQPC Hafs (King Fahd Complex)",
+  "id": "Bacaan: {0} (everyayah.com)\nArab: KFGQPC Hafs (King Fahd Complex)"
  },
  "Recited before the ayahs": {
   "ur": "آیات سے پہلے پڑھی جاتی ہے",

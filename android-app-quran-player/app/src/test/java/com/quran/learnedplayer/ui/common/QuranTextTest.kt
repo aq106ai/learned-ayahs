@@ -45,6 +45,7 @@ class QuranTextTest {
     }
 
     @Test fun changing_the_style_draws_the_words_again_and_a_screen_reader_keeps_our_text() {
+        PlayerSettings.mushafStyle = QuranFonts.SCHEHERAZADE
         compose.setContent { QuranText(word, 26f) }
         assertEquals(word, layoutOf(word).layoutInput.text.text)
         PlayerSettings.mushafStyle = QuranFonts.MADINAH

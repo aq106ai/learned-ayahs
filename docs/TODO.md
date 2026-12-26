@@ -19,10 +19,10 @@ language-aware pickers. Do not promise every translation or recording worldwide.
   tafsir and reciter chosen in the intro and changeable in Settings, on both apps. The chosen
   edition is used in the reader, text share, images and videos (credited by name); downloads
   are kept for offline use and Saheeh International shows when one can't be had.
-- [x] Mushaf style (intro and Settings): Uthmani in Scheherazade New (default) or Amiri Quran,
+- [x] Mushaf style (intro and Settings): Uthmani in Scheherazade New or Amiri Quran,
   both SIL OFL, bundled, covering all 81 codepoints of the text; the reader, word reader, images
   and videos follow it (`QuranFonts` / `--quran-font`).
-- [x] Madinah mushaf style: the King Fahd Complex's Hafs font, unmodified, its marks written its own
+- [x] Madinah mushaf style, the default: the King Fahd Complex's Hafs font, unmodified, its marks written its own
   way only as they are drawn (`QuranCoding`, `.setup/check_kfgqpc_font.py`).
 - [x] Three slips in quran_text.json (as Quran.com has it), put right after the King Fahd Complex's text and
   Tanzil's: 5:52, 11:13 and 80:25 (`.setup/fix_quran_text.py`).

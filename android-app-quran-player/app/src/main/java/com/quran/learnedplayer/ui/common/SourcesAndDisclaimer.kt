@@ -50,9 +50,9 @@ object SourcesAndDisclaimer {
         Source(tx("Word timings used to highlight each word"), tx("Quranic Universal Library (QUL) by Tarteel · qul.tarteel.ai")),
         Source(tx("Listening engine and model of Recite & review (MIT License)"), tx("Tilawa · github.com/yazinsai/tilawa")),
         Source(tx("Software that runs the listening model (MIT License)"), tx("ONNX Runtime, Microsoft · github.com/microsoft/onnxruntime")),
+        Source(tx("Arabic font of the Madinah mushaf (KFGQPC HAFS Uthmanic Script, the \"Madinah King Fahd\" style)"), tx("King Fahd Glorious Qur'an Printing Complex, Madinah · fonts.qurancomplex.gov.sa")),
         Source(tx("Arabic font Scheherazade New"), tx("SIL International · software.sil.org")),
-        Source(tx("Arabic font Amiri Quran (the \"Amiri Quran\" mushaf style)"), tx("The Amiri Project, Khaled Hosny · github.com/aliftype/amiri")),
-        Source(tx("Arabic font of the Madinah mushaf (KFGQPC HAFS Uthmanic Script, the \"Madinah mushaf\" style)"), tx("King Fahd Glorious Qur'an Printing Complex, Madinah · fonts.qurancomplex.gov.sa")),
+        Source(tx("Arabic font Amiri Quran (the \"Classical Amiri\" mushaf style)"), tx("The Amiri Project, Khaled Hosny · github.com/aliftype/amiri")),
     )
 
     val INTRO get() =

@@ -241,7 +241,7 @@ private fun MushafTile(style: com.quran.learnedplayer.data.MushafStyle, selected
             modifier = Modifier.saysQuran(sample, drawn),
             style = androidx.compose.ui.text.TextStyle(
                 fontFamily = face.family,
-                fontSize = 20.sp,
+                fontSize = (20 * face.scale).sp,
                 textDirection = TextDirection.Rtl,
             ),
             color = TextPrimary,

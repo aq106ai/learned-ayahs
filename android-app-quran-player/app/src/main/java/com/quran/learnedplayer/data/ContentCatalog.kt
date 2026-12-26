@@ -41,8 +41,9 @@ data class WordMeanings(val id: String, val language: String, val source: String
 /**
  * How the Arabic is drawn: a bundled font for a script (`ui/theme/Type.kt` QuranFonts), and for a font
  * that writes the marks its own way, which of [ContentCatalog.codings] our text is put in to be drawn.
+ * [scale] makes its letters as large as the other styles' at the same size.
  */
-data class MushafStyle(val id: String, val name: String, val author: String, val licence: String, val script: String, val coding: String? = null)
+data class MushafStyle(val id: String, val name: String, val author: String, val licence: String, val script: String, val coding: String? = null, val scale: Float = 1f)
 
 data class CatalogReciter(val id: String, val name: String, val folder: String, val timingsAsset: String, val highlighting: Boolean)
 
@@ -80,7 +81,7 @@ class ContentCatalog(
     val reciters: List<CatalogReciter>,
     val retired: Map<String, String>,
     val mushafStyles: List<MushafStyle> = emptyList(),
-    val defaultMushafStyle: String = "uthmani-scheherazade",
+    val defaultMushafStyle: String = "uthmani-madinah",
     val codings: Map<String, QuranCoding> = emptyMap(),
 ) {
     fun mushafStyle(id: String?): MushafStyle? =
@@ -204,7 +205,7 @@ class ContentCatalog(
             val styles = root.optJSONArray("mushafStyles")?.let { arr ->
                 List(arr.length()) { i ->
                     val m = arr.getJSONObject(i)
-                    MushafStyle(m.getString("id"), m.getString("name"), m.optString("author"), m.optString("licence"), m.optString("script"), m.optString("coding").ifEmpty { null })
+                    MushafStyle(m.getString("id"), m.getString("name"), m.optString("author"), m.optString("licence"), m.optString("script"), m.optString("coding").ifEmpty { null }, m.optDouble("scale", 1.0).toFloat())
                 }
             }.orEmpty()
             val codings = root.optJSONObject("codings")?.let { o ->
@@ -226,7 +227,7 @@ class ContentCatalog(
                 reciters = reciters,
                 retired = retired,
                 mushafStyles = styles,
-                defaultMushafStyle = defaults.optString("mushafStyle", "uthmani-scheherazade"),
+                defaultMushafStyle = defaults.optString("mushafStyle", "uthmani-madinah"),
                 codings = codings,
             )
         }

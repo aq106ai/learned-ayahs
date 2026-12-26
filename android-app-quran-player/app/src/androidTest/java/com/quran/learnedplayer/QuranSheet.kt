@@ -11,7 +11,7 @@ import android.text.TextPaint
 import com.quran.learnedplayer.data.QuranDataRepository
 import com.quran.learnedplayer.ui.theme.QuranFonts
 
-/** Ayahs in the default font and in the Madinah mushaf font, side by side, for a person to look at. */
+/** Ayahs in Scheherazade New and in the Madinah mushaf font, side by side, for a person to look at. */
 object QuranSheet {
     /** Marks, pauses and signs that a font can get wrong, in a few pictures. */
     val AYAHS = listOf(
@@ -29,7 +29,7 @@ object QuranSheet {
             listOf(QuranFonts.SCHEHERAZADE, QuranFonts.MADINAH).map { style ->
                 val pen = QuranFonts.face(style).pen(context)
                 val text = pen.draw(quran.wordsForSync(surah, ayah).joinToString(" ") { it.text })
-                val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = pen.typeface; textSize = SIZE; color = Color.BLACK }
+                val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { typeface = pen.typeface; textSize = pen.size(SIZE); color = Color.BLACK }
                 StaticLayout.Builder.obtain(text, 0, text.length, paint, COLUMN - 40)
                     .setTextDirection(android.text.TextDirectionHeuristics.RTL).setAlignment(Layout.Alignment.ALIGN_NORMAL).build()
             }

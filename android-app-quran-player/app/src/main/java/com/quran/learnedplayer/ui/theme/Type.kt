@@ -27,7 +27,7 @@ const val ARABIC_LINE_HEIGHT_RATIO = 1.9f
 
 /**
  * Scheherazade New (SIL Open Font License) — a Naskh face in the South-Asian typographic
- * tradition, used as the IndoPak-style default for Qur'anic Arabic. Verified to cover every
+ * tradition: a mushaf style, and the font of all other Arabic. Verified to cover every
  * codepoint in the bundled Uthmani text, including the Qur'anic annotation marks
  * (U+0610..U+061A, U+06D6..U+06ED), so no glyph falls back to tofu.
  */
@@ -47,7 +47,13 @@ val QuranArabicStyle = TextStyle(
 )
 
 /** How a mushaf style draws words of the Qur'an: its font, and how that font writes them. */
-class QuranFace(@FontRes val fontRes: Int, val family: FontFamily, private val coding: QuranCoding? = null) {
+class QuranFace(
+    @FontRes val fontRes: Int,
+    val family: FontFamily,
+    private val coding: QuranCoding? = null,
+    /** So that every style's letters are as large at the same size (the catalog's `scale`). */
+    val scale: Float = 1f,
+) {
     /** True for a font that would misdraw our text as it is. */
     val coded: Boolean get() = coding != null
 
@@ -56,17 +62,18 @@ class QuranFace(@FontRes val fontRes: Int, val family: FontFamily, private val c
 
     fun style(sizeSp: Float): TextStyle = QuranArabicStyle.copy(
         fontFamily = family,
-        fontSize = sizeSp.sp,
+        fontSize = (sizeSp * scale).sp,
         lineHeight = (sizeSp * ARABIC_LINE_HEIGHT_RATIO).sp,
     )
 
     /** The same for a canvas: shared images and videos. Another font than this one gets our text as it is. */
     fun pen(context: Context): QuranPen =
-        ResourcesCompat.getFont(context, fontRes)?.let { QuranPen(it, coding) } ?: QuranPen(Typeface.SERIF)
+        ResourcesCompat.getFont(context, fontRes)?.let { QuranPen(it, coding, scale) } ?: QuranPen(Typeface.SERIF)
 }
 
 /**
- * The mushaf styles: one font per catalog id (`content_catalog.json` "mushafStyles"). Scheherazade New
+ * The mushaf styles: one font per catalog id (`content_catalog.json` "mushafStyles"), the
+ * Madinah mushaf's by default. Scheherazade New
  * and Amiri Quran are SIL OFL and draw quran_text.json as it is. The Madinah mushaf font (King Fahd
  * Complex, shipped unmodified as its licence asks) has a coding of its own, so it is only ever used
  * through [QuranFace], never as a family for just any Arabic. Faces that misdraw the Uthmani text —
@@ -86,10 +93,11 @@ object QuranFonts {
     /** [style]'s face, or the default for an id it does not know. */
     fun face(style: String): QuranFace = when (style) {
         AMIRI -> amiri
-        // Without its rules the font would draw wrong marks, so then the default draws the text.
-        MADINAH -> madinah ?: ContentRepository.catalog()?.coding(style)
-            ?.let { QuranFace(R.font.kfgqpc_hafs, madinahFamily, it).also { face -> madinah = face } } ?: scheherazade
-        else -> scheherazade
+        SCHEHERAZADE -> scheherazade
+        // Without its rules the font would draw wrong marks, so then Scheherazade New draws the text.
+        else -> madinah ?: ContentRepository.catalog()?.let { catalog ->
+            catalog.coding(MADINAH)?.let { QuranFace(R.font.kfgqpc_hafs, madinahFamily, it, catalog.mushafStyle(MADINAH)?.scale ?: 1f) }
+        }?.also { madinah = it } ?: scheherazade
     }
 }
 
@@ -102,7 +110,7 @@ fun quranFace(): QuranFace {
 
 /**
  * Style for Arabic that is **not** from the Qur'an's text (the welcome's hadith), at an explicit
- * [sizeSp]: the chosen face, or the default where that one has a coding of its own.
+ * [sizeSp]: the chosen face, or Scheherazade New where that one has a coding of its own.
  */
 @Composable
 fun arabicStyle(sizeSp: Float): TextStyle =

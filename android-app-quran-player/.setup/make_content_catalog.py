@@ -95,7 +95,7 @@ RECITERS = [
 ]
 
 # How the Arabic is drawn. Each font is bundled (res/font, served by the web app), licensed for
-# that, and draws every word of quran_text.json. The first two are SIL OFL and cover its codepoints
+# that, and draws every word of quran_text.json. Scheherazade New and Amiri Quran are SIL OFL and cover its codepoints
 # as they are (checked 2026-11-06).
 #
 # The Madinah mushaf font (KFGQPC HAFS Uthmanic Script, version 0.18, the King Fahd Glorious Qur'an
@@ -120,17 +120,20 @@ RECITERS = [
 # Quran.com's text: صِرَٰطَ breaks at the dagger alif, IndoPak waqf marks are missing glyphs).
 # Tajweed colours need Quran.com's tajweed text, which differs from ours in 165 of 761 words checked
 # (other marks, not just colour).
+# The first is the default. `scale` makes its letters as large as Scheherazade New's at the same size
+# (over 520 ayahs the Madinah font is 14% narrower, and an alif 9% lower); Amiri's are already as tall.
+# The web's css/app.css has it as `size-adjust`, held to this by quranDrawing.test.js.
 MUSHAF_STYLES = [
+    {"id": "uthmani-madinah", "name": "Uthmani · Madinah King Fahd", "family": "KFGQPC Hafs",
+     "font": "kfgqpc_hafs.ttf", "author": "King Fahd Glorious Qur'an Printing Complex",
+     "source": "fonts.qurancomplex.gov.sa", "licence": "Free to use and distribute, unmodified and not sold (KFGQPC)",
+     "script": "uthmani", "coding": "kfgqpc-hafs", "scale": 1.14},
     {"id": "uthmani-scheherazade", "name": "Uthmani · Scheherazade New", "family": "Scheherazade New",
      "font": "scheherazade_new.ttf", "author": "SIL International", "source": "software.sil.org/scheherazade",
      "licence": "SIL Open Font License 1.1", "script": "uthmani"},
-    {"id": "uthmani-amiri", "name": "Uthmani · Amiri Quran", "family": "Amiri Quran",
+    {"id": "uthmani-amiri", "name": "Uthmani · Classical Amiri", "family": "Amiri Quran",
      "font": "amiri_quran.ttf", "author": "Khaled Hosny (The Amiri Project, 1.003)", "source": "github.com/aliftype/amiri",
      "licence": "SIL Open Font License 1.1", "script": "uthmani"},
-    {"id": "uthmani-madinah", "name": "Uthmani · Madinah mushaf (KFGQPC Hafs)", "family": "KFGQPC Hafs",
-     "font": "kfgqpc_hafs.ttf", "author": "King Fahd Glorious Qur'an Printing Complex",
-     "source": "fonts.qurancomplex.gov.sa", "licence": "Free to use and distribute, unmodified and not sold (KFGQPC)",
-     "script": "uthmani", "coding": "kfgqpc-hafs"},
 ]
 
 # How a font's coding is made from our text: [pattern, replacement], one after the other, on a word
@@ -274,7 +277,7 @@ def build(offline=None):
         "format": "learned-ayahs-content-catalog",
         "version": 1,
         "api": API,
-        "defaults": {"translation": "en-saheeh", "wordMeanings": "en", "tafsir": "", "reciter": "MAHER_AL_MUAIQLY", "mushafStyle": "uthmani-scheherazade"},
+        "defaults": {"translation": "en-saheeh", "wordMeanings": "en", "tafsir": "", "reciter": "MAHER_AL_MUAIQLY", "mushafStyle": "uthmani-madinah"},
         "languages": {code: langs[code] for code in sorted(used)},
         "translations": translations,
         "wordMeanings": word_meanings,

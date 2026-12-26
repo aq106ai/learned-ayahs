@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { codeText, quranFace } from '../../static/js/core/quranCoding.js';
+import { DEFAULT_SETTINGS } from '../../static/js/state/store.js';
+import { codeText, plainFace, quranFace } from '../../static/js/core/quranCoding.js';
 
 const APP = new URL('../../../android-app-quran-player/app/src/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, APP));
@@ -59,11 +60,20 @@ test('the font is the file its owner published, byte for byte', () => {
 
 test('the other styles draw the text as it is, and so does anything unknown', () => {
   assert.deepEqual(quranFace(catalog, 'uthmani-amiri'), { family: 'Amiri Quran', draw: null });
-  assert.deepEqual(quranFace(catalog, 'gone'), { family: 'Scheherazade New', draw: null });
+  assert.equal(quranFace(catalog, 'gone').family, 'KFGQPC Hafs');
+  assert.deepEqual(plainFace(catalog), { family: 'Scheherazade New', draw: null });
   assert.deepEqual(quranFace(null, 'uthmani-madinah'), { family: 'Scheherazade New', draw: null });
   const newer = { mushafStyles: [catalog.mushafStyles[0], { id: 'x', family: 'X', coding: 'later' }], codings: {} };
   assert.deepEqual(quranFace(newer, 'x'), { family: 'Scheherazade New', draw: null });
   assert.equal(codeText([], 'قُلْ'), 'قُلْ');
+});
+
+test('the default is the catalog\'s first style, drawn as large as the others', () => {
+  assert.equal(DEFAULT_SETTINGS.mushafStyle, catalog.defaults.mushafStyle);
+  assert.equal(catalog.mushafStyles[0].id, catalog.defaults.mushafStyle);
+  const css = readFileSync(new URL('../../static/css/app.css', import.meta.url), 'utf8');
+  const adjust = css.match(/kfgqpc_hafs\.ttf[^}]*size-adjust: (\d+)%/)[1];
+  assert.equal(Number(adjust), Math.round(catalog.mushafStyles[0].scale * 100));
 });
 
 test('no view puts words of the Qur\'an in the page by itself', () => {

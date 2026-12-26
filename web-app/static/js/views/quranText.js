@@ -3,7 +3,7 @@
 // what is copied, found, read by a screen reader and returned by textContent. The font's coding is only
 // ever generated content, which none of those see.
 //
-// Arabic that does not come from here is drawn in the default font, never in one with a coding.
+// Arabic that does not come from here is drawn in Scheherazade New, never in one with a coding.
 // tests/unit/quranDrawing.test.js looks for places that forgot.
 
 import { h } from '../lib/dom.js';

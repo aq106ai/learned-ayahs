@@ -13,6 +13,9 @@ export function codeText(rules, text) {
   return compiled.get(rules).reduce((t, [pattern, to]) => t.replace(pattern, to), text);
 }
 
+/** The face for Arabic drawn as it is written: a style without a coding of its own. */
+export const plainFace = (catalog) => ({ family: catalog?.mushafStyles?.find((m) => !m.coding)?.family ?? 'Scheherazade New', draw: null });
+
 /**
  * How a mushaf style draws our text: `{family, draw}`. `draw` is null for a font that takes the text
  * as it is. An unknown style is the first, the default.
@@ -21,7 +24,7 @@ export function quranFace(catalog, id) {
   const styles = catalog?.mushafStyles ?? [];
   const style = styles.find((m) => m.id === id) ?? styles[0];
   const rules = catalog?.codings?.[style?.coding];
-  // A coding this version does not know: the font would misdraw the text, so the default draws it.
-  if (style?.coding && !rules) return { family: styles[0].family, draw: null };
-  return { family: style?.family ?? 'Scheherazade New', draw: rules ? (text) => codeText(rules, text) : null };
+  // No catalog yet, or a coding this version does not know: the font would misdraw the text.
+  if (!style || (style.coding && !rules)) return plainFace(catalog);
+  return { family: style.family, draw: rules ? (text) => codeText(rules, text) : null };
 }

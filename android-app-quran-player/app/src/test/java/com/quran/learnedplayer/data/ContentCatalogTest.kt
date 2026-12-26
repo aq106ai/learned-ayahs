@@ -80,8 +80,8 @@ class ContentCatalogTest {
         assertEquals(listOf(fonts.MADINAH, fonts.SCHEHERAZADE, fonts.AMIRI), catalog.mushafStyles.map { it.id })
         assertEquals("only the Madinah font writes the marks its own way", listOf(fonts.MADINAH), catalog.mushafStyles.filter { catalog.coding(it.id) != null }.map { it.id })
         assertEquals(com.quran.learnedplayer.R.font.amiri_quran, fonts.face("uthmani-amiri").fontRes)
-        assertEquals(com.quran.learnedplayer.R.font.scheherazade_new, fonts.face("gone").fontRes)
-        assertEquals("uthmani-scheherazade", catalog.mushafStyle("gone")?.id)
+        assertEquals(com.quran.learnedplayer.R.font.kfgqpc_hafs, fonts.face("gone").fontRes)
+        assertEquals("uthmani-madinah", catalog.mushafStyle("gone")?.id)
         assertEquals("the default of both apps is the catalog's", catalog.defaultMushafStyle, com.quran.learnedplayer.player.PlayerSettings.DEFAULT_MUSHAF_STYLE)
         // Its letters are drawn as large as the others', in lines as high.
         val madinah = fonts.face(fonts.MADINAH)

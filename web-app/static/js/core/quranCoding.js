@@ -18,11 +18,11 @@ export const plainFace = (catalog) => ({ family: catalog?.mushafStyles?.find((m)
 
 /**
  * How a mushaf style draws our text: `{family, draw}`. `draw` is null for a font that takes the text
- * as it is. An unknown style is the default.
+ * as it is. An unknown style is the first, the default.
  */
 export function quranFace(catalog, id) {
   const styles = catalog?.mushafStyles ?? [];
-  const style = styles.find((m) => m.id === id) ?? styles.find((m) => m.id === catalog?.defaults?.mushafStyle);
+  const style = styles.find((m) => m.id === id) ?? styles[0];
   const rules = catalog?.codings?.[style?.coding];
   // No catalog yet, or a coding this version does not know: the font would misdraw the text.
   if (!style || (style.coding && !rules)) return plainFace(catalog);

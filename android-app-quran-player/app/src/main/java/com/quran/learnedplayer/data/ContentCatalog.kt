@@ -81,7 +81,7 @@ class ContentCatalog(
     val reciters: List<CatalogReciter>,
     val retired: Map<String, String>,
     val mushafStyles: List<MushafStyle> = emptyList(),
-    val defaultMushafStyle: String = "uthmani-scheherazade",
+    val defaultMushafStyle: String = "uthmani-madinah",
     val codings: Map<String, QuranCoding> = emptyMap(),
 ) {
     fun mushafStyle(id: String?): MushafStyle? =
@@ -227,7 +227,7 @@ class ContentCatalog(
                 reciters = reciters,
                 retired = retired,
                 mushafStyles = styles,
-                defaultMushafStyle = defaults.optString("mushafStyle", "uthmani-scheherazade"),
+                defaultMushafStyle = defaults.optString("mushafStyle", "uthmani-madinah"),
                 codings = codings,
             )
         }

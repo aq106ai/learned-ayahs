@@ -6,11 +6,13 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-26
+
 ### Added (Android)
 - **Recite & review**, as in the web app and with the same engine and rules. A microphone button in the player's header covers the ayah on screen while you recite it from memory, and uncovers each word as it is heard. An ayah with no mistake leads straight to the next, a wrong word is played to you before it listens again from there, and if you are stuck for seven seconds it plays the next word. When you stop, every word is marked **correct**, **mistake**, **not reached** or **not sure**. Words you got wrong or forgot are kept under **Mistakes to review**. It runs on the phone: the voice is never sent or saved, and the first use downloads a 25 MB model after asking. It is a practice aid that misses some mistakes and does not judge tajweed. The app asks for the microphone only when you use this. Settings can hide the button.
 
 ### Added (both apps)
-- A new mushaf style, **Madinah King Fahd**: the font of the King Fahd Glorious Qur'an Printing Complex, in which the Madinah mushaf is printed. Choose it in the welcome or in Settings; its letters are as large as those of **Scheherazade New**, which stays the default. Amiri Quran is now called **Classical Amiri**. It is used wherever the app shows the Qur'an, shared images and videos included. Copying, sharing as text and screen readers keep the text as it was.
+- A new mushaf style, **Madinah King Fahd**, now the default: the font of the King Fahd Glorious Qur'an Printing Complex, in which the Madinah mushaf is printed. Its letters are as large as before. **Scheherazade New**, the default until now, and **Classical Amiri** can be chosen in the welcome or in Settings. On the web, whoever already has saved settings keeps the font they have. It is used wherever the app shows the Qur'an, shared images and videos included. Copying, sharing as text and screen readers keep the text as it was.
 - Recite & review: **Words to check**. Words the app was not sure it heard are now listed on their own, below Mistakes to review, with the word, your own voice and a button to recite from there. They are not counted as mistakes, nothing interrupts you for them, and you clear them when you have looked.
 - **For huffaz**: the welcome can mark the whole Qur'an in one tap, with Undo, or juz by juz. The same two are under **Mark many ayahs at once**, which asks first if you already have ayahs marked, and before clearing everything. Nothing is ever marked unless you ask.
 - The welcome has a page that shows how Recite & review works, with a short silent demonstration. Settings can open the welcome again.

@@ -60,7 +60,7 @@ test('the font is the file its owner published, byte for byte', () => {
 
 test('the other styles draw the text as it is, and so does anything unknown', () => {
   assert.deepEqual(quranFace(catalog, 'uthmani-amiri'), { family: 'Amiri Quran', draw: null });
-  assert.deepEqual(quranFace(catalog, 'gone'), { family: 'Scheherazade New', draw: null });
+  assert.equal(quranFace(catalog, 'gone').family, 'KFGQPC Hafs');
   assert.deepEqual(plainFace(catalog), { family: 'Scheherazade New', draw: null });
   assert.deepEqual(quranFace(null, 'uthmani-madinah'), { family: 'Scheherazade New', draw: null });
   const newer = { mushafStyles: [catalog.mushafStyles[0], { id: 'x', family: 'X', coding: 'later' }], codings: {} };
@@ -68,9 +68,9 @@ test('the other styles draw the text as it is, and so does anything unknown', ()
   assert.equal(codeText([], 'قُلْ'), 'قُلْ');
 });
 
-test('both apps start with the catalog\'s default, and the Madinah font is drawn as large as it', () => {
+test('the default is the catalog\'s first style, drawn as large as the others', () => {
   assert.equal(DEFAULT_SETTINGS.mushafStyle, catalog.defaults.mushafStyle);
-  assert.deepEqual(catalog.mushafStyles.map((m) => m.id), ['uthmani-madinah', 'uthmani-scheherazade', 'uthmani-amiri']);
+  assert.equal(catalog.mushafStyles[0].id, catalog.defaults.mushafStyle);
   const css = readFileSync(new URL('../../static/css/app.css', import.meta.url), 'utf8');
   const adjust = css.match(/kfgqpc_hafs\.ttf[^}]*size-adjust: (\d+)%/)[1];
   assert.equal(Number(adjust), Math.round(catalog.mushafStyles[0].scale * 100));

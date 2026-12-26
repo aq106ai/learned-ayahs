@@ -120,7 +120,7 @@ RECITERS = [
 # Quran.com's text: صِرَٰطَ breaks at the dagger alif, IndoPak waqf marks are missing glyphs).
 # Tajweed colours need Quran.com's tajweed text, which differs from ours in 165 of 761 words checked
 # (other marks, not just colour).
-# The first is the default. `scale` makes its letters as large as Scheherazade New's at the same size
+# In the order they are offered; the default is in build()'s `defaults`. `scale` makes its letters as large as Scheherazade New's at the same size
 # (over 520 ayahs the Madinah font is 14% narrower, and an alif 9% lower); Amiri's are already as tall.
 # The web's css/app.css has it as `size-adjust`, held to this by quranDrawing.test.js.
 MUSHAF_STYLES = [
@@ -277,7 +277,7 @@ def build(offline=None):
         "format": "learned-ayahs-content-catalog",
         "version": 1,
         "api": API,
-        "defaults": {"translation": "en-saheeh", "wordMeanings": "en", "tafsir": "", "reciter": "MAHER_AL_MUAIQLY", "mushafStyle": "uthmani-madinah"},
+        "defaults": {"translation": "en-saheeh", "wordMeanings": "en", "tafsir": "", "reciter": "MAHER_AL_MUAIQLY", "mushafStyle": "uthmani-scheherazade"},
         "languages": {code: langs[code] for code in sorted(used)},
         "translations": translations,
         "wordMeanings": word_meanings,

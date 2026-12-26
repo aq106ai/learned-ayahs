@@ -334,7 +334,7 @@ fun SettingsScreen(
                 color = TextMuted,
             )
             Text(
-                text = tx("Recitation: {0} (everyayah.com)\nArabic: KFGQPC Hafs (King Fahd Complex)", reciter.displayName),
+                text = tx("Recitation: {0} (everyayah.com)\nArabic: Scheherazade New (SIL OFL)", reciter.displayName),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMuted,
             )

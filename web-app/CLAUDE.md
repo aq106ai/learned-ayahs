@@ -35,7 +35,7 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   `core/tafsirText.js` has turned into plain blocks; the view builds its own elements and sets only
   textContent. Never insert provider HTML (`innerHTML`, `DOMParser` into the page, …).
 - Mushaf style: **words of the Qur'an go in the page through `views/quranText.js`** (`quranText`,
-  `setQuran`), never as plain text. The Madinah mushaf font, the default, needs our text written its own way
+  `setQuran`), never as plain text. The Madinah mushaf font needs our text written its own way
   (`core/quranCoding.js`): that is drawn as generated content (`.quran-ink::before`), while
   `textContent`, copying and screen readers keep our text. It is only used once the font has loaded,
   since another font would draw that coding with wrong marks. Video frames take `request.drawQuran`.

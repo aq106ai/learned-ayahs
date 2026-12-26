@@ -72,8 +72,7 @@ class QuranFace(
 }
 
 /**
- * The mushaf styles: one font per catalog id (`content_catalog.json` "mushafStyles"), the
- * Madinah mushaf's by default. Scheherazade New
+ * The mushaf styles: one font per catalog id (`content_catalog.json` "mushafStyles"). Scheherazade New, the default,
  * and Amiri Quran are SIL OFL and draw quran_text.json as it is. The Madinah mushaf font (King Fahd
  * Complex, shipped unmodified as its licence asks) has a coding of its own, so it is only ever used
  * through [QuranFace], never as a family for just any Arabic. Faces that misdraw the Uthmani text —
@@ -93,11 +92,11 @@ object QuranFonts {
     /** [style]'s face, or the default for an id it does not know. */
     fun face(style: String): QuranFace = when (style) {
         AMIRI -> amiri
-        SCHEHERAZADE -> scheherazade
         // Without its rules the font would draw wrong marks, so then Scheherazade New draws the text.
-        else -> madinah ?: ContentRepository.catalog()?.let { catalog ->
+        MADINAH -> madinah ?: ContentRepository.catalog()?.let { catalog ->
             catalog.coding(MADINAH)?.let { QuranFace(R.font.kfgqpc_hafs, madinahFamily, it, catalog.mushafStyle(MADINAH)?.scale ?: 1f) }
         }?.also { madinah = it } ?: scheherazade
+        else -> scheherazade
     }
 }
 

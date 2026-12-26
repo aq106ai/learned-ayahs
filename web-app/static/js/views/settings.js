@@ -187,7 +187,7 @@ export function settingsView({ store, engine, server, go, params = [] }) {
       tx('About'),
       null,
       h('p', { class: 'small', style: { margin: 0 } }, tx('Learned Ayahs web v{version} · open source (MIT).', { version: VERSION })),
-      h('p', { class: 'small muted' }, tx('Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: KFGQPC Hafs (King Fahd Complex).')),
+      h('p', { class: 'small muted' }, tx('Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: Scheherazade New (SIL OFL).')),
       h('div', { class: 'row wrap' }, h('button', { class: 'btn small', type: 'button', 'data-testid': 'show-intro', onClick: () => showIntro(store, (to) => {
         if (to === 'player') engine.setMode(PlaybackMode.REVISE); // "Start revising", whatever mode was on
         if (to) { go(`/${to}`); return; }

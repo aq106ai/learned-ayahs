@@ -160,7 +160,7 @@ object PlayerSettings {
     const val DEFAULT_TRANSLATION_EDITION = "en-saheeh"
     const val DEFAULT_WORD_MEANING_LANGUAGE = "en"
     /** `ui/theme/Type.kt` QuranFonts; the catalog's `mushafStyles`. */
-    const val DEFAULT_MUSHAF_STYLE = "uthmani-madinah"
+    const val DEFAULT_MUSHAF_STYLE = "uthmani-scheherazade"
 
     /** Selectable pause lengths (seconds) between repeats under [RepeatMode.AYAH]. 0 = no pause. */
     val REVISION_DELAY_CHOICES = listOf(0, 3, 5, 10)

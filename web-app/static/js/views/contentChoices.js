@@ -74,7 +74,7 @@ export function contentChoices(store, { reciter = false, style: offerStyle = tru
     const tafsirOptions = [['', tx('None')], ...tafsirsFor(catalog, lang).map((t) => [t.id, `${languageName(catalog, t.language)} · ${editionLabel(t)}`])];
 
     const styles = catalog.mushafStyles ?? [];
-    const chosenStyle = (styles.find((m) => m.id === s.mushafStyle) ?? styles[0])?.id;
+    const chosenStyle = (styles.find((m) => m.id === s.mushafStyle))?.id ?? catalog.defaults.mushafStyle;
     el.replaceChildren();
     append(el, [
       styles.length > 1 ? h('div', { class: 'small muted' }, tx('Mushaf style')) : null,

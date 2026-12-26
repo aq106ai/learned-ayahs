@@ -132,6 +132,7 @@ const ICONS = {
     ['polyline', { points: '7 23 3 19 7 15' }],
     ['path', { d: 'M21 13v2a4 4 0 0 1-4 4H3' }],
   ],
+  grid: [[3, 3], [14, 3], [14, 14], [3, 14]].map(([x, y]) => ['rect', { x, y, width: 7, height: 7, rx: 1 }]),
   chevronUp: [['polyline', { points: '18 15 12 9 6 15' }]],
   chevronDown: [['polyline', { points: '6 9 12 15 18 9' }]],
   chevronLeft: [['polyline', { points: '15 18 9 12 15 6' }]],

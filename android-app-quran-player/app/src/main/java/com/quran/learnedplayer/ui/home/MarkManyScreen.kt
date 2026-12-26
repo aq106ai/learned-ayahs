@@ -46,7 +46,8 @@ fun MarkManyScreen(
 ) {
     BackHandler(onBack = onBack)
     val learned by viewModel.learnedIds.collectAsState()
-    Column(Modifier.fillMaxSize().background(Bg).verticalScroll(rememberScrollState()).testTag(TAG_MARK_MANY_SCREEN)) {
+    val scroll = rememberScrollState()
+    Column(Modifier.fillMaxSize().background(Bg).verticalScroll(scroll).testTag(TAG_MARK_MANY_SCREEN)) {
         Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = tx("Back"), tint = TextMuted)
@@ -55,7 +56,7 @@ fun MarkManyScreen(
         }
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             LearnedSummary(learned, onRevise)
-            WaysToMark(learned, viewModel::addLearned, viewModel::removeLearned, onExport, onType, onImport)
+            WaysToMark(learned, viewModel::addLearned, viewModel::removeLearned, onExport, onType, onImport, scroll)
         }
     }
 }

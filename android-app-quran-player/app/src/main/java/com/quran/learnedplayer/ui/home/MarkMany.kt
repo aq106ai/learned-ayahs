@@ -1,9 +1,11 @@
 package com.quran.learnedplayer.ui.home
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,7 +27,10 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -36,20 +41,28 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -73,6 +86,7 @@ const val TAG_UNMARK_EXPORT = "unmark_export"
 const val TAG_LEARNED_COUNT = "learned_count"
 const val TAG_REVISE = "revise"
 const val TAG_MARK_MYSELF = "mark_myself"
+const val TAG_MARK_BY_JUZ = "mark_by_juz"
 const val TAG_ADD_BY_DESCRIPTION = "add_by_description"
 const val TAG_IMPORT = "import_learned"
 fun juzTag(juz: Int) = "juz_$juz"
@@ -220,12 +234,30 @@ fun WaysToMark(
     onExport: () -> Unit,
     onType: () -> Unit,
     onImport: () -> Unit,
+    /** The page's own, to bring the juz into sight when they open. */
+    scroll: ScrollState,
     onMyself: (() -> Unit)? = null,
 ) {
     val welcome = onMyself != null
     // What was marked before "the whole Qur'an", for Undo.
     var before by rememberSaveable { mutableStateOf<IntArray?>(null) }
     var asking by rememberSaveable { mutableStateOf(false) }
+    // Thirty buttons would push the other ways off a small screen, so they come up when asked for.
+    var juzOpen by rememberSaveable { mutableStateOf(false) }
+    var juzAsked by remember { mutableStateOf(false) }
+    val juzPart = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    val showJuz = { open: Boolean -> juzOpen = open; juzAsked = open }
+    LaunchedEffect(juzAsked) {
+        if (!juzAsked) return@LaunchedEffect
+        withFrameNanos { } // once they have been laid out
+        // As far as it takes to see them all, but never past "Mark by juz" itself. Not with
+        // BringIntoViewRequester: ReciteReader says why.
+        val part = juzPart[0]?.takeIf { it.isAttached } ?: return@LaunchedEffect
+        val top = part.positionInRoot().y
+        val seenTo = part.boundsInRoot().bottom
+        val hidden = top + part.size.height - seenTo
+        if (hidden > 0) scroll.animateScrollBy(minOf(hidden, top - (seenTo - scroll.viewportSize)))
+    }
     val markAll = {
         before = learned.toIntArray()
         onMark(EVERY_AYAH)
@@ -277,14 +309,22 @@ fun WaysToMark(
                 Modifier.testTag(TAG_MARK_MYSELF), container,
             )
         }
-        // A card on the page; in the dialog, which is one already, the juz need all of its width.
-        Column(
-            Modifier.fillMaxWidth().then(if (welcome) Modifier else Modifier.clip(shape).background(Panel).padding(14.dp)),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(tx("Mark by juz"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = TextPrimary)
-            Text(tx("Tap each juz you know. Tap it again to unmark it."), style = MaterialTheme.typography.bodySmall, color = TextMuted)
-            Column { JuzPicker(learned, onMark, onUnmark = { before = null; onUnmark(it) }) }
+        Column(Modifier.onPlaced { juzPart[0] = it }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            MarkRow(
+                tx("Mark by juz"), tx("Choose from the 30 juz"), Icons.Filled.GridView, { showJuz(!juzOpen) },
+                Modifier.testTag(TAG_MARK_BY_JUZ).semantics {
+                    if (juzOpen) collapse { showJuz(false); true } else expand { showJuz(true); true }
+                },
+                container,
+            ) { Icon(if (juzOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null, tint = TextMuted) }
+            // A card on the page; in the dialog, which is one already, the juz need all of its width.
+            if (juzOpen) Column(
+                Modifier.fillMaxWidth().then(if (welcome) Modifier else Modifier.clip(shape).background(Panel).padding(14.dp)),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(tx("Tap each juz you know. Tap it again to unmark it."), style = MaterialTheme.typography.bodySmall, color = TextMuted)
+                Column { JuzPicker(learned, onMark, onUnmark = { before = null; onUnmark(it) }) }
+            }
         }
         MarkRow(
             tx("Type the ayahs you know"), tx("For example: 36, 2:255, 78-114"), Icons.Filled.Edit, onType,

@@ -97,6 +97,7 @@ export default {
 "Choose a tafsir…": "تفسیر منتخب کریں…",
 "Choose a word to hear it.": "سننے کے لیے کوئی لفظ منتخب کریں۔",
 "Choose at least one ayah": "کم از کم ایک آیت منتخب کریں",
+"Choose from the 30 juz": "30 پاروں میں سے چنیں",
 "Choose surah…": "سورت منتخب کریں…",
 "Choose them in the surah list": "سورتوں کی فہرست میں سے چنیں",
 "Chosen": "منتخب",

@@ -97,6 +97,7 @@ export default {
 "Choose a tafsir…": "اختر تفسيرًا…",
 "Choose a word to hear it.": "اختر كلمة للاستماع إليها.",
 "Choose at least one ayah": "اختر آية واحدة على الأقل",
+"Choose from the 30 juz": "اختر من الأجزاء الثلاثين",
 "Choose surah…": "اختر سورة…",
 "Choose them in the surah list": "اخترها من قائمة السور",
 "Chosen": "مختار",

@@ -202,7 +202,8 @@ Recite & review** (`ui/recite/ReciteDemo.kt`, web `views/reciteDemo.js`): a sile
 microphone and downloads nothing. **The last page marks, and is "Mark many ayahs at once" itself**
 (`WaysToMark` in `ui/home/MarkMany.kt`, web `waysToMark` in `views/markMany.js`): "I'm a hafiz" (the whole
 Qur'an, with Undo; a list in use is asked about first), "Mark surahs and ayahs myself" (ends the guide in the
-surah list), the juz (`data/Juz.kt`), typing and import. It is last so that marking leads straight on.
+surah list), the juz (`data/Juz.kt`, folded away until "Mark by juz" is tapped, or they push the other ways off a small
+screen), typing and import. It is last so that marking leads straight on.
 **Where the guide ends is `guideEnd`** (web `core/welcome.js`): the player once something was marked in it
 (adding by typing or from a file goes there at once), else the surah list on a first run, else where it was
 opened. Whoever marked is not shown the surah list, by Back neither: the player replaces it. Typing is a screen

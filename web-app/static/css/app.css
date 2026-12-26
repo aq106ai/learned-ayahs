@@ -537,6 +537,13 @@ h3 {
   border-radius: 12px;
   color: var(--text);
 }
+/* Brought into sight when it opens: clear of the tab bar. */
+.juz-part {
+  scroll-margin-bottom: 84px;
+}
+.dialog .juz-part {
+  scroll-margin-bottom: 0;
+}
 /* A whole juz is filled and ticked; part of one has an outline and a bar as long as the part. */
 .juz-grid .chip[aria-pressed='true'] {
   color: var(--accent-ink);

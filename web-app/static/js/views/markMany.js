@@ -85,6 +85,22 @@ export function waysToMark(store, { onType, onImport, onMyself = null }) {
     draw(true);
   }
   draw();
+  // Thirty buttons would push the other ways off a small screen, so they come up when asked for.
+  const juzArea = h('div', { class: 'card stack', id: 'juz-area', hidden: true },
+    h('p', { class: 'small muted', style: { margin: 0 } }, tx('Tap each juz you know. Tap it again to unmark it.')), juz.el);
+  const juzRow = h('button', {
+    class: 'mark-row', type: 'button', 'aria-expanded': 'false', 'aria-controls': 'juz-area', 'data-testid': 'mark-by-juz',
+    onClick: () => {
+      juzArea.hidden = !juzArea.hidden;
+      juzRow.setAttribute('aria-expanded', String(!juzArea.hidden));
+      juzRow.lastElementChild.replaceWith(icon(juzArea.hidden ? 'chevronDown' : 'chevronUp'));
+      if (!juzArea.hidden) juzPart.scrollIntoView({ block: 'nearest' });
+    },
+  },
+  h('span', { class: 'mark-icon' }, icon('grid')),
+  h('span', { class: 'meta' }, h('span', { class: 'name' }, tx('Mark by juz')), h('span', { class: 'sub' }, tx('Choose from the 30 juz'))),
+  icon('chevronDown'));
+  const juzPart = h('div', { class: 'stack juz-part' }, juzRow, juzArea);
   const row = (name, sub, iconName, testid, onClick) => h('button', { class: 'mark-row', type: 'button', 'data-testid': testid, onClick },
     h('span', { class: 'mark-icon' }, icon(iconName)),
     h('span', { class: 'meta' }, h('span', { class: 'name' }, name), h('span', { class: 'sub' }, sub)),
@@ -92,8 +108,7 @@ export function waysToMark(store, { onType, onImport, onMyself = null }) {
   return {
     el: h('div', { class: 'stack' }, whole,
       welcome ? row(tx('Mark surahs and ayahs myself'), tx('Choose them in the surah list'), 'list', 'mark-myself', onMyself) : null,
-      h('section', { class: 'card stack' }, h(welcome ? 'h4' : 'h2', { style: { margin: 0 } }, tx('Mark by juz')),
-        h('p', { class: 'small muted', style: { margin: 0 } }, tx('Tap each juz you know. Tap it again to unmark it.')), juz.el),
+      juzPart,
       row(tx('Type the ayahs you know'), tx('For example: 36, 2:255, 78-114'), 'edit', 'add-by-description', onType),
       row(tx('Import learned ayahs'), tx('Importing adds to what you have already marked; nothing is removed.'), 'upload', 'import', onImport)),
     draw,

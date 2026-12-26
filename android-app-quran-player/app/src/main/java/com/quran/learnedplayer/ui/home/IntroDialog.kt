@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -125,14 +126,15 @@ fun IntroDialog(
         },
         text = {
             // Each page starts at its top.
-            Column(Modifier.verticalScroll(key(page) { rememberScrollState() })) {
+            val scroll = key(page) { rememberScrollState() }
+            Column(Modifier.verticalScroll(scroll)) {
                 when (page) {
                     0 -> HadithPage()
                     1 -> LookPage()
                     2 -> ContentPage(onReciter)
                     3 -> RevisingPage()
                     4 -> RecitePage()
-                    else -> MarkingPage(learned, onMark, onUnmark, onExport, onType, onImport, onMyself)
+                    else -> MarkingPage(learned, onMark, onUnmark, onExport, onType, onImport, scroll, onMyself)
                 }
                 Text(
                     text = "${page + 1} / $PAGE_COUNT",
@@ -304,11 +306,12 @@ internal fun MarkingPage(
     onExport: () -> Unit,
     onType: () -> Unit,
     onImport: () -> Unit,
+    scroll: ScrollState,
     onMyself: () -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(tx("One surah or many, mark what you know. You can add more as you learn."), style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
-        WaysToMark(learned, onMark, onUnmark, onExport, onType, onImport, onMyself)
+        WaysToMark(learned, onMark, onUnmark, onExport, onType, onImport, scroll, onMyself)
     }
 }
 

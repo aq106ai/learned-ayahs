@@ -97,6 +97,7 @@ export default {
 "Choose a tafsir…": "Pilih tafsir…",
 "Choose a word to hear it.": "Pilih sebuah kata untuk mendengarnya.",
 "Choose at least one ayah": "Pilih minimal satu ayat",
+"Choose from the 30 juz": "Pilih dari 30 juz",
 "Choose surah…": "Pilih surah…",
 "Choose them in the surah list": "Pilih di daftar surah",
 "Chosen": "Dipilih",

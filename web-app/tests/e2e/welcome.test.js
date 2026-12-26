@@ -64,6 +64,7 @@ test('a hafiz marks everything in one tap and goes straight to the player; Undo 
 
 test('a marked juz leads to the player', async () => {
   const { page, context, errors } = await firstRun();
+  await page.click('[data-testid=mark-by-juz]');
   await page.click('[data-testid=juz-30]');
   await page.click(NEXT);
   await assertRevising(page, 564);
@@ -79,7 +80,7 @@ test('typing the ayahs is a step of the guide: back returns to it, adding leads 
   assert.equal(await page.isVisible(NEXT), false);
   await page.fill('[data-testid=description-field]', '112');
   await page.click('[data-testid=intro-type-back]');
-  await page.waitForSelector('[data-testid=juz-picker]');
+  await page.waitForSelector('[data-testid=mark-by-juz]');
   assert.equal(await page.isVisible(NEXT), true);
   assert.equal(await page.evaluate(() => document.activeElement.dataset.testid), 'add-by-description');
   assert.equal(await page.evaluate(() => window.__app.store.learned.size), 0);
@@ -144,6 +145,7 @@ test('opened again from Settings, it goes to the player only if something was ma
 
   await page.click('[data-testid=show-intro]');
   await toMarking(page);
+  await page.click('[data-testid=mark-by-juz]');
   await page.click('[data-testid=juz-1]');
   // Marked in the guide, then the page is loaded again: that still counts.
   await page.reload();
@@ -212,6 +214,9 @@ test('the marking page fits small, sideways and enlarged screens, in every langu
     assert.deepEqual(await fits(), { page: 0, body: 0, wide: [] }, where);
     assert.equal(await page.evaluate(() => document.querySelector('.dialog.intro').scrollTop), 0, `${where}: starts at its top`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/mark-${locale}-${width}-${scale}.png` });
+    await page.click('[data-testid=mark-by-juz]');
+    assert.deepEqual(await fits(), { page: 0, body: 0, wide: [] }, `${where}, the juz`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/juz-${locale}-${width}-${scale}.png` });
     await page.click('[data-testid=whole-quran]');
     assert.deepEqual(await fits(), { page: 0, body: 0, wide: [] }, `${where}, all marked`);
     await page.click('[data-testid=add-by-description]');

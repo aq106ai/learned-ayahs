@@ -30,6 +30,7 @@ import com.quran.learnedplayer.ui.home.TAG_UNMARK_ALL
 import com.quran.learnedplayer.ui.home.TAG_UNMARK_EXPORT
 import com.quran.learnedplayer.ui.home.TAG_WHOLE_QURAN
 import com.quran.learnedplayer.ui.home.TAG_WHOLE_QURAN_UNDO
+import com.quran.learnedplayer.ui.home.TAG_MARK_BY_JUZ
 import com.quran.learnedplayer.ui.home.juzTag
 import com.quran.learnedplayer.ui.home.surahSelectAllTag
 import org.junit.Assert.assertEquals
@@ -62,6 +63,7 @@ class MarkManyTest : BaseAppTest() {
         composeRule.waitForIdle()
         assertEquals(setOf(1, 2, 3), learned)
 
+        tap(TAG_MARK_BY_JUZ)
         composeRule.onNodeWithTag(juzTag(30)).performScrollTo().performClick()
         composeRule.waitForIdle()
         assertEquals(setOf(1, 2, 3) + Juz.ids(30), learned)
@@ -83,6 +85,7 @@ class MarkManyTest : BaseAppTest() {
     @Test
     fun a_list_in_use_is_asked_about_before_marking_everything_and_before_clearing_it() {
         openMarkMany()
+        tap(TAG_MARK_BY_JUZ)
         tap(juzTag(1))
         assertEquals(Juz.ids(1).toSet(), learned)
         tap(TAG_WHOLE_QURAN)
@@ -116,6 +119,7 @@ class MarkManyTest : BaseAppTest() {
     @Test
     fun a_second_tap_on_a_juz_unmarks_it() {
         openMarkMany()
+        tap(TAG_MARK_BY_JUZ)
         tap(juzTag(1))
         tap(juzTag(1))
         assertEquals(emptySet<Int>(), learned)

@@ -25,6 +25,7 @@ import com.quran.learnedplayer.ui.home.TAG_MARK_MYSELF
 import com.quran.learnedplayer.ui.home.TAG_SURAH_LIST
 import com.quran.learnedplayer.ui.home.TAG_WHOLE_QURAN
 import com.quran.learnedplayer.ui.home.TAG_WHOLE_QURAN_UNDO
+import com.quran.learnedplayer.ui.home.TAG_MARK_BY_JUZ
 import com.quran.learnedplayer.ui.home.juzTag
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_APPLY
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_FIELD
@@ -96,6 +97,7 @@ class WelcomeGuideTest : BaseAppTest() {
     @Test
     fun a_marked_juz_leads_to_the_player_and_back_does_not_lead_to_the_surah_list() {
         toMarking()
+        tap(TAG_MARK_BY_JUZ)
         tap(juzTag(30))
         finish()
         assertRevising(564)
@@ -197,6 +199,7 @@ class WelcomeGuideTest : BaseAppTest() {
         // It starts at its first page again.
         composeRule.runOnUiThread { PlayerSettings.guideOpen.value = true }
         toMarking()
+        tap(TAG_MARK_BY_JUZ)
         tap(juzTag(30))
         finish()
         assertRevising(567)

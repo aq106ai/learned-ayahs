@@ -5,6 +5,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -33,7 +34,8 @@ class MarkingPageTest {
     private val asked = mutableListOf<String>()
 
     private fun show() = compose.setContent {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        val scroll = rememberScrollState()
+        Column(Modifier.verticalScroll(scroll)) {
             MarkingPage(
                 learned = learned.value,
                 onMark = { learned.value += it },
@@ -41,6 +43,7 @@ class MarkingPageTest {
                 onExport = { asked += "export" },
                 onType = { asked += "type" },
                 onImport = { asked += "import" },
+                scroll = scroll,
                 onMyself = { asked += "myself" },
             )
         }
@@ -59,7 +62,16 @@ class MarkingPageTest {
         assertEquals(6236, learned.value.size)
         tap(TAG_WHOLE_QURAN_UNDO)
         assertEquals(emptySet<Int>(), learned.value)
+        // The juz are out of the way until they are asked for, and again after.
+        compose.onNodeWithTag(juzTag(30)).assertDoesNotExist()
+        tap(TAG_MARK_BY_JUZ)
+        // All of them come into sight by themselves, and their heading stays.
+        compose.onNodeWithTag(juzTag(30)).assertIsDisplayed()
+        compose.onNodeWithTag(TAG_MARK_BY_JUZ).assertIsDisplayed()
         tap(juzTag(30))
+        assertEquals(Juz.ids(30).toSet(), learned.value)
+        tap(TAG_MARK_BY_JUZ)
+        compose.onNodeWithTag(juzTag(30)).assertDoesNotExist()
         assertEquals(Juz.ids(30).toSet(), learned.value)
     }
 

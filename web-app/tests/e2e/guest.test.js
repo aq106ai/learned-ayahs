@@ -95,6 +95,12 @@ test('a hafiz marks the whole Qur\'an in the welcome; Undo puts back what was th
   await page.click('.dialog .btn.primary:has-text("Mark all learned")');
   await page.waitForSelector('[data-testid=whole-quran-undo]');
   assert.equal((await learnedIds(page)).length, 6236);
+  // The juz are out of the way until they are asked for.
+  assert.equal(await page.isVisible('[data-testid=juz-picker]'), false);
+  assert.equal(await page.getAttribute('[data-testid=mark-by-juz]', 'aria-expanded'), 'false');
+  await page.click('[data-testid=mark-by-juz]');
+  assert.equal(await page.getAttribute('[data-testid=mark-by-juz]', 'aria-expanded'), 'true');
+  assert.equal(await page.isVisible('[data-testid=juz-picker]'), true);
   assert.equal(await page.getAttribute('[data-testid=juz-17]', 'aria-pressed'), 'true');
   await page.click('[data-testid=whole-quran-undo]');
   assert.deepEqual(await learnedIds(page), [1, 2, 3]);
@@ -145,6 +151,7 @@ test('marking many at once: a juz, then everything once asked, plays all of it, 
   assert.equal(await page.isVisible('[data-testid=mark-many]'), false);
   await page.fill('.search input', '');
   await page.click('[data-testid=mark-many]');
+  await page.click('[data-testid=mark-by-juz]');
   await page.click('[data-testid=juz-1]');
   assert.equal((await learnedIds(page)).length, 148);
   assert.equal(await page.textContent('[data-testid=learned-count]'), '148');

@@ -137,7 +137,7 @@ These are approximate, as of 26 December 2026; check them before relying on them
 - **Domain:** learnedayahs.com, once the owner has bought it.
 - **AWS account:** the one the owner's other projects use, in stacks of its own.
 - **Open: the repository.** This plan assumes that it stays public. The released Android app downloads its nature photos and
-  the listening model from this repository without signing in, so making it private would break both. What
+  the listening model from this repository without signing in, so making it private would stop the photos, and leave the model only its makers' copy. What
   is particular to our AWS account (its number, email addresses, keys) is never committed: `deploy.sh` reads it
   in CloudShell.
 - **Open: sign-in.** A code by email, as recommended here, or passwords as well.

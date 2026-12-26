@@ -52,9 +52,6 @@ object ContentRepository {
         appContext = context.applicationContext
     }
 
-    /** Null until [init]. */
-    fun context(): Context? = appContext
-
     fun catalog(): ContentCatalog? = appContext?.let { ContentCatalog.get(it) }
 
     private fun root(): File? = appContext?.let { File(it.filesDir, "content") }

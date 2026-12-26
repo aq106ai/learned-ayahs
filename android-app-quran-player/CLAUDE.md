@@ -256,8 +256,8 @@ Keep the wording free of any test of how much someone knows. Settings → About 
   drawn with it: never stored, shared, searched, read aloud, or coded twice. After any change to the
   rules or to quran_text.json run `.setup/check_kfgqpc_font.py --write` and look at real ayahs. Unit
   tests on both apps hold all 77,429 words to Quran.com's `text_qpc_hafs`. `scale` (the web's `size-adjust`) makes its letters
-  as large as Scheherazade New's; canvases set `QuranPen.size`. An old phone's text shaping misdraws it (Android 8: ayah 13 as
-  31), so `QuranFonts.usable` measures it once and there Scheherazade New is offered and used instead. **Never modify the file**
+  as large as Scheherazade New's; canvases set `QuranPen.size`. Android 8 draws an ayah's digits backwards in it
+  (13 as 31); the owner accepted that rather than hide the style there. **Never modify the file**
   (no subset, no woff2): its licence forbids it, and a test holds its checksum.
 - **App language** (`ui/i18n/UiStrings.kt`, `PlayerSettings.uiLanguage`, `ui/settings/UiLanguagePicker.kt`):
   every interface string is `tx("English text", args…)` — the English is the key, `{0}`… are its

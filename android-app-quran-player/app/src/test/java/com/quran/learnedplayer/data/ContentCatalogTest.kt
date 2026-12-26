@@ -77,7 +77,6 @@ class ContentCatalogTest {
     @Test
     fun every_mushaf_style_has_a_bundled_font_and_unknown_ids_draw_the_default() {
         val fonts = com.quran.learnedplayer.ui.theme.QuranFonts
-        fonts.drawsMadinah = { true }
         assertEquals(listOf(fonts.MADINAH, fonts.SCHEHERAZADE, fonts.AMIRI), catalog.mushafStyles.map { it.id })
         assertEquals("only the Madinah font writes the marks its own way", listOf(fonts.MADINAH), catalog.mushafStyles.filter { catalog.coding(it.id) != null }.map { it.id })
         assertEquals(com.quran.learnedplayer.R.font.amiri_quran, fonts.face("uthmani-amiri").fontRes)

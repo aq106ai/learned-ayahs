@@ -137,12 +137,11 @@ fun ContentChoices(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        val styles = catalog.mushafStyles.filter { com.quran.learnedplayer.ui.theme.QuranFonts.usable(it.id) }
-        if (styles.size > 1) {
+        if (catalog.mushafStyles.size > 1) {
             Text(tx("Mushaf style"), style = MaterialTheme.typography.labelMedium, color = TextMuted)
-            val chosen = styles.firstOrNull { it.id == mushaf }?.id ?: catalog.defaultMushafStyle
+            val chosen = catalog.mushafStyle(mushaf)?.id
             Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                styles.forEach { style ->
+                catalog.mushafStyles.forEach { style ->
                     MushafTile(style, selected = style.id == chosen, modifier = Modifier.testTag(contentMushafTag(style.id))) {
                         PlayerSettings.mushafStyle = style.id
                     }

@@ -5,6 +5,7 @@ import { h, icon } from '../lib/dom.js';
 import { VERSE_COUNTS, surahAyahToGlobal, surahName } from '../core/quran.js';
 import * as quran from '../services/quranData.js';
 import { ensureMeanings } from '../services/content.js';
+import { quranText } from './quranText.js';
 
 import { tx } from '../core/i18n.js';
 export function surahView({ store, engine, go, params }) {
@@ -23,6 +24,8 @@ export function surahView({ store, engine, go, params }) {
   });
 
   const list = h('div', { class: 'ayah-list', 'data-testid': 'ayah-list' });
+
+  const meaningOf = (words) => words.filter((w) => !w.isEnd).map((w) => w.translation).filter(Boolean).join(' ');
 
   function ayahRow(ayah, words) {
     const id = surahAyahToGlobal(surah, ayah);
@@ -48,8 +51,7 @@ export function surahView({ store, engine, go, params }) {
         go('/player');
       },
     }, icon('play'));
-    const content = words.filter((w) => !w.isEnd);
-    const meaning = showTranslation ? content.map((w) => w.translation).filter(Boolean).join(' ') : '';
+    const meaning = showTranslation ? h('div', { class: 'small muted' }, meaningOf(words)) : null;
     const row = h(
       'article',
       { class: 'ayah-row', style: { contentVisibility: 'auto', containIntrinsicSize: '0 140px' } },
@@ -57,12 +59,12 @@ export function surahView({ store, engine, go, params }) {
       h(
         'div',
         {},
-        h('div', { class: 'arabic', lang: 'ar' }, words.map((w) => w.text).join(' ')),
-        meaning ? h('div', { class: 'small muted' }, meaning) : null,
+        quranText('div', { class: 'arabic', lang: 'ar' }, words.map((w) => w.text).join(' ')),
+        meaning,
       ),
       h('div', { class: 'actions' }, learnedBtn, star, listen),
     );
-    rows.set(id, { row, learnedBtn, star });
+    rows.set(id, { row, learnedBtn, star, ayah, meaning });
     return row;
   }
 
@@ -87,9 +89,13 @@ export function surahView({ store, engine, go, params }) {
   async function load() {
     list.append(h('div', { class: 'boot' }, h('div', { class: 'spinner' })));
     await quran.loadText();
-    if (showTranslation) await Promise.all([quran.loadTranslations().catch(() => {}), ensureMeanings(surah).catch(() => {})]);
+    if (showTranslation) await quran.loadTranslations().catch(() => {});
     list.replaceChildren(...Array.from({ length: total }, (_, i) => ayahRow(i + 1, quran.wordsSync(surah, i + 1))));
     refresh();
+    // Meanings in another language may have to be fetched: the ayahs do not wait for them.
+    if (!showTranslation) return;
+    await ensureMeanings(surah).catch(() => {});
+    for (const { ayah, meaning } of rows.values()) meaning.textContent = meaningOf(quran.wordsSync(surah, ayah));
   }
 
   const nav = h(
@@ -115,8 +121,9 @@ export function surahView({ store, engine, go, params }) {
         h('button', {
           class: 'btn primary',
           type: 'button',
+          'data-testid': 'revise-surah',
           onClick: () => {
-            engine.playSurahFrom(surah, 1);
+            engine.reviseSurah(surah);
             go('/player');
           },
         }, icon('book'), tx('Revise')),

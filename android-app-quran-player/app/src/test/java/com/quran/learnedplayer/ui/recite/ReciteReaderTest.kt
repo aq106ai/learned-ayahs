@@ -1,5 +1,7 @@
 package com.quran.learnedplayer.ui.recite
 
+import com.quran.learnedplayer.ui.theme.DarkGreenPalette
+import com.quran.learnedplayer.ui.theme.LightGreenPalette
 import com.quran.learnedplayer.ui.theme.contrastRatio
 import com.quran.learnedplayer.ui.theme.paletteFor
 import com.quran.learnedplayer.video.VideoThemes
@@ -24,6 +26,16 @@ class ReciteReaderTest {
             val light = paletteFor(scene, light = true)
             assertTrue(scene.kind.name, contrastRatio(coveredLine(light)!!, light.panel) >= 3f)
             assertNull(coveredLine(paletteFor(scene)))
+        }
+    }
+
+    /** On the page's own colour (Word), whatever picture is behind it. */
+    @Test fun dimmed_words_can_be_read_on_every_page_and_are_plainly_dimmer() {
+        val scenes = VideoThemes.all.flatMap { it.variants }
+        for (palette in listOf(DarkGreenPalette, LightGreenPalette) + scenes.map { paletteFor(it) } + scenes.map { paletteFor(it, light = true) }) {
+            val dim = contrastRatio(toReadColour(palette), palette.bg)
+            assertTrue("$dim", dim >= 4.5f)
+            assertTrue(contrastRatio(palette.textPrimary, palette.bg) > dim * 1.4f)
         }
     }
 }

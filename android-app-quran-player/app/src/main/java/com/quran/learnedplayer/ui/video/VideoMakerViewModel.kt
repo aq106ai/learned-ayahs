@@ -10,7 +10,6 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
-import androidx.core.content.res.ResourcesCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.quran.learnedplayer.R
@@ -99,7 +98,7 @@ data class VideoOptions(
 class VideoMakerViewModel(application: Application) : AndroidViewModel(application) {
     private val context: Context get() = getApplication()
     private val exporter by lazy {
-        VideoExporter(context, ResourcesCompat.getFont(context, com.quran.learnedplayer.ui.theme.QuranFonts.fontRes(PlayerSettings.mushafStyle)) ?: android.graphics.Typeface.SERIF)
+        VideoExporter(context, com.quran.learnedplayer.ui.theme.QuranFonts.face(PlayerSettings.mushafStyle).pen(context))
     }
     private val texts = VideoTexts(application)
     private val naturePhotos = NaturePhotos(application)

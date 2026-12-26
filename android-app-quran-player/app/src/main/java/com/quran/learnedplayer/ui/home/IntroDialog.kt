@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -21,10 +22,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,7 +43,7 @@ import com.quran.learnedplayer.ui.theme.Border
 import com.quran.learnedplayer.ui.theme.Panel
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
-import com.quran.learnedplayer.ui.theme.quranArabicStyle
+import com.quran.learnedplayer.ui.theme.arabicStyle
 import com.quran.learnedplayer.ui.video.ThemeThumbnails
 import com.quran.learnedplayer.ui.video.ThemeTile
 import com.quran.learnedplayer.ui.video.photoTileColor
@@ -62,17 +61,35 @@ fun introThemeTag(theme: AppTheme) = "intro_theme_${theme.name}"
 fun introBackgroundTag(choice: String) = "intro_background_$choice"
 
 private const val PAGE_COUNT = 6
+internal const val MARKING_PAGE = PAGE_COUNT - 1
+
+/** Where the guide leads: [STAY] is where it was opened. */
+enum class GuideEnd { PLAYER, SURAHS, STAY }
+
+/**
+ * To the player once something was marked in the guide, ready to revise it. Otherwise a first run goes on
+ * to the surah list, to mark there, and a guide opened again from Settings stays where it was. [had] is
+ * what was marked when the guide was opened; on a first run whatever is marked counts, since there is
+ * something to revise. The web's core/welcome.js is the same.
+ */
+fun guideEnd(firstRun: Boolean, had: Set<Int>, learned: Set<Int>): GuideEnd = when {
+    if (firstRun) learned.isNotEmpty() else learned.any { it !in had } -> GuideEnd.PLAYER
+    firstRun -> GuideEnd.SURAHS
+    else -> GuideEnd.STAY
+}
+
 const val TAG_INTRO_CONTENT = "intro_content"
 
 /**
  * Shown once, on first launch: why revising what you have memorised matters, how the app should
  * look (theme and player background, applied as they are picked), what to read beside the Arabic
- * and who recites ([ContentChoices]; all of it also in Settings), then marking
- * ([MarkMany]: the whole Qur'an or juz by juz, or surah by surah after the guide), revising, and what Recite &
- * review does ([ReciteDemo]). The revising page links to the sources and disclaimer, which are also
+ * and who recites ([ContentChoices]; all of it also in Settings), then
+ * revising, what Recite & review does ([ReciteDemo]), and last of all marking ([WaysToMark], every way of
+ * "Mark many ayahs at once"), so that marking leads straight to the player. The revising page links to the sources and disclaimer, which are also
  * always in Settings; nobody is asked to agree to them first. Dismissing at any point (Skip,
- * tapping outside, or Begin on the last page) marks the intro seen: it only reappears
- * when asked for in Settings.
+ * tapping outside, or the last page's button) marks the intro seen: it only reappears
+ * when asked for in Settings. [end] is where that leads ([guideEnd]). The page is the caller's, because
+ * typing the ayahs ([onType]) is a screen of its own, and Back from it comes back to this page.
  */
 @Composable
 fun IntroDialog(
@@ -81,10 +98,14 @@ fun IntroDialog(
     onUnmark: (Collection<Int>) -> Unit,
     onExport: () -> Unit,
     onDismiss: () -> Unit,
+    page: Int,
+    onPage: (Int) -> Unit,
+    end: GuideEnd,
+    onMyself: () -> Unit,
+    onType: () -> Unit,
+    onImport: () -> Unit,
     onReciter: (Reciter) -> Unit = { PlayerSettings.reciter = it },
 ) {
-    var page by rememberSaveable { mutableIntStateOf(0) }
-
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = Panel,
@@ -95,9 +116,9 @@ fun IntroDialog(
                     0 -> tx("Keep what you have learned")
                     1 -> tx("Make it yours")
                     2 -> tx("Read and listen")
-                    3 -> tx("Mark what you know")
-                    4 -> tx("Revise and read")
-                    else -> tx("Recite & review")
+                    3 -> tx("Revise and read")
+                    4 -> tx("Recite & review")
+                    else -> tx("Mark what you know")
                 },
                 style = MaterialTheme.typography.titleMedium,
                 color = TextPrimary,
@@ -105,14 +126,15 @@ fun IntroDialog(
         },
         text = {
             // Each page starts at its top.
-            Column(Modifier.verticalScroll(key(page) { rememberScrollState() })) {
+            val scroll = key(page) { rememberScrollState() }
+            Column(Modifier.verticalScroll(scroll)) {
                 when (page) {
                     0 -> HadithPage()
                     1 -> LookPage()
                     2 -> ContentPage(onReciter)
-                    3 -> MarkingPage(learned, onMark, onUnmark, onExport)
-                    4 -> RevisingPage()
-                    else -> RecitePage()
+                    3 -> RevisingPage()
+                    4 -> RecitePage()
+                    else -> MarkingPage(learned, onMark, onUnmark, onExport, onType, onImport, scroll, onMyself)
                 }
                 Text(
                     text = "${page + 1} / $PAGE_COUNT",
@@ -125,12 +147,19 @@ fun IntroDialog(
         },
         confirmButton = {
             if (page < PAGE_COUNT - 1) {
-                TextButton(onClick = { page++ }, modifier = Modifier.testTag(TAG_INTRO_NEXT)) {
+                TextButton(onClick = { onPage(page + 1) }, modifier = Modifier.testTag(TAG_INTRO_NEXT)) {
                     Text(tx("Next"), color = AccentGreen)
                 }
             } else {
                 TextButton(onClick = onDismiss, modifier = Modifier.testTag(TAG_INTRO_DISMISS)) {
-                    Text(tx("Begin"), color = AccentGreen)
+                    Text(
+                        when (end) {
+                            GuideEnd.PLAYER -> tx("Start revising")
+                            GuideEnd.SURAHS -> tx("Begin")
+                            GuideEnd.STAY -> tx("Close")
+                        },
+                        color = AccentGreen,
+                    )
                 }
             }
         },
@@ -150,7 +179,7 @@ private fun HadithPage() {
         Text(
             text = "تَعَاهَدُوا هَذَا الْقُرْآنَ، فَوَالَّذِي نَفْسُ مُحَمَّدٍ بِيَدِهِ " +
                 "لَهُوَ أَشَدُّ تَفَلُّتًا مِنَ الْإِبِلِ فِي عُقُلِهَا",
-            style = quranArabicStyle(22f),
+            style = arabicStyle(22f),
             color = TextPrimary,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
@@ -221,7 +250,7 @@ private fun LookPage() {
         }
         Text(tx("Behind the ayah while it plays"), style = MaterialTheme.typography.labelMedium, color = TextMuted)
         Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            ThemeTile("Plain", null, background == PlayerBackgrounds.PLAIN, null, true, Modifier.testTag(introBackgroundTag(PlayerBackgrounds.PLAIN))) {
+            ThemeTile(tx("Plain"), null, background == PlayerBackgrounds.PLAIN, null, true, Modifier.testTag(introBackgroundTag(PlayerBackgrounds.PLAIN))) {
                 pick(PlayerBackgrounds.PLAIN)
             }
             ThemeTile(
@@ -270,15 +299,19 @@ private fun ContentPage(onReciter: (Reciter) -> Unit) {
 }
 
 @Composable
-private fun MarkingPage(learned: Set<Int>, onMark: (Collection<Int>) -> Unit, onUnmark: (Collection<Int>) -> Unit, onExport: () -> Unit) {
+internal fun MarkingPage(
+    learned: Set<Int>,
+    onMark: (Collection<Int>) -> Unit,
+    onUnmark: (Collection<Int>) -> Unit,
+    onExport: () -> Unit,
+    onType: () -> Unit,
+    onImport: () -> Unit,
+    scroll: ScrollState,
+    onMyself: () -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(tx("Know a lot by heart? Mark it here in one go."), style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
-        Text(
-            tx("Know only a few surahs? Press Next, and mark them in the surah list after this guide."),
-            style = MaterialTheme.typography.bodySmall,
-            color = TextMuted,
-        )
-        MarkMany(learned, onMark, onUnmark, onExport)
+        Text(tx("One surah or many, mark what you know. You can add more as you learn."), style = MaterialTheme.typography.bodyMedium, color = TextPrimary)
+        WaysToMark(learned, onMark, onUnmark, onExport, onType, onImport, scroll, onMyself)
     }
 }
 
@@ -311,7 +344,7 @@ private fun RevisingPage() {
             tx("Try “Word by word”, in the player’s three-dot menu: one word at a time with its meaning. Next and Previous, even on headphones, step word by word."),
         )
         Text(
-            tx("The Qur'an text, meanings and recitations come from public sources, also listed in Settings."),
+            tx("The Qur'an text, meanings and recitations come from public sources."),
             style = MaterialTheme.typography.bodySmall,
             color = TextMuted,
             modifier = Modifier.padding(top = 14.dp),

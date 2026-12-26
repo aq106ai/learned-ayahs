@@ -19,7 +19,8 @@ These rules come from real bugs in this project's history. The reasoning behind 
 
 1. **The Qur'anic text and data must stay exact.** Never hand-edit `quran_text.json`,
    `word_translations.json` or any `word_timings_*.json`. They are generated (see
-   [Regenerating assets](#regenerating-assets)) and verified by tests. If you think the data is
+   [Regenerating assets](#regenerating-assets)) and verified by tests. The few slips in their source are
+   put right by `.setup/fix_quran_text.py`, each against two published texts. If you think the data is
    wrong, open an issue with the surah:ayah and the source you are comparing against.
 2. **No estimated word timings.** Only add a reciter if QUL has segment data for that exact
    recording *and* everyayah's audio matches it. Highlighting a word at a guessed time teaches

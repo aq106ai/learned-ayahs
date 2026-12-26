@@ -103,6 +103,7 @@ export const Reason = Object.freeze({
   UNCLEAR: 'unclear', // the engine was not confident of what it heard
   OPENING: 'opening', // the very first word was not heard: skipped, or said as listening began
   LAST: 'last', // the last word said, with nothing after it to confirm it
+  ENDING: 'ending', // the same, by so little that it is only not shown as right: never listed
 });
 
 /**
@@ -119,9 +120,10 @@ export const TUNING = Object.freeze({
   stop: 1, // ending before the ayah does costs this much, once
   doubt: 0.3, // from this share of wrong sounds up to `bad` a word is "not sure"
   partly: 0.75, // a mistake below this is a word partly said, not another word
-  lastDoubt: 0.25, // stricter for the last word said: nothing follows to confirm it
+  lastDoubt: 0.1, // stricter for the last word said: nothing follows to confirm it
+  lastCheck: 0.25, // from this share of wrong sounds it is also worth listing to look at later
   minConf: 0.5, // below this mean confidence a word is "not sure", right or wrong
-  soft: 0.5, // a vowel heard shorter or longer than expected is half a wrong sound
+  soft: 0.75, // a vowel heard shorter or longer than expected is this much of a wrong sound
   tear: 0.5, // extra speech that begins or ends inside a heard word, not at its edge
   pause: 8, // frames (40 ms) without a sound that end a heard word, whether or not marked
   trail: 12, // at most this many stray sounds after the last one lined up
@@ -130,6 +132,8 @@ export const TUNING = Object.freeze({
   repeat: 0.35, // extra speech this close to words already recited is a repeat
   runOn: 50, // frames after the ayah before, within which a first word may have been joined to it
   piece: 10, // speech that fits nowhere is looked for in pieces of this many sounds
+  stub: 2, // a turn's first word heard as at most this many sounds was cut as listening began
+  lead: 5, // from this many sounds run on into a word, a repeat of what came before is not part of it
   short: 4, // a first word of at most this many sounds can vanish altogether in such a join
   restart: 2, // words right from the beginning that make it a restart, not a wrong word
 });
@@ -385,7 +389,9 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
     // One stray sound over a boundary does not join two words.
     const said = slice[k].map((x) => heardWord.get(x));
     const same = (x) => said.filter((g) => g === heardWord.get(x)).length >= Math.min(2, said.length);
-    const lead = extra[k].filter(same);
+    let lead = extra[k].filter(same);
+    // Going back, or the basmalah, run straight on into this word is not part of it.
+    if (lead.length >= T.lead && strayShare(plain(lead), [...runUp, ...target.slice(0, startOf[k])], T.soft) <= T.repeat) lead = [];
     // Run on from the ayah before, the end of its last word joins this one's first: at most a vowel,
     // the noon of a tanween and the vowel that carries it over (112:1-2).
     return [...(k === 0 && runOn && lead.length <= 3 ? [] : lead), ...slice[k], ...extra[k + 1].filter(same)];
@@ -434,6 +440,12 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
     if (share >= T.bad) {
       const replaced = [...extra[k], ...extra[k + 1]].length >= T.inPlace;
       const reason = matched[k] && share < T.partly ? Reason.PARTLY : got.length || replaced ? Reason.DIFFERENT : Reason.MISSED;
+      // A turn's first word is easily cut by the start of listening. A few sounds of it, or a part of
+      // it, do not show that something else was said.
+      const turnStart = k === startWord && !(k === 0 && previous);
+      const cut = k ? Reason.PARTLY : Reason.OPENING; // only an ayah's first word can be said as listening began
+      if (turnStart && reason === Reason.DIFFERENT && [...extra[k], ...got, ...extra[k + 1]].length <= T.stub) return { result: WordResult.NOT_SURE, reason: cut, share };
+      if (turnStart && got.length && got.length < w.p.length && isPartOf(plain(joined(k)), w.p, T.soft)) return { result: WordResult.NOT_SURE, reason: cut, share };
       if (k === 0 && from === 0 && !previous && reason === Reason.MISSED) return { result: WordResult.NOT_SURE, reason: Reason.OPENING, share };
       // Run on from the ayah before, some of a first word is easily lost in the join, or all of a
       // short one. What is left still belongs to it; other sounds make it another word.
@@ -446,7 +458,7 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
     }
     if (share >= T.doubt) return { result: WordResult.NOT_SURE, reason: Reason.PARTLY, share };
     if (conf < T.minConf) return { result: WordResult.NOT_SURE, reason: Reason.UNCLEAR, share };
-    if (isLast && share >= T.lastDoubt) return { result: WordResult.NOT_SURE, reason: Reason.LAST, share };
+    if (isLast && share >= T.lastDoubt) return { result: WordResult.NOT_SURE, reason: share >= T.lastCheck ? Reason.LAST : Reason.ENDING, share };
     return { result: WordResult.CORRECT, reason: null, share };
   });
   // Going back over a phrase and then stopping leaves it lined up with the words that come next.
@@ -483,6 +495,9 @@ function align(heard, words, { from = 0, previous = '', gap = 0, preceding = '',
   };
 }
 
+const LONGEST_SAID = 300; // frames: twelve seconds of the student's own voice at most …
+const RUN_IN = 50; // … of which up to two lead up to what was wrong
+
 /** The frames to play to hear what was said for word `k`: from the word before it to the one after. */
 export function saidAround({ spans, firstFrame, lastFrame }, k) {
   const before = spans.slice(0, k).findLast(Boolean);
@@ -490,8 +505,13 @@ export function saidAround({ spans, firstFrame, lastFrame }, k) {
   const to = after?.[1] ?? lastFrame;
   // What was said instead of a word is in no span: with none before it, begin at the beginning.
   const from = before?.[0] ?? firstFrame;
-  // A long search for the word is not worth hearing again: ten seconds at most.
-  return [Math.max(from, to - 250), to];
+  if (to - from <= LONGEST_SAID) return [from, to];
+  // Too long to hear again. What must stay in is what was wrong: where the word was heard, or else what
+  // came straight after the word before (the later tries are nearer to right), or else what came just
+  // before the word after, because an ayah may begin with the isti'adhah.
+  if (!spans[k] && !before) return [to - LONGEST_SAID, to];
+  const start = Math.max(from, (spans[k]?.[0] ?? before[1]) - RUN_IN);
+  return [start, Math.min(to, start + LONGEST_SAID)];
 }
 
 // -- while listening --------------------------------------------------------------------------
@@ -557,5 +577,6 @@ export function whatNow(judged, { silenceMs, elapsedMs, heardAny, underWay = fal
     const enough = !ended ? MISTAKE_SILENCE_MS : sure ? NEXT_SILENCE_MS : FINISH_SILENCE_MS;
     if (after >= RUN_ON || silenceMs >= enough) return { type: 'next' };
   }
-  return silenceMs >= PAUSE_SILENCE_MS ? { type: 'paused', word: next } : null;
+  // One said but not clear is not what a student is stuck on: the same rule as for a look.
+  return silenceMs >= PAUSE_SILENCE_MS ? { type: 'paused', word: nextToShow(judged) } : null;
 }

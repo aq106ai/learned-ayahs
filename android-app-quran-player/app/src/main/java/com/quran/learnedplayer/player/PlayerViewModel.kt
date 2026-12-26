@@ -27,8 +27,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -140,14 +143,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Every ayah of [surah] with its words, for the surah browse/mark screen. Served from the
      * bundled asset (all 6236 ayahs), so it works offline; the first call also warms the cache.
-     * Meanings in another language are fetched for the surah first when they can be (English
-     * stays under each word otherwise).
+     * Never waits for the network: [fetchSurahMeanings] brings meanings in another language.
      */
     suspend fun loadSurahWords(surah: Int): List<SurahAyah> = withContext(Dispatchers.IO) {
         val count = QuranConstants.VERSE_COUNTS.getOrNull(surah - 1) ?: return@withContext emptyList()
-        if (PlayerSettings.showWordTranslations) {
-            ContentRepository.ensureMeanings(surah) { s, a -> quranData.wordsForSync(s, a) }
-        }
         (1..count).map { ayah ->
             SurahAyah(
                 ayah = ayah,
@@ -155,6 +154,12 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 words = quranData.wordsFor(surah, ayah),
             )
         }
+    }
+
+    /** The chosen language's meanings for [surah], when they are shown; [ContentRepository.version] tells of them. */
+    suspend fun fetchSurahMeanings(surah: Int) {
+        if (!PlayerSettings.showWordTranslations) return
+        withContext(Dispatchers.IO) { ContentRepository.ensureMeanings(surah) { s, a -> quranData.wordsForSync(s, a) } }
     }
 
     init {
@@ -307,6 +312,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         return true
     }
 
+    private val _imported = Channel<Unit>(Channel.CONFLATED) // kept while the screen is being remade
+
+    /** Ayahs were added from a file. The welcome guide, if that is where it was asked for, goes on to the player. */
+    val imported: Flow<Unit> = _imported.receiveAsFlow()
+
     /** Merges a previously exported selection (this app's own sync format) into the current one. */
     fun importExportedFile(uri: Uri) {
         viewModelScope.launch {
@@ -315,6 +325,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                     val fresh = ids.count { it !in LearnedAyahsStore.learnedIds.value }
                     addLearned(ids) // as marking them does, so that a surah being listened to plays on
                     say(if (fresh == 1) tx("Added 1 ayah.") else tx("Added {0} ayahs.", fresh))
+                    _imported.trySend(Unit)
                 }
                 .onFailure { error -> say(error.message ?: tx("Couldn't import that file")) }
         }
@@ -783,6 +794,51 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             persistMode = persistMode,
             startPlayback = startPlayback,
         )
+    }
+
+    /** Ayahs marked a moment ago may not be in the list yet ([rebuildMaster]): they are what is asked for. */
+    private suspend fun takeInNewMarks() {
+        val ids = LearnedAyahsStore.learnedIds.value
+        if (PlaylistStore.latest?.tracks?.size == ids.size && PlaylistStore.latest?.tracks?.all { it.globalId in ids } == true) return
+        masterJob?.cancel()
+        PlaylistStore.latest = repository.buildLocalSnapshot(ids)
+    }
+
+    /** The guide's "Start revising": the learned ayahs, whatever mode was on when it was opened. */
+    fun startRevising() {
+        if (PlaylistStore.latest == null || LearnedAyahsStore.learnedIds.value.isEmpty()) return
+        viewModelScope.launch {
+            takeInNewMarks()
+            setMode(PlaybackMode.REVISE)
+        }
+    }
+
+    /**
+     * The surah screen's Revise: plays its learned ayahs, from the first, in Learned ayahs mode. A surah
+     * with none is recited in full, for this once: the saved mode stays, unless nothing at all is learned.
+     */
+    fun reviseSurah(surah: Int) {
+        if (PlaylistStore.latest == null) return
+        viewModelScope.launch {
+            takeInNewMarks()
+            val master = PlaylistStore.latest?.tracks.orEmpty()
+            val first = master.firstOrNull { it.surah == surah }
+            if (first == null) {
+                playSurahFrom(surah, 1, persistMode = master.isEmpty())
+                return@launch
+            }
+            val repeat = PlayerSettings.repeatMode
+            PlayerStateHolder.followListOnPlay = false
+            PlayerSettings.playbackMode = PlaybackMode.REVISE
+            PlayerStateHolder.updateMode(PlaybackMode.REVISE, repeat)
+            val queue = QueueBuilder.buildQueue(master, PlaybackMode.REVISE, repeat, surah)
+            PlayerStateHolder.updateQueue(queue, queue.indexOfFirst { it.globalId == first.globalId })
+            if (PlayerStateHolder.isServiceReady()) {
+                sendModeIntent(PlaybackMode.REVISE, repeat, surah, first.globalId, autoPlay = true, persistMode = true)
+            } else {
+                playWithServiceForUi()
+            }
+        }
     }
 
     /**

@@ -7,7 +7,12 @@ import { llmPrompt, parseLearned } from '../core/learnedExport.js';
 import { addedText, learnedCountsBySurah } from './common.js';
 
 import { tx } from '../core/i18n.js';
-export function addByDescriptionView({ store }) {
+
+/**
+ * The box, its preview and the prompt to copy: the whole of the page below its heading, and a step
+ * of the welcome guide. `onAdded` is told after Add. `level` is the heading level of its parts.
+ */
+export function addByDescription(store, { onAdded = () => {}, level = 2 } = {}) {
   const current = h('div', { class: 'notice small', style: { marginTop: '16px' }, 'data-testid': 'current-selection' });
   const preview = h('p', { class: 'small', 'data-testid': 'description-preview' });
   const ignored = h('p', { class: 'small notice error', hidden: true });
@@ -53,6 +58,7 @@ export function addByDescriptionView({ store }) {
     input.value = '';
     renderPreview();
     toast(addedText(applied));
+    onAdded();
   });
 
   const copy = h('button', {
@@ -73,9 +79,7 @@ export function addByDescriptionView({ store }) {
 
   const el = h(
     'div',
-    { class: 'page page-narrow' },
-    h('a', { class: 'btn ghost small', href: '#/many' }, icon('chevronLeft'), tx('Mark many ayahs at once')),
-    h('h1', { style: { margin: '12px 0' } }, tx('Type the ayahs you know')),
+    {},
     h('section', { class: 'card stack' },
       h('div', { class: 'field' },
         h('label', { for: 'refs' }, tx('Ayah references, or JSON from an AI assistant')),
@@ -87,7 +91,7 @@ export function addByDescriptionView({ store }) {
       h('div', { class: 'row' }, add),
     ),
     h('section', { class: 'card stack' },
-      h('h2', {}, tx('Describe it in your own words')),
+      h(`h${level}`, {}, tx('Describe it in your own words')),
       h('p', { class: 'muted small', style: { margin: 0 } },
         tx('Copy the prompt into any AI assistant, describe your memorisation in your own words, then paste its reply into the box above. Nothing is sent anywhere by this app.')),
       h('div', {}, copy),
@@ -102,5 +106,14 @@ export function addByDescriptionView({ store }) {
       renderPreview();
     }
   });
-  return { el, destroy: off, title: tx('Type the ayahs you know') };
+  return { el, input, destroy: off };
+}
+
+export function addByDescriptionView({ store }) {
+  const form = addByDescription(store);
+  const el = h('div', { class: 'page page-narrow' },
+    h('a', { class: 'btn ghost small back', href: '#/many' }, icon('chevronLeft'), tx('Mark many ayahs at once')),
+    h('h1', { style: { margin: '12px 0' } }, tx('Type the ayahs you know')),
+    form.el);
+  return { el, destroy: form.destroy, title: tx('Type the ayahs you know') };
 }

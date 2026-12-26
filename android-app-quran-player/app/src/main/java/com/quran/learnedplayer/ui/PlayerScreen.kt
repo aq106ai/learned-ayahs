@@ -103,6 +103,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quran.learnedplayer.data.AyahMapping
+import com.quran.learnedplayer.data.LearnedAyahsStore
 import com.quran.learnedplayer.data.AyahSections
 import com.quran.learnedplayer.data.QuranConstants
 import com.quran.learnedplayer.data.SurahNames
@@ -116,6 +117,7 @@ import com.quran.learnedplayer.ui.common.SidePanel
 import com.quran.learnedplayer.ui.common.SidePanelEdge
 import com.quran.learnedplayer.ui.player.BackgroundSheet
 import com.quran.learnedplayer.ui.player.ShareDialog
+import com.quran.learnedplayer.recite.ReciteTexts
 import com.quran.learnedplayer.recite.ReciteViewModel
 import com.quran.learnedplayer.ui.recite.MistakesPanel
 import com.quran.learnedplayer.ui.recite.ReciteLifecycle
@@ -190,6 +192,7 @@ fun PlayerScreen(
     val recite = reciteViewModel.controller
     val reciting by recite.ui.collectAsState()
     val mistakes by recite.mistakes.collectAsState()
+    val checks by recite.checks.collectAsState()
     val showRecite by PlayerSettings.reciteFlow.collectAsState()
     var showMistakes by remember { mutableStateOf(false) }
     ReciteLifecycle(recite)
@@ -209,14 +212,9 @@ fun PlayerScreen(
     val showTranslation by PlayerSettings.showAyahTranslationFlow.collectAsState()
     val showWordMeanings by PlayerSettings.showWordTranslationsFlow.collectAsState()
     val overflowMode by PlayerSettings.ayahOverflowModeFlow.collectAsState()
-    // How much of the surah on screen is learned: all of it makes "Full Surah Mode" the same
-    // list as the learned one, so the menu leaves it out.
+    // With the whole Qur'an learned "Full Surah Mode" is the same list, so the menu leaves it out.
     val learnedIds by viewModel.learnedIds.collectAsState()
-    val shownSurah = state.currentTrack?.surah
-    val learnedInSurah = remember(learnedIds, shownSurah) {
-        if (shownSurah == null) 0 else learnedIds.count { AyahMapping.globalToSurahAyah(it).first == shownSurah }
-    }
-    val surahAllLearned = shownSurah != null && learnedInSurah >= QuranConstants.VERSE_COUNTS[shownSurah - 1]
+    val allLearned = learnedIds.size >= LearnedAyahsStore.TOTAL_AYAHS
 
     // Revise by section: a full screen of every run of consecutive learned ayahs. Only offered
     // while revising those ayahs — Full surah streams every ayah, marked or not, so there is
@@ -256,7 +254,7 @@ fun PlayerScreen(
                         onOverflowModeChange = { PlayerSettings.ayahOverflowMode = it },
                         showTranslation = showTranslation,
                         showWordMeanings = showWordMeanings,
-                        surahAllLearned = surahAllLearned,
+                        allLearned = allLearned,
                         onToggleWordMeanings = { viewModel.setShowWordTranslations(!showWordMeanings) },
                         onModeChange = { viewModel.setMode(it) },
                         onWordViewChange = { viewModel.setWordView(it) },
@@ -275,6 +273,7 @@ fun PlayerScreen(
                         // Its items show or play the ayah, which would give it away.
                         menuEnabled = reciting?.covering != true,
                         mistakes = mistakes.size,
+                        checks = checks.size,
                         onMistakes = { offerReview = false; recite.reviewing(); showMistakes = true },
                         chrome = chrome,
                     )
@@ -342,6 +341,7 @@ fun PlayerScreen(
                         ui = ui,
                         controller = recite,
                         mistakes = mistakes.size,
+                        checks = checks.size,
                         onReview = { offerReview = false; recite.reviewing(); showMistakes = true },
                         modifier = Modifier.heightIn(max = reciteMaxHeight).background(chrome),
                     )
@@ -467,7 +467,7 @@ private fun ReaderHeader(
     onOverflowModeChange: (AyahOverflowMode) -> Unit,
     showTranslation: Boolean,
     showWordMeanings: Boolean,
-    surahAllLearned: Boolean,
+    allLearned: Boolean,
     onToggleWordMeanings: () -> Unit,
     onModeChange: (PlaybackMode) -> Unit,
     onWordViewChange: (Boolean) -> Unit,
@@ -482,6 +482,7 @@ private fun ReaderHeader(
     reciting: Boolean = false,
     menuEnabled: Boolean = true,
     mistakes: Int = 0,
+    checks: Int = 0,
     onMistakes: () -> Unit = {},
     chrome: Color,
 ) {
@@ -523,8 +524,9 @@ private fun ReaderHeader(
                         onDismissRequest = { menuOpen = false },
                     ) {
                         val other = if (state.mode == PlaybackMode.FULL_SURAH) PlaybackMode.REVISE else PlaybackMode.FULL_SURAH
-                        // A surah learned in full is the same list either way: no "Full Surah".
-                        if (other == PlaybackMode.REVISE || !surahAllLearned) MenuAction(
+                        // Only with the whole Qur'an learned is it the same list either way. A surah learned in
+                        // full is not enough: Full Surah is also the way to all the other surahs.
+                        if (other == PlaybackMode.REVISE || !allLearned) MenuAction(
                             label = if (other == PlaybackMode.REVISE) tx("Revise Learned Ayahs") else tx("Full Surah Mode"),
                             icon = Icons.Filled.Repeat,
                             tag = playbackModeTag(other),
@@ -562,7 +564,7 @@ private fun ReaderHeader(
                         MenuAction(tx("Tafsir"), Icons.AutoMirrored.Filled.MenuBook, TAG_OPEN_TAFSIR, enabled = onTafsir != null) {
                             menuOpen = false; onTafsir?.invoke()
                         }
-                        if (mistakes > 0) MenuAction(tx("Mistakes to review ({0})", mistakes), Icons.AutoMirrored.Filled.PlaylistAddCheck, TAG_MISTAKES_MENU) {
+                        if (mistakes > 0 || checks > 0) MenuAction(ReciteTexts.review(mistakes, checks), Icons.AutoMirrored.Filled.PlaylistAddCheck, TAG_MISTAKES_MENU) {
                             menuOpen = false; onMistakes()
                         }
                         MenuAction(tx("Share"), Icons.Filled.Share, TAG_SHARE, enabled = onShare != null) {

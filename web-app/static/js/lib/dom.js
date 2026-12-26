@@ -76,6 +76,7 @@ const ICONS = {
     ['line', { x1: 12, y1: 19, x2: 12, y2: 23 }],
     ['line', { x1: 8, y1: 23, x2: 16, y2: 23 }],
   ],
+  phone: [['rect', { x: 5, y: 2, width: 14, height: 20, rx: 2 }], ['line', { x1: 12, y1: 18, x2: 12.01, y2: 18 }]],
   square: [['rect', { x: 6, y: 6, width: 12, height: 12, rx: 2 }]],
   x: [['line', { x1: 18, y1: 6, x2: 6, y2: 18 }], ['line', { x1: 6, y1: 6, x2: 18, y2: 18 }]],
   upload: [
@@ -131,6 +132,7 @@ const ICONS = {
     ['polyline', { points: '7 23 3 19 7 15' }],
     ['path', { d: 'M21 13v2a4 4 0 0 1-4 4H3' }],
   ],
+  grid: [[3, 3], [14, 3], [14, 14], [3, 14]].map(([x, y]) => ['rect', { x, y, width: 7, height: 7, rx: 1 }]),
   chevronUp: [['polyline', { points: '18 15 12 9 6 15' }]],
   chevronDown: [['polyline', { points: '6 9 12 15 18 9' }]],
   chevronLeft: [['polyline', { points: '15 18 9 12 15 6' }]],

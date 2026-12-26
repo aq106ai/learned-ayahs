@@ -32,6 +32,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -49,6 +50,7 @@ import com.quran.learnedplayer.recite.RecitePhase
 import com.quran.learnedplayer.recite.ReciteTexts
 import com.quran.learnedplayer.recite.ReciteUi
 import com.quran.learnedplayer.recite.WordResult
+import com.quran.learnedplayer.ui.common.QuranText
 import com.quran.learnedplayer.ui.i18n.tx
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Border
@@ -56,7 +58,6 @@ import com.quran.learnedplayer.ui.theme.Palette
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
 import com.quran.learnedplayer.ui.theme.currentPalette
-import com.quran.learnedplayer.ui.theme.quranArabicStyle
 
 const val TAG_RECITE_READER = "recite_reader"
 fun reciteWordTag(i: Int) = "recite_word_$i"
@@ -78,6 +79,12 @@ internal fun scrollToSee(top: Int, height: Int, now: Int, view: Int): Int? = whe
 
 /** On a light page a light fill hardly shows: the covered words have a line round them too. */
 internal fun coveredLine(palette: Palette): Color? = if (palette.isLight) palette.textMuted else null
+
+/**
+ * Words of an ayah that is not in the learned list, until they are recited: dimmed, on the page's own
+ * colour, because over a photo a dimmed word alone could be hard to read.
+ */
+internal fun toReadColour(palette: Palette): Color = lerp(palette.bg, palette.textPrimary, 0.72f)
 
 /** Each result has its own line as well as its own colour. */
 @Composable
@@ -104,7 +111,7 @@ internal fun Modifier.markLine(result: WordResult, colour: Color) = drawBehind {
 private fun arabicNumber(n: Int) = n.toString().map { '٠' + (it - '0') }.joinToString("")
 
 /**
- * The ayah while it is recited from memory. Covered words keep their exact place, and nothing of
+ * The ayah while it is recited from memory, or read aloud when it is not in the learned list. Covered words keep their exact place, and nothing of
  * them can be read, not even by a screen reader. The end-of-ayah mark stays. Tapping any of them
  * shows the next word; a screen reader finds one button for that, where the first of them is.
  */
@@ -139,7 +146,7 @@ fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, onPeek: () -> Unit, modi
                                 Modifier.onPlaced { places[i] = it },
                             )
                         }
-                        Text(arabicNumber(ui.track.ayah), color = TextPrimary, style = quranArabicStyle(WORD_SIZE), modifier = Modifier.padding(horizontal = 5.dp))
+                        QuranText(arabicNumber(ui.track.ayah), WORD_SIZE, Modifier.padding(horizontal = 5.dp))
                     }
                 }
             }
@@ -158,6 +165,7 @@ private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, on
     val label = mark?.let { "$word: ${ReciteTexts.label(it.result)}" }
     val fill = when {
         covered && i == ui.hint -> AccentGreen.copy(alpha = 0.4f)
+        i in ui.toRead -> currentPalette.bg
         covered -> (if (currentPalette.isLight) TextMuted else Border).copy(alpha = if (currentPalette.isLight) 0.25f else 0.9f)
         i in ui.peeked -> AccentGreen.copy(alpha = 0.28f)
         i == ui.fixing -> (if (ui.reminder) AccentGreen else error).copy(alpha = 0.28f)
@@ -201,13 +209,17 @@ private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, on
             )
             .padding(horizontal = 3.dp),
     ) {
-        Text(
-            text = word,
-            color = if (mark?.result == WordResult.NOT_REACHED) TextMuted else TextPrimary,
-            style = quranArabicStyle(WORD_SIZE),
-            modifier = Modifier
+        QuranText(
+            word,
+            WORD_SIZE,
+            Modifier
                 .alpha(if (covered) 0f else 1f)
                 .then(if (label != null) Modifier.clearAndSetSemantics {} else Modifier),
+            color = when {
+                i in ui.toRead -> toReadColour(currentPalette)
+                mark?.result == WordResult.NOT_REACHED -> TextMuted
+                else -> TextPrimary
+            },
         )
     }
 }

@@ -4,10 +4,10 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import androidx.core.content.res.ResourcesCompat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.quran.learnedplayer.data.Reciter
+import com.quran.learnedplayer.ui.theme.QuranFonts
 import com.quran.learnedplayer.video.BackgroundScenes
 import com.quran.learnedplayer.video.VideoAspect
 import com.quran.learnedplayer.video.VideoExporter
@@ -27,7 +27,7 @@ import java.io.File
 class VideoSamples {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val out = File(context.filesDir, "video-samples").apply { deleteRecursively(); mkdirs() }
-    private val font get() = ResourcesCompat.getFont(context, R.font.scheherazade_new)!!
+    private val pen get() = QuranFonts.face(QuranFonts.SCHEHERAZADE).pen(context)
 
     @Test
     fun samples() {
@@ -64,7 +64,7 @@ class VideoSamples {
     }
 
     private fun previews() {
-        val exporter = VideoExporter(context, font)
+        val exporter = VideoExporter(context, pen)
         val cases = listOf(
             Triple(67, 1, "matched"), Triple(2, 255, "matched"), Triple(24, 35, "matched"),
             Triple(55, 13, "matched"), Triple(2, 282, "matched"), Triple(112, 1, "oneness"),
@@ -94,7 +94,7 @@ class VideoSamples {
 
     private fun video() = runBlocking {
         val request = VideoRequest(67, 1, 3, Reciter.DEFAULT, VideoAspect.PORTRAIT, true, true, true, null)
-        VideoExporter(context, font).export(request, File(out, "al-mulk_1-3.mp4"), scale = 0.5f)
+        VideoExporter(context, pen).export(request, File(out, "al-mulk_1-3.mp4"), scale = 0.5f)
     }
 
     private fun save(bitmap: Bitmap, name: String) {

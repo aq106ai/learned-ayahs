@@ -12,6 +12,7 @@
 import { h } from '../lib/dom.js';
 
 import { tx } from '../core/i18n.js';
+import { setQuran } from './quranText.js';
 export function wordReader({ engine, store }) {
   const wordFileMode = () => engine.wordPlayback;
   let local = 0; // overlay position
@@ -38,7 +39,7 @@ export function wordReader({ engine, store }) {
       return;
     }
     const i = Math.min(position(), ws.length - 1);
-    big.textContent = ws[i].text;
+    setQuran(big, ws[i].text);
     meaning.textContent = store.settings.showWordTranslations ? ws[i].translation ?? '' : '';
     counter.textContent = `${i + 1} / ${ws.length}`;
     if (dots.children.length !== ws.length) {

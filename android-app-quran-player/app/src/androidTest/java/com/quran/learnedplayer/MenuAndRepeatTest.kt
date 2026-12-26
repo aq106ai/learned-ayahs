@@ -27,6 +27,11 @@ import com.quran.learnedplayer.ui.repeatModeTag
 import com.quran.learnedplayer.ui.settings.TAG_USE_WORD_CLIPS
 import com.quran.learnedplayer.ui.surah.TAG_SURAH_DETAIL
 import com.quran.learnedplayer.ui.surah.TAG_SURAH_REVISE
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.performScrollToNode
+import com.quran.learnedplayer.ui.surah.TAG_BACK_TO_MAIN
+import com.quran.learnedplayer.ui.home.TAG_SURAH_LIST
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -34,8 +39,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * The three-dot menu's own choices and the footer's repeat row: word meanings on and off, no
- * "Full Surah Mode" for a surah learned in full, Repeat as one choice of four (Word among them,
+ * The three-dot menu's own choices and the footer's repeat row: word meanings on and off,
+ * "Full Surah Mode" until the whole Qur'an is learned, Repeat as one choice of four (Word among them,
  * with the whole ayah still on screen), Word clips in place of the reciter, and the surah
  * screen's play button.
  */
@@ -58,21 +63,22 @@ class MenuAndRepeatTest : BaseAppTest() {
     }
 
     @Test
-    fun full_surah_is_only_offered_when_it_is_a_different_list() {
+    fun full_surah_is_offered_until_the_whole_quran_is_learned() {
         awaitTag("open_actions_menu")
         composeRule.waitUntil(10_000) { state().currentTrack?.surah == 112 }
         composeRule.onNodeWithTag("open_actions_menu").performClick()
+        // All of 112 is learned, but it is still the way to the other surahs.
+        awaitTag(playbackModeTag(PlaybackMode.FULL_SURAH))
+        // Close the menu by choosing something harmless, then learn everything.
+        composeRule.onNodeWithTag(TAG_WORD_MEANINGS_MENU).performClick()
+        composeRule.runOnIdle { model().addLearned((1..6236).toList()) }
+        composeRule.waitUntil(20_000) { state().tracks.size == 6236 }
+        composeRule.onNodeWithTag("open_actions_menu").performClick()
         awaitTag(TAG_WORD_MEANINGS_MENU)
         assertTrue(
-            "all of 112 is learned, so Full Surah would be the same list",
+            "every ayah is learned, so Full Surah would be the same list",
             composeRule.onAllNodesWithTag(playbackModeTag(PlaybackMode.FULL_SURAH)).fetchSemanticsNodes().isEmpty(),
         )
-        // Close the menu by choosing something harmless, then move to the partly learned surah.
-        composeRule.onNodeWithTag(TAG_WORD_MEANINGS_MENU).performClick()
-        composeRule.runOnIdle { model().jumpToSurah(113) }
-        composeRule.waitUntil(10_000) { state().currentTrack?.surah == 113 }
-        composeRule.onNodeWithTag("open_actions_menu").performClick()
-        awaitTag(playbackModeTag(PlaybackMode.FULL_SURAH))
     }
 
     @Test
@@ -143,6 +149,30 @@ class MenuAndRepeatTest : BaseAppTest() {
         awaitTag(TAG_EXPAND_PANEL)
         composeRule.waitUntil(10_000) { state().currentTrack?.surah == 1 && state().mode == PlaybackMode.FULL_SURAH }
         assertEquals(1, state().currentTrack?.ayah)
+        composeRule.runOnIdle { model().pause() }
+    }
+
+    @Test
+    fun a_double_tap_on_back_leaves_one_page_never_an_empty_app() {
+        reachHome()
+        composeRule.onNodeWithTag(surahRowTag(1)).performClick()
+        awaitTag(TAG_SURAH_DETAIL)
+        val back = composeRule.onNodeWithTag(TAG_BACK_TO_MAIN).fetchSemanticsNode().config[SemanticsActions.OnClick].action!!
+        composeRule.runOnUiThread { back(); back() }
+        awaitTag(TAG_SURAH_LIST)
+    }
+
+    @Test
+    fun revise_on_a_surah_plays_its_learned_ayahs() {
+        reachHome()
+        composeRule.runOnIdle { model().playSurahFrom(1, 1, persistMode = true, startPlayback = false) }
+        composeRule.onNodeWithTag(TAG_SURAH_LIST).performScrollToNode(hasTestTag(surahRowTag(113)))
+        composeRule.onNodeWithTag(surahRowTag(113)).performClick()
+        awaitTag(TAG_SURAH_DETAIL)
+        composeRule.onNodeWithTag(TAG_SURAH_REVISE).performClick()
+        awaitTag(TAG_EXPAND_PANEL)
+        composeRule.waitUntil(10_000) { state().currentTrack?.surah == 113 && state().mode == PlaybackMode.REVISE }
+        assertEquals(5, state().tracks.size)
         composeRule.runOnIdle { model().pause() }
     }
 }

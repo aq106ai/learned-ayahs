@@ -263,3 +263,54 @@ test('the mushaf style draws every Arabic line in its face, and is saved by id',
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+test('the Madinah mushaf font draws its own coding, while the page keeps our text', async () => {
+  const stub = quranComStub();
+  const { page, context, errors } = await openApp(browser, server, { path: 'settings', query: '?test', setup: stub.setup });
+  await page.click('[data-testid=content-mushaf-uthmani-madinah]');
+  await learn(page, [[2, 5], [2, 6]]);
+  await page.evaluate(() => window.__app.store.setSetting('showWordTranslations', false));
+  await page.click('[data-testid=nav-player]');
+  await page.waitForSelector('[data-testid=ayah-text] .quran-ink');
+  // The hadith, labels and the rest never get a font that would misdraw them.
+  assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--quran-font').trim()), '"Scheherazade New"');
+  const words = () => page.evaluate(() => [...document.querySelectorAll('[data-testid=ayah-text] .ar')].map((el) => ({
+    text: el.textContent,
+    ink: el.querySelector('.quran-ink')?.dataset.ink ?? null,
+    drawn: el.querySelector('.quran-ink') ? getComputedStyle(el.querySelector('.quran-ink'), '::before').content : null,
+    font: el.querySelector('.quran-ink') ? getComputedStyle(el.querySelector('.quran-ink'), '::before').fontFamily : null,
+  })));
+  const first = (await words())[0];
+  assert.equal(first.text, '\u0623\u064F\u0648\u06DF\u0644\u064E\u0640\u0670\u0653\u0626\u0650\u0643\u064E');
+  assert.equal(first.ink, '\u0623\u064F\u0648\u0652\u0644\u064E\u0670\u0653\u0626\u0650\u0643\u064E');
+  assert.equal(first.drawn, `"${first.ink}"`);
+  assert.equal(first.font, '"KFGQPC Hafs"');
+  // Copied: our text, once.
+  const copied = await page.evaluate(() => { getSelection().selectAllChildren(document.querySelector('[data-testid=ayah-text] .ar')); const t = String(getSelection()); getSelection().removeAllRanges(); return t.trim(); });
+  assert.equal(copied, first.text);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/web-player.png` });
+
+  // Changing it while the words are on screen draws them again, both ways.
+  const before = (await words()).map((w) => w.text);
+  await page.evaluate(() => window.__app.store.setSetting('mushafStyle', 'uthmani-amiri'));
+  await page.waitForFunction(() => !document.querySelector('.quran-ink'));
+  assert.deepEqual((await words()).map((w) => w.text), before);
+  await page.evaluate(() => window.__app.store.setSetting('mushafStyle', 'uthmani-madinah'));
+  await page.waitForSelector('[data-testid=ayah-text] .quran-ink');
+  assert.deepEqual((await words()).map((w) => w.text), before);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('without its font, the Madinah mushaf style shows our text in the default one', async () => {
+  const stub = quranComStub();
+  const { page, context } = await openApp(browser, server, { path: 'settings', query: '?test', setup: async (c) => { await stub.setup(c); await c.route('**/fonts/kfgqpc_hafs.ttf', (r) => r.abort()); } });
+  await page.click('[data-testid=content-mushaf-uthmani-madinah]');
+  await learn(page, [[112, 1]]);
+  await page.click('[data-testid=nav-player]');
+  await page.waitForSelector('[data-testid=ayah-text] .ar');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.quran-ink').count(), 0);
+  assert.match(await page.locator('[data-testid=ayah-text] .ar').first().evaluate((el) => getComputedStyle(el).fontFamily), /^"Scheherazade New"/);
+  await context.close();
+});

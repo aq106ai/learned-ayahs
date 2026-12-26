@@ -49,7 +49,7 @@ class ReciteShots : BaseAppTest() {
         args.getString("scene")?.let { PlayerSettings.playerBackground = it }
         ReciteViewModel.partsForTest = { app ->
             ReciteParts(
-                AppPlayer(app), MistakesStore.of(app), clips, FakeMicrophone(),
+                AppPlayer(app), MistakesStore.of(app), MistakesStore.checksOf(app), clips, FakeMicrophone(),
                 newEngine = { FakeEngine().also { engines += it } },
                 supported = { true }, online = { true }, modelIsHere = { modelHere }, download = {},
             )

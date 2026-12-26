@@ -285,6 +285,7 @@ web-app/
 │       │   ├── learnedExport.js  export/import formats (Android-compatible)
 │       │   ├── wordSync.js       word highlighting from validated timings
 │       │   ├── reciteJudge.js    Recite & review: compares what was heard with the ayah
+│       │   ├── androidApp.js     links to the Android app, and when to offer it
 │       │   └── reciteEngine.js   its pinned engine and models (generated)
 │       ├── player/           playback engine (PlaybackService port), word clips
 │       ├── services/         API client, Qur'an data loader, offline; recite* (microphone,
@@ -302,7 +303,7 @@ web-app/
 │       ├── lib/              dom helpers; mp4-muxer and webm-muxer (MIT, vendored);
 │       │                     recite/ (Tilawa and ONNX Runtime, prebuilt, loaded on use)
 │       └── views/            player (+ playerBackground), surahs, surah, add, settings,
-│                             recite, video, account, admin
+│                             recite, video, account, admin, getApp
 └── tests/
     ├── unit/                 node:test, for core/ (no browser)
     ├── test_server.py        unittest, for server.py (real server, temp database)

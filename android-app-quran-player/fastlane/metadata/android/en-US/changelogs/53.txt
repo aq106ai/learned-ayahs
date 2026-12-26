@@ -1,0 +1,3 @@
+New: Recite & review. Recite from memory: words uncover as they are heard, mistakes are listed to revise, and your voice never leaves the phone. It is a practice aid and misses some mistakes.
+New: the Madinah mushaf font, now the default. Bahasa Indonesia. Mark the whole Qur'an or a juz at once. A simpler welcome.
+Fixed: Revise plays your learned ayahs, and three words of the text are corrected.

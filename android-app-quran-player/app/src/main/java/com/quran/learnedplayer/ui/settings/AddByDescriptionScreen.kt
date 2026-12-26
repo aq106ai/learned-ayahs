@@ -65,6 +65,8 @@ const val TAG_COPY_LLM_PROMPT = "copy_llm_prompt"
 fun AddByDescriptionScreen(
     viewModel: PlayerViewModel,
     onBack: () -> Unit,
+    /** Told after Add: the welcome guide goes on to the player. */
+    onAdded: () -> Unit = {},
 ) {
     BackHandler(onBack = onBack)
     val context = LocalContext.current
@@ -154,6 +156,7 @@ fun AddByDescriptionScreen(
                     applied = newCount
                     viewModel.addLearned(parsed.ids)
                     input = ""
+                    onAdded()
                 },
                 enabled = parsed.ids.isNotEmpty(),
                 colors = ButtonDefaults.buttonColors(

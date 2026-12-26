@@ -6,10 +6,14 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-26
+
 ### Added (Android)
 - **Recite & review**, as in the web app and with the same engine and rules. A microphone button in the player's header covers the ayah on screen while you recite it from memory, and uncovers each word as it is heard. An ayah with no mistake leads straight to the next, a wrong word is played to you before it listens again from there, and if you are stuck for seven seconds it plays the next word. When you stop, every word is marked **correct**, **mistake**, **not reached** or **not sure**. Words you got wrong or forgot are kept under **Mistakes to review**. It runs on the phone: the voice is never sent or saved, and the first use downloads a 25 MB model after asking. It is a practice aid that misses some mistakes and does not judge tajweed. The app asks for the microphone only when you use this. Settings can hide the button.
 
 ### Added (both apps)
+- A new mushaf style, **Madinah King Fahd**, now the default: the font of the King Fahd Glorious Qur'an Printing Complex, in which the Madinah mushaf is printed. Its letters are as large as before. **Scheherazade New**, the default until now, and **Classical Amiri** can be chosen in the welcome or in Settings. On the web, whoever already has saved settings keeps the font they have. It is used wherever the app shows the Qur'an, shared images and videos included. Copying, sharing as text and screen readers keep the text as it was.
+- Recite & review: **Words to check**. Words the app was not sure it heard are now listed on their own, below Mistakes to review, with the word, your own voice and a button to recite from there. They are not counted as mistakes, nothing interrupts you for them, and you clear them when you have looked.
 - **For huffaz**: the welcome can mark the whole Qur'an in one tap, with Undo, or juz by juz. The same two are under **Mark many ayahs at once**, which asks first if you already have ayahs marked, and before clearing everything. Nothing is ever marked unless you ask.
 - The welcome has a page that shows how Recite & review works, with a short silent demonstration. Settings can open the welcome again.
 - The app in **Indonesian** (Bahasa Indonesia).
@@ -18,13 +22,28 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - Recite & review: tap the covered words to see the next one when you have forgotten it. The word is kept under Mistakes to review.
 - Recite & review: one way to end, **Finish**, which shows your marks. Back does the same while you recite, and leaves when pressed again, so the marks and the last mistake are not lost. The results have larger buttons.
 
+### Added (web)
+- **Get the Android app**: a page with the three steps for joining the app's early test on Google Play, in the side panel, and on phones in Settings. On an Android phone or tablet a small card at the top of the page offers it. It waits until the welcome is over, gives way to playing and to Recite & review, and once closed stays away for 30 days.
+
 ### Changed (both apps)
+- A surah's page shows its ayahs at once, without waiting for word meanings in another language to download.
+- Android: tapping Back twice quickly no longer leaves an empty screen.
+- **Revise** on a surah's page plays the ayahs you have learned in it, in Learned ayahs mode. It used to switch to Full surah every time. A surah with nothing learned is still recited in full, and your mode stays as it was.
+- **Full Surah Mode** stays in the player's menu after you have learned a whole surah, since it is also the way to the other surahs. It is left out only when the whole Qur'an is learned.
+- **The welcome ends with marking what you know, and goes straight to the player.** Its last page now has every way of marking: **I'm a hafiz** marks the whole Qur'an, with Undo; **Mark surahs and ayahs myself** opens the surah list; and you can mark by juz, type the ayahs you know or import a file. The 30 juz open when you tap **Mark by juz**, here and under **Mark many ayahs at once**, so that the other ways stay in sight on a small phone. Once something is marked you can start revising at once, without passing through the surah list. If nothing is marked, the surah list opens as before.
+- **Sources and disclaimer** now credits Tilawa, whose engine and model listen in Recite & review, and ONNX Runtime, which runs the model. In the web app the whole list is now translated.
+- Recite & review in Full surah: an ayah that is not in your learned list is no longer covered. Its words are shown slightly dimmed for you to read aloud, brighten as you recite them, and are checked for mistakes like any other. Learned ayahs are covered as before.
 - **Manage learned ayahs** is simpler: how much you have marked, one button for **Mark many ayahs at once**, and your surahs. The whole Qur'an, juz by juz, typing the ayahs you know and importing a file are together on that new page, and the welcome uses the same design. **Export is now in Settings**, and is offered before you unmark everything.
 - Recite & review: a word that was not clear is now shown, underlined with dashes, once you have recited on past it. It is still not counted as a mistake.
 - Arabic: marking an ayah is now called "تحديد", since the earlier word could be read as "teaching".
+- Recite & review: when only a few sounds of your first word were caught as listening began, it is marked "not sure", not a mistake. The last word you say must be heard more clearly to be shown as correct.
 - Listening opens with A'udhu billah and Bismillah once, before the first ayah you play after opening the app, whichever ayah it is. After that only Bismillah is said, before each new surah.
 
 ### Fixed (both apps)
+- The Qur'an text: three slips that came with Quran.com's text are corrected to the King Fahd Complex's Madinah mushaf, with which Tanzil's text agrees. 11:13 ٱفْتَرَىٰهُ and 80:25 أَنَّا were spelled without their proper alif and hamza, and 5:52 دَآئِرَةٌ had a space inside it.
+- **Start revising** at the end of the welcome guide always opens your learned ayahs, also when the guide was opened again from Settings.
+- Recite & review: when you pause, the word played is the next one, not one you had just said that was not quite clear.
+- Recite & review: **Hear yourself** now plays the recitation in which the word went wrong. When the word was marked wrong more than once, or the ayah was recited again, it used to play the latest one, which could sound right. For a word that was not heard at all, it says that the recording holds the words around it.
 - Recite & review: a long ayah stopped scrolling with your recitation after a word that was not clear.
 - Recite & review: mistakes already heard are kept under Mistakes to review however it ends, also when you pick another ayah, leave the player or something goes wrong. A word you had to be given at the very end of an ayah is kept too.
 - The card that offers your mistakes no longer covers the microphone button, and a press just as it comes up does nothing.

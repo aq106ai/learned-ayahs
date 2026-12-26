@@ -67,6 +67,10 @@ test('Settings does not scroll sideways on the smallest phone, in any language',
     // Nor is anything cut off, or kept in reach only by a page that hides its overflow.
     const out = await page.$$eval('#view .btn, #view .card', (els) => els.filter((e) => e.offsetWidth && (e.getBoundingClientRect().right > innerWidth || e.getBoundingClientRect().left < 0 || e.scrollWidth > e.clientWidth + 1)).map((e) => e.textContent.slice(0, 40)));
     assert.deepEqual(out, [], locale);
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.addStyleTag({ content: 'html { font-size: 200% !important; } body { font-family: inherit; }' });
+    const wide = await page.$$eval('[data-testid^=content-mushaf]', (els) => els.map((e) => Math.round(Math.max(0, e.getBoundingClientRect().right - innerWidth, -e.getBoundingClientRect().left))));
+    assert.deepEqual(wide, [0, 0, 0], `${locale}, large text`);
     await context.close();
   }
 });
@@ -74,6 +78,7 @@ test('Settings does not scroll sideways on the smallest phone, in any language',
 test('labels made outside the views are translated too', async () => {
   const context = await browser.newContext({ serviceWorkers: 'block', locale: 'id-ID', viewport: { width: 390, height: 844 } });
   const { page, errors } = await openApp(browser, server, { path: 'settings', query: '?test', context });
+  await page.click('[data-testid=intro-skip]'); // the page behind the welcome takes no typing
   assert.ok(await page.getByLabel('Bahasa terjemahan').count());
   await page.evaluate(() => { location.hash = '#/video/112/1'; });
   assert.match(await page.textContent('[data-testid=video-aspect-SQUARE]'), /Persegi/);

@@ -34,8 +34,13 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
 - Tafsir: `views/tafsir.js` (player header's book button) shows `content.ayahTafsir`, whose HTML
   `core/tafsirText.js` has turned into plain blocks; the view builds its own elements and sets only
   textContent. Never insert provider HTML (`innerHTML`, `DOMParser` into the page, …).
-- Mushaf style: `main.js` sets `--quran-font` from `content.mushafFamilySync()`; Arabic CSS uses
-  `var(--quran-font)`, video frames `request.arabicFont`. Fonts are served from the Android app's
+- Mushaf style: **words of the Qur'an go in the page through `views/quranText.js`** (`quranText`,
+  `setQuran`), never as plain text. The Madinah mushaf font, the default, needs our text written its own way
+  (`core/quranCoding.js`): that is drawn as generated content (`.quran-ink::before`), while
+  `textContent`, copying and screen readers keep our text. It is only used once the font has loaded,
+  since another font would draw that coding with wrong marks. Video frames take `request.drawQuran`.
+- `main.js` sets `--quran-font` from `content.mushafFamilySync()` for the other styles and all other
+  Arabic; CSS uses `var(--quran-font)`, video frames `request.arabicFont`. Fonts are served from the Android app's
   `res/font` (`QURAN_FONTS` in server.py, also copied by `--export-static`).
 - App language (`core/i18n.js`, `views/uiLanguage.js`): every shown string is `tx('English', {name})`.
   The local variable `t` is the current track all over the views, which is why the function is
@@ -46,6 +51,13 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   (a skip link at `left: -999px` widened the page by 999 px). Tables are generated:
   `android-app-quran-player/.setup/make_ui_strings.py`. `surahName` is Arabic script in Urdu and
   Arabic; `surahNameLatin` is for the ref parser and search.
+- **The welcome** (`views/intro.js`) ends with marking: its last page is `waysToMark` (`views/markMany.js`), the
+  same as `#/many`, and `core/welcome.js` says where it leads (`android-app-quran-player/CLAUDE.md` has the
+  rules). `sessionStorage` `la.introOpen` holds its page and what was marked before it, because choosing a
+  language reloads the page. Typing the ayahs is a step inside the dialog, not the `#/add` route.
+- **The Android app is offered** by `views/getApp.js` (the `#/android` page and the card on Android devices);
+  `core/androidApp.js` has both links and the rule for when the card shows. The card is above the page, not over
+  it, and `.player` gives up its height (`--offer-height`), so it never covers a header's buttons.
 - `views/contentChoices.js` is the picker the intro and Settings share (Android:
   `ui/settings/ContentChoices.kt`).
 
@@ -102,11 +114,29 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
 - It never touches the learned list and gives no score. The owner asked for a list of mistakes: it is
   `store.mistakes`, on this device only, never in the account's data. The student's voice stays in memory
   (`core/recording.js`) and must never be written to disk or sent.
-- Stuck for `PAUSE_SILENCE_MS`, `remind()` plays the next word. It is noted as forgotten only once the
+- **Words that were not clear have a list of their own** (`store.checks`, "Words to check", below the mistakes
+  in the same panel), under the same storage rules. They never interrupt, are never called or counted as
+  mistakes, and bring up no card. `noteChecks()` takes *not sure* for `partly`, `unclear` and `missed`, and
+  `last` only when the ayah was completed; never `opening`, nor `ending` (a last word so little in doubt that
+  listing it would only be noise). It runs when the ayah is over, so that a word put
+  right in the same attempt is not listed. A word is in one list only: the mistakes win.
+- **Hear yourself plays the recording in which something wrong was heard**, not the latest: a try after the
+  word was played is likelier to be right, and flagged falsely. `merged()` keeps the first of an attempt; the
+  list keeps its own until Done, with the reason that goes with it (`onMistake` in `views/player.js`, `note()`
+  on Android). Only a word that was missed, given or looked at (`hearsMistake`) gives way to a later one.
+  For a missed word the clip holds just its neighbours, and `explain()` says so. `saidAround()` keeps the
+  stretch where the word went wrong when all of it is too long. `tools/recite-engine/own-voice.mjs` plants
+  mistakes and listens to what the button would play.
+- Stuck for `PAUSE_SILENCE_MS`, `remind()` plays the next word (`nextToShow()`, as for a look: never one just
+  said that was only not clear). It is noted as forgotten only once the
   student goes on from it, because someone who has simply stopped forgot nothing.
 - **One way to end: Finish.** While reciting there is no Close: `back()` (Escape, the header's microphone;
   on Android also Back) shows the marks first, or a mistake not yet acted on would be lost. A second press
   leaves, and so does the first when nothing was recited.
+- **Covered if and only if the ayah is in the learned list** (`reading`, decided afresh for each ayah and each
+  attempt). Another is read aloud: its words are dimmed (`.to-read`, on the page's own colour so that 4.5:1
+  holds over any picture) until recited, there is no tip or look at the next word, and a word given to a
+  reader who paused is not noted as forgotten. Everything else, mistakes included, is the same.
 - Tapping any covered word asks for the next one (`askToPeek`): there is no visible button for it (the
   owner's choice), only one that a keyboard or a screen reader reaches. How to do it is said (`.recite-tip`)
   in the first `TIP_TIMES` visits, until it has been done once. A double tap shows one word, and the results'

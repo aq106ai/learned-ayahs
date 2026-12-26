@@ -19,11 +19,6 @@
   "ar": " · توقف قبل التكرار",
   "id": " · jeda sebelum mengulang"
  },
- " — also in Settings.": {
-  "ur": " — یہ سیٹنگز میں بھی ہے۔",
-  "ar": " — وهي في الإعدادات أيضًا.",
-  "id": " — juga ada di Pengaturan."
- },
  "\"Keep refreshing your knowledge of the Qur'an, for by Him in Whose Hand my soul is, it is more liable to escape than camels which are tied.\"": {
   "ur": "”قرآن کی نگہداشت کرتے رہو، اس ذات کی قسم جس کے ہاتھ میں محمد کی جان ہے، یہ رسیوں میں بندھے اونٹوں سے بھی زیادہ تیزی سے نکل جاتا ہے۔“",
   "ar": "أي: داوموا على مراجعة القرآن، فإنه أسرع تفلتًا من الإبل المعقولة.",
@@ -174,10 +169,15 @@
   "ar": "العربية",
   "id": "Arab"
  },
- "Arabic font Amiri Quran (the \"Amiri Quran\" mushaf style)": {
-  "ur": "عربی فونٹ امیری قرآن (”امیری قرآن“ مصحف انداز)",
-  "ar": "الخط العربي «أميري قرآن» (نمط المصحف «أميري قرآن»)",
-  "id": "Font Arab Amiri Quran (gaya mushaf \"Amiri Quran\")"
+ "Arabic font Amiri Quran (the \"Classical Amiri\" mushaf style)": {
+  "ur": "عربی فونٹ امیری قرآن (”Classical Amiri“ مصحف انداز)",
+  "ar": "الخط العربي «أميري قرآن» (نمط المصحف «Classical Amiri»)",
+  "id": "Font Arab Amiri Quran (gaya mushaf \"Classical Amiri\")"
+ },
+ "Arabic font of the Madinah mushaf (KFGQPC HAFS Uthmanic Script, the \"Madinah King Fahd\" style)": {
+  "ur": "مدنی مصحف کا عربی فونٹ (KFGQPC HAFS Uthmanic Script، ”Madinah King Fahd“ انداز)",
+  "ar": "الخط العربي لمصحف المدينة (KFGQPC HAFS Uthmanic Script، نمط «Madinah King Fahd»)",
+  "id": "Font Arab mushaf Madinah (KFGQPC HAFS Uthmanic Script, gaya \"Madinah King Fahd\")"
  },
  "Arabic font Scheherazade New": {
   "ur": "عربی فونٹ شہرزاد نیو",
@@ -1399,15 +1399,15 @@
   "ar": "جاهز — اضغط تشغيل",
   "id": "Siap — tekan Putar"
  },
- "Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: Scheherazade New (SIL OFL).": {
-  "ur": "تلاوت: everyayah.com · الفاظ کی آواز، متن اور معانی: Quran.com · الفاظ کے اوقات: ترتیل کی QUL · عربی: Scheherazade New (SIL OFL)۔",
-  "ar": "التلاوة: everyayah.com · صوت الكلمات والنص والمعاني: Quran.com · توقيتات الكلمات: QUL من ترتيل · الخط العربي: Scheherazade New (SIL OFL).",
-  "id": "Bacaan: everyayah.com · Audio kata, teks, dan arti: Quran.com · Waktu kata: QUL oleh Tarteel · Arab: Scheherazade New (SIL OFL)."
+ "Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: KFGQPC Hafs (King Fahd Complex).": {
+  "ur": "تلاوت: everyayah.com · الفاظ کی آواز، متن اور معانی: Quran.com · الفاظ کے اوقات: ترتیل کی QUL · عربی: KFGQPC Hafs (King Fahd Complex)۔",
+  "ar": "التلاوة: everyayah.com · صوت الكلمات والنص والمعاني: Quran.com · توقيتات الكلمات: QUL من ترتيل · الخط العربي: KFGQPC Hafs (King Fahd Complex).",
+  "id": "Bacaan: everyayah.com · Audio kata, teks, dan arti: Quran.com · Waktu kata: QUL oleh Tarteel · Arab: KFGQPC Hafs (King Fahd Complex)."
  },
- "Recitation: {0} (everyayah.com)\nArabic: Scheherazade New (SIL OFL)": {
-  "ur": "تلاوت: {0} (everyayah.com)\nعربی: Scheherazade New (SIL OFL)",
-  "ar": "التلاوة: {0} (everyayah.com)\nالخط العربي: Scheherazade New (SIL OFL)",
-  "id": "Bacaan: {0} (everyayah.com)\nArab: Scheherazade New (SIL OFL)"
+ "Recitation: {0} (everyayah.com)\nArabic: KFGQPC Hafs (King Fahd Complex)": {
+  "ur": "تلاوت: {0} (everyayah.com)\nعربی: KFGQPC Hafs (King Fahd Complex)",
+  "ar": "التلاوة: {0} (everyayah.com)\nالخط العربي: KFGQPC Hafs (King Fahd Complex)",
+  "id": "Bacaan: {0} (everyayah.com)\nArab: KFGQPC Hafs (King Fahd Complex)"
  },
  "Recited before the ayahs": {
   "ur": "آیات سے پہلے پڑھی جاتی ہے",
@@ -1889,6 +1889,16 @@
   "ar": "نُسخ النص",
   "id": "Teks disalin"
  },
+ "King Fahd Glorious Qur'an Printing Complex, Madinah": {
+  "ur": "شاہ فہد قرآن کریم پرنٹنگ کمپلیکس، مدینہ منورہ",
+  "ar": "مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة",
+  "id": "Kompleks Percetakan Al-Qur'an Raja Fahd, Madinah"
+ },
+ "King Fahd Glorious Qur'an Printing Complex, Madinah · fonts.qurancomplex.gov.sa": {
+  "ur": "شاہ فہد قرآن کریم پرنٹنگ کمپلیکس، مدینہ منورہ · fonts.qurancomplex.gov.sa",
+  "ar": "مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة · fonts.qurancomplex.gov.sa",
+  "id": "Kompleks Percetakan Al-Qur'an Raja Fahd, Madinah · fonts.qurancomplex.gov.sa"
+ },
  "The Amiri Project, Khaled Hosny": {
   "ur": "The Amiri Project، خالد حسنی",
   "ar": "مشروع أميري، خالد حسني",
@@ -1954,10 +1964,10 @@
   "ar": "تعذّر رسم المعاينة.",
   "id": "Pratinjau tidak dapat dibuat."
  },
- "The Qur'an text, meanings and recitations come from public sources, also listed in Settings.": {
-  "ur": "قرآن کا متن، معانی اور تلاوتیں عوامی ماخذوں سے آتی ہیں، جو سیٹنگز میں بھی درج ہیں۔",
-  "ar": "نص القرآن والمعاني والتلاوات من مصادر عامة، مذكورة أيضًا في الإعدادات.",
-  "id": "Teks Al-Qur'an, arti, dan bacaan berasal dari sumber publik, yang juga tercantum di Pengaturan."
+ "The Qur'an text, meanings and recitations come from public sources.": {
+  "ur": "قرآن کا متن، معانی اور تلاوتیں عوامی ماخذوں سے آتی ہیں۔",
+  "ar": "نص القرآن والمعاني والتلاوات من مصادر عامة.",
+  "id": "Teks Al-Qur'an, arti, dan bacaan berasal dari sumber publik."
  },
  "The Qur'an text, meanings and recitations come from public sources. ": {
   "ur": "قرآن کا متن، معانی اور تلاوتیں عوامی ماخذوں سے آتی ہیں۔ ",
@@ -3154,11 +3164,6 @@
   "ar": "افتح إعدادات التطبيق",
   "id": "Buka pengaturan aplikasi"
  },
- "Know a lot by heart? Mark it here in one go.": {
-  "ur": "بہت کچھ یاد ہے؟ یہاں ایک ہی بار میں نشان زد کریں۔",
-  "ar": "تحفظ الكثير؟ حدِّده هنا دفعة واحدة.",
-  "id": "Sudah hafal banyak? Tandai di sini sekaligus."
- },
  "Every ayah is marked as learned.": {
   "ur": "ہر آیت یاد کے طور پر نشان زد ہے۔",
   "ar": "جميع الآيات محدَّدة كمحفوظة.",
@@ -3303,11 +3308,6 @@
   "ur": "مثلاً: ⁦36, 2:255, 78-114⁩",
   "ar": "مثلًا: ⁦36, 2:255, 78-114⁩",
   "id": "Misalnya: 36, 2:255, 78-114"
- },
- "Know only a few surahs? Press Next, and mark them in the surah list after this guide.": {
-  "ur": "صرف چند سورتیں یاد ہیں؟ ”اگلا“ دبائیں، اور اس رہنمائی کے بعد سورتوں کی فہرست میں انہیں نشان زد کریں۔",
-  "ar": "تحفظ بضع سور فقط؟ اضغط «التالي»، ثم حدِّدها في قائمة السور بعد هذا الدليل.",
-  "id": "Hanya hafal beberapa surah? Tekan “Berikutnya”, lalu tandai di daftar surah setelah panduan ini."
  },
  "Open a surah and tick the ayahs you have memorised, or mark many at once.": {
   "ur": "کوئی سورت کھولیں اور جو آیات یاد ہیں انہیں نشان زد کریں، یا ایک ساتھ بہت سی نشان زد کریں۔",
@@ -3593,5 +3593,185 @@
   "ur": "{name} حوالوں کی فہرست ہے۔",
   "ar": "{name}: قائمة مراجع آيات.",
   "id": "{name} adalah daftar rujukan ayat."
+ },
+ "I'm a hafiz": {
+  "ur": "میں حافظِ قرآن ہوں",
+  "ar": "أحفظ القرآن كاملًا",
+  "id": "Saya sudah hafal 30 juz"
+ },
+ "Mark surahs and ayahs myself": {
+  "ur": "سورتیں اور آیات خود نشان زد کریں",
+  "ar": "تحديد السور والآيات بنفسي",
+  "id": "Tandai surah dan ayat sendiri"
+ },
+ "Choose them in the surah list": {
+  "ur": "سورتوں کی فہرست میں سے چنیں",
+  "ar": "اخترها من قائمة السور",
+  "id": "Pilih di daftar surah"
+ },
+ "Choose from the 30 juz": {
+  "ur": "30 پاروں میں سے چنیں",
+  "ar": "اختر من الأجزاء الثلاثين",
+  "id": "Pilih dari 30 juz"
+ },
+ "One surah or many, mark what you know. You can add more as you learn.": {
+  "ur": "ایک سورت ہو یا زیادہ، جو یاد ہے اسے نشان زد کریں۔ جیسے جیسے یاد کریں، مزید شامل کر سکتے ہیں۔",
+  "ar": "سورة واحدة أو أكثر، حدِّد ما تحفظه. ويمكنك إضافة المزيد كلما حفظت.",
+  "id": "Satu surah atau banyak, tandai yang Anda hafal. Anda bisa menambah lagi seiring hafalan bertambah."
+ },
+ "Start revising": {
+  "ur": "دہرائی شروع کریں",
+  "ar": "ابدأ المراجعة",
+  "id": "Mulai muraja'ah"
+ },
+ "Listening engine and model of Recite & review (MIT License)": {
+  "ur": "”تلاوت اور جائزہ“ کے سننے کا انجن اور ماڈل (MIT لائسنس)",
+  "ar": "محرك الاستماع ونموذجه في «التسميع والمراجعة» (رخصة MIT)",
+  "id": "Mesin dan model pendengar untuk Uji hafalan (Lisensi MIT)"
+ },
+ "Software that runs the listening model (MIT License)": {
+  "ur": "سننے کے ماڈل کو چلانے والا سافٹ ویئر (MIT لائسنس)",
+  "ar": "البرنامج الذي يشغّل نموذج الاستماع (رخصة MIT)",
+  "id": "Perangkat lunak yang menjalankan model pendengar (Lisensi MIT)"
+ },
+ "Tilawa": {
+  "ur": "Tilawa",
+  "ar": "Tilawa",
+  "id": "Tilawa"
+ },
+ "Tilawa · github.com/yazinsai/tilawa": {
+  "ur": "Tilawa · github.com/yazinsai/tilawa",
+  "ar": "Tilawa · github.com/yazinsai/tilawa",
+  "id": "Tilawa · github.com/yazinsai/tilawa"
+ },
+ "ONNX Runtime, Microsoft": {
+  "ur": "ONNX Runtime، Microsoft",
+  "ar": "ONNX Runtime، Microsoft",
+  "id": "ONNX Runtime, Microsoft"
+ },
+ "ONNX Runtime, Microsoft · github.com/microsoft/onnxruntime": {
+  "ur": "ONNX Runtime، Microsoft · github.com/microsoft/onnxruntime",
+  "ar": "ONNX Runtime، Microsoft · github.com/microsoft/onnxruntime",
+  "id": "ONNX Runtime, Microsoft · github.com/microsoft/onnxruntime"
+ },
+ "Your recording plays the words around it. If you hear this word there, the app missed it.": {
+  "ur": "آپ کی ریکارڈنگ میں اس کے آس پاس کے الفاظ سنائی دیں گے۔ اگر یہ لفظ اس میں سنائی دے تو ایپ اسے سن نہیں سکی۔",
+  "ar": "يُسمعك تسجيلك الكلمات التي حولها. فإن سمعت هذه الكلمة فيه، فقد فات التطبيقَ سماعُها.",
+  "id": "Rekaman Anda memutar kata-kata di sekitarnya. Jika kata ini terdengar di sana, berarti aplikasi melewatkannya."
+ },
+ "Ready. This ayah is not in your learned list, so its words stay in sight. Read it aloud.": {
+  "ur": "تیار ہے۔ یہ آیت آپ کی یاد کی ہوئی آیات میں نہیں، اس لیے اس کے الفاظ سامنے رہیں گے۔ اسے بلند آواز سے پڑھیں۔",
+  "ar": "جاهز. هذه الآية ليست من آياتك المحفوظة، فستبقى كلماتها ظاهرة. اقرأها بصوت مسموع.",
+  "id": "Siap. Ayat ini tidak ada dalam daftar ayat hafalan Anda, jadi kata-katanya tetap terlihat. Bacalah dengan suara keras."
+ },
+ "Listening. Read this ayah aloud.": {
+  "ur": "سنا جا رہا ہے۔ یہ آیت بلند آواز سے پڑھیں۔",
+  "ar": "جارٍ الاستماع. اقرأ هذه الآية بصوت مسموع.",
+  "id": "Mendengarkan. Baca ayat ini dengan suara keras."
+ },
+ "Listening. Read aloud from the first dimmed word, or from the beginning.": {
+  "ur": "سنا جا رہا ہے۔ پہلے مدھم لفظ سے یا آیت کے شروع سے بلند آواز سے پڑھیں۔",
+  "ar": "جارٍ الاستماع. اقرأ بصوت مسموع من أول كلمة باهتة، أو من بداية الآية.",
+  "id": "Mendengarkan. Baca dengan suara keras dari kata redup pertama, atau dari awal."
+ },
+ "Words to check": {
+  "ur": "جانچنے کے الفاظ",
+  "ar": "كلمات للتحقق",
+  "id": "Kata yang perlu dicek"
+ },
+ "Words to check ({n})": {
+  "ur": "جانچنے کے الفاظ ({n})",
+  "ar": "كلمات للتحقق ({n})",
+  "id": "Kata yang perlu dicek ({n})"
+ },
+ "Words to check ({0})": {
+  "ur": "جانچنے کے الفاظ ({0})",
+  "ar": "كلمات للتحقق ({0})",
+  "id": "Kata yang perlu dicek ({0})"
+ },
+ "The app was not sure it heard these. They may be fine.": {
+  "ur": "ایپ کو یقین نہیں کہ اس نے یہ الفاظ ٹھیک سنے۔ ہو سکتا ہے یہ درست ہوں۔",
+  "ar": "لم يتأكد التطبيق من سماع هذه الكلمات. قد تكون صحيحة.",
+  "id": "Aplikasi tidak yakin mendengar kata-kata ini. Mungkin saja sudah benar."
+ },
+ "This word was hardly heard, or not at all.": {
+  "ur": "یہ لفظ بہت کم سنا گیا، یا بالکل نہیں سنا گیا۔",
+  "ar": "بالكاد سُمعت هذه الكلمة، أو لم تُسمع أصلًا.",
+  "id": "Kata ini hampir tidak terdengar, atau tidak terdengar sama sekali."
+ },
+ "Get the Android app": {
+  "ur": "اینڈرائیڈ ایپ حاصل کریں",
+  "ar": "احصل على تطبيق أندرويد",
+  "id": "Dapatkan aplikasi Android"
+ },
+ "This is an early test: some things may still change, and for now Google Play offers the app only to people who join as testers. It takes three steps.": {
+  "ur": "یہ ابتدائی آزمائش ہے: کچھ چیزیں ابھی بدل سکتی ہیں، اور فی الحال Google Play یہ ایپ صرف ان لوگوں کو دیتا ہے جو ٹیسٹر کے طور پر شامل ہوں۔ اس کے تین مرحلے ہیں۔",
+  "ar": "هذه نسخة تجريبية مبكرة: قد تتغير بعض الأشياء، ولا يتيح Google Play التطبيق حاليًا إلا لمن ينضم مختبِرًا. الأمر في ثلاث خطوات.",
+  "id": "Ini uji coba awal: beberapa hal masih bisa berubah, dan untuk saat ini Google Play hanya menawarkan aplikasi ini kepada orang yang bergabung sebagai penguji. Ada tiga langkah."
+ },
+ "Join the Google group": {
+  "ur": "گوگل گروپ میں شامل ہوں",
+  "ar": "انضم إلى مجموعة Google",
+  "id": "Bergabung dengan grup Google"
+ },
+ "Open the group signed in to the Google account you use on your phone, then tap \"Join group\". The group has another name because it also serves the tests of our other apps.": {
+  "ur": "گروپ کو اسی گوگل اکاؤنٹ سے سائن ان ہو کر کھولیں جو آپ اپنے فون پر استعمال کرتے ہیں، پھر ”گروپ میں شامل ہوں“ (Join group) پر ٹیپ کریں۔ گروپ کا نام مختلف ہے کیونکہ یہ ہماری دوسری ایپس کی آزمائش کے لیے بھی ہے۔",
+  "ar": "افتح المجموعة وأنت مسجّل الدخول بحساب Google الذي تستخدمه على هاتفك، ثم اضغط «الانضمام إلى المجموعة» (Join group). للمجموعة اسم مختلف لأنها تُستخدم أيضًا لاختبار تطبيقاتنا الأخرى.",
+  "id": "Buka grup dengan akun Google yang Anda pakai di ponsel, lalu ketuk \"Gabung ke grup\" (Join group). Nama grupnya berbeda karena grup ini juga dipakai untuk uji coba aplikasi kami yang lain."
+ },
+ "Open the Google group": {
+  "ur": "گوگل گروپ کھولیں",
+  "ar": "افتح مجموعة Google",
+  "id": "Buka grup Google"
+ },
+ "Become a tester and install the app": {
+  "ur": "ٹیسٹر بنیں اور ایپ انسٹال کریں",
+  "ar": "كن مختبِرًا وثبّت التطبيق",
+  "id": "Jadi penguji dan pasang aplikasinya"
+ },
+ "On Google Play, with the same account, tap \"Become a tester\", then install the app. If it says the app is not available yet, wait a few minutes after joining and try again.": {
+  "ur": "Google Play پر اسی اکاؤنٹ سے ”ٹیسٹر بنیں“ (Become a tester) پر ٹیپ کریں، پھر ایپ انسٹال کریں۔ اگر لکھا آئے کہ ایپ ابھی دستیاب نہیں تو شامل ہونے کے بعد چند منٹ انتظار کر کے دوبارہ کوشش کریں۔",
+  "ar": "في Google Play، وبالحساب نفسه، اضغط «كن مختبِرًا» (Become a tester)، ثم ثبّت التطبيق. إذا ظهر أن التطبيق غير متاح بعد، فانتظر بضع دقائق بعد الانضمام ثم حاول مرة أخرى.",
+  "id": "Di Google Play, dengan akun yang sama, ketuk \"Jadi penguji\" (Become a tester), lalu pasang aplikasinya. Jika tertulis aplikasi belum tersedia, tunggu beberapa menit setelah bergabung lalu coba lagi."
+ },
+ "Open Google Play": {
+  "ur": "Google Play کھولیں",
+  "ar": "افتح Google Play",
+  "id": "Buka Google Play"
+ },
+ "Keep it installed and use it": {
+  "ur": "اسے انسٹال رکھیں اور استعمال کریں",
+  "ar": "أبقه مثبَّتًا واستخدمه",
+  "id": "Biarkan terpasang dan gunakan"
+ },
+ "Please keep the app installed and revise with it: that helps it open to everyone.": {
+  "ur": "براہِ کرم ایپ کو انسٹال رکھیں اور اسی سے دہرائی کریں: اس سے ایپ کو سب کے لیے کھولنے میں مدد ملتی ہے۔",
+  "ar": "من فضلك أبقِ التطبيق مثبَّتًا وراجع به: فهذا يساعد على إتاحته للجميع.",
+  "id": "Mohon biarkan aplikasi terpasang dan gunakan untuk muraja'ah: ini membantu agar aplikasi bisa dibuka untuk semua orang."
+ },
+ "The app is free. To bring over the list you have marked here, use Export here, then Import in the app's Settings.": {
+  "ur": "ایپ مفت ہے۔ یہاں نشان زد کی ہوئی فہرست لے جانے کے لیے یہاں ایکسپورٹ کریں، پھر ایپ کی سیٹنگز میں امپورٹ کریں۔",
+  "ar": "التطبيق مجاني. لنقل القائمة التي حدَّدتها هنا، استخدم التصدير هنا ثم الاستيراد في إعدادات التطبيق.",
+  "id": "Aplikasi ini gratis. Untuk membawa daftar yang sudah Anda tandai di sini, gunakan Ekspor di sini, lalu Impor di Pengaturan aplikasi."
+ },
+ "Go to Export": {
+  "ur": "ایکسپورٹ پر جائیں",
+  "ar": "انتقل إلى التصدير",
+  "id": "Buka Ekspor"
+ },
+ "Learned Ayahs for Android": {
+  "ur": "Learned Ayahs برائے اینڈرائیڈ",
+  "ar": "Learned Ayahs لأجهزة أندرويد",
+  "id": "Learned Ayahs untuk Android"
+ },
+ "Free, and an early test for now.": {
+  "ur": "مفت، اور فی الحال ابتدائی آزمائش میں۔",
+  "ar": "مجاني، وهو حاليًا في تجربة مبكرة.",
+  "id": "Gratis, dan saat ini masih uji coba awal."
+ },
+ "Get the app": {
+  "ur": "ایپ حاصل کریں",
+  "ar": "احصل على التطبيق",
+  "id": "Dapatkan aplikasi"
  }
 }

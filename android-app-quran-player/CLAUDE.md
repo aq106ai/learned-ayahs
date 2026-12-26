@@ -197,10 +197,18 @@ background, applied as they are picked). Both are ordinary settings, changeable 
 and the player's background sheet. **Page 3 ("Read and listen") picks the content**
 (`ui/settings/ContentChoices.kt`, also a Settings section): translation language and edition,
 style, word-meaning language, tafsir and reciter (through `PlayerViewModel.setReciter`).
-**Page 4 marks** (`ui/home/MarkMany.kt`, web `views/markMany.js`): the whole Qur'an in one tap with Undo,
-or juz by juz (`data/Juz.kt`), for a hafiz. The same component is the top of "Mark many ayahs at once"; a list in use is asked about first. **Page 6 shows
+Page 4 is how to revise. **Page 5 shows
 Recite & review** (`ui/recite/ReciteDemo.kt`, web `views/reciteDemo.js`): a silent showing that opens no
-microphone and downloads nothing. Settings → About opens the guide again (`PlayerSettings.guideOpen`, not saved, so it is never taken for a first run).
+microphone and downloads nothing. **The last page marks, and is "Mark many ayahs at once" itself**
+(`WaysToMark` in `ui/home/MarkMany.kt`, web `waysToMark` in `views/markMany.js`): "I'm a hafiz" (the whole
+Qur'an, with Undo; a list in use is asked about first), "Mark surahs and ayahs myself" (ends the guide in the
+surah list), the juz (`data/Juz.kt`, folded away until "Mark by juz" is tapped, or they push the other ways off a small
+screen), typing and import. It is last so that marking leads straight on.
+**Where the guide ends is `guideEnd`** (web `core/welcome.js`): the player once something was marked in it
+(adding by typing or from a file goes there at once), else the surah list on a first run, else where it was
+opened. Whoever marked is not shown the surah list, by Back neither: the player replaces it. Typing is a screen
+of its own, so `AppNav` keeps the guide's page and `typingInGuide`; on the web it is a step inside the dialog.
+Keep the wording free of any test of how much someone knows. Settings → About opens the guide again (`PlayerSettings.guideOpen`, not saved, so it is never taken for a first run).
 
 ### Translations, word meanings and tafsir (`data/ContentCatalog.kt`, `data/ContentRepository.kt`)
 
@@ -236,11 +244,21 @@ microphone and downloads nothing. Settings → About opens the guide again (`Pla
   a group of ayahs (`verses`, e.g. 112:1–4), which the sheet says. The sheet is a bottom sheet,
   so like the dialogs it is tested on a device (`TafsirSheetTest`), not under Robolectric.
 - **Mushaf style** (`PlayerSettings.mushafStyle`, catalog `mushafStyles`, `ui/theme/Type.kt`
-  `QuranFonts`): `quranArabicStyle` is `@Composable` so every Arabic line follows the choice;
-  images and videos take `QuranFonts.fontRes`. A face is only offered if it is licensed for us
-  to bundle **and** draws our text correctly: render real ayahs (1:7's صِرَٰطَ, 2:181, 112) and
-  check every codepoint of quran_text.json is in its cmap (fontTools). The rejected candidates and
-  why are in `make_content_catalog.py` above MUSHAF_STYLES.
+  `QuranFonts`): **words of the Qur'an are shown with `QuranText`** (or `quranFace()` for a string
+  built by hand), so they follow the choice; images and videos take `QuranFace.pen`. Other Arabic
+  (the hadith) uses `arabicStyle`. A face is only offered if it is licensed for us to bundle **and**
+  draws our text correctly: render real ayahs (1:7's صِرَٰطَ, 2:181, 112) and check every codepoint of
+  quran_text.json is in its cmap (fontTools). The candidates and why are in
+  `make_content_catalog.py` above MUSHAF_STYLES.
+- **The Madinah mushaf font is the default, and writes the marks its own way** (`data/QuranCoding.kt`, the web's
+  `core/quranCoding.js`; one set of rules, `CODINGS` in `make_content_catalog.py`). Given our text as
+  it is, it draws black blobs and wrong tanwins. The words are put in its coding only as they are
+  drawn with it: never stored, shared, searched, read aloud, or coded twice. After any change to the
+  rules or to quran_text.json run `.setup/check_kfgqpc_font.py --write` and look at real ayahs. Unit
+  tests on both apps hold all 77,429 words to Quran.com's `text_qpc_hafs`. `scale` (the web's `size-adjust`) makes its letters
+  as large as Scheherazade New's; canvases set `QuranPen.size`. Android 8 draws an ayah's digits backwards in it
+  (13 as 31); the owner accepted that rather than hide the style there. **Never modify the file**
+  (no subset, no woff2): its licence forbids it, and a test holds its checksum.
 - **App language** (`ui/i18n/UiStrings.kt`, `PlayerSettings.uiLanguage`, `ui/settings/UiLanguagePicker.kt`):
   every interface string is `tx("English text", args…)` — the English is the key, `{0}`… are its
   arguments — looked up in `assets/ui_strings_<code>.json`, generated with the web's tables from
@@ -339,7 +357,7 @@ background is chosen, the app's colours come from the scene on screen (`ui/theme
 light version of that scene as the theme says (`paletteFor(scene, light)`); plain brings the green
 Dark or Light palette back. Dark/Light is picked in the same sheet ("Theme"), not
 in Settings, and the sheet opens from the three-dot menu in the player header, which also holds the
-mode switch (left out when the surah on screen is learned in full: both lists are the same), Word
+mode switch (left out only when the whole Qur'an is learned: it is the way to the other surahs), Word
 by Word / View Full Ayah, the translation and word-meanings switches, Tafsir, Share and Settings. The web app does the same
 (`views/sceneColours.js` puts the palette on the page root and remembers the last scene); only the
 picture itself stays in the player. The whole-ayah translation (`showAyahTranslation`, off by
@@ -466,11 +484,15 @@ changes both apps; `ReciteDataTest` checks the pins and the word counts of all 6
 - The page follows the last *confirmed* word, not the first covered one: an unclear word can stay covered,
   and following it stopped a long ayah from scrolling. Once two later words are right it is uncovered as
   *not sure* (`unsure`), never as correct, and never noted as a mistake.
+- Covered if and only if the ayah is learned (`ReciteParts.isLearned`, `ReciteUi.reading`); otherwise its words are
+  dimmed (`toRead`) and read aloud, with nothing to tap and nothing noted as forgotten.
 - Tapping any covered word shows the next one (`askToPeek`; a screen reader finds one button, on the first of
   them). Back and the header's microphone show the marks first while reciting (`back()`), then leave.
 - `peek()` shows the next word at the student's request and notes it (`Reason.PEEKED`) at once, in the same turn.
+- "Hear yourself" plays the recording in which something wrong was heard, not the latest (`merged()`, `note()`).
 - The voice stays in memory, "Hear yourself" included (`ByteArrayDataSource`): never a file.
-- The list and the model are in `noBackupFilesDir`. SharedPreferences are backed up to Google, so
+- Words that were not clear go to a second `MistakesStore` (`checksOf`), never counted as mistakes (`noteChecks`).
+- The lists and the model are in `noBackupFilesDir`. SharedPreferences are backed up to Google, so
   nothing about mistakes may go there, or into `LearnedAyahsExport`.
 - The consent step is in the panel, not a dialog, partly because Robolectric never settles with one open.
 - Loading takes 7-8 s on a 4 GB phone, so the engine is kept while the player is open, and closed after a

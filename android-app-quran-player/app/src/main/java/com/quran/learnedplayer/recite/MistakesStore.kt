@@ -17,7 +17,8 @@ data class Mistake(val id: Int, val word: Int, val kind: String, val times: Int 
 /**
  * Words to look at again, newest first. On this phone only: a file in `noBackupFilesDir`, because
  * every SharedPreferences file goes into Android's cloud backup (res/xml/backup_rules.xml). It is
- * in no export either.
+ * in no export either. A second such list ([checksOf]) holds the words that were not clear, so that a
+ * doubt is never counted as a mistake.
  */
 class MistakesStore(private val file: File) {
     private val _list = MutableStateFlow(read())
@@ -63,9 +64,16 @@ class MistakesStore(private val file: File) {
 
         fun file(context: Context) = File(context.noBackupFilesDir, "recite/mistakes.json")
 
+        fun checksFile(context: Context) = File(context.noBackupFilesDir, "recite/checks.json")
+
         @Volatile private var shared: MistakesStore? = null
+        @Volatile private var sharedChecks: MistakesStore? = null
 
         fun of(context: Context): MistakesStore =
             shared ?: synchronized(this) { shared ?: MistakesStore(file(context)).also { shared = it } }
+
+        /** Words that were not clear. They may be fine. */
+        fun checksOf(context: Context): MistakesStore =
+            sharedChecks ?: synchronized(this) { sharedChecks ?: MistakesStore(checksFile(context)).also { sharedChecks = it } }
     }
 }

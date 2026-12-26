@@ -316,7 +316,38 @@ test('recited straight on, a first word whose beginning was lost is a doubt, ano
   const rest = words.slice(1).map((w) => w.p).join('|');
   assert.equal(judge(hear(`مa|${rest}`), words, { previous }).words[0].result, 'notSure');
   assert.equal(judge(hear(`قIل|${rest}`), words, { previous }).words[0].result, 'mistake');
-  assert.equal(judge(hear(`مa|${rest}`), words).words[0].result, 'mistake', 'when it was not joined to anything');
+  assert.equal(judge(hear(`قIل|${rest}`), words).words[0].result, 'mistake', 'also where listening begins');
+});
+
+test('a word resumed from, and then only half said, is partly heard, not an opening word', () => {
+  const words = wordsFor('100:7');
+  const half = words[1].p.slice(0, 2);
+  const [, word] = judge(hear([half, ...words.slice(2).map((w) => w.p)].join('|')), words, { from: 1 }).words;
+  assert.notEqual(word.result, 'correct');
+  assert.notEqual(word.reason, 'opening');
+});
+
+test('the first word of a turn, cut as listening began, is a doubt; another word there is a mistake', () => {
+  const words = wordsFor('100:7'); // وaءiنaهU …
+  const rest = words.slice(1).map((w) => w.p).join('|');
+  for (const cut of ['نaهU', 'هU', 'لi']) {
+    const [first, ...others] = judge(hear(`${cut}|${rest}`), words).words;
+    assert.deepEqual([first.result, first.reason], ['notSure', 'opening'], cut);
+    assert.ok(others.every((w) => w.result === 'correct'));
+  }
+  assert.equal(judge(hear(`لaقaدكA|${rest}`), words).words[0].result, 'mistake');
+  // The same where a word is said again: from there on, listening starts afresh.
+  const from = 2;
+  const again = [words[from].p.slice(-3), ...words.slice(from + 1).map((w) => w.p)].join('|');
+  assert.equal(judge(hear(again), words, { from }).words[from].result, 'notSure');
+});
+
+test('going back, run straight on into the next word, is not part of that word', () => {
+  const words = wordsFor('1:7');
+  const p = words.map((w) => w.p);
+  // The third word again, with no boundary heard before the fourth.
+  const j = judge(hear([p[0], p[1], p[2], p[2] + p[3], ...p.slice(4)].join('|')), words);
+  assert.equal(results(j), '✓'.repeat(9));
 });
 
 test('a first word joined to the ayah before may lose its hamza', () => {
@@ -419,6 +450,10 @@ test('stuck: after seven seconds, which word comes next', () => {
   const now = (heard, silenceMs) => whatNow(judge(hear(heard), words), { heardAny: true, silenceMs, elapsedMs: 9000 });
   assert.equal(now(p.slice(0, 2).join('|'), 6900), null);
   assert.deepEqual(now(p.slice(0, 2).join('|'), 7000), { type: 'paused', word: 2 });
+  // The last word was said, but not clearly: it is the one after it that the student is stuck on.
+  const w = (result, share = 0) => ({ result, share });
+  const stuck = { words: [w('correct'), w('correct'), w('notSure', 0.2), w('notReached')], from: 0, reached: 3, complete: false, ended: true, after: 0, lost: 0 };
+  assert.deepEqual(whatNow(stuck, { heardAny: true, silenceMs: 7000, elapsedMs: 9000 }), { type: 'paused', word: 3 });
   const silent = (more) => whatNow(judge([], words, { from: 2 }), { heardAny: false, silenceMs: 7000, elapsedMs: 7000, ...more });
   assert.equal(silent({}), null, 'the microphone may only just have opened');
   assert.deepEqual(silent({ underWay: true }), { type: 'paused', word: 2 });
@@ -454,4 +489,18 @@ test('another word said in place of the first of a turn is in what is played bac
     assert.equal(judged.words[from].result, 'mistake');
     assert.equal(saidAround(judged, from)[0], heard[0].start);
   }
+});
+
+test('a long stretch played back keeps what was wrong, not the tries that came after it', () => {
+  const spans = (list) => ({ spans: list, firstFrame: 0, lastFrame: 1000 });
+  // Another word at once, in no span, then a long search before the ayah went on.
+  assert.deepEqual(saidAround(spans([[0, 20], [25, 40], null, [500, 520]]), 2), [25, 325]);
+  // The word before was very long: its end is enough.
+  assert.deepEqual(saidAround(spans([[0, 200], null, [320, 340]]), 1), [150, 340]);
+  // Where the word itself was heard is known.
+  assert.deepEqual(saidAround(spans([[0, 20], [600, 620], [900, 920]]), 1), [550, 850]);
+  // Nothing before it: the isti'adhah may come first, so what is nearest to the next word.
+  assert.deepEqual(saidAround(spans([null, [500, 520]]), 0), [220, 520]);
+  // Short enough: from the word before to the word after, whole.
+  assert.deepEqual(saidAround(spans([[0, 20], null, [100, 300]]), 1), [0, 300]);
 });

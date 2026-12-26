@@ -4,6 +4,7 @@
 
 import { h, icon } from '../lib/dom.js';
 import { tx } from '../core/i18n.js';
+import { quranText } from './quranText.js';
 
 const WORDS = ['قُلْ', 'هُوَ', 'ٱللَّهُ', 'أَحَدٌ'];
 /** [words uncovered, the word being put right or -1, the caption, how long it stays (ms)] */
@@ -18,7 +19,7 @@ const STEPS = [
 
 export function reciteDemo() {
   let timer = 0;
-  const words = WORDS.map((w) => h('span', { class: 'word' }, h('span', {}, w)));
+  const words = WORDS.map((w) => h('span', { class: 'word' }, quranText('span', {}, w)));
   const caption = h('p', { class: 'small', style: { margin: 0 }, 'data-testid': 'recite-demo-caption' });
   const again = h('button', { class: 'btn small ghost', type: 'button', 'data-testid': 'recite-demo-again', onClick: () => show(0) }, icon('refresh'), tx('Show it again'));
   // The captions change by themselves, so a screen reader is given them all at once instead.

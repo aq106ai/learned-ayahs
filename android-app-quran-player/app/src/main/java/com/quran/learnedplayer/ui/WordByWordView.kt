@@ -3,6 +3,7 @@ package com.quran.learnedplayer.ui
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 
+import com.quran.learnedplayer.ui.common.QuranText
 import com.quran.learnedplayer.ui.i18n.tx
 import android.os.SystemClock
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -51,7 +52,6 @@ import com.quran.learnedplayer.ui.common.advanceOnTap
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
-import com.quran.learnedplayer.ui.theme.quranArabicStyle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
@@ -469,14 +469,14 @@ private fun WordPage(word: AyahWord, isActive: Boolean, onSelect: (() -> Unit)? 
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(
-                text = word.text,
+            // Its style already carries RTL direction, so a single word shapes correctly
+            // while the pager itself stays left-to-right and only reverses page order.
+            QuranText(
+                word.text,
+                wordSize,
+                Modifier.fillMaxWidth().testTag(TAG_WORD_ARABIC),
                 color = if (isActive) AccentGreen else TextPrimary,
                 textAlign = TextAlign.Center,
-                // The style already carries RTL direction, so a single word shapes correctly
-                // while the pager itself stays left-to-right and only reverses page order.
-                style = quranArabicStyle(wordSize),
-                modifier = Modifier.fillMaxWidth().testTag(TAG_WORD_ARABIC),
             )
             if (showMeanings) Text(
                 text = word.translation ?: "—",

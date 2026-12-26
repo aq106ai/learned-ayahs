@@ -28,7 +28,9 @@ class ClipText(
     val translation: String?,
     /** "Al-Mulk · 67:3"; empty for A'udhu and Bismillah, which show no label. */
     val reference: String,
-)
+) {
+    fun drawnWith(pen: QuranPen) = ClipText(words.map { it.copy(arabic = pen.draw(it.arabic)) }, segments, translation, reference)
+}
 
 /**
  * Draws one frame of the video: the background, then a translucent card holding the Arabic, with
@@ -44,7 +46,7 @@ class FrameRenderer(
     private val timeline: VideoTimeline,
     private val slots: List<BackgroundSlot>,
     private val textFor: (TimelineClip) -> ClipText,
-    arabicTypeface: Typeface,
+    private val pen: QuranPen,
     private val latinTypeface: Typeface = Typeface.DEFAULT,
     /** The background for a theme key and variant: drawn, or a nature photo. */
     private val sceneFor: (String, Int) -> SceneSpec = VideoThemes::variant,
@@ -58,7 +60,7 @@ class FrameRenderer(
     private val scenes = BackgroundScenes(width, height)
 
     private val arabicPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
-        typeface = arabicTypeface
+        typeface = pen.typeface
         textAlign = Paint.Align.CENTER
     }
     private val glossPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -71,7 +73,7 @@ class FrameRenderer(
 
     private val measurer = object : TextMeasurer {
         override fun arabicWidth(text: String, sizePx: Float): Float {
-            arabicPaint.textSize = sizePx
+            arabicPaint.textSize = pen.size(sizePx)
             return arabicPaint.measureText(text)
         }
 
@@ -119,7 +121,8 @@ class FrameRenderer(
 
         val clip = timeline.clipAt(ms) ?: return
         val (text, pages) = pagesCache.getOrPut(clip) {
-            val t = textFor(clip)
+            // Here and nowhere else: everything below measures and draws the words as the font writes them.
+            val t = textFor(clip).drawnWith(pen)
             t to AyahLayout.layout(t.words, measurer, arabicBox.width(), arabicBox.height(), arabicSize, request.wordByWord)
         }
         val position = (ms - clip.startMs).coerceIn(0, clip.durationMs)
@@ -244,7 +247,7 @@ class FrameRenderer(
     private fun drawArabic(canvas: Canvas, pages: AyahPages, page: TextPage, active: Int) {
         val used = page.lines * pages.lineHeight
         val top = arabicBox.top + (arabicBox.height() - used) / 2f
-        arabicPaint.textSize = pages.arabicSize
+        arabicPaint.textSize = pen.size(pages.arabicSize)
         glossPaint.textSize = pages.glossSize
         for (placed in page.words) {
             val lineTop = top + placed.line * pages.lineHeight
@@ -283,10 +286,10 @@ class FrameRenderer(
         arabicPaint.color = Color.WHITE
         arabicPaint.setShadowLayer(12f * u, 0f, 3f * u, Color.argb(170, 0, 0, 0))
         var arabicPx = arabicSize * 2.6f
-        arabicPaint.textSize = arabicPx
+        arabicPaint.textSize = pen.size(arabicPx)
         while (arabicPaint.measureText(word.arabic) > maxWidth && arabicPx > arabicSize) {
             arabicPx *= 0.92f
-            arabicPaint.textSize = arabicPx
+            arabicPaint.textSize = pen.size(arabicPx)
         }
         val gloss = word.gloss?.takeIf { request.wordByWord }
         var glossPx = arabicSize * 0.75f

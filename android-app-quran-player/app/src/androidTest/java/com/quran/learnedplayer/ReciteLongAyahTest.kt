@@ -32,7 +32,7 @@ class ReciteLongAyahTest : BaseAppTest() {
         PlayerSettings.lastGlobalId = id
         ReciteViewModel.partsForTest = { app ->
             ReciteParts(
-                AppPlayer(app), MistakesStore.of(app), clips, FakeMicrophone(),
+                AppPlayer(app), MistakesStore.of(app), MistakesStore.checksOf(app), clips, FakeMicrophone(),
                 newEngine = { FakeEngine().also { engine = it } },
                 supported = { true }, online = { true }, modelIsHere = { true }, download = {},
             )

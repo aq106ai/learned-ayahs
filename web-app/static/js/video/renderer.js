@@ -79,7 +79,10 @@ export class FrameRenderer {
     if (!clip) return;
     let entry = this.pagesCache.get(clip);
     if (!entry) {
-      const text = this.textFor(clip);
+      const text = { ...this.textFor(clip) };
+      // Here and nowhere else: everything below measures and draws the words as the font writes them.
+      const draw = this.request.drawQuran;
+      if (draw) text.words = text.words.map((w) => ({ ...w, arabic: draw(w.arabic) }));
       const pages = layoutAyah(text.words, this.measurer(ctx), this.arabicBox.width, this.arabicBox.height, this.arabicSize, this.request.wordByWord);
       entry = { text, pages };
       this.pagesCache.set(clip, entry);

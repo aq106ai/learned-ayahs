@@ -3,7 +3,6 @@ package com.quran.learnedplayer.video
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.Typeface
 import com.quran.learnedplayer.data.AtomicDownload
 import com.quran.learnedplayer.data.AyahMapping
 import com.quran.learnedplayer.data.QuranConstants
@@ -22,7 +21,7 @@ import kotlin.coroutines.coroutineContext
  *
  * Everything is done on the phone; nothing is uploaded. The work is cancellable between frames.
  */
-class VideoExporter(context: Context, private val arabicTypeface: Typeface) {
+class VideoExporter(context: Context, private val pen: QuranPen) {
     private val appContext = context.applicationContext
     private val quran = QuranDataRepository(appContext)
     private val texts = VideoTexts(appContext)
@@ -174,7 +173,7 @@ class VideoExporter(context: Context, private val arabicTypeface: Typeface) {
         height: Int,
         estimated: Map<TimelineClip, List<LongRange>> = emptyMap(),
     ): FrameRenderer = FrameRenderer(
-        width, height, request, timeline, slots, { textFor(request, it, estimated) }, arabicTypeface,
+        width, height, request, timeline, slots, { textFor(request, it, estimated) }, pen,
         sceneFor = { key, variant ->
             if (NaturePhotos.isPhoto(key)) {
                 photos.photo(key, variant)?.let(photos::scene) ?: VideoThemes.variant(null, variant)

@@ -466,21 +466,41 @@ test('Word clips replace the reciter choice; the repeat chips name what Surah re
   await context.close();
 });
 
-test('the menu hides and shows word meanings, and leaves out Full Surah for a surah learned in full', async () => {
+test('the menu hides and shows word meanings, and leaves out Full Surah only with the whole Quran learned', async () => {
   const { page, context, errors } = await playerWith([[112, 1], [112, 2], [112, 3], [112, 4], [113, 1]]);
   await page.waitForSelector('.word .tr');
   await page.click('[data-testid=open-actions-menu]');
-  assert.equal(await page.locator('[data-testid=mode-FULL_SURAH]').count(), 0, 'all of Al-Ikhlas is learned');
+  assert.equal(await page.locator('[data-testid=mode-FULL_SURAH]').count(), 1, 'the way to the other surahs, though all of Al-Ikhlas is learned');
   await page.click('[data-testid=toggle-word-meanings]');
   assert.equal(await page.locator('.word .tr').count(), 0);
   assert.equal(await page.evaluate(() => window.__app.store.settings.showWordTranslations), false);
   await page.click('[data-testid=open-actions-menu]');
   await page.click('[data-testid=toggle-word-meanings]');
   await page.waitForSelector('.word .tr');
-  // Al-Falaq is only partly learned: the full surah is a different list, so it is offered.
-  await page.evaluate(() => window.__app.engine.playGlobal(window.__app.engine.queue[4].globalId, { autoplay: false }));
+  await page.evaluate(() => window.__app.store.addLearned(Array.from({ length: 6236 }, (_, i) => i + 1)));
   await page.click('[data-testid=open-actions-menu]');
-  assert.equal(await page.locator('[data-testid=mode-FULL_SURAH]').count(), 1);
+  assert.equal(await page.locator('[data-testid=mode-FULL_SURAH]').count(), 0, 'every ayah is learned');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('Revise on a surah plays its learned ayahs, or all of it when none is learned', async () => {
+  const { page, context, errors } = await playerWith([[112, 1], [113, 2], [113, 4]]);
+  const now = () => page.evaluate(() => {
+    const { engine, store } = window.__app;
+    return { mode: engine.mode, at: `${engine.track.surah}:${engine.track.ayah}`, queue: engine.queue.length, saved: store.settings.playbackMode };
+  });
+  const revise = async (surah) => {
+    await page.evaluate((s) => { location.hash = `#/surah/${s}`; }, surah);
+    await page.waitForFunction((s) => document.querySelector('h1')?.textContent.startsWith(`${s} `), surah);
+    await page.click('[data-testid=revise-surah]');
+    await page.waitForFunction(() => location.hash === '#/player');
+  };
+  await page.evaluate(() => window.__app.engine.setMode('FULL_SURAH'));
+  await revise(113);
+  assert.deepEqual(await now(), { mode: 'REVISE', at: '113:2', queue: 3, saved: 'REVISE' });
+  await revise(111);
+  assert.deepEqual(await now(), { mode: 'FULL_SURAH', at: '111:1', queue: 5, saved: 'REVISE' });
   assert.deepEqual(errors, []);
   await context.close();
 });

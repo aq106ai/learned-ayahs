@@ -34,6 +34,7 @@ class QuranTextTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         PlayerSettings.init(context)
         ContentRepository.init(context)
+        QuranFonts.drawsMadinah = { true } // Robolectric shapes no text; MadinahFontTest asks a real phone
     }
 
     @After fun tearDown() { PlayerSettings.mushafStyle = PlayerSettings.DEFAULT_MUSHAF_STYLE }

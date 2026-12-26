@@ -1,8 +1,10 @@
 package com.quran.learnedplayer.ui.theme
 
 import android.content.Context
+import android.graphics.Paint
 import android.graphics.Typeface
 import androidx.annotation.FontRes
+import androidx.annotation.VisibleForTesting
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -89,11 +91,33 @@ object QuranFonts {
     private val madinahFamily = FontFamily(Font(R.font.kfgqpc_hafs, FontWeight.Normal))
     @Volatile private var madinah: QuranFace? = null
 
+    /**
+     * Whether this phone's text shaping draws the Madinah font as it should. An old one (seen on Android 8)
+     * hands the font an ayah's number backwards, so that 13 is drawn as 31, and puts the small sin of
+     * 2:245 and 7:69 beside its letter. Both show in the widths: a number is one circle however many
+     * digits it has, and a mark takes no room.
+     */
+    @VisibleForTesting
+    internal var drawsMadinah: (Context) -> Boolean = { context ->
+        val font = runCatching { ResourcesCompat.getFont(context, R.font.kfgqpc_hafs) }.getOrNull()
+        font != null && Paint(Paint.LINEAR_TEXT_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply { typeface = font; textSize = 1000f }.run {
+            fun same(a: String, b: String) = kotlin.math.abs(measureText(a) - measureText(b)) < 20f
+            same("\u0662\u0664\u0665", "\u0662") &&
+                SMALL_SIN.all { same(it, it.replace("\u06DC", "")) }
+        }
+    }
+    private val SMALL_SIN = listOf("\u0648\u064E\u064A\u064E\u0628\u06E1\u0635\u06DC\u064F\u0637\u064F", "\u0628\u064E\u0635\u06DC\u06E1\u0637\u064E\u0629\u0657")
+    private var madinahDrawn: Boolean? = null
+
+    /** Whether [style] can be offered on this phone. One that cannot is drawn in the default, chosen or not. */
+    fun usable(style: String): Boolean = style != MADINAH ||
+        madinahDrawn ?: ContentRepository.context()?.let(drawsMadinah)?.also { madinahDrawn = it } ?: false
+
     /** [style]'s face, or the default for an id it does not know. */
     fun face(style: String): QuranFace = when (style) {
         AMIRI -> amiri
         // Without its rules the font would draw wrong marks, so then Scheherazade New draws the text.
-        MADINAH -> madinah ?: ContentRepository.catalog()?.let { catalog ->
+        MADINAH -> madinah ?: ContentRepository.catalog()?.takeIf { usable(MADINAH) }?.let { catalog ->
             catalog.coding(MADINAH)?.let { QuranFace(R.font.kfgqpc_hafs, madinahFamily, it, catalog.mushafStyle(MADINAH)?.scale ?: 1f) }
         }?.also { madinah = it } ?: scheherazade
         else -> scheherazade

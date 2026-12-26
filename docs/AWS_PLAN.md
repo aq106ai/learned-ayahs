@@ -10,7 +10,7 @@ accounts later. It is deployed the way the owner's other projects are: CloudForm
 ## What it looks like
 
 ```
-                      https://<our domain>
+                      https://learnedayahs.com
                               |
                          CloudFront  (certificate, security headers)
                  /api/*  /          \  everything else
@@ -132,12 +132,15 @@ These are approximate, as of 26 December 2026; check them before relying on them
 [CloudFront](https://aws.amazon.com/cloudfront/pricing/),
 [CloudShell limits](https://docs.aws.amazon.com/general/latest/gr/cloudshell.html).
 
-## To decide first
+## Decided, and still open
 
-1. **The domain name.** Everything after stage 1 waits for it.
-2. **The AWS account:** the one the other projects use (simplest; SES may already be approved there, and the free
-   amounts are shared), or a new one (separate bills and nothing in common).
-3. **Sign-in:** a code by email, as recommended here, or passwords as well.
+- **Domain:** learnedayahs.com, once the owner has bought it.
+- **AWS account:** the one the owner's other projects use, in stacks of its own.
+- **Open: the repository.** This plan assumes that it stays public. The released Android app downloads its nature photos and
+  the listening model from this repository without signing in, so making it private would break both. What
+  is particular to our AWS account (its number, email addresses, keys) is never committed: `deploy.sh` reads it
+  in CloudShell.
+- **Open: sign-in.** A code by email, as recommended here, or passwords as well.
 
 Not decided here: moving the Android app's model download from GitHub to the new site. It works as it is, and the
 new site could be its second source.

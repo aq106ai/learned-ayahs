@@ -8,6 +8,8 @@ import { emailAuth } from '../services/emailAuth.js';
 import { tx } from '../core/i18n.js';
 
 function problem(err) {
+  // What AWS answers itself, before our code runs, has a status and no code of ours.
+  if (err.status === 429) return tx('Too many tries. Wait a little and try again.');
   switch (err.code) {
     case 'offline': return tx('Could not reach the server. Check your connection and try again.');
     case 'invalid_email': return tx('Check the email address and try again.');

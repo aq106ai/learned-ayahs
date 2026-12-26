@@ -8,9 +8,8 @@
 // The tokens are in localStorage: no page here is made by a server that could read a cookie, and the
 // Content-Security-Policy lets no foreign script run. Signing out ends the long-lived one on the server too.
 
-import { ApiError, api, setBearer } from './api.js';
+import { ApiError, TOKENS_KEY as KEY, api, setBearer } from './api.js';
 
-const KEY = 'la:v1:tokens';
 const TIMEOUT_MS = 20_000;
 /** Renewed this long before it runs out, so that it does not do so on the way. */
 const EARLY_MS = 60_000;

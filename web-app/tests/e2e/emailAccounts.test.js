@@ -29,7 +29,7 @@ class Aws {
   live = new Map(); // access token -> email
   refresh = new Map(); // refresh token -> email
   code = '12345678';
-  down = false; // 503 from the API
+  down = 0; // the status every call to the API gets, such as 503
   seconds = 3600;
   made = 0;
   calls = [];
@@ -56,7 +56,7 @@ class Aws {
   }
 
   api(method, path, headers, body) {
-    if (this.down) return [503, { message: 'Service Unavailable' }];
+    if (this.down) return [this.down, { message: 'x' }];
     if (path === 'health') return [200, { ok: true, version: 't', audioProxy: false, registrationOpen: true, hasUsers: true, accounts: { kind: 'email', region: 'us-east-1', clientId: 'web-client' } }];
     if (path === 'account/start') {
       const email = body.email.toLowerCase();
@@ -167,6 +167,10 @@ test('mistakes are explained: a wrong address, a wrong code, a new code, another
   await page.click('[data-testid=auth-submit]');
   assert.match(await error(), /Check the email address/);
   await page.fill('[data-testid=email]', EMAIL);
+  aws.down = 429;
+  await page.click('[data-testid=auth-submit]');
+  await page.waitForSelector('[data-testid=auth-error]:has-text("Too many tries")');
+  aws.down = 0;
   await page.click('[data-testid=auth-submit]');
   await page.waitForSelector('[data-testid=code]');
   assert.match(await page.textContent('#view'), /We sent a code to student@example\.com/);
@@ -201,18 +205,22 @@ test('a token that ran out is renewed, and one ended early does not sign anyone 
 test('with the server down a guest carries on, and someone signed in keeps the list and saves later', async () => {
   const { page, context, errors } = await open({ learned: [1] });
   await signIn(page);
-  aws.down = true;
+  aws.down = 404; // the accounts disconnected from the site
+  await page.reload();
+  await page.waitForSelector('.player');
+  assert.deepEqual([await store(page, (s) => s.user.username), await learned(page)], [EMAIL, [1]]);
+  aws.down = 503;
   await page.reload();
   await page.waitForSelector('.player');
   await store(page, (s) => { s.toggleLearned(9); return s.flush(); });
   assert.deepEqual([await store(page, (s) => s.user.username), await learned(page)], [EMAIL, [1, 9]]);
-  aws.down = false;
+  aws.down = 0;
   await store(page, (s) => s.reconnect());
   assert.deepEqual(aws.users.get(EMAIL).data.learned, [1, 9]);
   assert.deepEqual(errors, []);
   await context.close();
 
-  aws.down = true;
+  aws.down = 503;
   const guest = await open({ learned: [4] });
   assert.deepEqual([await store(guest.page, (s) => s.user), await learned(guest.page)], [null, [4]]);
   assert.equal(await guest.page.locator('[data-testid=nav-account]').count(), 0);

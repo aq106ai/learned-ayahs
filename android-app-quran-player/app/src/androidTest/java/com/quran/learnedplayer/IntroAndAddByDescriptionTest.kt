@@ -80,14 +80,17 @@ class IntroAndAddByDescriptionTest : BaseAppTest() {
         composeRule.onNodeWithTag(TAG_DESCRIPTION_FIELD).performTextInput("112")
         composeRule.onNodeWithTag(TAG_DESCRIPTION_APPLY).performClick()
         composeRule.waitForIdle()
-        // Typing raised the soft keyboard, which eats the first back press — dismiss it first.
-        // Then back to "Mark many ayahs at once", and from there to the surah list.
+        // Back to "Mark many ayahs at once", and from there to the surah list. Typing raised the soft
+        // keyboard, which takes a Back for itself for as long as it is closing; and a page still fading
+        // away ignores Back (AppNav's `back`), so it has to be gone before the next one.
         androidx.test.espresso.Espresso.closeSoftKeyboard()
-        composeRule.waitForIdle()
-        androidx.test.espresso.Espresso.pressBack()
+        val typing = { composeRule.onAllNodes(androidx.compose.ui.test.hasTestTag(TAG_DESCRIPTION_FIELD)).fetchSemanticsNodes().isNotEmpty() }
+        for (press in 1..3) {
+            if (!typing()) break
+            androidx.test.espresso.Espresso.pressBack()
+            runCatching { composeRule.waitUntil(5_000) { !typing() } }
+        }
         awaitTag(TAG_ADD_BY_DESCRIPTION)
-        // A page still fading away ignores Back (AppNav's `back`), so let it go first.
-        composeRule.waitUntil(10_000) { composeRule.onAllNodes(androidx.compose.ui.test.hasTestTag(TAG_DESCRIPTION_FIELD)).fetchSemanticsNodes().isEmpty() }
         androidx.test.espresso.Espresso.pressBack()
 
         awaitTag(TAG_SURAH_LIST)

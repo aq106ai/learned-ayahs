@@ -1,4 +1,5 @@
-// JSON API client for server.py. Mutations carry the CSRF header the server requires.
+// JSON API client for server.py, and for the same API on AWS. Mutations carry the CSRF header server.py
+// requires; on AWS the person is known by a token instead of a cookie (services/emailAuth.js).
 
 export class ApiError extends Error {
   constructor(status, code, message) {
@@ -8,8 +9,17 @@ export class ApiError extends Error {
   }
 }
 
-export async function api(method, path, body) {
+let bearer = null;
+/** Where the token comes from, for what belongs to a person; null when a cookie does it. */
+export function setBearer(source) {
+  bearer = source;
+}
+const PERSONAL = ['data', 'account'];
+
+export async function api(method, path, body, { fresh = false } = {}) {
   const headers = { 'X-Requested-With': 'learned-ayahs' };
+  const personal = bearer && PERSONAL.includes(path);
+  if (personal) headers.Authorization = `Bearer ${await bearer({ fresh })}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   let res;
   try {
@@ -22,6 +32,8 @@ export async function api(method, path, body) {
   } catch {
     throw new ApiError(0, 'offline', 'Could not reach the server.');
   }
+  // A token can end early, or this device's clock be wrong: only a new one's refusal means signed out.
+  if (personal && res.status === 401 && !fresh) return api(method, path, body, { fresh: true });
   let data = null;
   try {
     data = await res.json();
@@ -37,7 +49,7 @@ export async function api(method, path, body) {
 const SERVER_KEY = 'la:v1:server';
 
 /**
- * Whether this page is served by server.py (accounts, sync, audio cache) or a static host.
+ * Whether this page has a server behind it (accounts and sync; server.py relays audio too) or a static host.
  * A server that answered before is remembered, so starting offline still uses the account's
  * local copy and the audio saved for offline (reachable: false until it answers again).
  */
@@ -51,7 +63,8 @@ export async function probeServer() {
     }
     return { available: true, reachable: true, ...health };
   } catch (err) {
-    if (err.status === 0) {
+    // Out of reach or out of order. A 404 is a host without one.
+    if (err.status === 0 || err.status >= 500) {
       let saved = null;
       try {
         saved = JSON.parse(localStorage.getItem(SERVER_KEY) ?? 'null');

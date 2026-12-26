@@ -1,8 +1,11 @@
-// Accounts: sign in / create an account, profile, password, sign out, delete account.
+// Accounts: sign in / create an account, profile, password, sign out, delete account. On AWS signing in is
+// by an emailed code, and there is no password or display name (views/emailAccount.js).
 // Without server.py (a static host) the app runs as a single local profile.
 
 import { confirmDialog, dialog, h, icon, toast } from '../lib/dom.js';
 import { api } from '../services/api.js';
+import { emailAuth } from '../services/emailAuth.js';
+import { deleteCard, emailSignIn } from './emailAccount.js';
 
 import { tx } from '../core/i18n.js';
 const SYNC_LABELS = {
@@ -25,7 +28,7 @@ export function accountView({ store, server, go }) {
   function render() {
     page.replaceChildren(h('header', { class: 'page-head' }, h('div', {}, h('h1', {}, store.user ? tx('Account') : tx('Sign in')))));
     if (!server.available) page.append(localOnly());
-    else if (!store.user) page.append(signInForms());
+    else if (!store.user) page.append(emailAuth.active ? emailSignIn({ done: async (sent, code) => arrived(await store.signInWithCode(sent, code)) }) : signInForms());
     else page.append(...signedIn());
   }
 
@@ -36,6 +39,22 @@ export function accountView({ store, server, go }) {
         tx('Your learned ayahs, bookmarks and settings are saved in this browser. Accounts — to sync between devices and share a server with family or a class — are available when the app is run with its server (python3 server.py).')),
       h('p', { class: 'small muted', style: { margin: 0 } }, tx('To move your list to another device, use Export and Import in Settings.')),
     );
+  }
+
+  /** Signed in: greets, and offers what was marked here before and is not in the account. */
+  async function arrived(result, { registered = false } = {}) {
+    toast(registered ? tx('Account created.') : emailAuth.active ? tx('You are signed in.') : tx('Welcome back, {name}.', { name: store.user.displayName }));
+    const fresh = result.accountIsNew ? [] : [...result.guestLearned].filter((id) => !store.learned.has(id));
+    if (fresh.length) {
+      const count = result.guestLearned.size;
+      const merge = await dialog({
+        title: tx('Add this browser’s ayahs?'),
+        content: h('p', { class: 'muted' }, count === 1 ? tx('Before signing in you had marked 1 ayah in this browser, which is not in your account. Add it to your account?') : tx('Before signing in you had marked {count} ayahs in this browser; {fresh} of them are not in your account. Add them to your account?', { count, fresh: fresh.length })),
+        actions: [{ label: tx('Keep account as is'), value: false }, { label: fresh.length === 1 ? tx('Add 1 ayah') : tx('Add {n} ayahs', { n: fresh.length }), value: true, primary: true }],
+      });
+      if (merge) store.mergeLearned(fresh);
+    }
+    go('/player');
   }
 
   function signInForms() {
@@ -59,24 +78,11 @@ export function accountView({ store, server, go }) {
         submit.disabled = true;
         error.hidden = true;
         try {
-          const guestCount = store.user ? 0 : store.learned.size;
           const result = await store.signIn(username.value.trim(), password.value, {
             register: mode === 'register',
             displayName: display.value.trim(),
           });
-          toast(mode === 'register' ? tx('Account created.') : tx('Welcome back, {name}.', { name: store.user.displayName }));
-          if (!result.accountIsNew && result.guestLearned.size) {
-            const fresh = [...result.guestLearned].filter((id) => !store.learned.has(id));
-            if (fresh.length) {
-              const merge = await dialog({
-                title: tx('Add this browser’s ayahs?'),
-                content: h('p', { class: 'muted' }, guestCount === 1 ? tx('Before signing in you had marked 1 ayah in this browser, which is not in your account. Add it to your account?') : tx('Before signing in you had marked {count} ayahs in this browser; {fresh} of them are not in your account. Add them to your account?', { count: guestCount, fresh: fresh.length })),
-                actions: [{ label: tx('Keep account as is'), value: false }, { label: fresh.length === 1 ? tx('Add 1 ayah') : tx('Add {n} ayahs', { n: fresh.length }), value: true, primary: true }],
-              });
-              if (merge) store.mergeLearned(fresh);
-            }
-          }
-          go('/player');
+          await arrived(result, { registered: mode === 'register' });
         } catch (err) {
           error.textContent = err.message;
           error.hidden = false;
@@ -102,15 +108,15 @@ export function accountView({ store, server, go }) {
 
   function signedIn() {
     const u = store.user;
-    const sync = h('span', { class: `badge ${store.syncState === 'synced' ? 'ok' : ''}`, 'data-testid': 'sync-state' }, SYNC_LABELS[store.syncState] ?? store.syncState);
+    const sync = h('span', { class: `badge ${store.syncState === 'synced' ? 'ok' : ''}`, 'data-testid': 'sync-state' }, tx(SYNC_LABELS[store.syncState] ?? store.syncState));
 
     const displayInput = h('input', { class: 'input', value: u.displayName, maxlength: '64' });
     const profile = h('section', { class: 'card stack' },
-      h('div', { class: 'row' }, icon('user'), h('h2', {}, u.displayName), h('span', { class: 'spacer' }), u.role === 'admin' ? h('span', { class: 'badge ok' }, tx('Administrator')) : null),
-      h('p', { class: 'muted small', style: { margin: 0 } }, `${tx('Signed in as {name}', { name: u.username })} · ${store.learned.size === 1 ? tx('1 learned ayah') : tx('{n} learned ayahs', { n: store.learned.size })} · `, sync),
-      field(tx('Display name'), displayInput),
+      h('div', { class: 'row' }, icon('user'), h('h2', { style: { overflowWrap: 'anywhere', minWidth: 0 } }, u.displayName), h('span', { class: 'spacer' }), u.role === 'admin' ? h('span', { class: 'badge ok' }, tx('Administrator')) : null),
+      h('p', { class: 'muted small', style: { margin: 0 } }, `${emailAuth.active ? '' : `${tx('Signed in as {name}', { name: u.username })} · `}${store.learned.size === 1 ? tx('1 learned ayah') : tx('{n} learned ayahs', { n: store.learned.size })} · `, sync),
+      emailAuth.active ? null : field(tx('Display name'), displayInput),
       h('div', { class: 'row wrap' },
-        h('button', {
+        emailAuth.active ? null : h('button', {
           class: 'btn', type: 'button',
           onClick: async () => {
             try {
@@ -137,6 +143,8 @@ export function accountView({ store, server, go }) {
           },
         }, icon('logout'), tx('Sign out'))),
     );
+
+    if (emailAuth.active) return [profile, deleteCard({ store })];
 
     const current = h('input', { class: 'input', type: 'password', autocomplete: 'current-password' });
     const next = h('input', { class: 'input', type: 'password', autocomplete: 'new-password' });

@@ -3818,5 +3818,125 @@
   "ur": "آپ کی فہرست یہاں آ گئی ہے۔",
   "ar": "قائمتك هنا الآن.",
   "id": "Daftar Anda sudah ada di sini."
+ },
+ "Email": {
+  "ur": "ای میل",
+  "ar": "البريد الإلكتروني",
+  "id": "Email"
+ },
+ "Code": {
+  "ur": "کوڈ",
+  "ar": "الرمز",
+  "id": "Kode"
+ },
+ "Email me a code": {
+  "ur": "مجھے کوڈ ای میل کریں",
+  "ar": "أرسل لي رمزًا بالبريد",
+  "id": "Kirimi saya kode"
+ },
+ "Sign in or create an account": {
+  "ur": "سائن اِن کریں یا اکاؤنٹ بنائیں",
+  "ar": "سجّل الدخول أو أنشئ حسابًا",
+  "id": "Masuk atau buat akun"
+ },
+ "There is no password. We email you a code each time you sign in.": {
+  "ur": "کوئی پاس ورڈ نہیں۔ ہر بار سائن اِن کرنے پر ہم آپ کو ایک کوڈ ای میل کرتے ہیں۔",
+  "ar": "لا توجد كلمة مرور. نرسل إليك رمزًا بالبريد في كل مرة تسجّل فيها الدخول.",
+  "id": "Tidak ada kata sandi. Kami mengirim kode lewat email setiap kali Anda masuk."
+ },
+ "Your account keeps your email, learned ayahs, bookmarks, settings and last place. Your voice and your mistakes are never sent.": {
+  "ur": "آپ کے اکاؤنٹ میں آپ کی ای میل، یاد کی ہوئی آیات، بک مارکس، سیٹنگز اور آخری مقام محفوظ رہتے ہیں۔ آپ کی آواز اور غلطیاں کبھی نہیں بھیجی جاتیں۔",
+  "ar": "يحفظ حسابك بريدك الإلكتروني وآياتك المحفوظة ومفضلتك وإعداداتك وآخر موضع وصلت إليه. لا يُرسل صوتك ولا أخطاؤك أبدًا.",
+  "id": "Akun Anda menyimpan email, ayat hafalan, markah, pengaturan, dan posisi terakhir Anda. Suara dan kesalahan Anda tidak pernah dikirim."
+ },
+ "Enter your code": {
+  "ur": "اپنا کوڈ درج کریں",
+  "ar": "أدخل الرمز",
+  "id": "Masukkan kode Anda"
+ },
+ "We sent a code to {email}. It can take a minute. If it is not there, look in your spam folder.": {
+  "ur": "ہم نے {email} پر کوڈ بھیجا ہے۔ اس میں ایک منٹ لگ سکتا ہے۔ اگر نہ ملے تو اسپام فولڈر دیکھیں۔",
+  "ar": "أرسلنا رمزًا إلى {email}. قد يستغرق وصوله دقيقة. إن لم تجده فابحث في مجلد الرسائل غير المرغوب فيها.",
+  "id": "Kami mengirim kode ke {email}. Mungkin perlu satu menit. Jika tidak ada, periksa folder spam."
+ },
+ "Send a new code": {
+  "ur": "نیا کوڈ بھیجیں",
+  "ar": "أرسل رمزًا جديدًا",
+  "id": "Kirim kode baru"
+ },
+ "A new code is on its way.": {
+  "ur": "نیا کوڈ بھیج دیا گیا ہے۔",
+  "ar": "رمز جديد في طريقه إليك.",
+  "id": "Kode baru sedang dikirim."
+ },
+ "Use another email": {
+  "ur": "دوسری ای میل استعمال کریں",
+  "ar": "استخدم بريدًا آخر",
+  "id": "Gunakan email lain"
+ },
+ "You are signed in.": {
+  "ur": "آپ سائن اِن ہو گئے ہیں۔",
+  "ar": "تم تسجيل دخولك.",
+  "id": "Anda sudah masuk."
+ },
+ "Could not reach the server. Check your connection and try again.": {
+  "ur": "سرور سے رابطہ نہیں ہو سکا۔ اپنا کنکشن دیکھ کر دوبارہ کوشش کریں۔",
+  "ar": "تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
+  "id": "Server tidak dapat dihubungi. Periksa koneksi Anda dan coba lagi."
+ },
+ "Check the email address and try again.": {
+  "ur": "ای میل کا پتہ دیکھ کر دوبارہ کوشش کریں۔",
+  "ar": "تحقق من عنوان البريد الإلكتروني وحاول مرة أخرى.",
+  "id": "Periksa alamat email dan coba lagi."
+ },
+ "That code is not right. Check the email and try again.": {
+  "ur": "یہ کوڈ درست نہیں۔ ای میل دیکھ کر دوبارہ کوشش کریں۔",
+  "ar": "هذا الرمز غير صحيح. راجع الرسالة وحاول مرة أخرى.",
+  "id": "Kode itu tidak benar. Periksa emailnya dan coba lagi."
+ },
+ "That code no longer works. Ask for a new one.": {
+  "ur": "یہ کوڈ اب کارآمد نہیں۔ نیا کوڈ منگوائیں۔",
+  "ar": "لم يعد هذا الرمز صالحًا. اطلب رمزًا جديدًا.",
+  "id": "Kode itu tidak berlaku lagi. Minta kode baru."
+ },
+ "Too many tries. Wait a little and try again.": {
+  "ur": "بہت زیادہ کوششیں ہو گئیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔",
+  "ar": "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+  "id": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."
+ },
+ "That did not work. Try again in a moment.": {
+  "ur": "یہ نہیں ہو سکا۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
+  "ar": "لم ينجح ذلك. حاول مرة أخرى بعد لحظات.",
+  "id": "Tidak berhasil. Coba lagi sebentar lagi."
+ },
+ "To delete your account, enter the code we sent to {email}.": {
+  "ur": "اپنا اکاؤنٹ حذف کرنے کے لیے وہ کوڈ درج کریں جو ہم نے {email} پر بھیجا ہے۔",
+  "ar": "لحذف حسابك، أدخل الرمز الذي أرسلناه إلى {email}.",
+  "id": "Untuk menghapus akun, masukkan kode yang kami kirim ke {email}."
+ },
+ "Removes your account, its learned ayahs, bookmarks and settings, for good. Export first if you want to keep your list.": {
+  "ur": "آپ کا اکاؤنٹ، اس کی یاد کی ہوئی آیات، بک مارکس اور سیٹنگز ہمیشہ کے لیے حذف ہو جاتے ہیں۔ اگر فہرست رکھنا چاہتے ہیں تو پہلے ایکسپورٹ کریں۔",
+  "ar": "يحذف حسابك وآياته المحفوظة ومفضلته وإعداداته نهائيًا. صدّر قائمتك أولًا إن أردت الاحتفاظ بها.",
+  "id": "Menghapus akun Anda beserta ayat hafalan, markah, dan pengaturannya secara permanen. Ekspor dulu jika ingin menyimpan daftar Anda."
+ },
+ "Synced to your account": {
+  "ur": "آپ کے اکاؤنٹ سے ہم آہنگ",
+  "ar": "تمت المزامنة مع حسابك",
+  "id": "Tersinkron dengan akun Anda"
+ },
+ "Saving…": {
+  "ur": "محفوظ ہو رہا ہے…",
+  "ar": "جارٍ الحفظ…",
+  "id": "Menyimpan…"
+ },
+ "Offline — changes will sync when the server is reachable": {
+  "ur": "آف لائن: سرور سے رابطہ ہونے پر تبدیلیاں ہم آہنگ ہو جائیں گی",
+  "ar": "غير متصل: ستتم مزامنة التغييرات عند الوصول إلى الخادم",
+  "id": "Offline: perubahan akan disinkronkan saat server dapat dihubungi"
+ },
+ "Could not save — will retry": {
+  "ur": "محفوظ نہیں ہو سکا، دوبارہ کوشش کی جائے گی",
+  "ar": "تعذر الحفظ، ستتم إعادة المحاولة",
+  "id": "Gagal menyimpan, akan dicoba lagi"
  }
 }

@@ -6,6 +6,12 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 
 ## [Unreleased]
 
+### Added (web)
+- The web app moves to its own address, **learnedayahs.com**. At the old GitHub address a card offers **Take my list with me**, which opens the new one with your learned ayahs and bookmarks; it shows what came and asks before adding it. The list travels inside the link and is sent to no server. The old address stays up. Settings, Mistakes to review and Words to check do not come along.
+
+### Changed (both apps)
+- The closing card of a shared video links to learnedayahs.com.
+
 ## [1.6.1] - 2026-12-26
 
 ### Added (Android)

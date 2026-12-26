@@ -88,7 +88,7 @@ data class VideoRequest(
         const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.quran.learnedayahs"
 
         /** The web app, free in any browser. The end card links it beside the Android app. */
-        const val WEB_APP_URL = "https://aq106ai.github.io/learned-ayahs/"
+        const val WEB_APP_URL = "https://learnedayahs.com/"
 
         /**
          * A separate Bismillah clip is honest here. At-Tawbah has none. Al-Fatihah's first ayah

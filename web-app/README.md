@@ -183,6 +183,9 @@ Upload the folder to GitHub Pages, Netlify or any web server. This repo publishe
 server behind it. It then hides accounts, keeps each browser's list locally, and streams audio
 straight from its sources. **Export** and **Import** still move lists between devices.
 
+The app itself now lives at <https://learnedayahs.com/>. The GitHub Pages copy stays up, because shared
+videos and images carry its address, and offers to take the visitor's list to the new one (`views/move.js`).
+
 Everything else works there too, video making included: the backgrounds' photos are part of the
 export (`backgrounds/nature/`), and everyayah.com and Quran.com's word clips let any site fetch
 their audio (they send `Access-Control-Allow-Origin: *`), which the video's soundtrack needs.
@@ -286,6 +289,7 @@ web-app/
 │       │   ├── wordSync.js       word highlighting from validated timings
 │       │   ├── reciteJudge.js    Recite & review: compares what was heard with the ayah
 │       │   ├── androidApp.js     links to the Android app, and when to offer it
+│       │   ├── move.js           the new address, and the link that carries a list there
 │       │   └── reciteEngine.js   its pinned engine and models (generated)
 │       ├── player/           playback engine (PlaybackService port), word clips
 │       ├── services/         API client, Qur'an data loader, offline; recite* (microphone,
@@ -303,7 +307,8 @@ web-app/
 │       ├── lib/              dom helpers; mp4-muxer and webm-muxer (MIT, vendored);
 │       │                     recite/ (Tilawa and ONNX Runtime, prebuilt, loaded on use)
 │       └── views/            player (+ playerBackground), surahs, surah, add, settings,
-│                             recite, video, account, admin, getApp
+│                             recite, video, account, admin, getApp, move,
+│                             topCard
 └── tests/
     ├── unit/                 node:test, for core/ (no browser)
     ├── test_server.py        unittest, for server.py (real server, temp database)

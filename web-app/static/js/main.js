@@ -9,6 +9,7 @@ import { registerServiceWorker } from './services/offline.js';
 import { store } from './state/store.js';
 import { PlayerEngine } from './player/engine.js';
 import { PlaybackMode, trackTitle } from './core/quran.js';
+import { BRING, isOldAddress } from './core/move.js';
 import { playerView } from './views/player.js';
 import { surahsView } from './views/surahs.js';
 import { surahView } from './views/surah.js';
@@ -19,6 +20,7 @@ import { accountView } from './views/account.js';
 import { adminView } from './views/admin.js';
 import { videoView } from './views/video.js';
 import { getAppOffer, getAppView } from './views/getApp.js';
+import { bringList, moveOffer } from './views/move.js';
 import { introWasOpen, showIntro } from './views/intro.js';
 import { applySceneColours } from './views/sceneColours.js';
 import { applyMushafStyle } from './views/quranText.js';
@@ -52,7 +54,8 @@ const mini = document.getElementById('mini-player');
 let server = { available: false };
 let engine = null;
 let current = null; // { name, params, view }
-let offer = null; // the card that offers the Android app (views/getApp.js)
+let offer = null; // the card above the page (views/topCard.js)
+let arriving = null; // a list brought from the old address, while its question is open
 
 // -- navigation ------------------------------------------------------------------------------
 
@@ -109,12 +112,15 @@ function defaultRoute() {
 
 function route({ focus = true } = {}) {
   let { name, params } = parseHash();
+  const brought = name === BRING ? params : null;
   if (!ROUTES[name] || (name === 'admin' && !server.available)) {
     name = defaultRoute();
     params = [];
     history.replaceState(null, '', `#/${name}`);
   }
   mount(name, params, { focus });
+  // The list has left the address bar by now, so that a reload does not ask again.
+  if (brought) arriving = bringList(store, brought).then((here) => { if (here) go('/player'); });
 }
 
 function mount(name, params, { focus = true } = {}) {
@@ -272,6 +278,7 @@ async function boot() {
   // Automated tests (?test) inspect the app's state through this handle.
   if (new URLSearchParams(location.search).has('test')) window.__app = { store, engine, server, go };
 
+  await arriving; // before the welcome, which is not for someone who brings a list
   if (!store.settings.seenIntro || introWasOpen()) {
     showIntro(store, (to) => {
       store.setSetting('seenIntro', true);
@@ -280,7 +287,8 @@ async function boot() {
       else remount(); // Settings may be underneath, showing what the guide has just changed
     });
   }
-  offer = getAppOffer({ host: document.getElementById('get-app'), engine, leaveFocus: () => viewHost.focus({ preventScroll: true }) });
+  const above = { host: document.getElementById('get-app'), engine, leaveFocus: () => viewHost.focus({ preventScroll: true }) };
+  offer = isOldAddress(location.hostname) ? moveOffer({ store, ...above }) : getAppOffer(above);
   offer.mounted(current.name, current.view.el);
   registerServiceWorker();
 }

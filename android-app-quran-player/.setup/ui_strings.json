@@ -3773,5 +3773,50 @@
   "ur": "ایپ حاصل کریں",
   "ar": "احصل على التطبيق",
   "id": "Dapatkan aplikasi"
+ },
+ "Learned Ayahs has moved": {
+  "ur": "Learned Ayahs کا پتہ بدل گیا ہے",
+  "ar": "انتقل Learned Ayahs إلى عنوان جديد",
+  "id": "Learned Ayahs telah pindah alamat"
+ },
+ "Our new address is {address}. Your learned ayahs and bookmarks can come with you.": {
+  "ur": "ہمارا نیا پتہ {address} ہے۔ آپ کی یاد کی ہوئی آیات اور بک مارکس آپ کے ساتھ جا سکتے ہیں۔",
+  "ar": "عنواننا الجديد هو {address}. يمكنك أن تأخذ معك آياتك المحفوظة ومفضلتك.",
+  "id": "Alamat baru kami adalah {address}. Ayat hafalan dan markah Anda dapat ikut dibawa."
+ },
+ "Our new address is {address}.": {
+  "ur": "ہمارا نیا پتہ {address} ہے۔",
+  "ar": "عنواننا الجديد هو {address}.",
+  "id": "Alamat baru kami adalah {address}."
+ },
+ "Take my list with me": {
+  "ur": "میری فہرست ساتھ لے جائیں",
+  "ar": "خذ قائمتي معي",
+  "id": "Bawa daftar saya"
+ },
+ "Open the new address": {
+  "ur": "نیا پتہ کھولیں",
+  "ar": "افتح العنوان الجديد",
+  "id": "Buka alamat baru"
+ },
+ "Bring your list here?": {
+  "ur": "اپنی فہرست یہاں لائیں؟",
+  "ar": "هل تريد إحضار قائمتك إلى هنا؟",
+  "id": "Bawa daftar Anda ke sini?"
+ },
+ "This is the list you marked at our old address.": {
+  "ur": "یہ وہ فہرست ہے جو آپ نے ہمارے پرانے پتے پر نشان زد کی تھی۔",
+  "ar": "هذه هي القائمة التي حددتها في عنواننا القديم.",
+  "id": "Ini daftar yang Anda tandai di alamat lama kami."
+ },
+ "Bring my list": {
+  "ur": "میری فہرست لے آئیں",
+  "ar": "أحضر قائمتي",
+  "id": "Bawa daftar saya ke sini"
+ },
+ "Your list is here.": {
+  "ur": "آپ کی فہرست یہاں آ گئی ہے۔",
+  "ar": "قائمتك هنا الآن.",
+  "id": "Daftar Anda sudah ada di sini."
  }
 }

@@ -125,7 +125,7 @@ troubleshooting.
 
 ### Web app
 
-**Try it without installing anything:** <https://aq106ai.github.io/learned-ayahs/> (no accounts;
+**Try it without installing anything:** <https://learnedayahs.com/> (no accounts;
 your list stays in your browser).
 
 To run your own server with accounts, you need **Python 3.9+**.

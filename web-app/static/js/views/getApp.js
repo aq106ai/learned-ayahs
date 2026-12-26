@@ -3,7 +3,7 @@
 
 import { h, icon } from '../lib/dom.js';
 import { PLAY_URL, TAKEN, TESTERS_GROUP_URL, mayOffer } from '../core/androidApp.js';
-import { introIsOpen } from './intro.js';
+import { topCard } from './topCard.js';
 
 import { tx } from '../core/i18n.js';
 
@@ -35,55 +35,24 @@ export function getAppView() {
 
 const KEY = 'la.getApp';
 
-/**
- * The card, in `host`: a live region above the page, which it pushes down, so it never lies over a
- * header's buttons. `mounted(route, el)` tells it which page is up.
- */
-export function getAppOffer({ host, engine, leaveFocus }) {
+/** The card on an Android device; views/topCard.js says when any card gives way. */
+export function getAppOffer(rest) {
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch { /* remembered for this visit only */ }
-  const answer = (value) => {
+  const answer = (value, update) => {
     saved = value;
     try { localStorage.setItem(KEY, value); } catch { /* as above */ }
     update();
   };
   const installed = ['standalone', 'fullscreen', 'minimal-ui'].some((mode) => matchMedia(`(display-mode: ${mode})`).matches);
-  let route = null;
-  let page = null;
-  let withdrawn = false; // it gave way to a recitation: not again in this visit, at every pause
-
-  const card = () => h('div', { class: 'get-app-card', 'data-testid': 'get-app-card' },
-    h('div', { class: 'text' },
-      h('strong', {}, tx('Learned Ayahs for Android')),
-      h('p', { class: 'small muted' }, tx('Free, and an early test for now.'))),
-    h('a', { class: 'btn small primary', href: '#/android', 'data-testid': 'get-app-open', onClick: () => answer(TAKEN) }, tx('Get the app')),
-    h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Close'), title: tx('Close'), 'data-testid': 'get-app-close', onClick: () => answer(String(Date.now())) }, icon('x')));
-
-  function update() {
-    const reciting = Boolean(page?.classList.contains('reciting'));
-    const playing = engine.isActive;
-    const showing = host.childElementCount > 0;
-    const show = !withdrawn && mayOffer({ userAgent: navigator.userAgent, installed, saved, now: Date.now(), route, welcome: introIsOpen(), reciting, playing });
-    if (show === showing) return;
-    if (showing && (reciting || playing)) withdrawn = true;
-    const focused = host.contains(document.activeElement);
-    host.replaceChildren(...(show ? [card()] : []));
-    if (focused) leaveFocus();
-  }
-
-  // The player keeps to the height that is left (app.css, --offer-height).
-  new ResizeObserver(() => document.documentElement.style.setProperty('--offer-height', `${host.offsetHeight}px`)).observe(host);
-  // Recite & review marks the player's element while it is open; it has no event of its own.
-  const recite = new MutationObserver(update);
-  engine.on('state', update);
-  window.addEventListener('la:intro', update);
-  return {
-    mounted(name, el) {
-      route = name;
-      page = el;
-      recite.disconnect();
-      if (name === 'player') recite.observe(el, { attributes: true, attributeFilter: ['class'] });
-      update();
-    },
-  };
+  return topCard({
+    ...rest,
+    may: (state) => mayOffer({ userAgent: navigator.userAgent, installed, saved, now: Date.now(), ...state }),
+    card: (update) => h('div', { class: 'get-app-card', 'data-testid': 'get-app-card' },
+      h('div', { class: 'text' },
+        h('strong', {}, tx('Learned Ayahs for Android')),
+        h('p', { class: 'small muted' }, tx('Free, and an early test for now.'))),
+      h('a', { class: 'btn small primary', href: '#/android', 'data-testid': 'get-app-open', onClick: () => answer(TAKEN, update) }, tx('Get the app')),
+      h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Close'), title: tx('Close'), 'data-testid': 'get-app-close', onClick: () => answer(String(Date.now()), update) }, icon('x'))),
+  });
 }

@@ -1007,7 +1007,7 @@ div.mark-row .meta {
 .player {
   display: flex;
   flex-direction: column;
-  /* What the card above it leaves (views/getApp.js), unless that is too little for the text size:
+  /* What the card above it leaves (views/topCard.js), unless that is too little for the text size:
      then the page scrolls. */
   --screen: 100vh;
   --room: var(--screen);
@@ -1510,7 +1510,7 @@ details.group.current > summary {
   }
 }
 
-/* ---- The Android app: views/getApp.js ------------------------------------------------------ */
+/* ---- The card above the page: views/topCard.js. The Android app: views/getApp.js ------------- */
 
 /* Above the page, not over it; and over the player's fixed background. */
 .get-app-host {
@@ -1542,6 +1542,10 @@ details.group.current > summary {
 }
 .get-app-card p {
   margin: 0;
+}
+/* More to say than the other: on a phone its button goes under the text. */
+.get-app-card.move .text {
+  flex-basis: 16rem;
 }
 .get-app-card .btn.primary {
   min-height: 40px;

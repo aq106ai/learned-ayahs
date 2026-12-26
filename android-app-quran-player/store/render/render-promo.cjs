@@ -103,7 +103,7 @@ function endHtml() {
   const points = ['Free', 'No ads', 'No sign-up', 'Works offline'];
   return page(`<div class="e">${iconSvg(130, { radius: 18 })}<h1>Learned Ayahs</h1>
       <ul>${points.map((p) => `<li>${p}</li>`).join('')}</ul>
-      <div class="where"><span>Android</span><span>aq106ai.github.io/learned-ayahs</span></div></div>`, `
+      <div class="where"><span>Android</span><span>learnedayahs.com</span></div></div>`, `
     .e { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
     .e svg { border-radius: 32px; box-shadow: 0 0 0 2px ${C.border}; margin-bottom: 36px; }
     h1 { font-size: 92px; font-weight: 800; letter-spacing: -2.2px; }

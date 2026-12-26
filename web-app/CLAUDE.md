@@ -56,8 +56,12 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   rules). `sessionStorage` `la.introOpen` holds its page and what was marked before it, because choosing a
   language reloads the page. Typing the ayahs is a step inside the dialog, not the `#/add` route.
 - **The Android app is offered** by `views/getApp.js` (the `#/android` page and the card on Android devices);
-  `core/androidApp.js` has both links and the rule for when the card shows. The card is above the page, not over
-  it, and `.player` gives up its height (`--offer-height`), so it never covers a header's buttons.
+  `core/androidApp.js` has both links and the rule for when the card shows. The card (`views/topCard.js`) is above
+  the page, not over it, and `.player` gives up its height (`--offer-height`), so it never covers a header's buttons.
+- **The move to learnedayahs.com** (`core/move.js`, `views/move.js`): on the GitHub Pages address that card offers
+  to take the list along instead. The list goes in the link after the `#`, which no server sees, to `#/bring/…`;
+  the new address asks before adding it, never removes anything, and takes it out of the address bar at once.
+  Never switch GitHub Pages off: shared videos and images carry its QR code.
 - `views/contentChoices.js` is the picker the intro and Settings share (Android:
   `ui/settings/ContentChoices.kt`).
 

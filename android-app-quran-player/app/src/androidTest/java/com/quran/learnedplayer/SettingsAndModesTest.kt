@@ -70,8 +70,9 @@ class SettingsAndModesTest : BaseAppTest() {
     }
 
     @Test
-    fun theme_defaults_to_dark_and_switching_to_light_applies_and_persists() {
-        // The theme is chosen with the background, from the three dots in the player.
+    fun switching_the_theme_from_dark_to_light_applies_and_persists() {
+        // The theme is chosen with the background, from the three dots in the player. AppReset starts
+        // in Dark; a new install's Light default is PlayerSettingsThemeTest's.
         assertEquals(AppTheme.DARK, PlayerSettings.appTheme)
         assertEquals(DarkGreenPalette, currentPalette)
 

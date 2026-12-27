@@ -28,7 +28,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   wordView: false,
   seekInsideAyahAudio: false,
   // Reading
-  theme: 'DARK',
+  // Light for someone new; a saved choice (or an older visit's saved Dark) is kept.
+  theme: 'LIGHT',
   showWordTranslations: true,
   ayahOverflowMode: 'AUTO_SCROLL',
   // The whole ayah's translation under the Arabic, in translationEdition.

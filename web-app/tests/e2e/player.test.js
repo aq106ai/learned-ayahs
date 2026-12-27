@@ -395,8 +395,8 @@ test("a player background's colours stay on every page, and Plain clears them", 
   await page.waitForFunction(() => document.title.startsWith('Manage'));
   assert.equal(await panel(), inPlayer, 'Manage keeps the scene colours');
   assert.equal(await page.locator('#app').evaluate((el) => el.classList.contains('scene')), false, 'the picture itself is only in the player');
-  await page.evaluate(() => window.__app.store.setSetting('theme', 'LIGHT'));
-  assert.notEqual(await panel(), inPlayer, 'Light recolours the scene palette on other pages too');
+  await page.evaluate(() => window.__app.store.setSetting('theme', 'DARK'));
+  assert.notEqual(await panel(), inPlayer, 'Dark recolours the scene palette on other pages too');
   await page.evaluate(() => window.__app.store.setSetting('playerBackground', 'plain'));
   assert.equal(await panel(), '', 'Plain goes back to the plain theme');
   assert.deepEqual(errors, []);

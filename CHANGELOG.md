@@ -12,6 +12,9 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 ### Changed (both apps)
 - The closing card of a shared video links to learnedayahs.com.
 
+### Changed (web)
+- Someone opening the web app for the first time now starts in the **Light** theme. Anyone who used it before keeps the theme they had, and Dark and Match system are still in the Theme sheet and the welcome.
+
 ## [1.6.1] - 2026-12-26
 
 ### Added (Android)

@@ -202,7 +202,7 @@ fun PlayerScreen(
     val mistakes by recite.mistakes.collectAsState()
     val checks by recite.checks.collectAsState()
     val showRecite by PlayerSettings.reciteFlow.collectAsState()
-    var showMistakes by remember { mutableStateOf(false) }
+    var showMistakes by rememberSaveable { mutableStateOf(false) }
     ReciteLifecycle(recite)
     var offerReview by rememberSaveable { mutableStateOf(false) }
     ReviewOffer(reciting?.phase) { offerReview = it && !showMistakes && recite.mistakes.value.isNotEmpty() }

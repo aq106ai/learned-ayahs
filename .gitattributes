@@ -4,6 +4,7 @@
 # Shell scripts must keep LF or they will not run on Linux/macOS (including CI).
 *.sh       text eol=lf
 gradlew    text eol=lf
+.githooks/pre-push  text eol=lf
 
 # Windows-only launchers expect CRLF.
 *.bat      text eol=crlf

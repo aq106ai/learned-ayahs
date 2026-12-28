@@ -54,7 +54,7 @@ export function videoView({ store, engine, server, go, params }) {
   let textEnglish = true;
   if (params[2] === 'player') options = likeThePlayer(options, store.settings);
 
-  const exporter = new VideoExporter({ proxy: Boolean(server.available) && !store.settings.streamDirect });
+  const exporter = new VideoExporter({ proxy: Boolean(server.available && server.audioProxy) && !store.settings.streamDirect });
   const request = () => ({ ...options, reciter: reciterFromKey(options.reciter) });
   let job = null; // AbortController while making
   let result = null; // {blob, format}

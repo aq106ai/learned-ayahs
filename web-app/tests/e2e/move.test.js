@@ -22,6 +22,20 @@ after(async () => {
   await server?.stop();
 });
 
+/** As a browser would ask: server.py refuses some of sixty connections made at once. */
+const waiting = [];
+let busy = 0;
+async function sixAtATime(ask) {
+  if (busy >= 6) await new Promise((go) => { waiting.push(go); });
+  else busy++;
+  try {
+    return await ask();
+  } finally {
+    if (waiting.length) waiting.shift()();
+    else busy--;
+  }
+}
+
 /** A visitor with something saved at each address: `{ old, fresh }`, profiles or nothing. */
 async function visitor({ old, fresh, options = {} } = {}) {
   const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 1280, height: 860 }, locale: 'en-GB', ...options });
@@ -32,8 +46,7 @@ async function visitor({ old, fresh, options = {} } = {}) {
       asked.push(url);
       const path = url.slice(home.length);
       if (path.startsWith('api/')) return route.fulfill({ status: 404, body: '' });
-      // Not context.request, which now and then never answered.
-      const answer = await fetch(server.url + path);
+      const answer = await sixAtATime(() => fetch(server.url + path));
       const headers = Object.fromEntries([...answer.headers].filter(([name]) => !/^(content-encoding|content-length|connection)$/.test(name)));
       return route.fulfill({ status: answer.status, headers, body: Buffer.from(await answer.arrayBuffer()) });
     });

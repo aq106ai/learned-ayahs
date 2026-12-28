@@ -1024,7 +1024,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       themeKey: bg === PlayerBackgrounds.PLAIN || bg === PlayerBackgrounds.MATCHED || bg === PlayerBackgrounds.PHOTOS ? null : bg,
       photos: bg === PlayerBackgrounds.PHOTOS || bg.startsWith('photo:'),
     };
-    const exporter = new VideoExporter({ proxy: Boolean(server?.available) && !s.streamDirect });
+    const exporter = new VideoExporter({ proxy: Boolean(server?.available && server.audioProxy) && !s.streamDirect });
     const shape = ASPECTS.find((a) => a.key === aspect);
     const canvas = await exporter.still(request, shape.width, atMs);
     const blob = await (canvas.convertToBlob ? canvas.convertToBlob({ type: 'image/jpeg', quality: 0.92 }) : new Promise((r) => canvas.toBlob(r, 'image/jpeg', 0.92)));

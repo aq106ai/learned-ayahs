@@ -17,11 +17,9 @@ import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
-import com.quran.learnedplayer.ui.home.TAG_INTRO_DIALOG
-import com.quran.learnedplayer.ui.home.TAG_INTRO_NEXT
+import com.quran.learnedplayer.ui.home.TAG_CHOOSE_KNOWN
 import com.quran.learnedplayer.ui.home.TAG_LEARNED_COUNT
 import com.quran.learnedplayer.ui.home.TAG_MARK_MANY
-import com.quran.learnedplayer.ui.home.TAG_MARK_MANY_SCREEN
 import com.quran.learnedplayer.ui.home.TAG_MARK_WHOLE_QURAN_CONFIRM
 import com.quran.learnedplayer.ui.home.TAG_REVISE
 import com.quran.learnedplayer.ui.home.TAG_SEARCH_FIELD
@@ -37,45 +35,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The whole Qur'an, or a juz, marked in one go: in the welcome and on "Mark many ayahs at once". */
+/** The whole Qur'an, or a juz, marked in one go: on "Mark many ayahs at once". */
 @RunWith(AndroidJUnit4::class)
 class MarkManyTest : BaseAppTest() {
     private val learned get() = LearnedAyahsStore.learnedIds.value
-
-    @Test
-    fun the_welcome_marks_the_whole_quran_and_undo_puts_back_what_was_there() {
-        LearnedAyahsStore.addAll(listOf(1, 2, 3))
-        PlayerSettings.seenIntro = false
-        composeRule.activityRule.scenario.recreate()
-        awaitTag(TAG_INTRO_DIALOG)
-        repeat(5) {
-            composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
-            composeRule.waitForIdle()
-        }
-        composeRule.onNodeWithTag(TAG_WHOLE_QURAN).performScrollTo().performClick()
-        composeRule.waitForIdle()
-        // Undo goes with the page, so a list already in use is asked about first.
-        assertEquals(setOf(1, 2, 3), learned)
-        composeRule.onNodeWithTag(TAG_MARK_WHOLE_QURAN_CONFIRM).performClick()
-        composeRule.waitForIdle()
-        assertEquals(6236, learned.size)
-        composeRule.onNodeWithTag(TAG_WHOLE_QURAN_UNDO).performScrollTo().performClick()
-        composeRule.waitForIdle()
-        assertEquals(setOf(1, 2, 3), learned)
-
-        tap(TAG_MARK_BY_JUZ)
-        composeRule.onNodeWithTag(juzTag(30)).performScrollTo().performClick()
-        composeRule.waitForIdle()
-        assertEquals(setOf(1, 2, 3) + Juz.ids(30), learned)
-        // The newest list is the one that plays, however quickly the taps came.
-        composeRule.waitUntil(10_000) { PlaylistStore.latest?.tracks?.size == 567 }
-    }
-
-    private fun openMarkMany() {
-        reachHome()
-        composeRule.onNodeWithTag(TAG_MARK_MANY).performClick()
-        awaitTag(TAG_MARK_MANY_SCREEN)
-    }
 
     private fun tap(tag: String) {
         composeRule.onNodeWithTag(tag).performScrollTo().performClick()
@@ -131,10 +94,15 @@ class MarkManyTest : BaseAppTest() {
         reachHome()
         composeRule.onNodeWithTag(TAG_SURAH_HINT).assertIsDisplayed()
         composeRule.onNodeWithTag(TAG_REVISE).assertDoesNotExist()
+        // One thing to do first; marking many at once is behind it.
+        composeRule.onNodeWithTag(TAG_CHOOSE_KNOWN).assertIsDisplayed()
+        composeRule.onNodeWithTag(TAG_MARK_MANY).assertDoesNotExist()
         composeRule.onNodeWithTag(surahSelectAllTag(1)).performClick()
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(TAG_SURAH_HINT).assertDoesNotExist()
         composeRule.onNodeWithTag(TAG_LEARNED_COUNT).assertTextContains("ayahs marked learned, in 1 surah")
+        composeRule.onNodeWithTag(TAG_CHOOSE_KNOWN).assertDoesNotExist()
+        composeRule.onNodeWithTag(TAG_MARK_MANY).assertIsDisplayed()
         composeRule.onNodeWithTag(TAG_SEARCH_FIELD).performTextInput("ikhlas")
         composeRule.waitForIdle()
         composeRule.onNodeWithTag(TAG_MARK_MANY).assertDoesNotExist()
@@ -189,15 +157,5 @@ class MarkManyTest : BaseAppTest() {
         composeRule.waitUntil(20_000) { PlaylistStore.latest?.tracks?.size == 564 + 431 + 137 }
         composeRule.waitForIdle()
         assertEquals(PlaybackMode.FULL_SURAH, PlayerSettings.playbackMode)
-    }
-
-    @Test
-    fun settings_opens_the_guide_again_and_it_is_not_a_first_run() {
-        composeRule.runOnUiThread { PlayerSettings.guideOpen.value = true }
-        awaitTag(TAG_INTRO_DIALOG)
-        assertEquals(true, PlayerSettings.seenIntro)
-        composeRule.onNodeWithText("Skip").performClick()
-        composeRule.waitForIdle()
-        composeRule.onNodeWithTag(TAG_INTRO_DIALOG).assertDoesNotExist()
     }
 }

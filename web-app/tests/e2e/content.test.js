@@ -1,4 +1,4 @@
-// Translations, word meanings and tafsir choices: picked in the intro and Settings, downloaded
+// Translations, word meanings and tafsir choices: picked in Settings, downloaded
 // from (a stub of) Quran.com, kept for offline use, and shown in the player. No network: every
 // request to api.quran.com is answered here.
 
@@ -88,13 +88,10 @@ async function learn(page, refs) {
   await page.evaluate(() => window.__app.engine.restore());
 }
 
-test('the intro picks the translation, style, word-meaning language, tafsir and reciter; the player shows them', async () => {
+test('Settings picks the translation, word-meaning language and tafsir; the player shows them', async () => {
   const stub = quranComStub();
-  const { page, context, errors } = await openApp(browser, server, { seenIntro: false, query: '?test', setup: stub.setup });
-  await page.waitForSelector('[data-testid=intro]');
-  await page.click('[data-testid=intro-next]');
-  await page.click('[data-testid=intro-next]');
-  await page.waitForSelector('[data-testid=intro-content] [data-testid=content-translation]');
+  const { page, context, errors } = await openApp(browser, server, { path: 'settings', query: '?test', settings: { showAyahTranslation: true }, setup: stub.setup });
+  await page.waitForSelector('[data-testid=content-translation]');
   // Saheeh International comes with the app.
   assert.equal(await page.inputValue('[data-testid=content-translation]'), 'en-saheeh');
   assert.match(await page.textContent('[data-testid=content-status]'), /works offline/);
@@ -106,16 +103,12 @@ test('the intro picks the translation, style, word-meaning language, tafsir and 
   assert.equal(await page.inputValue('[data-testid=content-word-language]'), 'ur');
   await page.selectOption('[data-testid=content-translation]', 'qc-54');
   await page.waitForFunction(() => /saved for offline/.test(document.querySelector('[data-testid=content-status]').textContent));
-  await page.click('[data-testid=content-style-both]');
   await page.selectOption('[data-testid=content-tafsir]', 'qc-tafsir-160');
-  await page.click('[data-testid=content-reciter-AS_SUDAIS]');
-  for (let i = 0; i < 4; i++) await page.click('[data-testid=intro-next]');
-  await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
 
   const s = await page.evaluate(() => window.__app.store.settings);
   assert.deepEqual(
-    [s.translationEdition, s.wordMeaningLanguage, s.tafsirEdition, s.reciter, s.showWordTranslations, s.showAyahTranslation],
-    ['qc-54', 'ur', 'qc-tafsir-160', 'AS_SUDAIS', true, true],
+    [s.translationEdition, s.wordMeaningLanguage, s.tafsirEdition],
+    ['qc-54', 'ur', 'qc-tafsir-160'],
   );
 
   await learn(page, [[112, 1]]);

@@ -36,7 +36,7 @@ import { copyPlain, sharePlain, shareTextOf } from '../video/shareText.js';
 import { onContentLoaded, translationLanguageSync } from '../services/content.js';
 
 import { tx } from '../core/i18n.js';
-export function playerView({ store, engine, server, go }) {
+export function playerView({ store, engine, server, go, guide }) {
   // One word at a time on screen, or the whole ayah. What plays is separate (engine.wordPlayback).
   const wordView = () => Boolean(store.settings.wordView);
   let reader = null;
@@ -136,10 +136,10 @@ export function playerView({ store, engine, server, go }) {
       'div',
       { class: 'empty', 'data-testid': 'player-empty' },
       h('h2', {}, tx('No ayahs marked yet.')),
-      h('p', {}, tx('Open a surah and tick the ayahs you have memorised, or mark many at once.')),
-      h('div', { class: 'row', style: { justifyContent: 'center' } },
-        h('a', { class: 'btn primary', href: '#/surahs' }, icon('edit'), tx('Browse surahs')),
-        h('a', { class: 'btn', href: '#/many' }, icon('layers'), tx('Mark many ayahs at once')),
+      h('p', {}, tx('Mark the ayahs you have memorised. Your revision plays exactly these.')),
+      h('div', { class: 'row wrap', style: { justifyContent: 'center' } },
+        h('button', { class: 'btn primary', type: 'button', onClick: () => guide('know') }, tx('Choose what you know')),
+        h('a', { class: 'btn', href: '#/surahs' }, tx('Browse surahs')),
       ),
     );
   }
@@ -328,6 +328,10 @@ export function playerView({ store, engine, server, go }) {
   const errorRow = h('div', { class: 'notice error row', hidden: true, role: 'alert', 'data-testid': 'player-error' },
     errorText,
     h('button', { class: 'btn small', type: 'button', 'data-testid': 'retry', onClick: () => engine.retry() }, icon('refresh'), tx('Retry')));
+  // With nothing marked a surah can be heard, but there is nothing to revise yet: say what to do next.
+  const chooseRow = h('div', { class: 'notice choose-row', 'data-testid': 'player-choose' },
+    h('span', {}, tx('No ayahs marked yet.')),
+    h('button', { class: 'btn small primary', type: 'button', onClick: () => guide('know') }, tx('Choose what you know')));
   const more = h('div', { class: 'more', 'data-testid': 'more-controls' });
   const reciteHost = h('div', { class: 'recite-host', hidden: true });
   const reviewHost = h('div', { class: 'review-host', role: 'status', hidden: true });
@@ -337,6 +341,7 @@ export function playerView({ store, engine, server, go }) {
     { class: 'controls' },
     reciteHost,
     errorRow,
+    chooseRow,
     h('div', { class: 'now' }, nowTitle, nowMode, moreBtn),
     h('div', { class: 'transport' }, prevAyahBtn, prevBtn, playBtn, nextBtn, nextAyahBtn),
     seekRow,
@@ -418,6 +423,7 @@ export function playerView({ store, engine, server, go }) {
     if (engine.gapPending) nowTitle.textContent += tx(' · pausing before repeat');
     nowMode.textContent = engine.modeLabel;
     errorRow.hidden = !engine.error;
+    chooseRow.hidden = !t || store.learned.size > 0;
     errorText.textContent = engine.error ? `${engine.error} ${tx('Check your connection, or save ayahs for offline in Settings.')}` : '';
     seekRow.hidden = engine.wordPlayback || !t;
     if (t) {
@@ -1130,6 +1136,13 @@ export function playerView({ store, engine, server, go }) {
   return {
     el,
     title: tx('Revise'),
+    /** The welcome's Recite: as the microphone button, from the first ayah here that can be recited. */
+    recite() {
+      const at = engine.queue.findIndex((t, i) => i >= engine.index && offersAyah(t.surah, t.ayah));
+      if (at > engine.index) engine.loadIndex(at);
+      if (!store.settings.recite) store.setSetting('recite', true); // switched off in Settings, and asked for now
+      startReciting();
+    },
     destroy() {
       document.removeEventListener('click', closeMenus);
       document.removeEventListener('keydown', closeMenus);

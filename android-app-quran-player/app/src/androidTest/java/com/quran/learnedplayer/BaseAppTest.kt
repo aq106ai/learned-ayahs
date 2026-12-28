@@ -17,6 +17,8 @@ import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_EMPTY_BROWSE
 import com.quran.learnedplayer.ui.TAG_MANAGE_AYAHS
 import com.quran.learnedplayer.ui.TAG_OPEN_SURAH_PANEL
+import com.quran.learnedplayer.ui.home.TAG_MARK_MANY
+import com.quran.learnedplayer.ui.home.TAG_MARK_MANY_SCREEN
 import com.quran.learnedplayer.ui.home.TAG_SURAH_LIST
 import org.junit.Rule
 import org.junit.rules.RuleChain
@@ -103,6 +105,21 @@ abstract class BaseAppTest {
             }.getOrElse { "(could not read the screen: $it)" }
             throw AssertionError("No node tagged '$tag' after ${timeoutMs}ms. On screen:\n$screen", e)
         }
+    }
+
+    /**
+     * Opens "Mark many ayahs at once". The surah list offers it once something is marked, so with nothing
+     * marked an ayah is, until the page is open.
+     */
+    protected fun openMarkMany() {
+        reachHome()
+        val nothing = LearnedAyahsStore.learnedIds.value.isEmpty()
+        if (nothing) LearnedAyahsStore.addAll(listOf(1))
+        awaitTag(TAG_MARK_MANY)
+        composeRule.onNodeWithTag(TAG_MARK_MANY).performClick()
+        awaitTag(TAG_MARK_MANY_SCREEN)
+        if (nothing) LearnedAyahsStore.clear()
+        composeRule.waitForIdle()
     }
 
     /**

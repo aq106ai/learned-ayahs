@@ -3,30 +3,20 @@ package com.quran.learnedplayer.ui.common
 import com.quran.learnedplayer.ui.i18n.tx
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quran.learnedplayer.data.Reciter
 import com.quran.learnedplayer.ui.theme.AccentGreen
-import com.quran.learnedplayer.ui.theme.Panel
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
-
-const val TAG_SOURCES_DIALOG = "sources_dialog"
 
 /**
  * Where every piece of Qur'an content in the app comes from, and what the app does and does not
  * answer for. The web app shows the same words (`web-app/static/js/views/terms.js`); keep the two
- * in step. Always in Settings, and a tap away from the welcome's revising page. Until 1.12.0 everyone
+ * in step. Always in Settings. Until 1.12.0 everyone
  * had to tap "I agree" before using the app; the licences ask for the sources to be credited,
  * not accepted, and a gate in front of a free Qur'an app only got in the way.
  */
@@ -66,7 +56,7 @@ object SourcesAndDisclaimer {
     )
 }
 
-/** The sources and the disclaimer, as body text for the dialog and for Settings → About. */
+/** The sources and the disclaimer, as body text for Settings. */
 @Composable
 fun SourcesAndDisclaimerText() {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -81,23 +71,4 @@ fun SourcesAndDisclaimerText() {
             Text("• $point", style = MaterialTheme.typography.bodySmall, color = TextMuted)
         }
     }
-}
-
-/** The sources and the disclaimer on their own, from the welcome's revising page. */
-@Composable
-fun SourcesDialog(onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Panel,
-        modifier = Modifier.testTag(TAG_SOURCES_DIALOG),
-        title = { Text(tx("Sources and disclaimer"), style = MaterialTheme.typography.titleMedium, color = TextPrimary) },
-        text = {
-            Column(Modifier.heightIn(max = 460.dp).verticalScroll(rememberScrollState())) {
-                SourcesAndDisclaimerText()
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss) { Text(tx("Close"), color = AccentGreen) }
-        },
-    )
 }

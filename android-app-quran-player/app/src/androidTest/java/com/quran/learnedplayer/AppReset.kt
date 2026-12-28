@@ -53,8 +53,7 @@ internal object AppReset {
         PlayerSettings.translationEdition = PlayerSettings.DEFAULT_TRANSLATION_EDITION
         PlayerSettings.wordMeaningLanguage = PlayerSettings.DEFAULT_WORD_MEANING_LANGUAGE
         PlayerSettings.tafsirEdition = ""
-        // The first-run hadith would sit over every screen these tests drive;
-        // IntroDialogTest covers it explicitly instead.
+        // The welcome guide would sit over every screen these tests drive; WelcomeGuideTest asks for it.
         PlayerSettings.seenIntro = true
         PlayerSettings.lastGlobalId = 0
         LearnedAyahsStore.addAll(seed)

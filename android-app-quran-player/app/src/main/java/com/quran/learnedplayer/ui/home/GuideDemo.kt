@@ -1,7 +1,8 @@
-package com.quran.learnedplayer.ui.recite
+package com.quran.learnedplayer.ui.home
 
 import android.provider.Settings
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,7 +10,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Headphones
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -37,38 +43,46 @@ import com.quran.learnedplayer.ui.common.QuranText
 import com.quran.learnedplayer.ui.i18n.tx
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Border
+import com.quran.learnedplayer.ui.theme.Panel
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
 import com.quran.learnedplayer.ui.theme.currentPalette
 import kotlinx.coroutines.delay
 
-const val TAG_RECITE_DEMO = "recite_demo"
-const val TAG_RECITE_DEMO_AGAIN = "recite_demo_again"
+const val TAG_GUIDE_DEMO = "guide_demo"
+const val TAG_GUIDE_DEMO_AGAIN = "guide_demo_again"
 
 private val WORDS = listOf("قُلْ", "هُوَ", "ٱللَّهُ", "أَحَدٌ")
 
-/** [open] words uncovered, [fixing] the word being put right (or -1), and how long it [stay]s, in ms. */
-private class Step(val open: Int, val fixing: Int, val stay: Long, val caption: () -> String)
+/** [open] words uncovered, the word [lit] and the word put right ([fixing]), or -1, and how long it [stay]s, in ms. */
+private class Step(val open: Int, val lit: Int, val fixing: Int, val stay: Long, val listening: Boolean = false, val caption: () -> String)
 
-private val COVERED = { tx("The ayah is covered. You recite it from memory.") }
-private val HEARD = { tx("Each word appears once it is heard.") }
+private val LISTEN = { tx("Listen: each word lights up as it is recited.") }
+private val RECITE = { tx("Recite: the words are covered, and each appears once it is heard.") }
+private val WRONG = { tx("A word that sounded wrong is played for you. Recite on from it.") }
 private val STEPS = listOf(
-    Step(0, -1, 2600, COVERED),
-    Step(1, -1, 900, HEARD),
-    Step(2, -1, 1700, HEARD),
-    Step(2, 2, 3400) { tx("A word that sounded wrong is played for you. Recite on from it.") },
-    Step(3, -1, 1100, HEARD),
-    Step(4, -1, 0) { tx("The ayah is done, and it goes on to the next one by itself.") },
+    Step(4, -1, -1, 900, listening = true, LISTEN),
+    Step(4, 0, -1, 700, listening = true, LISTEN),
+    Step(4, 1, -1, 700, listening = true, LISTEN),
+    Step(4, 2, -1, 900, listening = true, LISTEN),
+    Step(4, 3, -1, 1300, listening = true, LISTEN),
+    Step(0, -1, -1, 2400, caption = RECITE),
+    Step(1, -1, -1, 900, caption = RECITE),
+    Step(2, -1, -1, 1500, caption = RECITE),
+    Step(2, -1, 2, 3400, caption = WRONG),
+    Step(3, -1, -1, 1100, caption = RECITE),
+    Step(4, -1, -1, 0, caption = RECITE),
 )
 
 /**
- * A small silent showing of Recite & review for the welcome (the web's views/reciteDemo.js): the
- * words of 112:1 are covered, appear as they are "heard", one is put right, and it goes on. It opens
- * no microphone, plays nothing and downloads nothing. It runs once; with animations off, only the end shows.
+ * The welcome's silent showing of what the app does (the web's views/guideDemo.js), with the words of
+ * 112:1. First listening: each word lights up. Then reciting: the words are covered, appear as they are
+ * "heard", and one is put right. It opens no microphone, plays nothing and downloads nothing. It runs once;
+ * with animations off, only the end shows.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ReciteDemo() {
+fun GuideDemo() {
     val context = LocalContext.current
     val still = remember { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
     var at by remember { mutableIntStateOf(if (still) STEPS.lastIndex else 0) }
@@ -84,11 +98,16 @@ fun ReciteDemo() {
     // The captions change by themselves, so a screen reader is given them all at once instead.
     val told = STEPS.map { it.caption() }.distinct().joinToString(" ")
     val light = currentPalette.isLight
-    Column(Modifier.fillMaxWidth().testTag(TAG_RECITE_DEMO), horizontalAlignment = Alignment.CenterHorizontally) {
+    val shape = RoundedCornerShape(16.dp)
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(Panel).border(1.dp, Border, shape).padding(horizontal = 12.dp).padding(top = 12.dp).testTag(TAG_GUIDE_DEMO),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         Column(
             Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = told },
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            Icon(if (step.listening) Icons.Filled.Headphones else Icons.Filled.Mic, contentDescription = null, tint = AccentGreen, modifier = Modifier.size(22.dp))
             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
                 FlowRow(horizontalArrangement = Arrangement.Center) {
                     WORDS.forEachIndexed { i, word ->
@@ -96,6 +115,7 @@ fun ReciteDemo() {
                         val fill = when {
                             covered -> (if (light) TextMuted else Border).copy(alpha = if (light) 0.25f else 0.9f)
                             i == step.fixing -> MaterialTheme.colorScheme.error.copy(alpha = 0.28f)
+                            i == step.lit -> AccentGreen.copy(alpha = 0.3f)
                             else -> Color.Transparent
                         }
                         Box(Modifier.padding(2.dp).clip(RoundedCornerShape(8.dp)).background(fill).padding(horizontal = 6.dp)) {
@@ -110,12 +130,16 @@ fun ReciteDemo() {
                 style = MaterialTheme.typography.bodyMedium,
                 color = TextPrimary,
                 textAlign = TextAlign.Center,
-                minLines = 3,
-                modifier = Modifier.padding(top = 8.dp),
+                minLines = 2,
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
-        TextButton(onClick = { run++; at = 0 }, modifier = Modifier.testTag(TAG_RECITE_DEMO_AGAIN)) {
-            Text(tx("Show it again"), color = AccentGreen)
-        }
+        // Its room is kept while the showing runs, for the same reason.
+        val done = step.stay == 0L
+        TextButton(
+            onClick = { run++; at = 0 },
+            enabled = done,
+            modifier = Modifier.alpha(if (done) 1f else 0f).testTag(TAG_GUIDE_DEMO_AGAIN),
+        ) { Text(tx("Show it again"), color = AccentGreen) }
     }
 }

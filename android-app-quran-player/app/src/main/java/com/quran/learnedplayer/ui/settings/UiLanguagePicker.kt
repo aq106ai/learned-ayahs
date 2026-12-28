@@ -32,17 +32,21 @@ fun uiLanguageTag(code: String) = "ui_language_${code.ifEmpty { "phone" }}"
  * The interface language: the phone's, or one we ship, each named in its own script so it can be
  * found without reading the current one. Applying it recreates the Activity, so every screen —
  * and its layout direction — is rebuilt in the new language (the web app reloads the page).
+ *
+ * Without [phone], as in the welcome, "Phone's language" is left out and the language being read is
+ * highlighted, so that every choice is a name in its own script.
  */
 @Composable
-fun UiLanguagePicker(modifier: Modifier = Modifier) {
+fun UiLanguagePicker(modifier: Modifier = Modifier, phone: Boolean = true) {
     val context = LocalContext.current
     val choice by PlayerSettings.uiLanguageFlow.collectAsState()
     Row(modifier = modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        val options = listOf("" to tx("Phone's language")) + UiStrings.languages.map { it.code to it.nativeName }
+        val current = if (phone) choice else choice.ifEmpty { UiStrings.current }
+        val options = (if (phone) listOf("" to tx("Phone's language")) else emptyList()) + UiStrings.languages.map { it.code to it.nativeName }
         options.forEach { (code, label) ->
             FilterChip(
-                selected = choice == code,
-                onClick = { if (choice != code) applyUiLanguage(context, code) },
+                selected = current == code,
+                onClick = { if (current != code) applyUiLanguage(context, code) },
                 label = { Text(label) },
                 modifier = Modifier.testTag(uiLanguageTag(code)),
                 colors = FilterChipDefaults.filterChipColors(

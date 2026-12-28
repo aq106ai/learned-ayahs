@@ -1,6 +1,6 @@
 // Sources and disclaimer (port of ui/common/SourcesAndDisclaimer.kt; keep the two in step).
-// Always in Settings, and a tap away from the welcome's revising page; nobody is asked to agree to it
-// before using the app (the licences need the sources credited, not accepted).
+// Always in Settings; nobody is asked to agree to it before using the app (the licences need the sources
+// credited, not accepted).
 
 import { h } from '../lib/dom.js';
 import { RECITERS } from '../core/reciters.js';
@@ -30,7 +30,7 @@ const POINTS = [
   tx('The app is provided free and "as is", without warranty of any kind. To the extent the law allows, its developers are not responsible for the content of these sources or for any loss arising from using the app.'),
 ];
 
-/** The sources and the disclaimer, for the dialog and for Settings. */
+/** The sources and the disclaimer, for Settings. */
 export function sourcesAndDisclaimer() {
   return h('div', { class: 'stack', 'data-testid': 'sources' },
     h('p', { style: { margin: 0 } }, INTRO),
@@ -39,17 +39,4 @@ export function sourcesAndDisclaimer() {
         h('a', { href: url, target: '_blank', rel: 'noopener' }, who)))),
     h('ul', { class: 'stack small muted', style: { paddingInlineStart: '18px', margin: 0 } },
       POINTS.map((p) => h('li', {}, p))));
-}
-
-/** The sources and the disclaimer in a dialog, from the welcome. */
-export function showSources() {
-  const close = h('button', { class: 'btn primary', type: 'button', 'data-testid': 'sources-close' }, tx('Close'));
-  const wrap = h('div', { class: 'dialog-wrap' },
-    h('div', { class: 'dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': tx('Sources and disclaimer'), 'data-testid': 'sources-dialog' },
-      h('h2', {}, tx('Sources and disclaimer')),
-      h('div', { style: { maxHeight: '60vh', overflowY: 'auto' } }, sourcesAndDisclaimer()),
-      h('div', { class: 'actions' }, h('span', { class: 'spacer' }), close)));
-  close.addEventListener('click', () => wrap.remove());
-  document.body.append(wrap);
-  close.focus();
 }

@@ -16,13 +16,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.window.Dialog
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -43,8 +40,6 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.quran.learnedplayer.data.ContentCatalog
 import com.quran.learnedplayer.data.ContentRepository
-import com.quran.learnedplayer.data.Reciter
-import com.quran.learnedplayer.data.TranslationStyle
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Border
@@ -61,8 +56,6 @@ const val TAG_CONTENT_TAFSIR = "content_tafsir"
 const val TAG_CONTENT_STATUS = "content_status"
 const val TAG_CHOICE_SEARCH = "choice_search"
 const val TAG_CHOICE_LIST = "choice_list"
-fun contentStyleTag(style: TranslationStyle) = "content_style_${style.name}"
-fun contentReciterTag(reciter: Reciter) = "content_reciter_${reciter.name}"
 fun contentMushafTag(id: String) = "content_mushaf_$id"
 fun choiceTag(id: String) = "choice_${id.ifEmpty { "none" }}"
 
@@ -99,23 +92,18 @@ fun rememberTranslationLanguageName(): String {
 }
 
 /**
- * What the app shows beside the Arabic, chosen in the intro and in Settings: the translation
- * (language, then edition), optionally the style, the word-meaning language, an optional tafsir,
- * and — when [onReciter] is given — the reciter. The web app's `views/contentChoices.js` is the
- * same block. Every choice is saved as a catalog id.
+ * What the app shows beside the Arabic, chosen in Settings: the mushaf style, the translation
+ * (language, then edition), the word-meaning language and an optional tafsir. The web app's
+ * `views/contentChoices.js` is the same block. Every choice is saved as a catalog id.
  */
 @Composable
-fun ContentChoices(
-    includeStyle: Boolean,
-    onReciter: ((Reciter) -> Unit)? = null,
-) {
+fun ContentChoices() {
     val context = LocalContext.current
     val catalog = remember { ContentCatalog.get(context) }
     val editionId by PlayerSettings.translationEditionFlow.collectAsState()
     val wordsId by PlayerSettings.wordMeaningLanguageFlow.collectAsState()
     val tafsirId by PlayerSettings.tafsirEditionFlow.collectAsState()
     val showWords by PlayerSettings.showWordTranslationsFlow.collectAsState()
-    val reciter by PlayerSettings.reciterFlow.collectAsState()
     val mushaf by PlayerSettings.mushafStyleFlow.collectAsState()
     val edition = catalog.translation(editionId)
     val words = catalog.wordMeanings(wordsId)
@@ -151,10 +139,8 @@ fun ContentChoices(
         ChoiceRow(tx("Translation language"), catalog.languageName(edition.language, native = true), TAG_CONTENT_LANGUAGE) { picking = Picking.LANGUAGE }
         ChoiceRow(tx("Translation"), edition.label, TAG_CONTENT_EDITION) { picking = Picking.EDITION }
         Text(status, style = MaterialTheme.typography.bodySmall, color = TextMuted, modifier = Modifier.testTag(TAG_CONTENT_STATUS))
-        // What is shown under the Arabic is a player switch, in its three-dot menu: Settings
-        // would be a second place to set the same thing. The intro has no player to open yet,
-        // so it still asks here ([includeStyle]).
-        if (includeStyle) TranslationVisibilitySwitches()
+        // What is shown under the Arabic is a player switch, in its three-dot menu, and the reciter is
+        // chosen in the player too: here would be a second place to set the same thing.
         if (showWords) {
             ChoiceRow(tx("Word meanings in"), catalog.languageName(words.language, native = true), TAG_CONTENT_WORD_LANGUAGE) { picking = Picking.WORDS }
             WordMeaningsStatus(wordsId)
@@ -166,19 +152,6 @@ fun ContentChoices(
             style = MaterialTheme.typography.bodySmall,
             color = TextMuted,
         )
-        if (onReciter != null) {
-            Text(tx("Reciter"), style = MaterialTheme.typography.labelMedium, color = TextMuted)
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Reciter.entries.forEach { r ->
-                    Chip(r.displayName, reciter == r, Modifier.testTag(contentReciterTag(r))) { onReciter(r) }
-                }
-            }
-            Text(
-                tx("Every reciter here has checked word timings, so each word lights up as it is recited."),
-                style = MaterialTheme.typography.bodySmall,
-                color = TextMuted,
-            )
-        }
     }
 
     when (picking) {
@@ -264,22 +237,6 @@ private fun ChoiceRow(title: String, value: String, tag: String, onClick: () -> 
     }
 }
 
-@Composable
-private fun Chip(label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        label = { Text(label) },
-        modifier = modifier,
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = Border,
-            labelColor = TextMuted,
-            selectedContainerColor = AccentGreen,
-            selectedLabelColor = Panel,
-        ),
-    )
-}
-
 /**
  * A list to pick one from, searchable when it is long (the edition and language lists are). A
  * plain [Dialog] rather than an AlertDialog: a lazy list inside AlertDialog's content slot never
@@ -333,20 +290,6 @@ private fun ChoiceDialog(
                 TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) { Text(tx("Close"), color = AccentGreen) }
             }
         }
-    }
-}
-
-@Composable
-private fun TranslationVisibilitySwitches() {
-    val words by PlayerSettings.showWordTranslationsFlow.collectAsState()
-    val ayah by PlayerSettings.showAyahTranslationFlow.collectAsState()
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(tx("Show word meanings"), Modifier.weight(1f))
-        Switch(words, { PlayerSettings.showWordTranslations = it }, Modifier.testTag(TAG_WORD_TRANSLATIONS_TOGGLE))
-    }
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(tx("Show full-ayah translation"), Modifier.weight(1f))
-        Switch(ayah, { PlayerSettings.showAyahTranslation = it }, Modifier.testTag(TAG_SETTINGS_AYAH_TRANSLATION))
     }
 }
 

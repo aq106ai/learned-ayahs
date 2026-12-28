@@ -1,6 +1,6 @@
 // Marking a lot at once: the page "Mark many ayahs at once", reached from "Manage learned ayahs", and
-// the welcome's last page, which is the same (`waysToMark`; port of ui/home/MarkMany.kt). Only ever
-// what the reader asks for.
+// "Something else" in the welcome, which is the same (`waysToMark`; port of ui/home/MarkMany.kt) but for the
+// whole Qur'an, a choice of its own there. Only ever what the reader asks for.
 
 import { confirmDialog, dialog, h, icon, toast } from '../lib/dom.js';
 import { TOTAL_AYAHS, juzIds } from '../core/quran.js';
@@ -45,8 +45,8 @@ export function juzPicker(store, onPicked = () => {}) {
  * Every way to mark a lot: the whole Qur'an as one row with a circle, like a surah, the thirty juz, a
  * typed list (`onType`) and a file (`onImport`). With nothing marked one tap marks everything, with
  * Undo; a list that already holds something is asked about first, because Undo goes with the page.
- * In the welcome (`onMyself` given) the first row says "I'm a hafiz", and the next one leads to the
- * surah list. Returns {el, draw}.
+ * In the welcome (`onMyself` given) the first row leads to the surah list instead, since the whole Qur'an has
+ * been offered already. Returns {el, draw}.
  */
 export function waysToMark(store, { onType, onImport, onMyself = null }) {
   const welcome = Boolean(onMyself);
@@ -69,8 +69,8 @@ export function waysToMark(store, { onType, onImport, onMyself = null }) {
     button = !all
       ? h('button', { class: 'mark-row', type: 'button', role: 'checkbox', 'aria-checked': 'false', 'data-testid': 'whole-quran', onClick: markAll },
         h('span', { class: 'mark-icon' }, icon('book')),
-        h('span', { class: 'meta' }, h('span', { class: 'name' }, welcome ? tx("I'm a hafiz") : tx("Mark the whole Qur'an")),
-          h('span', { class: 'sub' }, welcome ? tx("Mark the whole Qur'an") : tx('{n} ayahs', { n: TOTAL_AYAHS }))),
+        h('span', { class: 'meta' }, h('span', { class: 'name' }, tx("Mark the whole Qur'an")),
+          h('span', { class: 'sub' }, tx('{n} ayahs', { n: TOTAL_AYAHS }))),
         h('span', { class: 'check-btn', 'aria-hidden': 'true' }, icon('check')))
       : before ? small(tx('Undo'), 'whole-quran-undo', () => { const added = before; before = null; store.removeLearned(added); draw(true); })
         : small(tx('Unmark all'), 'unmark-all', async () => { if (await unmarkEverything(store)) draw(true); });
@@ -106,7 +106,7 @@ export function waysToMark(store, { onType, onImport, onMyself = null }) {
     h('span', { class: 'meta' }, h('span', { class: 'name' }, name), h('span', { class: 'sub' }, sub)),
     icon('chevronRight'));
   return {
-    el: h('div', { class: 'stack' }, whole,
+    el: h('div', { class: 'stack' }, welcome ? null : whole,
       welcome ? row(tx('Mark surahs and ayahs myself'), tx('Choose them in the surah list'), 'list', 'mark-myself', onMyself) : null,
       juzPart,
       row(tx('Type the ayahs you know'), tx('For example: 36, 2:255, 78-114'), 'edit', 'add-by-description', onType),
@@ -115,8 +115,9 @@ export function waysToMark(store, { onType, onImport, onMyself = null }) {
   };
 }
 
-/** Before everything is marked in a list already in use. */
-const askToMarkAll = () => confirmDialog(tx("Mark the whole Qur'an as learned?"), tx("This marks all 6236 ayahs. If you know only part of the Qur'an, mark by juz or surah instead."), { confirm: tx('Mark all learned') });
+/** Asked before everything is marked in a list already in use: what confirmDialog takes. */
+export const ALL_MARKED_WARNING = () => [tx("Mark the whole Qur'an as learned?"), tx("This marks all 6236 ayahs. If you know only part of the Qur'an, mark by juz or surah instead."), { confirm: tx('Mark all learned') }];
+const askToMarkAll = () => confirmDialog(...ALL_MARKED_WARNING());
 
 /** Asks first, and offers the export it speaks of. True if everything was cleared. */
 export async function unmarkEverything(store) {
@@ -161,7 +162,7 @@ export function learnedSummary(store) {
   const count = h('div', { class: 'count', 'data-testid': 'learned-count' });
   const label = h('div', { class: 'muted small' });
   const el = h('div', { class: 'learned-summary' }, h('div', { role: 'status' }, count, label),
-    h('a', { class: 'btn primary', href: '#/player', 'data-testid': 'revise' }, tx('Revise')));
+    h('a', { class: 'btn primary', href: '#/player', 'data-testid': 'revise' }, tx('Start revising')));
   function draw() {
     const n = store.learned.size;
     const surahs = learnedCountsBySurah(store.learned).size;

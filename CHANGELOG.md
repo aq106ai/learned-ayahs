@@ -23,13 +23,18 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - It now names api.quran.com, from which the Android app downloads the translations, word meanings and tafsir you choose.
 
 ### Changed (Android)
-- A new install now starts in the **Light** theme. If you already use the app you keep the theme you have, and Dark is still in the Theme sheet and the welcome.
+- A new install now starts in the **Light** theme. If you already use the app you keep the theme you have, and Dark is still in the Theme sheet.
+- **The first Play starts at once.** It used to save up to three audio files first, and on a slow connection it seemed to do nothing. The sound is now streamed straight away, the Play button shows a ring while it loads, and the files are saved for offline use after that.
 
 ### Changed (both apps)
+- **A new, shorter welcome: three full-screen steps instead of six pages.** The first shows what the app does, listening and reciting from memory. The second asks **What do you know by heart?**, with big buttons for Al-Fatihah, the last 10 surahs, Juz 30 and the whole Qur'an; **Something else** has every other way of marking. The third begins your revision, with **Listen** or **Recite**. Every step after the first has **Back**, and a tap outside no longer closes it. If you have already seen the old welcome, this one does not appear by itself; it is in Settings.
+- **Skip** in the welcome plays Al-Fatihah as a sample, without marking it as learned.
+- With nothing marked yet, the surah list and the player lead with one button, **Choose what you know**. Once something is marked, the surah list has **Start revising**.
+- The welcome no longer asks for the theme, background, translation or reciter. They are in Settings and the player as before, and the hadith about keeping what you have learned is in Settings, under **Why revise**.
 - The closing card of a shared video links to learnedayahs.com.
 
 ### Changed (web)
-- Someone opening the web app for the first time now starts in the **Light** theme. Anyone who used it before at the same address keeps the theme they had. **Take my list with me** does not carry settings, so someone on Dark who moves from the old GitHub address starts the new one in Light. Dark and Match system are still in the Theme sheet and the welcome.
+- Someone opening the web app for the first time now starts in the **Light** theme. Anyone who used it before at the same address keeps the theme they had. **Take my list with me** does not carry settings, so someone on Dark who moves from the old GitHub address starts the new one in Light. Dark and Match system are still in the Theme sheet.
 
 ## [1.6.1] - 2026-12-26
 

@@ -1,24 +1,18 @@
-// What the app shows beside the Arabic, chosen in the intro and changeable in Settings: the
-// translation (language, then edition), the style (word meanings, the whole ayah, or both), the
-// word-meaning language, an optional tafsir, and (in the intro) the reciter.
+// What the app shows beside the Arabic, chosen in Settings: the mushaf style, the translation (language,
+// then edition), the word-meaning language and an optional tafsir. Which of them show is a switch in the
+// player's three-dot menu, and the reciter is in its controls.
 // Port of ui/settings/ContentChoices.kt. Every choice is saved as a catalog id.
 
 import { append, h } from '../lib/dom.js';
 import {
-  TRANSLATION_STYLES, isRtl, languageName, styleOf, switchesFor, tafsirById, tafsirsFor,
+  TRANSLATION_STYLES, isRtl, languageName, styleOf, tafsirById, tafsirsFor,
   translationById, translationLanguages, translationsIn, wordMeaningsById,
 } from '../core/catalog.js';
 import { quranFace } from '../core/quranCoding.js';
-import { RECITERS } from '../core/reciters.js';
 import { loadCatalog, prepareEdition } from '../services/content.js';
 import { quranSample } from './quranText.js';
 
 import { tx } from '../core/i18n.js';
-const STYLES = [
-  [TRANSLATION_STYLES.WORDS, tx('Word meanings'), tx('Under each Arabic word')],
-  [TRANSLATION_STYLES.AYAH, tx('Full translation'), tx('The whole ayah, under the Arabic')],
-  [TRANSLATION_STYLES.BOTH, tx('Both'), tx('Word meanings and the whole ayah')],
-];
 
 const editionLabel = (t) => (t.author && t.author !== t.name && !t.name.includes(t.author) ? `${t.name} — ${t.author}` : t.name);
 
@@ -28,11 +22,8 @@ function select(testid, label, options, value, onChange, { dir } = {}) {
   return h('label', { class: 'field' }, h('span', { class: 'small muted' }, label), el);
 }
 
-/**
- * The choices as one block. [reciter] adds the reciter picker (the intro has no other place for
- * it; Settings keeps its own card). Re-renders itself as choices change.
- */
-export function contentChoices(store, { reciter = false, style: offerStyle = true } = {}) {
+/** The choices as one block. Re-renders itself as choices change. */
+export function contentChoices(store) {
   const el = h('div', { class: 'stack content-choices', 'data-testid': 'content-choices' }, h('p', { class: 'small muted' }, tx('Loading…')));
   const status = h('p', { class: 'tiny muted', 'data-testid': 'content-status', 'aria-live': 'polite' });
   let catalog = null;
@@ -93,36 +84,12 @@ export function contentChoices(store, { reciter = false, style: offerStyle = tru
       }),
       select('content-translation', tx('Translation'), editionOptions, edition.id, (id) => set('translationEdition', id), { dir: isRtl(catalog, lang) ? 'rtl' : 'auto' }),
       status,
-      // What is shown under the Arabic is a player switch, in its three-dot menu: Settings
-      // would be a second place to set the same thing. The intro has no player to open yet.
-      offerStyle ? h('div', { class: 'small muted' }, tx('Show')) : null,
-      offerStyle ? h('div', { class: 'chips', role: 'radiogroup', 'aria-label': tx('Translation style') }, STYLES.map(([value, label, sub]) => h('button', {
-        class: 'chip', type: 'button', role: 'radio', title: sub,
-        'aria-checked': String(style === value), 'aria-pressed': String(style === value),
-        'data-testid': `content-style-${value}`,
-        onClick: () => {
-          const sw = switchesFor(value);
-          store.setSetting('showWordTranslations', sw.showWordTranslations);
-          set('showAyahTranslation', sw.showAyahTranslation);
-        },
-      }, label))) : null,
       style !== TRANSLATION_STYLES.AYAH
         ? select('content-word-language', tx('Word meanings in'), wordOptions, words.id, (id) => set('wordMeaningLanguage', id))
         : null,
       select('content-tafsir', tx('Tafsir (optional)'), tafsirOptions, tafsir?.id ?? '', (id) => set('tafsirEdition', id)),
       h('p', { class: 'tiny muted', style: { margin: 0 } },
         tafsir ? tx('{name} by {author}, from {source}. Opens from the Tafsir button in the player.', { name: tafsir.name, author: tafsir.author, source: tafsir.source }) : tx('Commentary on the current ayah, from the Tafsir button in the player.')),
-      reciter
-        ? h('div', { class: 'stack' },
-          h('div', { class: 'small muted' }, tx('Reciter')),
-          h('div', { class: 'chips', role: 'radiogroup', 'aria-label': tx('Reciter') }, RECITERS.map((r) => h('button', {
-            class: 'chip', type: 'button', role: 'radio',
-            'aria-checked': String(s.reciter === r.key), 'aria-pressed': String(s.reciter === r.key),
-            'data-testid': `content-reciter-${r.key}`,
-            onClick: () => set('reciter', r.key),
-          }, r.displayName))),
-          h('p', { class: 'tiny muted', style: { margin: 0 } }, tx('Every reciter here has checked word timings, so each word lights up as it is recited.')))
-        : null,
     ]);
     prepare(edition);
   }

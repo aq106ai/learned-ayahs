@@ -79,6 +79,9 @@ test('labels made outside the views are translated too', async () => {
   const context = await browser.newContext({ serviceWorkers: 'block', locale: 'id-ID', viewport: { width: 390, height: 844 } });
   const { page, errors } = await openApp(browser, server, { path: 'settings', query: '?test', context });
   await page.click('[data-testid=intro-skip]'); // the page behind the welcome takes no typing
+  await page.waitForFunction(() => location.hash === '#/player');
+  await page.evaluate(() => { location.hash = '#/settings'; });
+  await page.waitForSelector('[data-testid=content-translation]');
   assert.ok(await page.getByLabel('Bahasa terjemahan').count());
   await page.evaluate(() => { location.hash = '#/video/112/1'; });
   assert.match(await page.textContent('[data-testid=video-aspect-SQUARE]'), /Persegi/);

@@ -16,10 +16,10 @@ language-aware pickers. Do not promise every translation or recording worldwide.
   (`translationEdition`, `wordMeaningLanguage`, `tafsirEdition`); the reciter keys were already
   ids and Saheeh International is the default, so old installs need no migration.
 - [x] Translation, style (word meanings / full translation / both), word-meaning language,
-  tafsir and reciter chosen in the intro and changeable in Settings, on both apps. The chosen
+  tafsir and reciter, chosen in Settings and the player on both apps. The chosen
   edition is used in the reader, text share, images and videos (credited by name); downloads
   are kept for offline use and Saheeh International shows when one can't be had.
-- [x] Mushaf style (intro and Settings): Uthmani in Scheherazade New or Amiri Quran,
+- [x] Mushaf style (Settings): Uthmani in Scheherazade New or Amiri Quran,
   both SIL OFL, bundled, covering all 81 codepoints of the text; the reader, word reader, images
   and videos follow it (`QuranFonts` / `--quran-font`).
 - [x] Madinah mushaf style, the default: the King Fahd Complex's Hafs font, unmodified, its marks written its own
@@ -38,7 +38,7 @@ language-aware pickers. Do not promise every translation or recording worldwide.
   English (`make_content_catalog.py --verify-words`). Find a complete source or leave them out.
 - [ ] Refresh `content_catalog.json` on a schedule (a workflow, like `nature-photos.yml`), and
   add `retired` entries when Quran.com withdraws an edition.
-- [x] App languages: English, Urdu, Arabic and Indonesian, chosen in the intro ("Make it yours") and Settings,
+- [x] App languages: English, Urdu, Arabic and Indonesian, chosen in the welcome's first step and Settings,
   or following the phone/browser. Every interface string goes through tx("English") on both apps,
   backed by one table (`.setup/ui_strings.json` → `make_ui_strings.py`); CI fails on a missing or
   placeholder-breaking translation. Urdu and Arabic mirror the layout (web CSS uses logical

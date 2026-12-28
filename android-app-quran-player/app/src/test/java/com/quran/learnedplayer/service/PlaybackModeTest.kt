@@ -191,6 +191,42 @@ class PlaybackModeTest {
     }
 
     @Test
+    fun `the guide's Listen plays the learned ayahs, after the sample it was skipped to`() {
+        open()
+        model.playSurahFrom(1, 1, persistMode = false) // the sample, with nothing marked
+        settle()
+        assertTrue(PlayerStateHolder.isListening())
+        assertEquals(id(1, 1), state.currentTrack!!.globalId)
+        assertEquals(emptySet<Int>(), LearnedAyahsStore.learnedIds.value)
+        model.pause() // as opening the guide does
+        settle()
+        model.addLearned(listOf(id(113, 1), id(113, 2)))
+        model.startRevising(play = true) // at once, before the list has settled
+        settle()
+        assertEquals(PlaybackMode.REVISE, state.mode)
+        assertEquals(PlaybackMode.REVISE, PlayerSettings.playbackMode)
+        assertEquals(listOf(id(113, 1), id(113, 2)), state.tracks.map { it.globalId })
+        assertEquals(id(113, 1), state.currentTrack!!.globalId)
+        assertTrue(PlayerStateHolder.isListening())
+    }
+
+    /** It used to save up to three files first, silently: on a slow connection the first Play seemed to do nothing. */
+    @Test
+    fun `the first Play starts at once and shows that it is loading`() {
+        // As on a first run: nothing is marked, so the service has no queue yet.
+        PlaylistStore.latest = runBlocking { LibraryRepository(app).buildLocalSnapshot(emptySet()) }
+        PlayerSettings.playbackMode = PlaybackMode.FULL_SURAH
+        model = PlayerViewModel(app)
+        model.playSurahFrom(1, 1, persistMode = false)
+        assertTrue("from the press itself", state.isStarting)
+        settle()
+        assertTrue(PlayerStateHolder.isListening())
+        model.pause()
+        settle()
+        assertFalse(state.isStarting)
+    }
+
+    @Test
     fun `Revise on a surah with nothing learned recites it in full, this once`() {
         open(id(113, 1))
         model.reviseSurah(111)

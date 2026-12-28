@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.quran.learnedplayer.BuildConfig
@@ -70,6 +71,7 @@ import com.quran.learnedplayer.ui.theme.Border
 import com.quran.learnedplayer.ui.theme.Panel
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
+import com.quran.learnedplayer.ui.theme.arabicStyle
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -80,6 +82,7 @@ import kotlinx.coroutines.withContext
 const val TAG_EXPORT = "export_learned"
 const val TAG_SETTINGS_IMPORT = "settings_import_learned"
 const val TAG_SHOW_INTRO = "settings_show_intro"
+const val TAG_HADITH = "settings_hadith"
 const val TAG_SETTINGS_SCREEN = "settings_screen"
 const val TAG_WORD_TRANSLATIONS_TOGGLE = "word_translations_toggle"
 const val TAG_SETTINGS_AYAH_TRANSLATION = "settings_ayah_translation_toggle"
@@ -159,7 +162,7 @@ fun SettingsScreen(
                 color = TextMuted,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
-            ContentChoices(includeStyle = false)
+            ContentChoices()
             var cleared by remember { mutableStateOf<String?>(null) }
             val scope = rememberCoroutineScope()
             TextButton(
@@ -350,6 +353,8 @@ fun SettingsScreen(
             }
         }
 
+        Section(tx("Why revise")) { Hadith() }
+
         Section(tx("Sources and disclaimer")) {
             SourcesAndDisclaimerText()
         }
@@ -400,6 +405,24 @@ private fun RemoveRecitations(bytes: Long, onRemove: () -> Unit) {
 }
 
 private const val BYTES_IN_MB = 1024L * 1024L
+
+@Composable
+private fun Hadith() = Column(Modifier.testTag(TAG_HADITH), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Text(
+        text = "تَعَاهَدُوا هَذَا الْقُرْآنَ، فَوَالَّذِي نَفْسُ مُحَمَّدٍ بِيَدِهِ " +
+            "لَهُوَ أَشَدُّ تَفَلُّتًا مِنَ الْإِبِلِ فِي عُقُلِهَا",
+        style = arabicStyle(22f),
+        color = TextPrimary,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    Text(
+        text = tx("\"Keep refreshing your knowledge of the Qur'an, for by Him in Whose Hand my soul is, it is more liable to escape than camels which are tied.\""),
+        style = MaterialTheme.typography.bodyMedium,
+        color = TextPrimary,
+    )
+    Text(tx("Sahih al-Bukhari 5033 · Sahih Muslim 791"), style = MaterialTheme.typography.bodySmall, color = TextMuted)
+}
 
 @Composable
 private fun ReciteSettings() {

@@ -3818,5 +3818,30 @@
   "ur": "آپ کی فہرست یہاں آ گئی ہے۔",
   "ar": "قائمتك هنا الآن.",
   "id": "Daftar Anda sudah ada di sini."
+ },
+ "Remove saved recitations ({0} MB)": {
+  "ur": "محفوظ تلاوتیں ہٹائیں ({0} MB)",
+  "ar": "إزالة التلاوات المحفوظة ({0} م.ب)",
+  "id": "Hapus bacaan tersimpan ({0} MB)"
+ },
+ "Remove saved recitations?": {
+  "ur": "محفوظ تلاوتیں ہٹائیں؟",
+  "ar": "إزالة التلاوات المحفوظة؟",
+  "id": "Hapus bacaan tersimpan?"
+ },
+ "This removes the saved ayahs of every reciter from this phone. They play online until you save them again. Your learned list and word clips stay.": {
+  "ur": "اس سے ہر قاری کی محفوظ کی ہوئی آیات اس فون سے ہٹ جائیں گی۔ دوبارہ محفوظ کرنے تک وہ آن لائن چلیں گی۔ آپ کی یاد کی ہوئی آیات کی فہرست اور الفاظ کی آوازیں باقی رہیں گی۔",
+  "ar": "يزيل هذا تلاوات جميع القرّاء المحفوظة على هذا الهاتف، وستُبث عبر الإنترنت إلى أن تحفظها من جديد. وتبقى قائمة آياتك ومقاطع الكلمات كما هي.",
+  "id": "Ini menghapus bacaan tersimpan dari semua qari di ponsel ini. Bacaan diputar online sampai Anda menyimpannya lagi. Daftar ayat hafalan dan klip kata Anda tetap ada."
+ },
+ "Saved recitations removed.": {
+  "ur": "محفوظ تلاوتیں ہٹا دی گئیں۔",
+  "ar": "أُزيلت التلاوات المحفوظة.",
+  "id": "Bacaan tersimpan telah dihapus."
+ },
+ "Saving stopped because the reciter changed. Save again to keep {0} offline.": {
+  "ur": "قاری بدلنے کی وجہ سے محفوظ کرنا رک گیا۔ {0} کو آف لائن رکھنے کے لیے دوبارہ محفوظ کریں۔",
+  "ar": "توقّف الحفظ لأن القارئ تغيّر. احفظ مرة أخرى للاستماع إلى {0} دون اتصال.",
+  "id": "Penyimpanan dihentikan karena qari diganti. Simpan lagi agar {0} tersedia offline."
  }
 }

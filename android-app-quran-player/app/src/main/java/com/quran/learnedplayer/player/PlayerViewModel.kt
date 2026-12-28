@@ -108,9 +108,15 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         if (PlayerSettings.reciter == reciter) return
         if (uiState.value.isPlaying) pause()
         val wasSaving = stopSavingAyahs()
+        val on = PlayerStateHolder.uiState.value.currentTrack
         PlayerSettings.reciter = reciter
         textReload.value++ // word timings belong to the recitation: resolve them again
-        refreshPlaylist()
+        if (on != null && LearnedAyahsStore.learnedIds.value.isEmpty()) {
+            // Nothing is marked, so there is no list to load again, only the surah that is open.
+            playSurahFrom(on.surah, on.ayah, persistMode = false, startPlayback = false)
+        } else {
+            refreshPlaylist()
+        }
         if (wasSaving) say(tx("Saving stopped because the reciter changed. Save again to keep {0} offline.", reciter.displayName))
     }
 

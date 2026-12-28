@@ -1,6 +1,7 @@
 package com.quran.learnedplayer
 
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -112,6 +113,18 @@ class ReciteTest : BaseAppTest() {
     }
     private fun hears(what: FakeEngine.() -> Unit) {
         composeRule.runOnUiThread { engine.what() }
+        composeRule.waitForIdle()
+    }
+    /** Turns the phone, and waits until the app has been drawn that way: until then a tap reaches the page it replaces. */
+    private fun turn(landscape: Boolean) {
+        val scenario = composeRule.activityRule.scenario
+        scenario.onActivity { it.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT }
+        val wanted = if (landscape) Configuration.ORIENTATION_LANDSCAPE else Configuration.ORIENTATION_PORTRAIT
+        composeRule.waitUntil(20_000) {
+            var now = 0
+            scenario.onActivity { now = it.resources.configuration.orientation }
+            now == wanted
+        }
         composeRule.waitForIdle()
     }
     private fun start() {
@@ -283,18 +296,20 @@ class ReciteTest : BaseAppTest() {
         tap(TAG_RECITE_STOP)
         hears { done("CC..") }
         awaitTag(TAG_REVIEW_POPUP)
-        for (way in listOf(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE, ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)) {
-            composeRule.activityRule.scenario.onActivity { it.requestedOrientation = way }
-            composeRule.waitForIdle()
+        for (landscape in listOf(true, false)) {
+            turn(landscape)
             awaitTag(TAG_REVIEW_POPUP)
             assertFalse(bounds(TAG_REVIEW_POPUP).overlaps(bounds(TAG_RECITE)))
             assertFalse(bounds(TAG_REVIEW_POPUP).overlaps(bounds(TAG_RECITE_AGAIN)))
         }
-        composeRule.activityRule.scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
         choose(TAG_REVIEW_NOW)
         awaitTag(TAG_MISTAKES)
+        turn(landscape = true)
+        awaitTag(TAG_MISTAKES) // the list stays open, whichever way the phone is held
+        turn(landscape = false)
         tap(TAG_MISTAKES_CLEAR)
         assertFalse(exists(TAG_REVIEW_POPUP))
+        composeRule.activityRule.scenario.onActivity { it.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
     }
 
     @Test fun the_list_of_mistakes_can_be_heard_done_and_cleared() {

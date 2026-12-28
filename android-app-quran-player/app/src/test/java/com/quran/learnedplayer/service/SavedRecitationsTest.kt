@@ -136,6 +136,24 @@ class SavedRecitationsTest {
     }
 
     @Test
+    fun `with nothing marked, another reciter takes over the surah that is open`() {
+        LearnedAyahsStore.clear()
+        PlaylistStore.latest = runBlocking { LibraryRepository(app).buildLocalSnapshot(emptySet()) }
+        model.playSurahFrom(1, 3, persistMode = false, startPlayback = false) // as after Skip in the welcome
+        settle()
+        assertEquals(7, state.tracks.size)
+        model.setReciter(Reciter.AL_HUSARY)
+        settle()
+        assertEquals("the surah stays on screen", 7, state.tracks.size)
+        assertEquals(AyahMapping.surahAyahToGlobal(1, 3), state.currentTrack?.globalId)
+        assertEquals("and what plays is in the new voice", 7, player.mediaItemCount)
+        for (i in 0 until player.mediaItemCount) {
+            val uri = player.getMediaItemAt(i).localConfiguration!!.uri.toString()
+            assertTrue(uri, uri.contains(Reciter.AL_HUSARY.folder))
+        }
+    }
+
+    @Test
     fun `removing saved recitations leaves the word clips, the list and the place, and plays from the internet`() {
         model.downloadAllLearned()
         settle()

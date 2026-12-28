@@ -1,6 +1,6 @@
 name: Guide pictures (temporary branch)
 on: { push: { branches: [shots/three-step-start] } }
-permissions: { contents: read }
+permissions: { contents: write }
 concurrency: { group: shots, cancel-in-progress: true }
 jobs:
   web:
@@ -15,9 +15,20 @@ jobs:
         with: { python-version: "3.12" }
       - run: npm ci && npx playwright install --with-deps chromium
       - run: mkdir -p "$RUNNER_TEMP/shots" && SHOTS="$RUNNER_TEMP/shots" node --test tests/e2e/welcome.test.js 2>&1 | tail -150
-      - uses: actions/upload-artifact@v4
+      # As store-screenshots.yml does: onto this temporary branch, for a look before it is deleted.
+      - name: Keep the pictures on this branch
         if: always()
-        with: { name: web-shots, path: "${{ runner.temp }}/shots", retention-days: 3 }
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p pictures/web && cp "$RUNNER_TEMP/shots"/*.png pictures/web/ && git add pictures
+          git commit -m "Pictures: web"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -42,6 +53,17 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           working-directory: android-app-quran-player
           script: SKIP_BUILD=1 bash store/capture-guide.sh store/raw/guide
-      - uses: actions/upload-artifact@v4
+      # As store-screenshots.yml does: onto this temporary branch, for a look before it is deleted.
+      - name: Keep the pictures on this branch
         if: always()
-        with: { name: android-shots, path: android-app-quran-player/store/raw/guide, retention-days: 3 }
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p pictures/android && cp android-app-quran-player/store/raw/guide/*.png pictures/android/ && git add pictures
+          git commit -m "Pictures: android"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1

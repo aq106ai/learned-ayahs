@@ -114,12 +114,13 @@ const open = (options = {}) => openApp(browser, server, { path: 'surahs', query:
 const store = async (page, work, arg) => (await page.evaluateHandle(() => window.__app.store)).evaluate(work, arg);
 const learned = (page) => store(page, (s) => [...s.learned].sort((a, b) => a - b));
 
-async function signIn(page, email = EMAIL) {
+async function signIn(page, email = EMAIL, { answer = null } = {}) {
   await page.evaluate(() => { location.hash = '#/account'; });
   await page.fill('[data-testid=email]', email);
   await page.click('[data-testid=auth-submit]');
   await page.fill('[data-testid=code]', aws.code);
   await page.click('[data-testid=auth-submit]');
+  if (answer) await page.click(`.dialog button:has-text("${answer}")`);
   await page.waitForSelector('.player');
 }
 
@@ -278,7 +279,9 @@ test('two tabs: whoever signs in next in one never gets what the other had marke
   await one.page.evaluate(() => { location.hash = '#/account'; });
   await one.page.click('[data-testid=sign-out]');
   await one.page.waitForSelector('[data-testid=email]');
-  await signIn(one.page, 'other@example.com');
+  // The list this browser had went into the first account: whoever comes next is asked, and says no.
+  await signIn(one.page, 'other@example.com', { answer: 'Keep account as is' });
+  assert.deepEqual(aws.users.get('other@example.com').data.learned, []);
   await store(two.page, (s) => s.reconnect());
   assert.equal(await store(two.page, (s) => s.user), null);
   await two.page.waitForSelector('.toast:has-text("You have been signed out")');

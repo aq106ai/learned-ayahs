@@ -16,7 +16,7 @@ export function setBearer(source) {
 }
 const PERSONAL = ['data', 'account'];
 
-export async function api(method, path, body, { fresh = false } = {}) {
+export async function api(method, path, body, { fresh = false, timeout = 0 } = {}) {
   const headers = { 'X-Requested-With': 'learned-ayahs' };
   const personal = bearer && PERSONAL.includes(path);
   if (personal) headers.Authorization = `Bearer ${await bearer({ fresh })}`;
@@ -28,6 +28,7 @@ export async function api(method, path, body, { fresh = false } = {}) {
       headers,
       credentials: 'same-origin',
       body: body === undefined ? undefined : JSON.stringify(body),
+      ...(timeout ? { signal: AbortSignal.timeout(timeout) } : {}),
     });
   } catch {
     throw new ApiError(0, 'offline', 'Could not reach the server.');
@@ -50,14 +51,35 @@ const SERVER_KEY = 'la:v1:server';
 /** The tokens of someone signed in by email (services/emailAuth.js). */
 export const TOKENS_KEY = 'la:v1:tokens';
 
+/** The app starts without a server that takes longer than this to say it is there. */
+const PROBE_TIMEOUT_MS = 6000;
+
+function remembered() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SERVER_KEY) ?? 'null');
+    return { saved, signedIn: Boolean(saved?.accounts && localStorage.getItem(TOKENS_KEY)) };
+  } catch {
+    return { saved: null, signedIn: false };
+  }
+}
+
 /**
  * Whether this page has a server behind it (accounts and sync; server.py relays audio too) or a static host.
  * A server that answered before is remembered, so starting offline still uses the account's
  * local copy and the audio saved for offline (reachable: false until it answers again).
  */
 export async function probeServer() {
+  const { saved, signedIn } = remembered();
+  const asking = askServer();
+  // Accounts by email are only there to be signed in to. Nobody is, so nothing here waits for the answer:
+  // it is for the next visit.
+  if (saved?.accounts && !signedIn) return { ...saved, available: true, reachable: true };
+  return asking;
+}
+
+async function askServer() {
   try {
-    const health = await api('GET', 'health');
+    const health = await api('GET', 'health', undefined, { timeout: PROBE_TIMEOUT_MS });
     try {
       localStorage.setItem(SERVER_KEY, JSON.stringify(health));
     } catch {
@@ -65,18 +87,14 @@ export async function probeServer() {
     }
     return { available: true, reachable: true, ...health };
   } catch (err) {
-    let saved = null;
-    let signedIn = false;
-    try {
-      saved = JSON.parse(localStorage.getItem(SERVER_KEY) ?? 'null');
-      signedIn = Boolean(saved?.accounts && localStorage.getItem(TOKENS_KEY));
-    } catch {
-      saved = null;
-    }
-    // Out of reach or out of order. A 404 is a host without one, but the site on AWS answers so too while its
-    // accounts are disconnected: whoever is signed in there keeps their list.
-    if (saved && (err.status === 0 || err.status >= 500 || (err.status === 404 && signedIn))) {
+    const { saved, signedIn } = remembered();
+    // Out of reach, out of order or too busy (429). A 404 is a host without one, but the site on AWS answers so
+    // too while its accounts are disconnected: whoever is signed in there keeps their list, whatever it says.
+    if (saved && (err.status === 0 || err.status >= 500 || err.status === 429 || signedIn)) {
       return { ...saved, available: true, reachable: false };
+    }
+    if (saved?.accounts && err.status === 404) {
+      try { localStorage.removeItem(SERVER_KEY); } catch { /* storage unavailable */ }
     }
     return { available: false, reachable: false };
   }

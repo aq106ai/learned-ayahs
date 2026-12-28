@@ -7,6 +7,7 @@ const account = { learned: [], bookmarks: [], settings: {}, progress: {}, revisi
 let server;
 let online;
 let signedOut; // the session has ended on the server
+let user; // who signs in
 let storages;
 
 /** As save_data in server.py (tests/test_server.py holds it to the same answers). */
@@ -27,7 +28,7 @@ globalThis.fetch = async (url, { method, body }) => {
   if (signedOut && url === 'api/data') return { ok: false, status: 401, json: async () => ({ error: 'not_authenticated' }) };
   if (signedOut && url === 'api/auth/me') return { ok: true, status: 200, json: async () => ({ user: null, registrationOpen: false }) };
   if (url === 'api/data' && method === 'PUT') put(JSON.parse(body));
-  const answer = url === 'api/data' ? structuredClone(server) : { user: { id: 1, displayName: 'A' }, registrationOpen: false };
+  const answer = url === 'api/data' ? structuredClone(server) : { user, registrationOpen: false };
   await new Promise((resolve) => { setTimeout(resolve, 5); });
   return { ok: true, status: 200, json: async () => answer };
 };
@@ -60,6 +61,7 @@ beforeEach(() => {
   server = { ...structuredClone(account), learned: [1, 2, 3], bookmarks: [7], revision: 1, updatedAt: 'then' };
   online = true;
   signedOut = false;
+  user = { id: 1, displayName: 'A' };
   storages = {};
 });
 
@@ -278,6 +280,31 @@ test('a page from before the tabs worked together, still open, unmarks nothing',
   for (const s of [tab, await browser.open()]) assert.deepEqual(ids(s.learned), [1, 2, 3, 9]);
 });
 
+test('someone who comes back with a list saved before the tabs worked together can take ayahs off it at once', async () => {
+  const old = { learned: [1, 2, 3, 4], bookmarks: [7, 8], settings: { theme: 'DARK' }, progress: { lastGlobalId: 3 } };
+  const cases = [
+    [(s) => s.toggleLearned(2), [1, 3, 4], [7, 8]],
+    [(s) => s.removeLearned([1, 2]), [3, 4], [7, 8]],
+    [(s) => s.setLearnedIds([]), [], [7, 8]],
+    [(s) => s.toggleBookmark(7), [1, 2, 3, 4], [8]],
+  ];
+  for (const full of [false, true]) {
+    for (const [change, learned, bookmarks] of cases) {
+      const browser = oneBrowser({ ...old, v: undefined });
+      const tab = await browser.open();
+      const { setItem } = globalThis.localStorage;
+      if (full) globalThis.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+      browser.act(tab, change);
+      browser.act(tab, (s) => s.setLastGlobalId(50));
+      assert.deepEqual([ids(tab.learned), ids(tab.bookmarks)], [learned, bookmarks], `${change}, storage full: ${full}`);
+      globalThis.localStorage.setItem = setItem;
+      browser.act(tab, (s) => s.setLastGlobalId(51));
+      const again = await browser.open();
+      assert.deepEqual([ids(again.learned), ids(again.bookmarks), again.settings.theme], [learned, bookmarks, 'DARK']);
+    }
+  }
+});
+
 test('two tabs on one account keep and send each other\'s changes, and undo nothing done elsewhere', async () => {
   const browser = oneBrowser();
   const at = { available: true, reachable: true };
@@ -425,4 +452,39 @@ test('signing in where another tab is signed in to the same account keeps what t
   assert.deepEqual(server.learned, [1, 2, 3, 10]);
   await other.flush();
   assert.deepEqual([server.learned, ids(other.learned)], [[1, 2, 3, 10], [1, 2, 3, 10]]);
+});
+
+test('the next person to make an account on this browser is asked about the list the last one started from', async () => {
+  const browser = oneBrowser({ learned: [5, 6], bookmarks: [9] });
+  const page = await browser.open();
+  server = structuredClone(account);
+  let result = await page.signIn('a', 'b');
+  assert.deepEqual([result.accountIsNew, server.learned, server.bookmarks], [true, [5, 6], [9]]);
+  await page.signOut();
+  assert.deepEqual(ids(page.learned), [5, 6], 'the guest keeps it');
+  const first = server;
+  server = structuredClone(account);
+  user = { id: 2, displayName: 'B' };
+  result = await page.signIn('b', 'b');
+  assert.deepEqual([ids(page.learned), ids(page.bookmarks), server.learned, server.bookmarks], [[], [], [], []]);
+  assert.deepEqual([result.accountIsNew, ids(result.guestLearned)], [false, [5, 6]], 'so the page asks');
+  assert.deepEqual(first.learned, [5, 6]);
+});
+
+test('moving through the Qur\'an saves once a minute; a mark still saves at once', async (t) => {
+  const a = await device('a');
+  delete a.scheduleSave; // the real one
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let saves = 0;
+  a.flush = async () => { saves++; };
+  for (let id = 1; id <= 20; id++) {
+    a.setLastGlobalId(id + 100);
+    t.mock.timers.tick(9000); // 180 seconds in all
+  }
+  assert.ok(saves >= 2 && saves <= 3, `${saves} saves`);
+  a.setLastGlobalId(200);
+  a.toggleLearned(50);
+  const before = saves;
+  t.mock.timers.tick(600);
+  assert.equal(saves, before + 1);
 });

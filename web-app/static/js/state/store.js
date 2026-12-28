@@ -68,8 +68,12 @@ export const DEFAULT_SETTINGS = Object.freeze({
 export const REVISION_DELAY_CHOICES = [0, 3, 5, 10];
 
 const STORAGE_PREFIX = 'la:v1:';
+/** The account that the guest's list of this browser went into when it was made. */
+const GUEST_IN = 'guest-in';
 const SAVE_DELAY_MS = 600;
 const RETRY_DELAY_MS = 15000;
+/** The place moves on with every ayah: one save a minute will do, and leaving the page saves it too (main.js). */
+const PLACE_DELAY_MS = 60000;
 /** Words to look at again after Recite & review; the oldest make room. */
 const MAX_MISTAKES = 200;
 /** Marks a local copy written by a tab that took in the others' changes first; pages from before did not. */
@@ -151,6 +155,9 @@ function withChanges(data, changes) {
   };
 }
 
+/** A local copy that a page from before [TABS_MERGED] wrote, to know it again; null for any other. */
+const oldCopy = (saved) => (saved && saved.v !== TABS_MERGED ? JSON.stringify(saved) : null);
+
 function readLocal(key) {
   try {
     return JSON.parse(localStorage.getItem(STORAGE_PREFIX + key) ?? 'null');
@@ -189,7 +196,7 @@ export class Store extends EventTarget {
     this.mistakes = []; // newest first; on this device only, never part of an account's data
     this.checks = []; // likewise: words that were not clear, which may be fine
     this.base = snapshot(this);
-    this.seen = null; // the profile's local copy as this tab last read or wrote it: { key, data }
+    this.seen = null; // the profile's local copy as this tab last read or wrote it: { key, data, old }
     this.revision = 0; // of the account's data in `base`
     this.saveTimer = null;
     this.saving = null; // the save under way, if any
@@ -279,7 +286,7 @@ export class Store extends EventTarget {
     this.progress = { lastGlobalId: 0, ...(saved?.progress ?? {}) };
     this.base = saved?.base ? snapshot({ ...NOTHING_SAVED, ...saved.base }) : snapshot(this);
     this.revision = saved?.revision ?? 0;
-    this.seen = { key: this.profileKey, data: snapshot(this) };
+    this.seen = { key: this.profileKey, data: snapshot(this), old: oldCopy(saved) };
     this.loadMistakes();
     this.syncState = this.user ? 'synced' : 'local';
     this.emit('all');
@@ -309,14 +316,15 @@ export class Store extends EventTarget {
     if (!saved) return false;
     const before = snapshot(this);
     // A page that was open before tabs did this writes its whole old copy. What is missing from that was
-    // not removed by anyone, so everything here is kept.
-    const since = saved.v === TABS_MERGED ? this.seen.data : NOTHING_SAVED;
+    // not removed by anyone, so everything here is kept. The copy this tab itself started from is no such write.
+    const old = oldCopy(saved);
+    const since = old === null || old === this.seen.old ? this.seen.data : NOTHING_SAVED;
     Object.assign(this, withChanges(saved, changesBetween(since, before)));
     if (this.user && saved.base) {
       this.base = snapshot({ ...NOTHING_SAVED, ...saved.base });
       this.revision = saved.revision ?? this.revision;
     }
-    this.seen = { key: this.profileKey, data: snapshot(withChanges(saved, {})) };
+    this.seen = { key: this.profileKey, data: snapshot(withChanges(saved, {})), old };
     const others = changesBetween(before, this);
     return Boolean(others.learned || others.bookmarks || others.settings);
   }
@@ -391,7 +399,10 @@ export class Store extends EventTarget {
 
   scheduleSave(delay = SAVE_DELAY_MS) {
     clearTimeout(this.saveTimer);
-    this.saveTimer = setTimeout(() => this.flush(), delay);
+    this.saveTimer = setTimeout(() => {
+      this.saveTimer = null;
+      this.flush();
+    }, delay);
   }
 
   /** Saves what changed here, one save at a time. */
@@ -420,7 +431,9 @@ export class Store extends EventTarget {
       // Another device's changes came back with ours.
       const others = changesBetween(sent, this);
       if (others.learned || others.bookmarks || others.settings) this.emit('all');
-      this.setSync(this.dirty.size ? 'saving' : 'synced');
+      const left = this.dirty;
+      left.delete('progress'); // it waits its minute
+      this.setSync(left.size ? 'saving' : 'synced');
     } catch (err) {
       if (this.user !== user) return;
       if (err instanceof ApiError && err.status === 401) {
@@ -555,7 +568,7 @@ export class Store extends EventTarget {
     this.progress = { ...this.progress, lastGlobalId: id };
     // Progress changes on every ayah; save it, but don't wake every listener for it.
     this.persistLocal();
-    if (this.user) this.scheduleSave();
+    if (this.user && !this.saveTimer) this.scheduleSave(PLACE_DELAY_MS);
   }
 
   // -- accounts ----------------------------------------------------------------------------
@@ -597,10 +610,15 @@ export class Store extends EventTarget {
     const unsaved = bothChanges(readLocal(this.unsavedKey) ?? {}, local?.base ? changesBetween(snapshot({ ...NOTHING_SAVED, ...local.base }), withChanges(local, {})) : {});
     this.loadMistakes();
     if (!emailAuth.active) this.rememberSession(user); // the tokens remember it
+    // The guest's list stays here after it has started an account. The next person to make one on this
+    // browser is asked about it, as for an account that is not new.
+    const startedFrom = readLocal(GUEST_IN);
+    const startsHere = accountIsNew && wasGuest && (startedFrom === null || startedFrom === user.id);
     if (accountIsNew) {
       // A new account starts from what this browser had as a guest: its ayahs, bookmarks and
       // settings (so, for one, the welcome is not shown again).
-      if (!wasGuest) {
+      if (startsHere && (this.learned.size || this.bookmarks.size)) writeLocal(GUEST_IN, user.id);
+      if (!startsHere) {
         this.learned = new Set();
         this.bookmarks = new Set();
       }
@@ -615,7 +633,7 @@ export class Store extends EventTarget {
     this.emit('all');
     if (!this.dirty.size) this.setSync('synced');
     this.emit('session');
-    return { guestLearned: wasGuest ? guestLearned : new Set(), accountIsNew };
+    return { guestLearned: wasGuest ? guestLearned : new Set(), accountIsNew: startsHere };
   }
 
   async signOut() {
@@ -636,6 +654,7 @@ export class Store extends EventTarget {
    */
   forgetSession({ ended = false } = {}) {
     clearTimeout(this.saveTimer);
+    this.saveTimer = null;
     if (!this.user) return; // it had ended already: what is here now is the guest's
     if (ended) {
       this.takeInSaved();

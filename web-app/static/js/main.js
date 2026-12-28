@@ -167,11 +167,11 @@ function remount() {
 // -- the welcome -----------------------------------------------------------------------------
 
 /** Opens the guide, at its first page or at `from`: "Choose what you know" is its second. */
-function openGuide(from) {
+function openGuide(from, { atStart = false } = {}) {
   if (introIsOpen()) return;
   if (engine.isActive) engine.pause();
   const opener = document.activeElement?.dataset?.testid;
-  showIntro(store, (to) => afterGuide(to, opener), { from });
+  showIntro(store, (to) => afterGuide(to, opener), { from, atStart });
 }
 
 /** Where the guide leads (core/welcome.js says when). Within the tap: see showIntro. */
@@ -274,11 +274,14 @@ function bootError(message) {
 
 async function boot() {
   applyDocumentLanguage();
+  // Asked for at once: nothing about it depends on the server, whose answer can take a while.
+  const text = quran.loadText();
+  text.catch(() => {}); // told below
   server = await probeServer();
   await store.init(server);
   applyTheme();
   try {
-    await quran.loadText();
+    await text;
   } catch {
     bootError(tx("The Qur'an text could not be loaded. Check your connection — once loaded it is kept for offline use."));
     return;
@@ -336,7 +339,7 @@ async function boot() {
   if (new URLSearchParams(location.search).has('test')) window.__app = { store, engine, server, go };
 
   await arriving; // before the welcome, which is not for someone who brings a list
-  if (!byLink && (!store.settings.seenIntro || introWasOpen())) openGuide();
+  if (!byLink && (!store.settings.seenIntro || introWasOpen())) openGuide(undefined, { atStart: true });
   const above = { host: document.getElementById('get-app'), engine, leaveFocus: () => viewHost.focus({ preventScroll: true }) };
   offer = isOldAddress(location.hostname) ? moveOffer({ store, ...above }) : getAppOffer(above);
   offer.mounted(current.name, current.view.el);

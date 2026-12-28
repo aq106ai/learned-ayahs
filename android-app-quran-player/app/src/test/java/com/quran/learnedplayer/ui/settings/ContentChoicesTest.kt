@@ -14,8 +14,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.quran.learnedplayer.data.ContentCatalog
 import com.quran.learnedplayer.data.ContentRepository
-import com.quran.learnedplayer.data.Reciter
-import com.quran.learnedplayer.data.TranslationStyle
 import com.quran.learnedplayer.player.PlayerSettings
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -30,7 +28,7 @@ import org.robolectric.annotation.Config
 import java.io.IOException
 
 /**
- * The translation / tafsir / reciter picker the intro and Settings share, on the JVM. The
+ * The translation and tafsir picker in Settings, on the JVM. The
  * network is stubbed to fail, which also checks the fallback message.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -40,7 +38,6 @@ class ContentChoicesTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val realFetcher = ContentRepository.fetcher
-    private var reciterPicked: Reciter? = null
 
     @Before
     fun setUp() {
@@ -63,11 +60,11 @@ class ContentChoicesTest {
         PlayerSettings.tafsirEdition = ""
     }
 
-    private fun show(includeStyle: Boolean = true) {
+    private fun show() {
         compose.setContent {
-            // As in the intro and Settings, the block sits in something that scrolls.
+            // As in Settings, the block sits in something that scrolls.
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                ContentChoices(includeStyle = includeStyle, onReciter = { reciterPicked = it })
+                ContentChoices()
             }
         }
     }
@@ -122,21 +119,6 @@ class ContentChoicesTest {
         compose.onNodeWithText("Ibn Kathir (Abridged) by Hafiz Ibn Kathir, from Quran.com", substring = true).performScrollTo().assertIsDisplayed()
         PlayerSettings.tafsirEdition = ""
         compose.onNodeWithText("Commentary on the current ayah", substring = true).performScrollTo().assertIsDisplayed()
-    }
-
-    @Test
-    fun the_reciter_goes_through_the_callback() {
-        // Through the view model in the app (PlayerViewModel.setReciter rebuilds the playlist).
-        show()
-        compose.onNodeWithTag(contentReciterTag(Reciter.ABDUL_BASIT)).performScrollTo().performClick()
-        assertEquals(Reciter.ABDUL_BASIT, reciterPicked)
-    }
-
-    @Test
-    fun settings_leaves_the_style_to_its_own_switches() {
-        show(includeStyle = false)
-        compose.onNodeWithTag(contentStyleTag(TranslationStyle.BOTH)).assertDoesNotExist()
-        compose.onNodeWithTag(TAG_CONTENT_EDITION).assertIsDisplayed()
     }
 
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onAllNodesWithTagText(tag: String, text: String): Boolean =

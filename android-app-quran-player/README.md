@@ -99,10 +99,11 @@ After installing, check **Settings → About** for the version.
 
 ### First use
 
-1. Open the app. A short intro explains the basics.
-2. Open a surah and mark the ayahs you know, or use **Mark many ayahs at once**, where you can also
-   **Import** a previous export.
-3. Go to the player and press **Play**.
+1. Open the app. Three short steps show what it does, ask what you know by heart and let you begin by
+   listening or reciting.
+2. To mark more later, open a surah, or use **Mark many ayahs at once**, where you can also **Import** a
+   previous export.
+3. Press **Play** in the player to listen, or the microphone at its top to recite from memory.
 
 ## Build
 

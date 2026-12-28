@@ -83,6 +83,7 @@ import androidx.compose.ui.zIndex
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -115,6 +116,7 @@ import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.player.RepeatMode
 import com.quran.learnedplayer.ui.common.SidePanel
 import com.quran.learnedplayer.ui.common.SidePanelEdge
+import com.quran.learnedplayer.ui.home.ChooseButton
 import com.quran.learnedplayer.ui.player.BackgroundSheet
 import com.quran.learnedplayer.ui.player.ShareDialog
 import com.quran.learnedplayer.recite.ReciteTexts
@@ -139,6 +141,7 @@ import com.quran.learnedplayer.ui.theme.TextPrimary
 import com.quran.learnedplayer.ui.theme.currentPalette
 
 const val TAG_EMPTY_BROWSE = "empty_browse_surahs"
+const val TAG_PLAYER_CHOOSE = "player_choose"
 const val TAG_TOGGLE_WORD_BY_WORD = "toggle_word_by_word"
 const val TAG_VIEW_FULL_AYAH = "view_ayah"
 const val TAG_OPEN_SECTIONS = "open_sections"
@@ -150,6 +153,7 @@ const val TAG_MISTAKES_MENU = "menu_mistakes"
 const val TAG_OPEN_ACTIONS_MENU = "open_actions_menu"
 const val TAG_PLAYBACK_ERROR = "playback_error"
 const val TAG_PLAY_PAUSE = "play_pause"
+const val TAG_PLAY_STARTING = "play_starting"
 const val TAG_PLAYER_RECITER = "player_reciter"
 const val TAG_FULLSCREEN_NEXT = "fullscreen_next"
 const val TAG_FULLSCREEN_PREVIOUS = "fullscreen_previous"
@@ -184,8 +188,13 @@ fun PlayerScreen(
     viewModel: PlayerViewModel,
     onPlayRequested: (() -> Unit) -> Unit,
     onBrowseSurahs: () -> Unit,
+    /** Opens the welcome guide at "What do you know by heart?". */
+    onChoose: () -> Unit = {},
     onOpenSettings: () -> Unit = {},
     onMakeVideo: (surah: Int, ayah: Int) -> Unit = { _, _ -> },
+    /** The welcome guide ended with Recite: begin as soon as the learned list is here, then say so. */
+    reciteOnArrival: Boolean = false,
+    onReciteStarted: () -> Unit = {},
     reciteViewModel: ReciteViewModel = viewModel(),
 ) {
     val state by viewModel.uiState.collectAsState()
@@ -215,6 +224,18 @@ fun PlayerScreen(
     // With the whole Qur'an learned "Full Surah Mode" is the same list, so the menu leaves it out.
     val learnedIds by viewModel.learnedIds.collectAsState()
     val allLearned = learnedIds.size >= LearnedAyahsStore.TOTAL_AYAHS
+    val nowOn = state.currentTrack
+    LaunchedEffect(reciteOnArrival, state.mode, nowOn?.globalId) {
+        // What was playing before the guide is still here until the learned list has taken its place.
+        if (!reciteOnArrival || state.mode != PlaybackMode.REVISE || nowOn == null || nowOn.globalId !in learnedIds) return@LaunchedEffect
+        val from = state.tracks.drop(state.currentIndex).firstOrNull(recite::offers) ?: state.tracks.firstOrNull(recite::offers)
+        if (from != null && from.globalId != nowOn.globalId) {
+            viewModel.selectTrack(from) // and this runs again once it is on
+            return@LaunchedEffect
+        }
+        onReciteStarted()
+        if (from != null && recite.ui.value == null) recite.start(from)
+    }
 
     // Revise by section: a full screen of every run of consecutive learned ayahs. Only offered
     // while revising those ayahs — Full surah streams every ayah, marked or not, so there is
@@ -315,7 +336,7 @@ fun PlayerScreen(
                         // Only when there is nothing to read. An audio error keeps the ayah on
                         // screen and shows above the controls instead.
                         state.error != null && state.tracks.isEmpty() -> CenteredMessage { ErrorContent(state, onBrowseSurahs) }
-                        state.tracks.isEmpty() -> CenteredMessage { EmptyContent(onBrowseSurahs) }
+                        state.tracks.isEmpty() -> CenteredMessage { EmptyContent(onChoose, onBrowseSurahs) }
                         reciting != null -> ReciteReader(reciting!!, onSelect = recite::select, onPeek = recite::peek, modifier = Modifier.fillMaxSize())
                         else -> AyahReaderContent(
                             state = state,
@@ -361,6 +382,8 @@ fun PlayerScreen(
                                 .testTag(TAG_PLAYBACK_ERROR),
                         )
                     }
+
+                    if (learnedIds.isEmpty() && state.tracks.isNotEmpty()) ChooseRow(onChoose, chrome)
 
                     BottomPlaybackPanel(
                         state = state,
@@ -616,7 +639,7 @@ private fun LoadingContent(state: PlayerUiState) {
 }
 
 @Composable
-private fun EmptyContent(onBrowseSurahs: () -> Unit) {
+private fun EmptyContent(onChoose: () -> Unit, onBrowseSurahs: () -> Unit) {
     Text(
         text = tx("No ayahs marked yet."),
         color = TextPrimary,
@@ -624,16 +647,35 @@ private fun EmptyContent(onBrowseSurahs: () -> Unit) {
         textAlign = TextAlign.Center,
     )
     Text(
-        text = tx("Open a surah and tick the ayahs you have memorised, or mark many at once."),
+        text = tx("Mark the ayahs you have memorised. Your revision plays exactly these."),
         color = TextMuted,
         style = MaterialTheme.typography.bodySmall,
         textAlign = TextAlign.Center,
     )
-    Button(
+    ChooseButton(onChoose)
+    OutlinedButton(
         onClick = onBrowseSurahs,
         modifier = Modifier.testTag(TAG_EMPTY_BROWSE),
     ) {
         Text(tx("Browse surahs"))
+    }
+}
+
+/** A surah can be heard with nothing marked, and that is not yet what the app is for. */
+@Composable
+private fun ChooseRow(onChoose: () -> Unit, chrome: Color) {
+    Row(
+        modifier = Modifier.fillMaxWidth().background(chrome).padding(start = 16.dp, end = 16.dp, top = 8.dp).testTag(TAG_PLAYER_CHOOSE),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            tx("No ayahs marked yet."),
+            color = TextPrimary,
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.weight(1f),
+        )
+        ChooseButton(onChoose)
     }
 }
 
@@ -721,9 +763,11 @@ private fun BottomPlaybackPanel(
                 } else {
                     TransportButton(Icons.Filled.SkipPrevious, tx("Previous"), TAG_FULLSCREEN_PREVIOUS) { viewModel.previous() }
                 }
+                // The first sound can take a moment to arrive: it shows as going on from the press.
+                val on = state.isPlaying || state.isStarting
                 Surface(
                     onClick = {
-                        if (state.isPlaying) viewModel.pause() else viewModel.playOrResume(onPlayRequested)
+                        if (on) viewModel.pause() else viewModel.playOrResume(onPlayRequested)
                     },
                     shape = CircleShape,
                     color = AccentGreen,
@@ -731,11 +775,14 @@ private fun BottomPlaybackPanel(
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
-                            imageVector = if (state.isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                            contentDescription = if (state.isPlaying) tx("Pause") else tx("Play"),
+                            imageVector = if (on) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                            contentDescription = if (on) tx("Pause") else tx("Play"),
                             tint = OnAccentGreen,
                             modifier = Modifier.size(32.dp),
                         )
+                        if (state.isStarting && !state.isPlaying) {
+                            CircularProgressIndicator(Modifier.size(52.dp).testTag(TAG_PLAY_STARTING), color = OnAccentGreen, strokeWidth = 3.dp)
+                        }
                     }
                 }
                 if (words) {

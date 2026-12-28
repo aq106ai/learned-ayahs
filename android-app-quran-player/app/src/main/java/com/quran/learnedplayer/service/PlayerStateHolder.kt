@@ -20,6 +20,7 @@ object PlayerStateHolder {
 
     fun detachService() {
         service = null
+        updateStarting(false)
     }
 
     /** A service is running *and* has loaded a queue (see [PlaybackService.hasLoadedQueue]). */
@@ -147,6 +148,10 @@ object PlayerStateHolder {
 
     fun updatePlaying(isPlaying: Boolean) {
         _uiState.update { it.copy(isPlaying = isPlaying) }
+    }
+
+    fun updateStarting(isStarting: Boolean) {
+        _uiState.update { it.copy(isStarting = isStarting) }
     }
 
     fun updateProgress(positionMs: Long, durationMs: Long) {

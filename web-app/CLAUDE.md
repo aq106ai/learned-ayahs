@@ -51,10 +51,12 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   (a skip link at `left: -999px` widened the page by 999 px). Tables are generated:
   `android-app-quran-player/.setup/make_ui_strings.py`. `surahName` is Arabic script in Urdu and
   Arabic; `surahNameLatin` is for the ref parser and search.
-- **The welcome** (`views/intro.js`) ends with marking: its last page is `waysToMark` (`views/markMany.js`), the
-  same as `#/many`, and `core/welcome.js` says where it leads (`android-app-quran-player/CLAUDE.md` has the
-  rules). `sessionStorage` `la.introOpen` holds its page and what was marked before it, because choosing a
-  language reloads the page. Typing the ayahs is a step inside the dialog, not the `#/add` route.
+- **The welcome** (`views/intro.js`) is three full-screen steps, with its rules in `core/welcome.js`
+  (`android-app-quran-player/CLAUDE.md` explains them). `sessionStorage` `la.guideOpen` holds its page and what was
+  marked before it, because choosing a language reloads the page. Each page is an entry in the browser's history with
+  the same address, so a phone's own Back goes one step back and the router hears nothing of it. `onDone` is called
+  within the tap that ends it, because a browser lets a page make a sound only from one. Views open it with `guide()`
+  from their context (`guide('know')` for "Choose what you know").
 - **The Android app is offered** by `views/getApp.js` (the `#/android` page and the card on Android devices);
   `core/androidApp.js` has both links and the rule for when the card shows. The card (`views/topCard.js`) is above
   the page, not over it, and `.player` gives up its height (`--offer-height`), so it never covers a header's buttons.
@@ -62,7 +64,7 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   to take the list along instead. The list goes in the link after the `#`, which no server sees, to `#/bring/…`;
   the new address asks before adding it, never removes anything, and takes it out of the address bar at once.
   Never switch GitHub Pages off: shared videos and images carry its QR code.
-- `views/contentChoices.js` is the picker the intro and Settings share (Android:
+- `views/contentChoices.js` is the translation and tafsir picker in Settings (Android:
   `ui/settings/ContentChoices.kt`).
 
 ## Recite & review

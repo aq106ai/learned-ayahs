@@ -2,6 +2,8 @@ package com.quran.learnedplayer
 
 import android.net.Uri
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -11,31 +13,41 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.espresso.Espresso
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.quran.learnedplayer.data.Juz
 import com.quran.learnedplayer.data.LearnedAyahsStore
 import com.quran.learnedplayer.player.PlaybackMode
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
+import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
+import com.quran.learnedplayer.ui.TAG_PLAYER_CHOOSE
+import com.quran.learnedplayer.ui.home.GuideChoice
+import com.quran.learnedplayer.ui.home.GuidePage
 import com.quran.learnedplayer.ui.home.TAG_ADD_BY_DESCRIPTION
-import com.quran.learnedplayer.ui.home.TAG_INTRO_DIALOG
-import com.quran.learnedplayer.ui.home.TAG_INTRO_DISMISS
-import com.quran.learnedplayer.ui.home.TAG_INTRO_NEXT
+import com.quran.learnedplayer.ui.home.TAG_CHOOSE_KNOWN
+import com.quran.learnedplayer.ui.home.TAG_GUIDE
+import com.quran.learnedplayer.ui.home.TAG_GUIDE_BACK
+import com.quran.learnedplayer.ui.home.TAG_GUIDE_DEMO
+import com.quran.learnedplayer.ui.home.TAG_GUIDE_LISTEN
+import com.quran.learnedplayer.ui.home.TAG_GUIDE_MORE
+import com.quran.learnedplayer.ui.home.TAG_GUIDE_NEXT
+import com.quran.learnedplayer.ui.home.TAG_GUIDE_RECITE
+import com.quran.learnedplayer.ui.home.TAG_GUIDE_SKIP
 import com.quran.learnedplayer.ui.home.TAG_MARK_MYSELF
+import com.quran.learnedplayer.ui.home.TAG_MARK_WHOLE_QURAN_CONFIRM
 import com.quran.learnedplayer.ui.home.TAG_SURAH_LIST
-import com.quran.learnedplayer.ui.home.TAG_WHOLE_QURAN
-import com.quran.learnedplayer.ui.home.TAG_WHOLE_QURAN_UNDO
-import com.quran.learnedplayer.ui.home.TAG_MARK_BY_JUZ
-import com.quran.learnedplayer.ui.home.juzTag
+import com.quran.learnedplayer.ui.home.guideChoiceTag
+import com.quran.learnedplayer.ui.home.guidePageTag
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_APPLY
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_FIELD
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 
-/** Where the welcome guide leads on a real first run, by every way of marking in it. */
+/** The welcome guide on a real first run, and where each way through it leads. Its pages are WelcomeGuidePagesTest's. */
 @RunWith(AndroidJUnit4::class)
 class WelcomeGuideTest : BaseAppTest() {
     private val learned get() = LearnedAyahsStore.learnedIds.value
@@ -55,94 +67,143 @@ class WelcomeGuideTest : BaseAppTest() {
         composeRule.waitForIdle()
     }
 
-    private fun toMarking() {
-        awaitTag(TAG_INTRO_DIALOG)
-        repeat(5) {
-            composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
-            composeRule.waitForIdle()
-        }
-        composeRule.onNodeWithText("Mark what you know").assertIsDisplayed()
-    }
-
-    private fun finish() {
-        composeRule.onNodeWithTag(TAG_INTRO_DISMISS).performClick()
+    /** The buttons at the edges, which do not scroll. */
+    private fun press(tag: String) {
+        composeRule.onNodeWithTag(tag).performClick()
         composeRule.waitForIdle()
     }
 
-    /** The player is on screen with exactly this many learned ayahs to play, and the guide is over. */
+    private fun at(page: GuidePage) = awaitTag(guidePageTag(page))
+
+    private fun toStart(vararg choices: GuideChoice) {
+        at(GuidePage.WHAT)
+        press(TAG_GUIDE_NEXT)
+        at(GuidePage.KNOW)
+        choices.forEach { tap(guideChoiceTag(it)) }
+        press(TAG_GUIDE_NEXT)
+        at(GuidePage.START)
+    }
+
+    private fun toMore() {
+        at(GuidePage.WHAT)
+        press(TAG_GUIDE_NEXT)
+        tap(TAG_GUIDE_MORE)
+        at(GuidePage.MORE)
+    }
+
+    private fun assertGuideOver() {
+        composeRule.waitUntil(10_000) { PlayerSettings.seenIntro }
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(TAG_GUIDE).assertDoesNotExist()
+    }
+
+    /** The player has exactly this many learned ayahs to play, and the guide is over. */
     private fun assertRevising(count: Int) {
-        awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
-        composeRule.onNodeWithTag(TAG_INTRO_DIALOG).assertDoesNotExist()
-        composeRule.onNodeWithTag(TAG_SURAH_LIST).assertDoesNotExist()
-        assertTrue(PlayerSettings.seenIntro)
+        assertGuideOver()
         val viewModel = viewModel()
         composeRule.waitUntil(20_000) { viewModel.uiState.value.let { it.mode == PlaybackMode.REVISE && it.tracks.size == count } }
+        composeRule.onNodeWithTag(TAG_SURAH_LIST).assertDoesNotExist()
     }
 
     @Test
-    fun a_hafiz_goes_straight_to_the_player_with_the_whole_quran() {
-        toMarking()
-        tap(TAG_WHOLE_QURAN)
-        assertEquals(6236, learned.size)
-        // Undo takes the player away again as well.
-        tap(TAG_WHOLE_QURAN_UNDO)
-        assertEquals(0, learned.size)
-        composeRule.onNodeWithText("Begin").assertIsDisplayed()
-        tap(TAG_WHOLE_QURAN)
-        composeRule.onNodeWithText("Start revising").assertIsDisplayed()
-        finish()
-        assertRevising(6236)
-    }
-
-    @Test
-    fun a_marked_juz_leads_to_the_player_and_back_does_not_lead_to_the_surah_list() {
-        toMarking()
-        tap(TAG_MARK_BY_JUZ)
-        tap(juzTag(30))
-        finish()
+    fun listen_plays_what_was_chosen_and_back_does_not_lead_to_the_surah_list() {
+        at(GuidePage.WHAT)
+        composeRule.onNodeWithTag(TAG_GUIDE_DEMO).assertIsDisplayed()
+        toStart(GuideChoice.JUZ_30)
+        press(TAG_GUIDE_LISTEN)
+        composeRule.waitUntil(20_000) { PlayerStateHolder.isListening() }
         assertRevising(564)
+        awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
         // The player is the first screen, as at the next start: Back leaves the app.
         Espresso.pressBackUnconditionally()
         composeRule.waitUntil(10_000) { composeRule.activityRule.scenario.state != Lifecycle.State.RESUMED }
-        assertEquals(Juz.ids(30).toSet(), learned)
+        assertEquals(GuideChoice.JUZ_30.ids.toSet(), learned)
     }
 
     @Test
-    fun typed_ayahs_lead_to_the_player() {
-        toMarking()
+    fun recite_opens_recite_and_review_without_a_sound() {
+        toStart(GuideChoice.LAST_10)
+        press(TAG_GUIDE_RECITE)
+        awaitTag(TAG_RECITE_PANEL)
+        assertRevising(48)
+        assertFalse(PlayerStateHolder.isListening())
+    }
+
+    @Test
+    fun skip_plays_al_fatihah_marks_nothing_and_leaves_the_question_in_the_player() {
+        at(GuidePage.WHAT)
+        composeRule.onNodeWithTag(TAG_GUIDE_SKIP).assertTextEquals("Skip")
+        press(TAG_GUIDE_SKIP)
+        composeRule.waitUntil(20_000) { PlayerStateHolder.isListening() }
+        assertGuideOver()
+        awaitTag(TAG_PLAYER_CHOOSE)
+        assertEquals(1, PlayerStateHolder.uiState.value.currentTrack?.globalId)
+        assertEquals(emptySet<Int>(), learned)
+
+        // From there the guide opens at the question, and the sample waits.
+        press(TAG_CHOOSE_KNOWN)
+        at(GuidePage.KNOW)
+        composeRule.waitUntil(10_000) { !PlayerStateHolder.isListening() }
+        composeRule.onNodeWithTag(TAG_GUIDE_BACK).assertDoesNotExist()
+        tap(guideChoiceTag(GuideChoice.FATIHA))
+        press(TAG_GUIDE_NEXT)
+        press(TAG_GUIDE_LISTEN)
+        assertRevising(7)
+        composeRule.onNodeWithTag(TAG_PLAYER_CHOOSE).assertDoesNotExist()
+    }
+
+    @Test
+    fun the_systems_back_goes_one_step_back_and_a_guide_left_unfinished_is_there_the_next_time() {
+        toStart(GuideChoice.FATIHA)
+        Espresso.pressBack()
+        at(GuidePage.KNOW)
+        composeRule.onNodeWithTag(guideChoiceTag(GuideChoice.FATIHA)).assertIsOn()
+        Espresso.pressBack()
+        at(GuidePage.WHAT)
+        Espresso.pressBackUnconditionally()
+        composeRule.waitUntil(10_000) { composeRule.activityRule.scenario.state != Lifecycle.State.RESUMED }
+        assertFalse(PlayerSettings.seenIntro)
+    }
+
+    @Test
+    fun typed_ayahs_lead_to_the_last_step() {
+        toMore()
         tap(TAG_ADD_BY_DESCRIPTION)
         awaitTag(TAG_DESCRIPTION_FIELD)
-        composeRule.onNodeWithTag(TAG_INTRO_DIALOG).assertDoesNotExist()
+        composeRule.onNodeWithTag(TAG_GUIDE).assertDoesNotExist()
         composeRule.onNodeWithTag(TAG_DESCRIPTION_FIELD).performTextInput("112, 2:255")
         tap(TAG_DESCRIPTION_APPLY)
+        at(GuidePage.START)
+        assertEquals(5, learned.size)
+        press(TAG_GUIDE_SKIP)
         assertRevising(5)
+        assertFalse("Skip makes no sound over a choice", PlayerStateHolder.isListening())
     }
 
     @Test
     fun leaving_the_typing_page_comes_back_to_the_guide_also_after_the_activity_is_made_again() {
-        toMarking()
+        toMore()
         tap(TAG_ADD_BY_DESCRIPTION)
         awaitTag(TAG_DESCRIPTION_FIELD)
         composeRule.activityRule.scenario.recreate()
         awaitTag(TAG_DESCRIPTION_FIELD)
-        composeRule.onNodeWithTag(TAG_INTRO_DIALOG).assertDoesNotExist()
+        composeRule.onNodeWithTag(TAG_GUIDE).assertDoesNotExist()
         Espresso.pressBack()
-        awaitTag(TAG_INTRO_DIALOG)
-        composeRule.onNodeWithText("Mark what you know").assertIsDisplayed()
-        composeRule.onNodeWithText("Begin").assertIsDisplayed()
-        assertEquals(false, PlayerSettings.seenIntro)
+        at(GuidePage.MORE)
+        assertFalse(PlayerSettings.seenIntro)
     }
 
     /** The system's file picker cannot be driven here; what follows its choice can. */
     @Test
-    fun an_imported_file_leads_to_the_player() {
-        toMarking()
+    fun an_imported_file_leads_to_the_last_step() {
+        toMore()
         val viewModel = viewModel()
         val file = File(composeRule.activity.cacheDir, "guide-import.json")
         file.writeText("""{"format": "learned-ayahs", "version": 1, "ayahs": ["112", "2:255"]}""")
         try {
             composeRule.runOnUiThread { viewModel.importExportedFile(Uri.fromFile(file)) }
-            assertRevising(5)
+            at(GuidePage.START)
+            assertEquals(5, learned.size)
         } finally {
             file.delete()
         }
@@ -150,58 +211,57 @@ class WelcomeGuideTest : BaseAppTest() {
 
     @Test
     fun marking_by_oneself_leads_to_the_surah_list() {
-        toMarking()
+        toMore()
         tap(TAG_MARK_MYSELF)
         awaitTag(TAG_SURAH_LIST)
-        composeRule.onNodeWithTag(TAG_INTRO_DIALOG).assertDoesNotExist()
-        assertTrue(PlayerSettings.seenIntro)
-    }
-
-    @Test
-    fun finishing_or_skipping_with_nothing_marked_leads_to_the_surah_list() {
-        toMarking()
-        finish()
-        awaitTag(TAG_SURAH_LIST)
-        composeRule.onNodeWithTag(TAG_INTRO_DIALOG).assertDoesNotExist()
-
-        composeRule.runOnUiThread { PlayerSettings.seenIntro = false }
-        awaitTag(TAG_INTRO_DIALOG)
-        composeRule.onNodeWithText("Skip").performClick()
-        awaitTag(TAG_SURAH_LIST)
-        composeRule.onNodeWithTag(TAG_INTRO_DIALOG).assertDoesNotExist()
+        assertGuideOver()
+        composeRule.onNodeWithTag(TAG_CHOOSE_KNOWN).assertIsDisplayed()
     }
 
     /** Choosing a language makes the activity again: the guide keeps its page and what was marked before it. */
     @Test
     fun the_guide_keeps_its_page_when_the_activity_is_made_again() {
-        awaitTag(TAG_INTRO_DIALOG)
-        composeRule.onNodeWithTag(TAG_INTRO_NEXT).performClick()
-        composeRule.waitForIdle()
+        toStart(GuideChoice.FATIHA)
         composeRule.activityRule.scenario.recreate()
-        awaitTag(TAG_INTRO_DIALOG)
-        composeRule.onNodeWithText("Make it yours").assertIsDisplayed()
+        at(GuidePage.START)
+        press(TAG_GUIDE_BACK)
+        at(GuidePage.KNOW)
+        tap(guideChoiceTag(GuideChoice.FATIHA))
+        assertEquals("marked in the guide, so a tap takes it away", emptySet<Int>(), learned)
     }
 
     @Test
-    fun opened_again_from_settings_it_goes_to_the_player_only_if_something_was_marked_in_it() {
-        LearnedAyahsStore.addAll(listOf(1, 2, 3))
+    fun opened_again_it_closes_where_it_was_and_asks_before_marking_everything() {
+        val had = setOf(1, 2, 3)
+        LearnedAyahsStore.addAll(had)
         composeRule.runOnUiThread { PlayerSettings.seenIntro = true }
         awaitTag(TAG_SURAH_LIST)
 
-        // Read again, nothing marked: it closes, and leaves the reader where they were.
         composeRule.runOnUiThread { PlayerSettings.guideOpen.value = true }
-        toMarking()
-        composeRule.onNodeWithText("Close").assertIsDisplayed()
-        finish()
-        composeRule.onNodeWithTag(TAG_INTRO_DIALOG).assertDoesNotExist()
+        toStart()
+        composeRule.onNodeWithTag(TAG_GUIDE_SKIP).assertTextEquals("Close")
+        press(TAG_GUIDE_SKIP)
+        composeRule.onNodeWithTag(TAG_GUIDE).assertDoesNotExist()
         composeRule.onNodeWithTag(TAG_SURAH_LIST).assertIsDisplayed()
 
         // It starts at its first page again.
         composeRule.runOnUiThread { PlayerSettings.guideOpen.value = true }
-        toMarking()
-        tap(TAG_MARK_BY_JUZ)
-        tap(juzTag(30))
-        finish()
-        assertRevising(567)
+        at(GuidePage.WHAT)
+        press(TAG_GUIDE_NEXT)
+        tap(guideChoiceTag(GuideChoice.WHOLE))
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.waitForIdle()
+        assertEquals(had, learned)
+        tap(guideChoiceTag(GuideChoice.WHOLE))
+        press(TAG_MARK_WHOLE_QURAN_CONFIRM)
+        assertEquals(6236, learned.size)
+        tap(guideChoiceTag(GuideChoice.WHOLE))
+        assertEquals("what was there before stays", had, learned)
+        Espresso.pressBack()
+        at(GuidePage.WHAT)
+        Espresso.pressBack()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(TAG_GUIDE).assertDoesNotExist()
+        assertTrue(PlayerSettings.seenIntro)
     }
 }

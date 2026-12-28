@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -357,7 +358,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         applyModeChange(uiState.value.mode, repeat)
     }
 
-    private fun applyModeChange(mode: PlaybackMode, repeat: RepeatMode) {
+    private fun applyModeChange(mode: PlaybackMode, repeat: RepeatMode, play: Boolean = false) {
         PlayerStateHolder.updateMode(mode, repeat)
 
         val current = uiState.value.currentTrack
@@ -369,9 +370,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             // The service rebuilds the queue and pushes it to the UI — updating it
             // here as well would double-swap the list.
             // Not saved here: [setMode] has, and the other choices are not one of mode.
-            sendModeIntent(mode, repeat, surah, current?.globalId ?: 0, persistMode = false)
+            sendModeIntent(mode, repeat, surah, current?.globalId ?: 0, autoPlay = play, persistMode = false)
         } else {
             rebuildPreview()
+            if (play) playWithService()
         }
     }
 
@@ -567,14 +569,21 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     private fun playWithService() {
         if (PlaylistStore.latest == null) return
-        val current = uiState.value.currentTrack
-        // Reach the service now, while the app is in the foreground: the downloads below can take
-        // a while, the user may leave the app meanwhile, and Android 8+ refuses to start a
-        // service from the background.
-        if (!PlayerStateHolder.isServiceReady()) {
-            startPlaybackService(autoPlay = false, startGlobal = current?.globalId ?: 0)
+        // The holder's own state: this ViewModel's copy of it can still be behind a queue set just now.
+        val current = PlayerStateHolder.uiState.value.currentTrack
+        // At once, while the app is in the foreground (Android 8+ refuses to start a service from the
+        // background). What is not saved on this phone yet is streamed: saving it first left the first
+        // Play silent, with nothing to show for it, until up to three files had arrived.
+        if (PlayerStateHolder.isServiceReady()) {
+            PlayerStateHolder.play()
+        } else {
+            PlayerStateHolder.updateStarting(true) // the service says how it goes on
+            startPlaybackService(autoPlay = true, startGlobal = current?.globalId ?: 0)
         }
-        viewModelScope.launch {
+        savePlayed?.cancel()
+        savePlayed = viewModelScope.launch {
+            // Once it is heard, so that saving does not hold up the sound on a slow connection.
+            PlayerStateHolder.uiState.first { it.isPlaying }
             withContext(Dispatchers.IO) {
                 repository.cacheIntroClips()
                 current?.let { track ->
@@ -586,13 +595,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 repository.isAudhuCached(),
                 repository.isBismillahCached(),
             )
-            if (PlayerStateHolder.isServiceReady()) {
-                PlayerStateHolder.play()
-            } else {
-                startPlaybackService(autoPlay = true, startGlobal = current?.globalId ?: 0)
-            }
         }
     }
+
+    /** Saves the opening clips and the ayah Play began with, for the next time. */
+    private var savePlayed: Job? = null
 
     fun playWithServiceForUi() = playWithService()
 
@@ -804,12 +811,14 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         PlaylistStore.latest = repository.buildLocalSnapshot(ids)
     }
 
-    /** The guide's "Start revising": the learned ayahs, whatever mode was on when it was opened. */
-    fun startRevising() {
+    /** Where the guide ends: the learned ayahs, whatever mode was on when it was opened. [play] recites them. */
+    fun startRevising(play: Boolean = false) {
         if (PlaylistStore.latest == null || LearnedAyahsStore.learnedIds.value.isEmpty()) return
         viewModelScope.launch {
             takeInNewMarks()
-            setMode(PlaybackMode.REVISE)
+            PlayerStateHolder.followListOnPlay = false
+            PlayerSettings.playbackMode = PlaybackMode.REVISE
+            applyModeChange(PlaybackMode.REVISE, PlayerSettings.repeatMode, play)
         }
     }
 
@@ -931,7 +940,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private fun startPlaybackService(
         autoPlay: Boolean,
         startGlobal: Int,
-        surah: Int = uiState.value.currentTrack?.surah ?: 0,
+        surah: Int = PlayerStateHolder.uiState.value.currentTrack?.surah ?: 0,
     ) {
         if (PlaylistStore.latest == null) return
         val context = getApplication<Application>()
@@ -983,7 +992,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         try {
             context.startService(intent)
         } catch (e: IllegalStateException) {
-            PlayerStateHolder.deliverCommand(intent)
+            if (!PlayerStateHolder.deliverCommand(intent)) PlayerStateHolder.updateStarting(false)
         }
     }
 }

@@ -278,13 +278,13 @@ object PlayerSettings {
             prefs?.edit()?.putInt(KEY_REVISION_DELAY, clamped)?.apply()
         }
 
-    /** The welcome guide opened again from Settings. Not saved: it is not a first run. */
+    /** The welcome guide opened again, from Settings or "Choose what you know". Not saved: it is not a first run. */
     val guideOpen = MutableStateFlow(false)
 
     private val _seenIntro = MutableStateFlow(false)
     val seenIntroFlow: StateFlow<Boolean> = _seenIntro.asStateFlow()
 
-    /** Whether the first-run hadith has been shown; it appears once per install. */
+    /** Whether the welcome guide has been finished or skipped; it appears by itself once per install. */
     var seenIntro: Boolean
         get() = _seenIntro.value
         set(value) {
@@ -523,6 +523,8 @@ data class PlayerUiState(
     val tracks: List<com.quran.learnedplayer.data.AyahTrack> = emptyList(),
     val currentIndex: Int = 0,
     val isPlaying: Boolean = false,
+    /** Play was pressed and its first sound, or the next, is still loading. */
+    val isStarting: Boolean = false,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val mode: PlaybackMode = PlaybackMode.DEFAULT,

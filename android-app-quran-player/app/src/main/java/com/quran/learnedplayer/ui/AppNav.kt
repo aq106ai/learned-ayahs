@@ -4,12 +4,11 @@ import com.quran.learnedplayer.ui.i18n.tx
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import com.quran.learnedplayer.video.PlayerBackgrounds
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,10 +24,10 @@ import androidx.navigation.navArgument
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.ui.home.GuideEnd
-import com.quran.learnedplayer.ui.home.IntroDialog
+import com.quran.learnedplayer.ui.home.GuidePage
 import com.quran.learnedplayer.ui.home.MarkManyScreen
 import com.quran.learnedplayer.ui.home.SurahListScreen
-import com.quran.learnedplayer.ui.home.guideEnd
+import com.quran.learnedplayer.ui.home.WelcomeGuide
 import com.quran.learnedplayer.ui.settings.AddByDescriptionScreen
 import com.quran.learnedplayer.ui.settings.SettingsScreen
 import com.quran.learnedplayer.ui.surah.SurahDetailScreen
@@ -55,7 +54,7 @@ object Routes {
  * default screen once onboarding is done — [Routes.HOME], the surah/juz browse-and-mark screen,
  * is then reached deliberately (the player's empty state, or the surah panel's "Manage ayahs"
  * button) rather than being the front door. A fresh install still opens on Home, under the
- * first-run guide: whoever marks something in it goes straight to the player ([guideEnd]).
+ * first-run guide ([WelcomeGuide]), which leads to the player by every way but "Mark surahs and ayahs myself".
  */
 @Composable
 fun AppNav(
@@ -69,21 +68,30 @@ fun AppNav(
     // the user off Home onto the player. It only takes effect on the next cold start.
     val startDestination = rememberSaveable { if (PlayerSettings.seenIntro) Routes.PLAYER else Routes.HOME }
 
-    // Onboarding is an app-level concern, not the picker's: `seenIntro` is global, but the
-    // dialog used to live inside SurahListScreen, so it could only ever appear if the app
-    // happened to be on Home. Now that the player is the default destination — and a restored
-    // back stack can put the player up even on a launch where the intro hasn't been seen — the
-    // dialog is hoisted here, above the NavHost, so it shows over whatever is on screen.
-    // The sources and disclaimer are linked from the intro's revising page and always in Settings;
-    // nothing has to be agreed to before using the app.
+    // The welcome guide is an app-level concern, not the picker's: `seenIntro` is global, and a restored
+    // back stack can put the player up on a launch where it hasn't been seen. So it is drawn here, over
+    // whatever is on screen. Nothing has to be agreed to before using the app; the sources and the
+    // disclaimer are always in Settings.
     val seenIntro by PlayerSettings.seenIntroFlow.collectAsState()
     val guideOpen by PlayerSettings.guideOpen.collectAsState()
     val showGuide = !seenIntro || guideOpen
+    // Its page, and the one it was opened at, which has no Back. "Choose what you know" opens it at the second step.
+    var guidePage by rememberSaveable { mutableStateOf(GuidePage.WHAT) }
+    var guideFrom by rememberSaveable { mutableStateOf(GuidePage.WHAT) }
+    val chooseKnown: () -> Unit = {
+        guidePage = GuidePage.KNOW
+        guideFrom = GuidePage.KNOW
+        PlayerSettings.guideOpen.value = true
+    }
+    // Whatever is being recited waits while the guide is read. A first run has nothing on.
+    LaunchedEffect(guideOpen) { if (guideOpen) viewModel.pause() }
     // The guide's "Type the ayahs you know" is a screen of its own: the guide waits behind it, and is
-    // there again, on its marking page, when that is left without adding.
+    // there again when that is left, a step further on if ayahs were added.
     var typingInGuide by rememberSaveable { mutableStateOf(false) }
+    // The guide ended with Recite, and the player has not begun it yet.
+    var reciteOnArrival by rememberSaveable { mutableStateOf(false) }
 
-    // Distinct from `seenIntro`, which flips the instant the modal is dismissed — before the
+    // Distinct from `seenIntro`, which flips the instant the guide is over — perhaps before the
     // user has marked anything or ever seen the player. This tracks whether the player has
     // actually been reached *this session*, which is what the Home/SurahDetail "back to main"
     // button needs: while it's false there's nothing to pop back to (Home is the stack root), so
@@ -104,22 +112,43 @@ fun AppNav(
         if (navController.currentBackStackEntry == from && navController.previousBackStackEntry != null) navController.popBackStack()
     }
 
+    // As a cold start would open it: with nothing behind it, neither the surah list the first run started
+    // on nor the page the guide was opened from.
+    val toPlayer: () -> Unit = {
+        hasReachedPlayer = true
+        if (!navController.popBackStack(Routes.PLAYER, inclusive = false)) {
+            navController.navigate(Routes.PLAYER) {
+                popUpTo(Routes.HOME) { inclusive = true }
+                launchSingleTop = true
+            }
+        }
+    }
     val finishGuide: (GuideEnd) -> Unit = { end ->
         typingInGuide = false
         PlayerSettings.seenIntro = true
         PlayerSettings.guideOpen.value = false
+        guidePage = GuidePage.WHAT
+        guideFrom = GuidePage.WHAT
         when (end) {
+            GuideEnd.LISTEN -> {
+                toPlayer()
+                onPlayRequested { viewModel.startRevising(play = true) }
+            }
+            GuideEnd.RECITE -> {
+                PlayerSettings.recite = true // its button can have been hidden in Settings
+                reciteOnArrival = true
+                viewModel.startRevising()
+                toPlayer()
+            }
             GuideEnd.PLAYER -> {
                 viewModel.startRevising()
-                // As a cold start would open it: with nothing behind it, neither the surah list the first
-                // run started on nor the box the ayahs were typed in.
-                hasReachedPlayer = true
-                if (!navController.popBackStack(Routes.PLAYER, inclusive = false)) {
-                    navController.navigate(Routes.PLAYER) {
-                        popUpTo(Routes.HOME) { inclusive = true }
-                        launchSingleTop = true
-                    }
-                }
+                toPlayer()
+            }
+            GuideEnd.SAMPLE -> {
+                toPlayer()
+                // Without asking for the notification permission first: someone who skips is not met by a
+                // question. Media controls show without it.
+                viewModel.playSurahFrom(1, 1, persistMode = false)
             }
             GuideEnd.SURAHS -> if (navController.currentDestination?.route != Routes.HOME) {
                 navController.navigate(Routes.HOME) { launchSingleTop = true }
@@ -127,128 +156,133 @@ fun AppNav(
             GuideEnd.STAY -> Unit
         }
     }
+    val learned by viewModel.learnedIds.collectAsState()
     // A file is read after its picker has closed. Always listened for, so that one imported from
     // elsewhere is never taken for the guide's.
-    val onImported by rememberUpdatedState { if (showGuide) finishGuide(GuideEnd.PLAYER) }
+    val onImported by rememberUpdatedState<() -> Unit> {
+        if (showGuide && !typingInGuide && viewModel.learnedIds.value.isNotEmpty()) guidePage = GuidePage.START
+    }
     LaunchedEffect(viewModel) { viewModel.imported.collect { onImported() } }
 
-    if (showGuide) {
-        val learned by viewModel.learnedIds.collectAsState()
-        val had = rememberSaveable { learned.toIntArray() }
-        val hadIds = remember(had) { had.toHashSet() }
-        var page by rememberSaveable { mutableIntStateOf(0) }
-        val end = remember(learned, seenIntro) { guideEnd(firstRun = !seenIntro, had = hadIds, learned = learned) }
-        if (!typingInGuide) {
-            IntroDialog(
-                learned = learned,
-                onMark = viewModel::addLearned,
-                onUnmark = viewModel::removeLearned,
-                onExport = onExportLearnedAyahs,
-                onDismiss = { finishGuide(end) },
-                page = page,
-                onPage = { page = it },
-                end = end,
-                onMyself = { finishGuide(GuideEnd.SURAHS) },
-                onType = {
-                    typingInGuide = true
-                    navController.navigate(Routes.ADD_BY_DESCRIPTION) { launchSingleTop = true }
-                },
-                onImport = onImportLearnedAyahs,
-                onReciter = viewModel::setReciter,
-            )
-        }
-    }
-
-    // Scenes or photos picked in the intro show behind it straight away, on the opening ayah,
-    // so the choice is seen and not only described. It goes when the intro does.
-    val introBackground by PlayerSettings.playerBackgroundFlow.collectAsState()
+    val guideShown = showGuide && !typingInGuide
     Box(Modifier.fillMaxSize()) {
-        NavHost(navController = navController, startDestination = startDestination) {
-            composable(Routes.HOME) {
-                SurahListScreen(
-                    viewModel = viewModel,
-                    onOpenSurah = { navController.navigate(Routes.surah(it)) },
-                    onMarkMany = { navController.navigate(Routes.MARK_MANY) { launchSingleTop = true } },
-                    isOnboarding = isOnboarding,
-                    onBackToMain = backToMain,
-                )
-            }
+        // The page behind the guide is covered, and a screen reader is not to find it either.
+        Box(if (guideShown) Modifier.fillMaxSize().clearAndSetSemantics { } else Modifier.fillMaxSize()) {
+            NavHost(navController = navController, startDestination = startDestination) {
+                composable(Routes.HOME) {
+                    SurahListScreen(
+                        viewModel = viewModel,
+                        onOpenSurah = { navController.navigate(Routes.surah(it)) },
+                        onMarkMany = { navController.navigate(Routes.MARK_MANY) { launchSingleTop = true } },
+                        onChoose = chooseKnown,
+                        isOnboarding = isOnboarding,
+                        onBackToMain = backToMain,
+                    )
+                }
 
-            composable(
-                route = Routes.SURAH,
-                arguments = listOf(navArgument("surah") { type = NavType.IntType }),
-            ) { entry ->
-                val surah = entry.arguments?.getInt("surah") ?: 1
-                SurahDetailScreen(
-                    surah = surah,
-                    viewModel = viewModel,
-                    onBack = { back(entry) },
-                    isOnboarding = isOnboarding,
-                    onBackToMain = backToMain,
-                    onPlayRequested = onPlayRequested,
-                )
-            }
+                composable(
+                    route = Routes.SURAH,
+                    arguments = listOf(navArgument("surah") { type = NavType.IntType }),
+                ) { entry ->
+                    val surah = entry.arguments?.getInt("surah") ?: 1
+                    SurahDetailScreen(
+                        surah = surah,
+                        viewModel = viewModel,
+                        onBack = { back(entry) },
+                        isOnboarding = isOnboarding,
+                        onBackToMain = backToMain,
+                        onPlayRequested = onPlayRequested,
+                    )
+                }
 
-            composable(Routes.PLAYER) {
-                PlayerScreen(
-                    viewModel = viewModel,
-                    onPlayRequested = onPlayRequested,
-                    onBrowseSurahs = { navController.navigate(Routes.HOME) { launchSingleTop = true } },
-                    onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-                    onMakeVideo = { surah, ayah -> navController.navigate(Routes.video(surah, ayah, fromPlayer = true)) },
-                )
-            }
+                composable(Routes.PLAYER) {
+                    PlayerScreen(
+                        viewModel = viewModel,
+                        onPlayRequested = onPlayRequested,
+                        onBrowseSurahs = { navController.navigate(Routes.HOME) { launchSingleTop = true } },
+                        onChoose = chooseKnown,
+                        onOpenSettings = { navController.navigate(Routes.SETTINGS) },
+                        onMakeVideo = { surah, ayah -> navController.navigate(Routes.video(surah, ayah, fromPlayer = true)) },
+                        reciteOnArrival = reciteOnArrival,
+                        onReciteStarted = { reciteOnArrival = false },
+                    )
+                }
 
-            composable(
-                route = Routes.VIDEO,
-                arguments = listOf(
-                    navArgument("surah") { type = NavType.IntType; defaultValue = 1 },
-                    navArgument("ayah") { type = NavType.IntType; defaultValue = 0 },
-                    navArgument("fromPlayer") { type = NavType.BoolType; defaultValue = false },
-                ),
-            ) { entry ->
-                VideoMakerScreen(
-                    surah = entry.arguments?.getInt("surah") ?: 1,
-                    ayah = entry.arguments?.getInt("ayah") ?: 0,
-                    fromPlayer = entry.arguments?.getBoolean("fromPlayer") ?: false,
-                    onBack = { back(entry) },
-                )
-            }
+                composable(
+                    route = Routes.VIDEO,
+                    arguments = listOf(
+                        navArgument("surah") { type = NavType.IntType; defaultValue = 1 },
+                        navArgument("ayah") { type = NavType.IntType; defaultValue = 0 },
+                        navArgument("fromPlayer") { type = NavType.BoolType; defaultValue = false },
+                    ),
+                ) { entry ->
+                    VideoMakerScreen(
+                        surah = entry.arguments?.getInt("surah") ?: 1,
+                        ayah = entry.arguments?.getInt("ayah") ?: 0,
+                        fromPlayer = entry.arguments?.getBoolean("fromPlayer") ?: false,
+                        onBack = { back(entry) },
+                    )
+                }
 
-            composable(Routes.SETTINGS) { entry ->
-                SettingsScreen(
-                    viewModel = viewModel,
-                    onBack = { back(entry) },
-                    onExport = onExportLearnedAyahs,
-                    onImport = onImportLearnedAyahs,
-                )
-            }
+                composable(Routes.SETTINGS) { entry ->
+                    SettingsScreen(
+                        viewModel = viewModel,
+                        onBack = { back(entry) },
+                        onExport = onExportLearnedAyahs,
+                        onImport = onImportLearnedAyahs,
+                    )
+                }
 
-            composable(Routes.MARK_MANY) { entry ->
-                MarkManyScreen(
-                    viewModel = viewModel,
-                    onBack = { back(entry) },
-                    onRevise = backToMain,
-                    onType = { navController.navigate(Routes.ADD_BY_DESCRIPTION) { launchSingleTop = true } },
-                    onImport = onImportLearnedAyahs,
-                    onExport = onExportLearnedAyahs,
-                )
-            }
+                composable(Routes.MARK_MANY) { entry ->
+                    MarkManyScreen(
+                        viewModel = viewModel,
+                        onBack = { back(entry) },
+                        onRevise = backToMain,
+                        onType = { navController.navigate(Routes.ADD_BY_DESCRIPTION) { launchSingleTop = true } },
+                        onImport = onImportLearnedAyahs,
+                        onExport = onExportLearnedAyahs,
+                    )
+                }
 
-            composable(Routes.ADD_BY_DESCRIPTION) { entry ->
-                AddByDescriptionScreen(
-                    viewModel = viewModel,
-                    onBack = {
-                        back(entry)
-                        typingInGuide = false
-                    },
-                    onAdded = { if (typingInGuide) finishGuide(GuideEnd.PLAYER) },
-                )
+                composable(Routes.ADD_BY_DESCRIPTION) { entry ->
+                    AddByDescriptionScreen(
+                        viewModel = viewModel,
+                        onBack = {
+                            back(entry)
+                            typingInGuide = false
+                        },
+                        onAdded = {
+                            if (typingInGuide) {
+                                back(entry)
+                                typingInGuide = false
+                                guidePage = GuidePage.START
+                            }
+                        },
+                    )
+                }
             }
         }
-        if (showGuide && !typingInGuide && introBackground != PlayerBackgrounds.PLAIN) {
-            // Held still: nothing is being recited yet.
-            PlayerBackground(choice = introBackground, surah = 1, ayah = 1, animating = false, modifier = Modifier.fillMaxSize())
+        if (showGuide) {
+            val had = rememberSaveable { learned.toIntArray() }
+            val hadIds = remember(had) { had.toHashSet() }
+            if (!typingInGuide) {
+                WelcomeGuide(
+                    page = guidePage,
+                    onPage = { guidePage = it },
+                    from = guideFrom,
+                    firstRun = !seenIntro,
+                    learned = learned,
+                    had = hadIds,
+                    onMark = viewModel::addLearned,
+                    onUnmark = viewModel::removeLearned,
+                    onType = {
+                        typingInGuide = true
+                        navController.navigate(Routes.ADD_BY_DESCRIPTION) { launchSingleTop = true }
+                    },
+                    onImport = onImportLearnedAyahs,
+                    onEnd = finishGuide,
+                )
+            }
         }
     }
 }

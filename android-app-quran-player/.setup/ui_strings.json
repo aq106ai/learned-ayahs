@@ -334,20 +334,10 @@
   "ar": "قبل تسجيل الدخول حدَّدت {count} آية في هذا المتصفح؛ {fresh} منها ليست في حسابك. هل تضيفها إلى حسابك؟",
   "id": "Sebelum masuk, Anda telah menandai {count} ayat di browser ini; {fresh} di antaranya belum ada di akun Anda. Tambahkan ke akun Anda?"
  },
- "Begin": {
-  "ur": "شروع کریں",
-  "ar": "ابدأ",
-  "id": "Mulai"
- },
  "Begin with A'udhu": {
   "ur": "اعوذ باللہ سے شروع کریں",
   "ar": "البدء بالاستعاذة",
   "id": "Mulai dengan A'udzu"
- },
- "Behind the ayah while it plays": {
-  "ur": "تلاوت کے دوران آیت کے پیچھے",
-  "ar": "خلف الآية أثناء تلاوتها",
-  "id": "Di belakang ayat saat diputar"
  },
  "Beta": {
   "ur": "بیٹا",
@@ -659,11 +649,6 @@
   "ar": "مشاهد مرسومة",
   "id": "Pemandangan lukisan"
  },
- "Drawn, matched to each ayah": {
-  "ur": "بنائے ہوئے، ہر آیت کے مطابق",
-  "ar": "مرسومة، مطابقة لكل آية",
-  "id": "Lukisan, disesuaikan dengan tiap ayat"
- },
  "e.g. 114": {
   "ur": "مثلاً 114",
   "ar": "مثلًا 114",
@@ -688,11 +673,6 @@
   "ur": "سورت کا نمبر لکھیں",
   "ar": "أدخل رقم السورة",
   "id": "Masukkan nomor surah"
- },
- "Every reciter here has checked word timings, so each word lights up as it is recited.": {
-  "ur": "یہاں ہر قاری کے الفاظ کے اوقات جانچے گئے ہیں، اس لیے ہر لفظ تلاوت کے ساتھ روشن ہوتا ہے۔",
-  "ar": "لكل قارئ هنا توقيتات كلمات مُتحقَّق منها، فتُضاء كل كلمة عند تلاوتها.",
-  "id": "Setiap qari di sini memiliki penanda waktu kata yang sudah diperiksa, sehingga tiap kata menyala saat dibaca."
  },
  "EveryAyah · everyayah.com": {
   "ur": "EveryAyah · everyayah.com",
@@ -844,11 +824,6 @@
   "ar": "إبقاء الحساب كما هو",
   "id": "Biarkan akun apa adanya"
  },
- "Keep what you have learned": {
-  "ur": "جو یاد کیا ہے اسے محفوظ رکھیں",
-  "ar": "حافظ على ما تعلّمت",
-  "id": "Jaga hafalan Anda"
- },
  "Keep your learned ayahs playable without a connection.": {
   "ur": "اپنی یاد کی ہوئی آیات بغیر انٹرنیٹ کے چلنے کے قابل رکھیں۔",
   "ar": "اجعل آياتك المحفوظة تعمل دون اتصال.",
@@ -964,11 +939,6 @@
   "ar": "اصنع آخر",
   "id": "Buat lagi"
  },
- "Make it yours": {
-  "ur": "اسے اپنا بنائیں",
-  "ar": "اجعله لك",
-  "id": "Sesuaikan dengan selera Anda"
- },
  "Make it yours. You can change these any time in Settings, or from the background button in the player.": {
   "ur": "اسے اپنا بنائیں۔ آپ انہیں کسی بھی وقت سیٹنگز میں، یا پلیئر کے پس منظر بٹن سے تبدیل کر سکتے ہیں۔",
   "ar": "اجعله لك. يمكنك تغيير هذه في أي وقت من الإعدادات أو من زر الخلفية في المشغل.",
@@ -1019,11 +989,6 @@
   "ar": "حدِّد بعض الآيات أولًا.",
   "id": "Tandai beberapa ayat dahulu."
  },
- "Mark the ayahs you have memorised, and this app will help you revise them.": {
-  "ur": "اپنی حفظ کی ہوئی آیات نشان زد کریں، اور یہ ایپ ان کی دہرائی میں آپ کی مدد کرے گی۔",
-  "ar": "حدِّد الآيات التي حفظتها، وسيعينك هذا التطبيق على مراجعتها.",
-  "id": "Tandai ayat yang sudah Anda hafal, dan aplikasi ini akan membantu Anda muraja'ah."
- },
  "Mark the ayahs you have memorised. Your revision plays exactly these.": {
   "ur": "اپنی حفظ کی ہوئی آیات نشان زد کریں۔ آپ کی دہرائی بالکل یہی چلاتی ہے۔",
   "ar": "حدِّد الآيات التي حفظتها. ستُشغِّل مراجعتك هذه الآيات بالضبط.",
@@ -1068,11 +1033,6 @@
   "ur": "مطابق مناظر",
   "ar": "مشاهد مطابِقة",
   "id": "Pemandangan yang disesuaikan"
- },
- "Matched to each ayah": {
-  "ur": "ہر آیت کے مطابق",
-  "ar": "مطابِقة لكل آية",
-  "id": "Disesuaikan dengan tiap ayat"
  },
  "More controls": {
   "ur": "مزید کنٹرول",
@@ -1309,11 +1269,6 @@
   "ar": "جارٍ تجهيز الصوت…",
   "id": "Menyiapkan audio…"
  },
- "Press play and your learned ayahs recite in order — turn on “Repeat ayah” to have each one repeat so it settles in.": {
-  "ur": "”چلائیں“ دبائیں اور آپ کی یاد کی ہوئی آیات ترتیب سے پڑھی جائیں گی — ”آیت دہرائیں“ آن کریں تاکہ ہر آیت دہرائی جائے اور پختہ ہو جائے۔",
-  "ar": "اضغط تشغيل فتُتلى آياتك المحفوظة بالترتيب — فعِّل «تكرار الآية» لتتكرر كل آية فترسخ.",
-  "id": "Tekan “Putar” dan ayat hafalan Anda dibacakan berurutan — nyalakan “Ulangi ayat” agar setiap ayat diulang sampai melekat."
- },
  "Prev": {
   "ur": "پچھلا",
   "ar": "السابق",
@@ -1378,11 +1333,6 @@
   "ur": "Quranic Universal Library (QUL)، ترتیل کی جانب سے · qul.tarteel.ai",
   "ar": "المكتبة القرآنية الشاملة (QUL) من ترتيل · qul.tarteel.ai",
   "id": "Quranic Universal Library (QUL) oleh Tarteel · qul.tarteel.ai"
- },
- "Read and listen": {
-  "ur": "پڑھیں اور سنیں",
-  "ar": "اقرأ واستمع",
-  "id": "Baca dan dengarkan"
  },
  "Reading": {
   "ur": "پڑھنا",
@@ -1478,11 +1428,6 @@
   "ur": "دوبارہ کوشش کریں",
   "ar": "إعادة المحاولة",
   "id": "Coba lagi"
- },
- "Revise and read": {
-  "ur": "دہرائیں اور پڑھیں",
-  "ar": "راجع واقرأ",
-  "id": "Muraja'ah dan baca"
  },
  "Saheeh International is shown until it downloads.": {
   "ur": "ڈاؤن لوڈ ہونے تک صحیح انٹرنیشنل دکھایا جا رہا ہے۔",
@@ -1583,16 +1528,6 @@
   "ur": "الفاظ کی آواز محفوظ ہو رہی ہے… {0}/{1}",
   "ar": "جارٍ حفظ صوت الكلمات… {0}/{1}",
   "id": "Menyimpan audio kata… {0}/{1}"
- },
- "Scenes": {
-  "ur": "مناظر",
-  "ar": "مشاهد",
-  "id": "Pemandangan"
- },
- "Scenes and photos follow what each ayah is about, with its translation underneath.": {
-  "ur": "مناظر اور تصاویر ہر آیت کے موضوع کے مطابق ہوتی ہیں، نیچے اس کا ترجمہ ہوتا ہے۔",
-  "ar": "تتبع المشاهد والصور موضوع كل آية، وتحتها ترجمتها.",
-  "id": "Pemandangan dan foto mengikuti isi tiap ayat, dengan terjemahannya di bawah."
  },
  "Scenes of sky, land, water, light and pattern, and CC0 nature photos from Wikimedia Commons (downloaded when first used), never people or animals. A moving background uses a little more battery.": {
   "ur": "آسمان، زمین، پانی، روشنی اور نقش و نگار کے مناظر، اور Wikimedia Commons کی CC0 قدرتی تصاویر (پہلی بار استعمال پر ڈاؤن لوڈ)، کبھی انسان یا جانور نہیں۔ متحرک پس منظر تھوڑی زیادہ بیٹری استعمال کرتا ہے۔",
@@ -1949,16 +1884,6 @@
   "ar": "تعذّر تحميل قائمة الترجمات. تُستخدم صحيح إنترناشونال مؤقتًا.",
   "id": "Daftar terjemahan tidak dapat dimuat. Untuk sementara dipakai Saheeh International."
  },
- "The player as it is": {
-  "ur": "پلیئر جیسا ہے",
-  "ar": "المشغل كما هو",
-  "id": "Pemutar apa adanya"
- },
- "The player reads along with you: each word lights up as it is recited. Swipe or tap to move between ayahs.": {
-  "ur": "پلیئر آپ کے ساتھ پڑھتا ہے: ہر لفظ تلاوت کے ساتھ روشن ہوتا ہے۔ آیات کے درمیان جانے کے لیے سوائپ کریں یا دبائیں۔",
-  "ar": "يقرأ المشغل معك: تُضاء كل كلمة عند تلاوتها. اسحب أو اضغط للتنقل بين الآيات.",
-  "id": "Pemutar membaca bersama Anda: tiap kata menyala saat dibaca. Usap atau ketuk untuk berpindah ayat."
- },
  "The preview couldn't be drawn.": {
   "ur": "پیش منظر نہیں بن سکا۔",
   "ar": "تعذّر رسم المعاينة.",
@@ -1968,11 +1893,6 @@
   "ur": "قرآن کا متن، معانی اور تلاوتیں عوامی ماخذوں سے آتی ہیں۔",
   "ar": "نص القرآن والمعاني والتلاوات من مصادر عامة.",
   "id": "Teks Al-Qur'an, arti, dan bacaan berasal dari sumber publik."
- },
- "The Qur'an text, meanings and recitations come from public sources. ": {
-  "ur": "قرآن کا متن، معانی اور تلاوتیں عوامی ماخذوں سے آتی ہیں۔ ",
-  "ar": "نص القرآن والمعاني والتلاوات من مصادر عامة. ",
-  "id": "Teks Al-Qur'an, arti, dan bacaan berasal dari sumber publik. "
  },
  "The selected ayahs, as words only.": {
   "ur": "منتخب آیات، صرف الفاظ کی صورت میں۔",
@@ -2089,11 +2009,6 @@
   "ar": "لغة الترجمة",
   "id": "Bahasa terjemahan"
  },
- "Translation style": {
-  "ur": "ترجمے کا انداز",
-  "ar": "أسلوب الترجمة",
-  "id": "Gaya terjemahan"
- },
  "Try again": {
   "ur": "دوبارہ کوشش کریں",
   "ar": "حاول مجددًا",
@@ -2183,16 +2098,6 @@
   "ur": "خوش آمدید، {name}۔",
   "ar": "مرحبًا بعودتك يا {name}.",
   "id": "Selamat datang kembali, {name}."
- },
- "Welcome to Learned Ayahs": {
-  "ur": "Learned Ayahs میں خوش آمدید",
-  "ar": "مرحبًا بك في Learned Ayahs",
-  "id": "Selamat datang di Learned Ayahs"
- },
- "What to read beside the Arabic, and who recites. All of it can be changed later in Settings.": {
-  "ur": "عربی کے ساتھ کیا پڑھنا ہے، اور تلاوت کون کرے۔ یہ سب بعد میں سیٹنگز میں تبدیل کیا جا سکتا ہے۔",
-  "ar": "ماذا تقرأ بجانب العربية، ومن يتلو. ويمكن تغيير ذلك كله لاحقًا من الإعدادات.",
-  "id": "Apa yang dibaca di samping teks Arab, dan siapa qarinya. Semuanya dapat diubah nanti di Pengaturan."
  },
  "When you move through words in the word-by-word reader, jump the ayah audio to that word.": {
   "ur": "لفظ بہ لفظ ریڈر میں الفاظ پر چلتے وقت، آیت کی آڈیو اسی لفظ پر لے جائیں۔",
@@ -2549,16 +2454,6 @@
   "ar": "جارٍ تنزيل معاني الكلمات…",
   "id": "Mengunduh arti kata…"
  },
- "Show full-ayah translation": {
-  "ur": "پوری آیت کا ترجمہ دکھائیں",
-  "ar": "إظهار ترجمة الآية كاملة",
-  "id": "Tampilkan terjemahan ayat utuh"
- },
- "Show word meanings": {
-  "ur": "الفاظ کے معنی دکھائیں",
-  "ar": "إظهار معاني الكلمات",
-  "id": "Tampilkan arti kata"
- },
  "Word clips are unavailable for this ayah.": {
   "ur": "اس آیت کے لفظی صوتی کلپس دستیاب نہیں۔",
   "ar": "المقاطع الصوتية للكلمات غير متاحة لهذه الآية.",
@@ -2638,16 +2533,6 @@
   "ur": "گہرا یا ہلکا تھیم منظر یا تصویر کے رنگوں پر بھی لاگو ہوتا ہے۔",
   "ar": "السمة الداكنة أو الفاتحة تلوّن المشهد أو الصورة أيضًا.",
   "id": "Gelap atau Terang juga mewarnai pemandangan atau foto."
- },
- "You can change these any time: the language in Settings, the theme and background from the three dots in the player.": {
-  "ur": "آپ انہیں کسی بھی وقت بدل سکتے ہیں: زبان سیٹنگز میں، اور تھیم اور پس منظر پلیئر کے تین نقطوں سے۔",
-  "ar": "يمكنك تغييرها في أي وقت: اللغة من الإعدادات، والسمة والخلفية من النقاط الثلاث في المشغل.",
-  "id": "Anda dapat mengubahnya kapan saja: bahasa di Pengaturan, tema dan latar belakang dari tiga titik di pemutar."
- },
- "Make it yours. You can change these any time: the language in Settings, the theme and background from the three dots in the player.": {
-  "ur": "اسے اپنی پسند کے مطابق بنائیں۔ آپ انہیں کسی بھی وقت بدل سکتے ہیں: زبان سیٹنگز میں، اور تھیم اور پس منظر پلیئر کے تین نقطوں سے۔",
-  "ar": "اجعله كما تحب. يمكنك تغييرها في أي وقت: اللغة من الإعدادات، والسمة والخلفية من النقاط الثلاث في المشغل.",
-  "id": "Sesuaikan dengan selera Anda. Semua ini dapat diubah kapan saja: bahasa di Pengaturan, tema dan latar belakang dari tiga titik di pemutar."
  },
  "Show Word Meanings": {
   "ur": "الفاظ کے معنی دکھائیں",
@@ -3214,45 +3099,15 @@
   "ar": "سيمحو هذا كل الآيات المحفوظة ({0}) في هذا الهاتف. صدِّرها أولًا إن كنت قد تحتاج إليها لاحقًا.",
   "id": "Ini menghapus tanda {0} ayat hafalan di ponsel ini. Ekspor dahulu jika Anda mungkin membutuhkannya lagi."
  },
- "Recite from memory while the app listens. This is what you will see:": {
-  "ur": "زبانی تلاوت کریں اور ایپ سنتی رہے گی۔ آپ کو یہ نظر آئے گا:",
-  "ar": "اقرأ من حفظك والتطبيق يستمع. هذا ما ستراه:",
-  "id": "Baca dari hafalan sementara aplikasi mendengarkan. Inilah yang akan Anda lihat:"
- },
- "The ayah is covered. You recite it from memory.": {
-  "ur": "آیت چھپی ہوئی ہے۔ آپ اسے زبانی پڑھتے ہیں۔",
-  "ar": "الآية مغطّاة، وأنت تقرؤها من حفظك.",
-  "id": "Ayat ditutup. Anda membacanya dari hafalan."
- },
- "Each word appears once it is heard.": {
-  "ur": "ہر لفظ سنے جانے پر ظاہر ہوتا ہے۔",
-  "ar": "تظهر كل كلمة حين تُسمع.",
-  "id": "Tiap kata muncul setelah terdengar."
- },
  "A word that sounded wrong is played for you. Recite on from it.": {
   "ur": "جو لفظ غلط لگا وہ آپ کو سنایا جاتا ہے۔ وہیں سے آگے پڑھیں۔",
   "ar": "الكلمة التي بدت خاطئة تُشغَّل لك، فأكمل القراءة منها.",
   "id": "Kata yang terdengar salah diputar untuk Anda. Lanjutkan membaca dari kata itu."
  },
- "The ayah is done, and it goes on to the next one by itself.": {
-  "ur": "آیت مکمل ہوئی، اور ایپ خود اگلی آیت پر چلی جاتی ہے۔",
-  "ar": "انتهت الآية، وينتقل التطبيق إلى التالية من تلقاء نفسه.",
-  "id": "Ayat selesai, dan aplikasi melanjutkan sendiri ke ayat berikutnya."
- },
  "Show it again": {
   "ur": "دوبارہ دکھائیں",
   "ar": "العرض مرة أخرى",
   "id": "Tampilkan lagi"
- },
- "To begin, press the microphone at the top of the player.": {
-  "ur": "شروع کرنے کے لیے پلیئر میں سب سے اوپر مائیکروفون دبائیں۔",
-  "ar": "للبدء، اضغط الميكروفون أعلى المشغّل.",
-  "id": "Untuk memulai, tekan mikrofon di bagian atas pemutar."
- },
- "If you stop for a few seconds, the next word is played to help you. To see it sooner, tap the covered words.": {
-  "ur": "اگر آپ چند سیکنڈ رک جائیں تو مدد کے لیے اگلا لفظ سنایا جاتا ہے۔ اسے جلدی دیکھنے کے لیے ڈھکے ہوئے الفاظ پر ٹیپ کریں۔",
-  "ar": "إن توقفت بضع ثوانٍ، تُشغَّل الكلمة التالية لمساعدتك. ولرؤيتها قبل ذلك، انقر على الكلمات المغطاة.",
-  "id": "Jika Anda berhenti beberapa detik, kata berikutnya diputar untuk membantu. Untuk melihatnya lebih cepat, ketuk kata-kata yang tertutup."
  },
  "The first time, it asks before downloading a listening model. Your voice stays on this device.": {
   "ur": "پہلی بار سننے کا ماڈل ڈاؤن لوڈ کرنے سے پہلے پوچھا جاتا ہے۔ آپ کی آواز اسی ڈیوائس پر رہتی ہے۔",
@@ -3263,11 +3118,6 @@
   "ur": "خوش آمدید گائیڈ دوبارہ دیکھیں",
   "ar": "عرض دليل الترحيب مرة أخرى",
   "id": "Lihat lagi panduan awal"
- },
- "Press play and your learned ayahs recite in order — turn on “Repeat: Ayah” to have each one repeat so it settles in.": {
-  "ur": "”چلائیں“ دبائیں اور آپ کی یاد کی ہوئی آیات ترتیب سے پڑھی جائیں گی — ”دہرائیں: آیت“ آن کریں تاکہ ہر آیت دہرائی جائے اور پختہ ہو جائے۔",
-  "ar": "اضغط تشغيل فتُتلى آياتك المحفوظة بالترتيب — فعِّل «تكرار: الآية» لتتكرر كل آية فترسخ.",
-  "id": "Tekan “Putar” dan ayat hafalan Anda dibacakan berurutan — nyalakan “Ulangi: Ayat” agar setiap ayat diulang sampai melekat."
  },
  "Juz are divided as in the Madinah mushaf; other mushafs can differ by a few ayahs.": {
   "ur": "پاروں کی تقسیم مصحفِ مدینہ کے مطابق ہے؛ دوسرے مصاحف میں چند آیات کا فرق ہو سکتا ہے۔",
@@ -3308,11 +3158,6 @@
   "ur": "مثلاً: ⁦36, 2:255, 78-114⁩",
   "ar": "مثلًا: ⁦36, 2:255, 78-114⁩",
   "id": "Misalnya: 36, 2:255, 78-114"
- },
- "Open a surah and tick the ayahs you have memorised, or mark many at once.": {
-  "ur": "کوئی سورت کھولیں اور جو آیات یاد ہیں انہیں نشان زد کریں، یا ایک ساتھ بہت سی نشان زد کریں۔",
-  "ar": "افتح سورة وحدِّد الآيات التي حفظتها، أو حدِّد آيات كثيرة دفعة واحدة.",
-  "id": "Buka surah dan tandai ayat yang sudah Anda hafal, atau tandai banyak sekaligus."
  },
  "Back up your list, or move it to another phone or the web app.": {
   "ur": "اپنی فہرست کا بیک اپ لیں، یا اسے دوسرے فون یا ویب ایپ پر منتقل کریں۔",
@@ -3538,11 +3383,6 @@
   "ur": "یہ اس فون سے 1 یاد کی ہوئی آیت صاف کر دے گا۔ اگر بعد میں واپس چاہیے تو پہلے ایکسپورٹ کر لیں۔",
   "ar": "سيمحو هذا الآية المحفوظة الوحيدة في هذا الهاتف. صدِّرها أولًا إن كنت قد تحتاج إليها لاحقًا.",
   "id": "Ini menghapus tanda 1 ayat hafalan di ponsel ini. Ekspor dahulu jika Anda mungkin membutuhkannya lagi."
- },
- "Try “Word by word”, in the player’s three-dot menu: one word at a time with its meaning. Next and Previous, even on headphones, step word by word.": {
-  "ur": "پلیئر کے تین نقطوں والے مینو میں ”لفظ بہ لفظ“ آزمائیں: ایک وقت میں ایک لفظ اس کے معنی کے ساتھ۔ اگلا اور پچھلا، ہیڈفون پر بھی، لفظ بہ لفظ چلتے ہیں۔",
-  "ar": "جرّب «كلمة بكلمة» من قائمة النقاط الثلاث في المشغل: كلمة واحدة في كل مرة مع معناها. ويتنقل «التالي» و«السابق»، حتى من السماعات، كلمةً كلمة.",
-  "id": "Coba “Kata per kata” di menu tiga titik pemutar: satu kata demi satu beserta artinya. Berikutnya dan Sebelumnya, juga di headphone, berpindah kata demi kata."
  },
  "User deleted.": {
   "ur": "صارف حذف کر دیا گیا۔",

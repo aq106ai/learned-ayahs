@@ -146,17 +146,17 @@ fun JuzPicker(learned: Set<Int>, onMark: (Collection<Int>) -> Unit, onUnmark: (C
     )
 }
 
-/** A choice as wide as the page: what it is, what it is for, and an arrow or a circle at its [end]. */
+/** A choice as wide as the page: what it is, what it is for, and an arrow or a circle at its [end]. [checked] makes it a checkbox. */
 @Composable
 internal fun MarkRow(
     title: String,
     sub: String,
-    icon: ImageVector,
+    icon: ImageVector?,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     container: Color = Panel,
     accent: Boolean = false,
-    checkbox: Boolean = false,
+    checked: Boolean? = null,
     end: @Composable () -> Unit = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = TextMuted) },
 ) {
     val shape = RoundedCornerShape(14.dp)
@@ -166,14 +166,16 @@ internal fun MarkRow(
             .clip(shape)
             .background(container)
             .border(1.dp, if (accent) AccentGreen else Border, shape)
-            .then(if (checkbox) Modifier.toggleable(value = false, role = Role.Checkbox) { onClick() } else Modifier.clickable(role = Role.Button, onClick = onClick))
+            .then(if (checked != null) Modifier.toggleable(value = checked, role = Role.Checkbox) { onClick() } else Modifier.clickable(role = Role.Button, onClick = onClick))
             .heightIn(min = 64.dp)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(AccentGreen.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-            Icon(icon, contentDescription = null, tint = AccentGreen)
+        if (icon != null) {
+            Box(Modifier.size(38.dp).clip(RoundedCornerShape(11.dp)).background(AccentGreen.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = AccentGreen)
+            }
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = TextPrimary)
@@ -212,33 +214,33 @@ internal fun LearnedSummary(learned: Set<Int>, onRevise: () -> Unit, modifier: M
             onClick = onRevise,
             colors = ButtonDefaults.buttonColors(containerColor = AccentGreen, contentColor = OnAccentGreen),
             modifier = Modifier.testTag(TAG_REVISE),
-        ) { Text(tx("Revise")) }
+        ) { Text(tx("Start revising")) }
     }
 }
 
 /**
  * Every way to mark a lot: the whole Qur'an as one row with a circle, like a surah, the thirty juz, a
- * typed list and a file. It is [MarkManyScreen] below its heading, and the welcome's last page. With
+ * typed list and a file. It is [MarkManyScreen] below its heading, and in the welcome what is behind
+ * "Something else". With
  * nothing marked one tap marks everything, with Undo; a list that already holds something is asked about
  * first, because Undo goes with the page. Nothing is marked that was not asked for. The web's
  * waysToMark (views/markMany.js) is the same.
  *
- * In the welcome ([onMyself] given) the first row says "I'm a hafiz", and the next one leads to the
- * surah list; in its dialog the rows need another colour.
+ * In the welcome ([onMyself] given) the first row leads to the surah list instead: the whole Qur'an is a
+ * choice of its own there.
  */
 @Composable
 fun WaysToMark(
     learned: Set<Int>,
     onMark: (Collection<Int>) -> Unit,
     onUnmark: (Collection<Int>) -> Unit,
-    onExport: () -> Unit,
+    onExport: () -> Unit = {},
     onType: () -> Unit,
     onImport: () -> Unit,
     /** The page's own, to bring the juz into sight when they open. */
     scroll: ScrollState,
     onMyself: (() -> Unit)? = null,
 ) {
-    val welcome = onMyself != null
     // What was marked before "the whole Qur'an", for Undo.
     var before by rememberSaveable { mutableStateOf<IntArray?>(null) }
     var asking by rememberSaveable { mutableStateOf(false) }
@@ -263,12 +265,16 @@ fun WaysToMark(
         onMark(EVERY_AYAH)
     }
     val all = learned.size == LearnedAyahsStore.TOTAL_AYAHS
-    val container = if (welcome) Border else Panel
     val shape = RoundedCornerShape(14.dp)
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (all) {
+        if (onMyself != null) {
+            MarkRow(
+                tx("Mark surahs and ayahs myself"), tx("Choose them in the surah list"), Icons.AutoMirrored.Filled.FormatListBulleted, onMyself,
+                Modifier.testTag(TAG_MARK_MYSELF),
+            )
+        } else if (all) {
             Row(
-                Modifier.fillMaxWidth().clip(shape).background(container).heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+                Modifier.fillMaxWidth().clip(shape).background(Panel).heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -294,20 +300,13 @@ fun WaysToMark(
             }
         } else {
             MarkRow(
-                if (welcome) tx("I'm a hafiz") else tx("Mark the whole Qur'an"),
-                if (welcome) tx("Mark the whole Qur'an") else tx("{0} ayahs", LearnedAyahsStore.TOTAL_AYAHS),
+                tx("Mark the whole Qur'an"),
+                tx("{0} ayahs", LearnedAyahsStore.TOTAL_AYAHS),
                 Icons.AutoMirrored.Filled.MenuBook,
                 onClick = { if (learned.isEmpty()) markAll() else asking = true },
                 modifier = Modifier.testTag(TAG_WHOLE_QURAN),
-                container = container,
-                checkbox = true,
+                checked = false,
             ) { MarkCircle(all = false) }
-        }
-        if (onMyself != null) {
-            MarkRow(
-                tx("Mark surahs and ayahs myself"), tx("Choose them in the surah list"), Icons.AutoMirrored.Filled.FormatListBulleted, onMyself,
-                Modifier.testTag(TAG_MARK_MYSELF), container,
-            )
         }
         Column(Modifier.onPlaced { juzPart[0] = it }, verticalArrangement = Arrangement.spacedBy(12.dp)) {
             MarkRow(
@@ -315,11 +314,9 @@ fun WaysToMark(
                 Modifier.testTag(TAG_MARK_BY_JUZ).semantics {
                     if (juzOpen) collapse { showJuz(false); true } else expand { showJuz(true); true }
                 },
-                container,
             ) { Icon(if (juzOpen) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null, tint = TextMuted) }
-            // A card on the page; in the dialog, which is one already, the juz need all of its width.
             if (juzOpen) Column(
-                Modifier.fillMaxWidth().then(if (welcome) Modifier else Modifier.clip(shape).background(Panel).padding(14.dp)),
+                Modifier.fillMaxWidth().clip(shape).background(Panel).padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Text(tx("Tap each juz you know. Tap it again to unmark it."), style = MaterialTheme.typography.bodySmall, color = TextMuted)
@@ -328,28 +325,30 @@ fun WaysToMark(
         }
         MarkRow(
             tx("Type the ayahs you know"), tx("For example: 36, 2:255, 78-114"), Icons.Filled.Edit, onType,
-            Modifier.testTag(TAG_ADD_BY_DESCRIPTION), container,
+            Modifier.testTag(TAG_ADD_BY_DESCRIPTION),
         )
         MarkRow(
             tx("Import learned ayahs"), tx("Importing adds to what you have already marked; nothing is removed."), Icons.Filled.FileUpload, onImport,
-            Modifier.testTag(TAG_IMPORT), container,
+            Modifier.testTag(TAG_IMPORT),
         )
     }
-    if (asking) {
-        AlertDialog(
-            onDismissRequest = { asking = false },
-            containerColor = Panel,
-            title = { Text(tx("Mark the whole Qur'an as learned?"), color = TextPrimary) },
-            text = { Text(tx("This marks all 6236 ayahs. If you know only part of the Qur'an, mark by juz or surah instead."), color = TextMuted) },
-            confirmButton = {
-                TextButton(onClick = { asking = false; markAll() }, modifier = Modifier.testTag(TAG_MARK_WHOLE_QURAN_CONFIRM)) {
-                    Text(tx("Mark all learned"), color = AccentGreen)
-                }
-            },
-            dismissButton = { TextButton(onClick = { asking = false }) { Text(tx("Cancel"), color = TextMuted) } },
-        )
-    }
+    if (asking) MarkAllDialog(onDismiss = { asking = false }) { asking = false; markAll() }
 }
+
+/** Asked before the whole Qur'an is marked over a list already in use. */
+@Composable
+internal fun MarkAllDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) = AlertDialog(
+    onDismissRequest = onDismiss,
+    containerColor = Panel,
+    title = { Text(tx("Mark the whole Qur'an as learned?"), color = TextPrimary) },
+    text = { Text(tx("This marks all 6236 ayahs. If you know only part of the Qur'an, mark by juz or surah instead."), color = TextMuted) },
+    confirmButton = {
+        TextButton(onClick = onConfirm, modifier = Modifier.testTag(TAG_MARK_WHOLE_QURAN_CONFIRM)) {
+            Text(tx("Mark all learned"), color = AccentGreen)
+        }
+    },
+    dismissButton = { TextButton(onClick = onDismiss) { Text(tx("Cancel"), color = TextMuted) } },
+)
 
 /** Asks before clearing the list, and offers the export it speaks of. */
 @Composable

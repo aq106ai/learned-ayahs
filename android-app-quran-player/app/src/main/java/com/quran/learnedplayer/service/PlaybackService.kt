@@ -389,6 +389,7 @@ class PlaybackService : MediaSessionService() {
         }
 
         override fun onEvents(player: Player, events: Player.Events) {
+            pushStarting()
             if (events.containsAny(
                     Player.EVENT_TIMELINE_CHANGED,
                     Player.EVENT_MEDIA_ITEM_TRANSITION,
@@ -708,7 +709,13 @@ class PlaybackService : MediaSessionService() {
             }
             ACTION_NOTIF_DISMISSED -> notificationActive = false
         }
+        pushStarting() // also when the command led to nothing: the app shows it as starting from the press
         updateNotification()
+    }
+
+    /** Asked to play and still loading the sound, which the app shows round its Play button. */
+    private fun pushStarting() {
+        PlayerStateHolder.updateStarting(player?.let { it.playWhenReady && it.playbackState == Player.STATE_BUFFERING } == true)
     }
 
     /**
@@ -851,6 +858,7 @@ class PlaybackService : MediaSessionService() {
                 updatePauseBeforeIntro()
                 pushProgress(it)
                 PlayerStateHolder.updatePlaying(it.isPlaying)
+                pushStarting()
                 if (it.isPlaying) startProgressTicker()
             }
         }

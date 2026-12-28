@@ -23,6 +23,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.DoneAll
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -52,12 +54,14 @@ import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.ui.theme.AccentGreen
 import com.quran.learnedplayer.ui.theme.Bg
 import com.quran.learnedplayer.ui.theme.Border
+import com.quran.learnedplayer.ui.theme.OnAccentGreen
 import com.quran.learnedplayer.ui.theme.Panel
 import com.quran.learnedplayer.ui.theme.TextMuted
 
 const val TAG_SURAH_LIST = "surah_list"
 const val TAG_SEARCH_FIELD = "surah_search"
 const val TAG_MARK_MANY = "mark_many"
+const val TAG_CHOOSE_KNOWN = "choose_known"
 const val TAG_SURAH_HINT = "surah_hint"
 const val TAG_BACK_TO_MAIN = "home_back_to_main"
 fun surahSelectAllTag(surah: Int) = "surah_select_all_$surah"
@@ -73,6 +77,8 @@ fun SurahListScreen(
     viewModel: PlayerViewModel,
     onOpenSurah: (Int) -> Unit,
     onMarkMany: () -> Unit,
+    /** Opens the welcome guide at "What do you know by heart?". */
+    onChoose: () -> Unit,
     isOnboarding: Boolean,
     onBackToMain: () -> Unit,
 ) {
@@ -80,8 +86,7 @@ fun SurahListScreen(
     val learnedIds by viewModel.learnedIds.collectAsState()
     var query by rememberSaveable { mutableStateOf("") }
 
-    // The first-run IntroDialog is hoisted to AppNav — it has to be able to show over the
-    // player too, not just here.
+    // The welcome guide is AppNav's: it shows over the player and Settings too, not just here.
 
     // Learned counts per surah, recomputed only when the selection changes.
     val countsBySurah = remember(learnedIds) {
@@ -135,13 +140,14 @@ fun SurahListScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextMuted,
                         )
+                        if (query.isBlank()) ChooseButton(onChoose, Modifier.fillMaxWidth().padding(top = 6.dp))
                     }
                     LearnedSummary(learnedIds, onRevise = onBackToMain)
                     state.error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
                 }
             }
-            // A search has the page to itself.
-            if (query.isBlank()) {
+            // A search has the page to itself, and with nothing marked there is one thing to do first.
+            if (query.isBlank() && learnedIds.isNotEmpty()) {
                 item(key = "mark_many") {
                     MarkRow(
                         tx("Mark many ayahs at once"), tx("The whole Qur'an, by juz, or a typed list"), Icons.Filled.DoneAll, onMarkMany,
@@ -173,6 +179,14 @@ fun SurahListScreen(
         }
     }
 }
+
+/** The one thing to do while nothing is marked, here and in the player. */
+@Composable
+internal fun ChooseButton(onClick: () -> Unit, modifier: Modifier = Modifier) = Button(
+    onClick = onClick,
+    colors = ButtonDefaults.buttonColors(containerColor = AccentGreen, contentColor = OnAccentGreen),
+    modifier = modifier.testTag(TAG_CHOOSE_KNOWN),
+) { Text(tx("Choose what you know")) }
 
 @Composable
 private fun SurahList(

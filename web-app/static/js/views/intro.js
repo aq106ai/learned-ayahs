@@ -110,6 +110,7 @@ function startPage(store, { finish }) {
       way('mic', tx('Recite'), tx('The ayah is covered while you say it from memory. If you get stuck, you hear the next word.'), 'recite'),
       h('p', { class: 'small muted', 'data-testid': 'start-notice' },
         tx('Reciting uses the microphone and needs a one-time download of up to {n} MB. The app asks you first. Your voice stays on this device.', { n: downloadMegabytes(modelTier()) })),
+      h('p', { class: 'small muted' }, tx('This is a practice aid. It misses some mistakes and does not judge tajweed. It does not replace reciting to a teacher.')),
     ],
   };
 }

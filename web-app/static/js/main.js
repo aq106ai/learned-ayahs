@@ -267,9 +267,11 @@ async function boot() {
 
   // Another device may have changed the list; refresh when the tab comes back, save when it goes.
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') store.pull();
+    if (document.visibilityState === 'visible') { store.catchUp(); store.pull(); }
     else store.flush();
   });
+  // Another tab of this browser saved something.
+  window.addEventListener('storage', (e) => { if (e.key) store.catchUp(e.key); });
   window.addEventListener('online', () => store.reconnect());
 
   window.addEventListener('hashchange', () => route());

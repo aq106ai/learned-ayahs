@@ -51,6 +51,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private val repository = LibraryRepository(application)
     private val quranData = QuranDataRepository(application)
     private var downloadJob: Job? = null
+    /** [downloadJob] when it saves ayahs, which belong to a reciter, and not word clips. */
+    private var ayahSaveJob: Job? = null
     /** The ayah whose words are currently in the UI state (null: none loaded). */
     private var textGlobalId: Int? = null
 
@@ -98,14 +100,49 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Switches reciter and rebuilds the playlist: every track's remote URL and cache path is
      * derived from the reciter, so the existing tracks would otherwise still point at the old
-     * one. Playback stops rather than continuing in the previous voice mid-ayah.
+     * one. Playback stops rather than continuing in the previous voice mid-ayah. So does a save
+     * under way, which was for the previous reciter; what it has saved stays under that name.
      */
     fun setReciter(reciter: Reciter) {
         if (PlayerSettings.reciter == reciter) return
         if (uiState.value.isPlaying) pause()
+        val wasSaving = stopSavingAyahs()
         PlayerSettings.reciter = reciter
         textReload.value++ // word timings belong to the recitation: resolve them again
         refreshPlaylist()
+        if (wasSaving) say(tx("Saving stopped because the reciter changed. Save again to keep {0} offline.", reciter.displayName))
+    }
+
+    private fun stopSavingAyahs(): Boolean {
+        val running = ayahSaveJob?.isActive == true
+        ayahSaveJob?.cancel()
+        ayahSaveJob = null
+        return running
+    }
+
+    /**
+     * Deletes the saved ayahs of every reciter (the word clips stay), after which they stream again. Also the
+     * way out for a phone where, up to 1.6.1, a reciter changed during a save left one voice under another's name.
+     */
+    fun removeSavedRecitations() {
+        stopSavingAyahs()
+        if (PlayerStateHolder.isListening()) pause()
+        viewModelScope.launch {
+            repository.removeSavedRecitations()
+            PlaylistStore.latest = PlaylistStore.latest?.let { list -> list.copy(tracks = list.tracks.map { it.copy(localPath = null) }) }
+            PlayerStateHolder.updateIntroCache(audhuCached = false, bismillahCached = false)
+            val state = PlayerStateHolder.uiState.value
+            if (PlayerStateHolder.isServiceReady()) {
+                // Its queue points at the files that are gone.
+                sendModeIntent(
+                    state.mode, state.repeatMode, state.currentTrack?.surah ?: 0, state.currentTrack?.globalId ?: 0,
+                    persistMode = false, keepPosition = true,
+                )
+            } else {
+                PlayerStateHolder.updateQueue(state.tracks.map { it.copy(localPath = null) }, state.currentIndex)
+            }
+            PlayerStateHolder.setDownloadProgress(tx("Saved recitations removed."))
+        }
     }
 
     fun setWordReciter(reciter: com.quran.learnedplayer.data.WordReciter) {
@@ -403,11 +440,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     fun downloadAllLearned() {
         val snapshot = PlaylistStore.latest ?: return
         if (downloadJob?.isActive == true) return
-        downloadJob = viewModelScope.launch {
-            if (PlayerSettings.wordPlayback && PlayerSettings.useWordClips) {
-                downloadLearnedWordAudio()
-                return@launch
-            }
+        if (PlayerSettings.wordPlayback && PlayerSettings.useWordClips) {
+            downloadRecitationWordClips()
+            return
+        }
+        ayahSaveJob = viewModelScope.launch {
             val tracks = snapshot.tracks
             val total = tracks.size
             val updated = tracks.toMutableList()
@@ -451,6 +488,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 },
             )
         }
+        downloadJob = ayahSaveJob
     }
 
     private suspend fun downloadLearnedWordAudio() {

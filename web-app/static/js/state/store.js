@@ -16,6 +16,7 @@
 // The learned list is the user's and only the user's: nothing is ever marked on their behalf.
 
 import { api, ApiError } from '../services/api.js';
+import { emailAuth } from '../services/emailAuth.js';
 import { isValidGlobalId } from '../core/quran.js';
 
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -198,6 +199,16 @@ export class Store extends EventTarget {
 
   async init(server) {
     this.server = server;
+    emailAuth.use(server.available ? server.accounts : null);
+    if (emailAuth.active) {
+      // The tokens on this device say who it is, with or without a connection.
+      this.user = emailAuth.user();
+      this.loadLocal();
+      if (!this.user) return;
+      if (server.reachable) await this.pull();
+      else this.setSync('offline');
+      return;
+    }
     if (server.available) {
       try {
         if (!server.reachable) throw new ApiError(0, 'offline', 'offline');
@@ -528,19 +539,35 @@ export class Store extends EventTarget {
   // -- accounts ----------------------------------------------------------------------------
 
   async signIn(username, password, { register = false, displayName = '' } = {}) {
-    const wasGuest = !this.user;
-    const guestLearned = new Set(this.learned);
     const body = register ? { username, password, displayName } : { username, password };
     await this.flush();
-    const res = await api('POST', register ? 'auth/register' : 'auth/login', body);
+    const { user } = await api('POST', register ? 'auth/register' : 'auth/login', body);
+    return this.enter(user);
+  }
+
+  /** The same with a code from an email (services/emailAuth.js). */
+  async signInWithCode(sent, code) {
+    await this.flush();
+    const user = await emailAuth.finish(sent, code);
+    try {
+      return await this.enter(user);
+    } catch (err) {
+      emailAuth.signOut(); // or the next start would find someone signed in who saw this fail
+      throw err;
+    }
+  }
+
+  async enter(user) {
+    const wasGuest = !this.user;
+    const guestLearned = new Set(this.learned);
     // Fetch the account before switching to it, so the app never shows a half-loaded profile.
     const data = await api('GET', 'data');
     const accountIsNew = data.revision === 0 && !data.updatedAt;
-    this.user = res.user;
+    this.user = user;
     this.seen = null; // that was another profile's
     this.revision = 0;
     this.loadMistakes();
-    this.rememberSession(res.user);
+    if (!emailAuth.active) this.rememberSession(user); // the tokens remember it
     if (accountIsNew) {
       // A new account starts from what this browser had as a guest: its ayahs, bookmarks and
       // settings (so, for one, the welcome is not shown again).
@@ -563,10 +590,12 @@ export class Store extends EventTarget {
 
   async signOut() {
     await this.flush();
-    try {
-      await api('POST', 'auth/logout');
-    } catch {
-      // Signing out locally still works if the server is unreachable.
+    if (!emailAuth.active) {
+      try {
+        await api('POST', 'auth/logout');
+      } catch {
+        // Signing out locally still works if the server is unreachable.
+      }
     }
     this.forgetSession();
   }
@@ -578,6 +607,7 @@ export class Store extends EventTarget {
     removeLocal(this.mistakesKey);
     removeLocal(this.checksKey);
     this.rememberSession(null);
+    emailAuth.signOut();
     this.user = null;
     this.loadLocal();
     this.emit('session');

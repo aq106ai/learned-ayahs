@@ -8,6 +8,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 
 ### Added (web)
 - The web app moves to its own address, **learnedayahs.com**. At the old GitHub address a card offers **Take my list with me**, which opens the new one with your learned ayahs and bookmarks; it shows what came and asks before adding it. The list travels inside the link and is sent to no server. The old address stays up. Settings, Mistakes to review and Words to check do not come along.
+- **Accounts on learnedayahs.com**, if you want one: sign in with a code sent to your email, with no password, and your learned ayahs, bookmarks and settings follow you between devices. What you had marked in the browser comes along. Everything still works without an account, and Account can delete yours for good.
 
 ### Added (Android)
 - **Remove saved recitations**, in Settings under Offline, with how much space they take. It removes the saved ayahs of every reciter after asking; your learned list and the word clips stay.

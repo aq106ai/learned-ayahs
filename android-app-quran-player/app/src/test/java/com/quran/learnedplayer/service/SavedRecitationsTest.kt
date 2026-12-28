@@ -7,6 +7,7 @@ import androidx.test.core.app.ApplicationProvider
 import com.quran.learnedplayer.data.AtomicDownload
 import com.quran.learnedplayer.data.AudioDownloader
 import com.quran.learnedplayer.data.AyahMapping
+import com.quran.learnedplayer.data.AyahTrack
 import com.quran.learnedplayer.data.LearnedAyahsStore
 import com.quran.learnedplayer.data.LibraryRepository
 import com.quran.learnedplayer.data.PlaylistStore
@@ -109,6 +110,12 @@ class SavedRecitationsTest {
         generateSequence { shadowOf(app).nextStartedService }.forEach { controller.get().handleCommand(it) }
     }
 
+    /** The queue that the service holds: the player itself has only the opening clip at first. */
+    @Suppress("UNCHECKED_CAST")
+    private fun loaded() = PlaybackService::class.java.getDeclaredField("tracks").apply { isAccessible = true }.get(controller.get()) as List<AyahTrack>
+    private fun voices(tracks: List<AyahTrack>) =
+        tracks.map { track -> Reciter.entries.firstOrNull { it.folder in track.remoteUrl }?.folder }
+
     private fun savedAyahs(reciter: Reciter) =
         File(audio, reciter.folder).listFiles().orEmpty().filter { it.name.startsWith("112") }.sortedBy { it.name }
 
@@ -142,16 +149,12 @@ class SavedRecitationsTest {
         settle()
         model.playSurahFrom(1, 3, persistMode = false) // as after Skip in the welcome
         settle()
-        assertEquals(listOf(7, 7), listOf(state.tracks.size, player.mediaItemCount))
+        assertEquals((1..7).map { Reciter.MAHER_AL_MUAIQLY.folder }, voices(loaded()))
         model.setReciter(Reciter.AL_HUSARY)
         settle()
-        assertEquals("the surah stays on screen", 7, state.tracks.size)
+        assertEquals("the surah stays on screen", (1..7).map { Reciter.AL_HUSARY.folder }, voices(state.tracks))
         assertEquals(AyahMapping.surahAyahToGlobal(1, 3), state.currentTrack?.globalId)
-        assertEquals("and what plays is in the new voice", 7, player.mediaItemCount)
-        for (i in 0 until player.mediaItemCount) {
-            val uri = player.getMediaItemAt(i).localConfiguration!!.uri.toString()
-            assertTrue(uri, uri.contains(Reciter.AL_HUSARY.folder))
-        }
+        assertEquals("and that is what plays", (1..7).map { Reciter.AL_HUSARY.folder }, voices(loaded()))
     }
 
     @Test

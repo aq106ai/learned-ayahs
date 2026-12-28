@@ -5,6 +5,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.quran.learnedplayer.data.PlaylistStore
 import com.quran.learnedplayer.player.PlaybackMode
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
@@ -37,6 +38,7 @@ class StartTipTest : BaseAppTest() {
     private fun surahOn() {
         awaitTag(TAG_EMPTY_BROWSE)
         gone()
+        composeRule.waitUntil(20_000) { PlaylistStore.latest != null }
         composeRule.activityRule.scenario.onActivity { ViewModelProvider(it)[PlayerViewModel::class.java].playSurahFrom(1, 1, persistMode = false) }
         awaitTag(startTipTag(StartTip.START))
         awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)

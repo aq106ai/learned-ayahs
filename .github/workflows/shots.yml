@@ -38,6 +38,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           working-directory: android-app-quran-player
           script: SKIP_BUILD=1 bash store/capture-guide.sh store/raw/guide

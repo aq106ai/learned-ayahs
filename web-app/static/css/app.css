@@ -766,6 +766,7 @@ textarea.input:focus {
 
 .learned-summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
@@ -778,7 +779,8 @@ textarea.input:focus {
   line-height: 1.1;
 }
 .learned-summary .btn {
-  flex: none;
+  flex: 0 1 auto;
+  white-space: normal;
   min-height: 48px;
 }
 /* The way to mark a lot, and the search: side by side where there is room. */

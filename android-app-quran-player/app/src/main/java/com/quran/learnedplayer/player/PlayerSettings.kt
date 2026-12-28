@@ -174,7 +174,7 @@ object PlayerSettings {
         _seenIntro.value = prefs?.getBoolean(KEY_SEEN_INTRO, false) ?: false
         _reciter.value = Reciter.fromKey(prefs?.getString(KEY_RECITER, null))
         _showWordTranslations.value = prefs?.getBoolean(KEY_WORD_TRANSLATIONS, true) ?: true
-        _appTheme.value = AppTheme.fromKey(prefs?.getString(KEY_APP_THEME, null))
+        _appTheme.value = initialTheme()
         _swipeToNavigate.value = prefs?.getBoolean(KEY_SWIPE_TO_NAVIGATE, true) ?: true
         _tapToAdvance.value = prefs?.getBoolean(KEY_TAP_TO_ADVANCE, true) ?: true
         _recite.value = prefs?.getBoolean(KEY_RECITE, true) ?: true
@@ -204,6 +204,20 @@ object PlayerSettings {
             repeatMode = RepeatMode.OFF
             playbackMode = PlaybackMode.REVISE
         }
+    }
+
+    /**
+     * The saved theme, or Light for a new install. Dark was the default until Light took its place,
+     * and it was saved only when picked, so an install with other settings but no theme saved has
+     * been looking at Dark all along: it keeps Dark. Either way the theme is saved now, so that a
+     * new install's later settings never make it look like an older one.
+     */
+    private fun initialTheme(): AppTheme {
+        val saved = prefs?.getString(KEY_APP_THEME, null)
+        if (saved != null) return AppTheme.fromKey(saved)
+        val theme = if (prefs?.all?.isNotEmpty() == true) AppTheme.DARK else AppTheme.DEFAULT
+        prefs?.edit()?.putString(KEY_APP_THEME, theme.name)?.apply()
+        return theme
     }
 
     private val _wordView = MutableStateFlow(false)

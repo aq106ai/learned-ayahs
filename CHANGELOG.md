@@ -9,6 +9,9 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 ### Added (web)
 - The web app moves to its own address, **learnedayahs.com**. At the old GitHub address a card offers **Take my list with me**, which opens the new one with your learned ayahs and bookmarks; it shows what came and asks before adding it. The list travels inside the link and is sent to no server. The old address stays up. Settings, Mistakes to review and Words to check do not come along.
 
+### Changed (Android)
+- A new install now starts in the **Light** theme. If you already use the app you keep the theme you have, and Dark is still in the Theme sheet and the welcome.
+
 ### Changed (both apps)
 - The closing card of a shared video links to learnedayahs.com.
 

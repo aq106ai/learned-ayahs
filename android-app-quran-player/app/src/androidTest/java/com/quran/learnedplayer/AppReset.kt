@@ -39,7 +39,9 @@ internal object AppReset {
         com.quran.learnedplayer.recite.MistakesStore.of(context).clear()
         com.quran.learnedplayer.recite.MistakesStore.checksOf(context).clear()
         com.quran.learnedplayer.recite.ReciteViewModel.partsForTest = null
-        PlayerSettings.appTheme = com.quran.learnedplayer.data.AppTheme.DEFAULT
+        // Dark, not AppTheme.DEFAULT: the layout checks, store screenshots and videos were made in Dark,
+        // and a test that wants Light sets it.
+        PlayerSettings.appTheme = com.quran.learnedplayer.data.AppTheme.DARK
         PlayerSettings.ayahOverflowMode = com.quran.learnedplayer.player.AyahOverflowMode.DEFAULT
         PlayerSettings.wordReciter = com.quran.learnedplayer.data.WordReciter.DEFAULT
         PlayerSettings.seekInsideAyahAudio = false

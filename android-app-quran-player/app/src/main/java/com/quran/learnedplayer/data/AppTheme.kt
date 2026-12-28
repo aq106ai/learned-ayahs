@@ -2,7 +2,10 @@ package com.quran.learnedplayer.data
 
 import com.quran.learnedplayer.ui.i18n.tx
 
-/** The app's colour theme. Both are green; [DARK] is the original look and the default. */
+/**
+ * The app's colour theme. Both are green; [DARK] is the original look, [LIGHT] the default for a new
+ * install. `PlayerSettings.init` keeps an install from before then in Dark when nothing was chosen.
+ */
 enum class AppTheme {
     DARK,
     LIGHT,
@@ -15,7 +18,7 @@ enum class AppTheme {
         }
 
     companion object {
-        val DEFAULT = DARK
+        val DEFAULT = LIGHT
 
         fun fromKey(key: String?): AppTheme = entries.firstOrNull { it.name == key } ?: DEFAULT
     }

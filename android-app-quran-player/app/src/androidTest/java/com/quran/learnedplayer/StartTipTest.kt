@@ -3,11 +3,14 @@ package com.quran.learnedplayer
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.quran.learnedplayer.player.PlaybackMode
 import com.quran.learnedplayer.player.PlayerSettings
+import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.StartTip
+import com.quran.learnedplayer.ui.TAG_EMPTY_BROWSE
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
 import com.quran.learnedplayer.ui.TAG_RECITE
 import com.quran.learnedplayer.ui.TAG_TIP_CLOSE
@@ -30,6 +33,15 @@ class StartTipTest : BaseAppTest() {
         PlayerSettings.seenReciteTip = false
     }
 
+    /** A surah in the player, as Skip leaves it. Before that the player's own page says what to do. */
+    private fun surahOn() {
+        awaitTag(TAG_EMPTY_BROWSE)
+        gone()
+        composeRule.activityRule.scenario.onActivity { ViewModelProvider(it)[PlayerViewModel::class.java].playSurahFrom(1, 1, persistMode = false) }
+        awaitTag(startTipTag(StartTip.START))
+        awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
+    }
+
     private fun press(tag: String) {
         composeRule.onNodeWithTag(tag).performClick()
         composeRule.waitForIdle()
@@ -38,8 +50,7 @@ class StartTipTest : BaseAppTest() {
 
     @Test
     fun the_first_tip_makes_room_for_the_ayah_and_does_not_come_back() {
-        awaitTag(startTipTag(StartTip.START))
-        awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
+        surahOn()
         val tip = composeRule.onNodeWithTag(startTipTag(StartTip.START)).fetchSemanticsNode().boundsInRoot
         val ayah = composeRule.onNodeWithTag(TAG_FULLSCREEN_WHOLE_AYAH).fetchSemanticsNode().boundsInRoot
         assertTrue("$tip over $ayah", tip.bottom <= ayah.top)
@@ -52,7 +63,7 @@ class StartTipTest : BaseAppTest() {
 
     @Test
     fun revising_with_nothing_marked_says_why_it_cannot_and_the_surah_stays() {
-        awaitTag(startTipTag(StartTip.START))
+        surahOn()
         tapMenuItem(playbackModeTag(PlaybackMode.REVISE))
         composeRule.onNodeWithTag(startTipTag(StartTip.LEARNED)).assertIsDisplayed()
         assertEquals(PlaybackMode.FULL_SURAH, PlayerStateHolder.uiState.value.mode)
@@ -63,7 +74,7 @@ class StartTipTest : BaseAppTest() {
 
     @Test
     fun recite_and_review_says_once_how_to_have_the_words_hidden() {
-        awaitTag(startTipTag(StartTip.START))
+        surahOn()
         press(TAG_RECITE)
         awaitTag(startTipTag(StartTip.RECITE))
         composeRule.onNodeWithTag(TAG_RECITE_PANEL).assertIsDisplayed()

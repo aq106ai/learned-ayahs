@@ -322,6 +322,22 @@ test('Light is the default only for someone new: a saved Dark stays dark', async
   await context.close();
 });
 
+test('a saved Dark is on the page before the app starts, so it never flashes light', async () => {
+  for (const [theme, expected] of [['DARK', 'dark'], ['LIGHT', 'light']]) {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    // main.js never arrives: what shows is index.html and the theme script alone.
+    await context.route('**/js/main.js', (route) => route.abort());
+    await context.addInitScript((t) => {
+      localStorage.setItem('la:v1:guest', JSON.stringify({ learned: [], bookmarks: [], settings: { seenIntro: true, theme: t }, progress: {} }));
+    }, theme);
+    const page = await context.newPage();
+    await page.goto(`${server.url}#/`);
+    assert.equal(await page.getAttribute('html', 'data-theme'), expected, theme);
+    if (expected === 'dark') assert.equal(await page.getAttribute('meta[name="theme-color"]', 'content'), '#0A1710');
+    await context.close();
+  }
+});
+
 test('unknown routes fall back to the surah list when nothing is marked', async () => {
   const { page, context } = await openApp(browser, server, { path: 'nowhere' });
   assert.equal(new URL(page.url()).hash, '#/surahs');

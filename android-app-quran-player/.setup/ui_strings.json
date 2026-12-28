@@ -3659,35 +3659,130 @@
   "ar": "قائمتك هنا الآن.",
   "id": "Daftar Anda sudah ada di sini."
  },
- "Mark what you've memorised, and this app will help you revise it.": {
-  "ur": "جو آپ کو یاد ہے اسے نشان زد کریں، یہ ایپ اسے دہرانے میں آپ کی مدد کرے گی۔",
-  "ar": "حدِّد ما حفظته، وسيعينك هذا التطبيق على مراجعته.",
-  "id": "Tandai yang sudah Anda hafal, dan aplikasi ini akan membantu Anda muraja'ah."
+ "Email": {
+  "ur": "ای میل",
+  "ar": "البريد الإلكتروني",
+  "id": "Email"
  },
- "Mark the ayahs you know by heart, and this app will help you revise them.": {
-  "ur": "جو آیات آپ کو زبانی یاد ہیں انہیں نشان زد کریں، یہ ایپ انہیں دہرانے میں آپ کی مدد کرے گی۔",
-  "ar": "حدِّد الآيات التي تحفظها، وسيعينك هذا التطبيق على مراجعتها.",
-  "id": "Tandai ayat yang Anda hafal, dan aplikasi ini akan membantu Anda muraja'ah."
+ "Code": {
+  "ur": "کوڈ",
+  "ar": "الرمز",
+  "id": "Kode"
  },
- "Revising plays only the ayahs you have marked, and none are marked yet.": {
-  "ur": "دہرائی میں صرف آپ کی نشان زد آیات چلتی ہیں، اور ابھی کوئی آیت نشان زد نہیں۔",
-  "ar": "لا تُشغِّل المراجعة إلا الآيات التي حدَّدتها، ولم تُحدَّد أي آية بعد.",
-  "id": "Muraja'ah hanya memutar ayat yang sudah Anda tandai, dan belum ada ayat yang ditandai."
+ "Email me a code": {
+  "ur": "مجھے کوڈ ای میل کریں",
+  "ar": "أرسل لي رمزًا بالبريد",
+  "id": "Kirimi saya kode"
  },
- "To hide the words and recite from memory, mark the ayahs you know. Until then the words stay in sight.": {
-  "ur": "الفاظ چھپا کر زبانی پڑھنے کے لیے وہ آیات نشان زد کریں جو آپ کو یاد ہیں۔ تب تک الفاظ سامنے رہیں گے۔",
-  "ar": "لإخفاء الكلمات والتسميع من حفظك، حدِّد الآيات التي تحفظها. وإلى ذلك الحين تبقى الكلمات ظاهرة.",
-  "id": "Untuk menyembunyikan kata-kata dan membaca dari hafalan, tandai ayat yang Anda hafal. Sebelum itu, kata-katanya tetap terlihat."
+ "Sign in or create an account": {
+  "ur": "سائن اِن کریں یا اکاؤنٹ بنائیں",
+  "ar": "سجّل الدخول أو أنشئ حسابًا",
+  "id": "Masuk atau buat akun"
  },
- "There is no surah {n}. The Qur'an has 114 surahs.": {
-  "ur": "سورت نمبر {n} موجود نہیں۔ قرآن میں 114 سورتیں ہیں۔",
-  "ar": "لا توجد سورة رقمها {n}. في القرآن 114 سورة.",
-  "id": "Tidak ada surah nomor {n}. Al-Qur'an terdiri dari 114 surah."
+ "There is no password. We email you a code each time you sign in.": {
+  "ur": "کوئی پاس ورڈ نہیں۔ ہر بار سائن اِن کرنے پر ہم آپ کو ایک کوڈ ای میل کرتے ہیں۔",
+  "ar": "لا توجد كلمة مرور. نرسل إليك رمزًا بالبريد في كل مرة تسجّل فيها الدخول.",
+  "id": "Tidak ada kata sandi. Kami mengirim kode lewat email setiap kali Anda masuk."
  },
- "{surah} has {n} ayahs. This is the first.": {
-  "ur": "{surah} میں {n} آیات ہیں۔ یہ پہلی آیت ہے۔",
-  "ar": "عدد آيات {surah}: {n}. هذه هي الآية الأولى.",
-  "id": "{surah} memiliki {n} ayat. Ini ayat pertamanya."
+ "Your account keeps your email, learned ayahs, bookmarks, settings and last place. Your voice and your mistakes are never sent.": {
+  "ur": "آپ کے اکاؤنٹ میں آپ کی ای میل، یاد کی ہوئی آیات، بک مارکس، سیٹنگز اور آخری مقام محفوظ رہتے ہیں۔ آپ کی آواز اور غلطیاں کبھی نہیں بھیجی جاتیں۔",
+  "ar": "يحفظ حسابك بريدك الإلكتروني وآياتك المحفوظة ومفضلتك وإعداداتك وآخر موضع وصلت إليه. لا يُرسل صوتك ولا أخطاؤك أبدًا.",
+  "id": "Akun Anda menyimpan email, ayat hafalan, markah, pengaturan, dan posisi terakhir Anda. Suara dan kesalahan Anda tidak pernah dikirim."
+ },
+ "Enter your code": {
+  "ur": "اپنا کوڈ درج کریں",
+  "ar": "أدخل الرمز",
+  "id": "Masukkan kode Anda"
+ },
+ "We sent a code to {email}. It can take a minute. If it is not there, look in your spam folder.": {
+  "ur": "ہم نے {email} پر کوڈ بھیجا ہے۔ اس میں ایک منٹ لگ سکتا ہے۔ اگر نہ ملے تو اسپام فولڈر دیکھیں۔",
+  "ar": "أرسلنا رمزًا إلى {email}. قد يستغرق وصوله دقيقة. إن لم تجده فابحث في مجلد الرسائل غير المرغوب فيها.",
+  "id": "Kami mengirim kode ke {email}. Mungkin perlu satu menit. Jika tidak ada, periksa folder spam."
+ },
+ "Send a new code": {
+  "ur": "نیا کوڈ بھیجیں",
+  "ar": "أرسل رمزًا جديدًا",
+  "id": "Kirim kode baru"
+ },
+ "A new code is on its way.": {
+  "ur": "نیا کوڈ بھیج دیا گیا ہے۔",
+  "ar": "رمز جديد في طريقه إليك.",
+  "id": "Kode baru sedang dikirim."
+ },
+ "Use another email": {
+  "ur": "دوسری ای میل استعمال کریں",
+  "ar": "استخدم بريدًا آخر",
+  "id": "Gunakan email lain"
+ },
+ "You are signed in.": {
+  "ur": "آپ سائن اِن ہو گئے ہیں۔",
+  "ar": "تم تسجيل دخولك.",
+  "id": "Anda sudah masuk."
+ },
+ "You have been signed out. Sign in again to see your account’s list.": {
+  "ur": "آپ سائن آؤٹ ہو گئے ہیں۔ اپنے اکاؤنٹ کی فہرست دیکھنے کے لیے دوبارہ سائن ان کریں۔",
+  "ar": "تم تسجيل خروجك. سجّل الدخول مرة أخرى لرؤية قائمة حسابك.",
+  "id": "Anda telah keluar. Masuk lagi untuk melihat daftar akun Anda."
+ },
+ "Could not reach the server. Check your connection and try again.": {
+  "ur": "سرور سے رابطہ نہیں ہو سکا۔ اپنا کنکشن دیکھ کر دوبارہ کوشش کریں۔",
+  "ar": "تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",
+  "id": "Server tidak dapat dihubungi. Periksa koneksi Anda dan coba lagi."
+ },
+ "Check the email address and try again.": {
+  "ur": "ای میل کا پتہ دیکھ کر دوبارہ کوشش کریں۔",
+  "ar": "تحقق من عنوان البريد الإلكتروني وحاول مرة أخرى.",
+  "id": "Periksa alamat email dan coba lagi."
+ },
+ "That code is not right. Check the email and try again.": {
+  "ur": "یہ کوڈ درست نہیں۔ ای میل دیکھ کر دوبارہ کوشش کریں۔",
+  "ar": "هذا الرمز غير صحيح. راجع الرسالة وحاول مرة أخرى.",
+  "id": "Kode itu tidak benar. Periksa emailnya dan coba lagi."
+ },
+ "That code no longer works. Ask for a new one.": {
+  "ur": "یہ کوڈ اب کارآمد نہیں۔ نیا کوڈ منگوائیں۔",
+  "ar": "لم يعد هذا الرمز صالحًا. اطلب رمزًا جديدًا.",
+  "id": "Kode itu tidak berlaku lagi. Minta kode baru."
+ },
+ "Too many tries. Wait a little and try again.": {
+  "ur": "بہت زیادہ کوششیں ہو گئیں۔ کچھ دیر بعد دوبارہ کوشش کریں۔",
+  "ar": "محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.",
+  "id": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi."
+ },
+ "That did not work. Try again in a moment.": {
+  "ur": "یہ نہیں ہو سکا۔ تھوڑی دیر میں دوبارہ کوشش کریں۔",
+  "ar": "لم ينجح ذلك. حاول مرة أخرى بعد لحظات.",
+  "id": "Tidak berhasil. Coba lagi sebentar lagi."
+ },
+ "To delete your account, enter the code we sent to {email}.": {
+  "ur": "اپنا اکاؤنٹ حذف کرنے کے لیے وہ کوڈ درج کریں جو ہم نے {email} پر بھیجا ہے۔",
+  "ar": "لحذف حسابك، أدخل الرمز الذي أرسلناه إلى {email}.",
+  "id": "Untuk menghapus akun, masukkan kode yang kami kirim ke {email}."
+ },
+ "Removes your account, its learned ayahs, bookmarks and settings, for good. Export first if you want to keep your list.": {
+  "ur": "آپ کا اکاؤنٹ، اس کی یاد کی ہوئی آیات، بک مارکس اور سیٹنگز ہمیشہ کے لیے حذف ہو جاتے ہیں۔ اگر فہرست رکھنا چاہتے ہیں تو پہلے ایکسپورٹ کریں۔",
+  "ar": "يحذف حسابك وآياته المحفوظة ومفضلته وإعداداته نهائيًا. صدّر قائمتك أولًا إن أردت الاحتفاظ بها.",
+  "id": "Menghapus akun Anda beserta ayat hafalan, markah, dan pengaturannya secara permanen. Ekspor dulu jika ingin menyimpan daftar Anda."
+ },
+ "Synced to your account": {
+  "ur": "آپ کے اکاؤنٹ سے ہم آہنگ",
+  "ar": "تمت المزامنة مع حسابك",
+  "id": "Tersinkron dengan akun Anda"
+ },
+ "Saving…": {
+  "ur": "محفوظ ہو رہا ہے…",
+  "ar": "جارٍ الحفظ…",
+  "id": "Menyimpan…"
+ },
+ "Offline — changes will sync when the server is reachable": {
+  "ur": "آف لائن: سرور سے رابطہ ہونے پر تبدیلیاں ہم آہنگ ہو جائیں گی",
+  "ar": "غير متصل: ستتم مزامنة التغييرات عند الوصول إلى الخادم",
+  "id": "Offline: perubahan akan disinkronkan saat server dapat dihubungi"
+ },
+ "Could not save — will retry": {
+  "ur": "محفوظ نہیں ہو سکا، دوبارہ کوشش کی جائے گی",
+  "ar": "تعذر الحفظ، ستتم إعادة المحاولة",
+  "id": "Gagal menyimpan, akan dicoba lagi"
  },
  "Listen": {
   "ur": "سنیں",
@@ -3853,5 +3948,35 @@
   "ur": "قاری بدلنے کی وجہ سے محفوظ کرنا رک گیا۔ {0} کو آف لائن رکھنے کے لیے دوبارہ محفوظ کریں۔",
   "ar": "توقّف الحفظ لأن القارئ تغيّر. احفظ مرة أخرى للاستماع إلى {0} دون اتصال.",
   "id": "Penyimpanan dihentikan karena qari diganti. Simpan lagi agar {0} tersedia offline."
+ },
+ "Mark what you've memorised, and this app will help you revise it.": {
+  "ur": "جو آپ کو یاد ہے اسے نشان زد کریں، یہ ایپ اسے دہرانے میں آپ کی مدد کرے گی۔",
+  "ar": "حدِّد ما حفظته، وسيعينك هذا التطبيق على مراجعته.",
+  "id": "Tandai yang sudah Anda hafal, dan aplikasi ini akan membantu Anda muraja'ah."
+ },
+ "Mark the ayahs you know by heart, and this app will help you revise them.": {
+  "ur": "جو آیات آپ کو زبانی یاد ہیں انہیں نشان زد کریں، یہ ایپ انہیں دہرانے میں آپ کی مدد کرے گی۔",
+  "ar": "حدِّد الآيات التي تحفظها، وسيعينك هذا التطبيق على مراجعتها.",
+  "id": "Tandai ayat yang Anda hafal, dan aplikasi ini akan membantu Anda muraja'ah."
+ },
+ "Revising plays only the ayahs you have marked, and none are marked yet.": {
+  "ur": "دہرائی میں صرف آپ کی نشان زد آیات چلتی ہیں، اور ابھی کوئی آیت نشان زد نہیں۔",
+  "ar": "لا تُشغِّل المراجعة إلا الآيات التي حدَّدتها، ولم تُحدَّد أي آية بعد.",
+  "id": "Muraja'ah hanya memutar ayat yang sudah Anda tandai, dan belum ada ayat yang ditandai."
+ },
+ "To hide the words and recite from memory, mark the ayahs you know. Until then the words stay in sight.": {
+  "ur": "الفاظ چھپا کر زبانی پڑھنے کے لیے وہ آیات نشان زد کریں جو آپ کو یاد ہیں۔ تب تک الفاظ سامنے رہیں گے۔",
+  "ar": "لإخفاء الكلمات والتسميع من حفظك، حدِّد الآيات التي تحفظها. وإلى ذلك الحين تبقى الكلمات ظاهرة.",
+  "id": "Untuk menyembunyikan kata-kata dan membaca dari hafalan, tandai ayat yang Anda hafal. Sebelum itu, kata-katanya tetap terlihat."
+ },
+ "There is no surah {n}. The Qur'an has 114 surahs.": {
+  "ur": "سورت نمبر {n} موجود نہیں۔ قرآن میں 114 سورتیں ہیں۔",
+  "ar": "لا توجد سورة رقمها {n}. في القرآن 114 سورة.",
+  "id": "Tidak ada surah nomor {n}. Al-Qur'an terdiri dari 114 surah."
+ },
+ "{surah} has {n} ayahs. This is the first.": {
+  "ur": "{surah} میں {n} آیات ہیں۔ یہ پہلی آیت ہے۔",
+  "ar": "عدد آيات {surah}: {n}. هذه هي الآية الأولى.",
+  "id": "{surah} memiliki {n} ayat. Ini ayat pertamanya."
  }
 }

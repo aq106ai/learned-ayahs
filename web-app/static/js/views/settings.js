@@ -129,7 +129,7 @@ export function settingsView({ store, engine, server, guide, params = [] }) {
       tx('Playback'),
       null,
       toggle('seekInsideAyahAudio', tx('Seek to the word in the reader'), tx('When you move through words in the word-by-word reader, jump the ayah audio to that word.')),
-      server.available
+      server.available && server.audioProxy
         ? toggle('streamDirect', tx('Stream directly from everyayah.com'), tx("Bypass this server's audio cache. Turn on if the server has no internet access."))
         : null,
     ),

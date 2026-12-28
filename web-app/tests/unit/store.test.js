@@ -6,6 +6,7 @@ import { beforeEach, test } from 'node:test';
 const account = { learned: [], bookmarks: [], settings: {}, progress: {}, revision: 0, updatedAt: null };
 let server;
 let online;
+let signedOut; // the session has ended on the server
 let storages;
 
 /** As save_data in server.py (tests/test_server.py holds it to the same answers). */
@@ -23,6 +24,8 @@ function put(body) {
 
 globalThis.fetch = async (url, { method, body }) => {
   if (!online) throw new TypeError('offline');
+  if (signedOut && url === 'api/data') return { ok: false, status: 401, json: async () => ({ error: 'not_authenticated' }) };
+  if (signedOut && url === 'api/auth/me') return { ok: true, status: 200, json: async () => ({ user: null, registrationOpen: false }) };
   if (url === 'api/data' && method === 'PUT') put(JSON.parse(body));
   const answer = url === 'api/data' ? structuredClone(server) : { user: { id: 1, displayName: 'A' }, registrationOpen: false };
   await new Promise((resolve) => { setTimeout(resolve, 5); });
@@ -56,6 +59,7 @@ const ids = (set) => [...set].sort((a, b) => a - b);
 beforeEach(() => {
   server = { ...structuredClone(account), learned: [1, 2, 3], bookmarks: [7], revision: 1, updatedAt: 'then' };
   online = true;
+  signedOut = false;
   storages = {};
 });
 
@@ -322,4 +326,103 @@ test('a tab still open does not write back the copy that signing out in another 
   await a.signOut();
   b.catchUp('la:v1:user:1');
   assert.equal(browser.data.has('la:v1:user:1'), false);
+});
+
+// -- a session that ends by itself -------------------------------------------------------------
+
+test('what was marked offline outlives a session that ended meanwhile, and goes to the account at the next sign-in', async () => {
+  const a = await device('a');
+  online = false;
+  a.toggleLearned(10);
+  a.toggleLearned(1);
+  a.toggleBookmark(8);
+  a.noteMistake({ id: 3, word: 0, kind: 'missed' });
+  await a.flush();
+  online = true;
+  signedOut = true;
+  const heard = [];
+  a.on((what) => heard.push(what));
+  await a.reconnect();
+  assert.equal(a.user, null);
+  assert.ok(heard.includes('ended'), 'the app can say so');
+  assert.deepEqual(ids(a.learned), [], 'the account\'s list is not left for the next person');
+  assert.equal(storages.a.has('la:v1:user:1'), false);
+  server.learned = [1, 2, 3, 30]; // marked on another device meanwhile
+  signedOut = false;
+  await a.signIn('a', 'b');
+  assert.deepEqual(server.learned, [2, 3, 10, 30]);
+  assert.deepEqual(ids(a.learned), [2, 3, 10, 30]);
+  assert.deepEqual(server.bookmarks, [7, 8]);
+  assert.equal(a.mistakes.length, 1);
+  assert.equal(storages.a.has('la:v1:unsaved:user:1'), false);
+  assert.equal(a.syncState, 'synced');
+});
+
+test('the same when the app was closed, and the session had ended by the next start', async () => {
+  const a = await device('a');
+  online = false;
+  a.toggleLearned(10);
+  online = true;
+  signedOut = true;
+  const again = await device('a');
+  assert.equal(again.user, null);
+  signedOut = false;
+  await again.signIn('a', 'b');
+  assert.deepEqual(server.learned, [1, 2, 3, 10]);
+});
+
+test('two sessions that ended, one after the other, leave the later choice', async () => {
+  const a = await device('a');
+  const endsAfter = async (...marks) => {
+    marks.forEach((id) => a.toggleLearned(id));
+    signedOut = true;
+    await a.flush();
+    signedOut = false;
+    await a.signIn('a', 'b');
+  };
+  await endsAfter(10, 1);
+  await endsAfter(10, 20);
+  assert.deepEqual(server.learned, [2, 3, 20]);
+  // Both before anything reached the account: the second is put on top of the first.
+  storages.a.set('la:v1:unsaved:user:1', JSON.stringify({ learned: { add: [50, 51], remove: [2] } }));
+  a.toggleLearned(51);
+  a.toggleLearned(51);
+  a.toggleLearned(3);
+  signedOut = true;
+  await a.flush();
+  assert.deepEqual(JSON.parse(storages.a.get('la:v1:unsaved:user:1')).learned, { add: [50, 51], remove: [2, 3] });
+  signedOut = false;
+  await a.signIn('a', 'b');
+  assert.deepEqual(server.learned, [20, 50, 51]);
+});
+
+test('signing out after the session had ended leaves the guest\'s own list alone', async () => {
+  storages.a = new Map([['la:v1:guest', JSON.stringify({ v: 2, learned: [40, 41] })]]);
+  const a = await device('a');
+  a.toggleLearned(10);
+  signedOut = true;
+  await a.signOut();
+  assert.equal(a.user, null);
+  assert.deepEqual(ids(a.learned), [40, 41]);
+  assert.deepEqual(ids((await device('a')).learned), [40, 41]);
+});
+
+test('signing out on purpose leaves nothing of the account on the device', async () => {
+  const a = await device('a');
+  online = false;
+  a.toggleLearned(10);
+  a.noteMistake({ id: 3, word: 0, kind: 'missed' });
+  await a.signOut();
+  assert.deepEqual([...storages.a.keys()].filter((key) => /user:/.test(key)), []);
+});
+
+test('signing in where another tab is signed in to the same account keeps what that tab has not saved', async () => {
+  const browser = oneBrowser();
+  const guest = await browser.open();
+  const other = await browser.open({ server: { available: true, reachable: true } });
+  other.toggleLearned(10);
+  await guest.signIn('a', 'b');
+  assert.deepEqual(server.learned, [1, 2, 3, 10]);
+  await other.flush();
+  assert.deepEqual([server.learned, ids(other.learned)], [[1, 2, 3, 10], [1, 2, 3, 10]]);
 });

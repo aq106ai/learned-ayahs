@@ -28,9 +28,12 @@ test('first run: the welcome sets the theme and background, with the sources a t
   assert.match(await page.textContent('[data-testid=intro]'), /Keep refreshing your knowledge/);
   await page.click('[data-testid=intro-next]');
   await page.waitForSelector('[data-testid=intro-look]');
-  // Picked here, applied at once, behind the dialog.
-  await page.click('[data-testid=intro-theme-LIGHT]');
+  // Someone new starts in Light, and the welcome shows it as chosen.
   assert.equal(await page.getAttribute('html', 'data-theme'), 'light');
+  assert.equal(await page.getAttribute('[data-testid=intro-theme-LIGHT]', 'aria-pressed'), 'true');
+  // Picked here, applied at once, behind the dialog.
+  await page.click('[data-testid=intro-theme-DARK]');
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
   assert.equal(await page.locator('[data-testid=intro-backdrop]').isVisible(), false);
   await page.click('[data-testid=intro-background-matched]');
   // The scene shows behind the welcome at once, and the app takes its colours.
@@ -61,10 +64,10 @@ test('first run: the welcome sets the theme and background, with the sources a t
   await page.waitForSelector('#view > :not(.boot)');
   assert.equal(await page.locator('[data-testid=intro]').count(), 0);
   const settings = await page.evaluate(() => window.__app.store.settings);
-  assert.equal(settings.theme, 'LIGHT');
+  assert.equal(settings.theme, 'DARK');
   assert.equal(settings.playerBackground, 'matched');
   assert.equal(settings.showAyahTranslation, true);
-  assert.equal(await page.getAttribute('html', 'data-theme'), 'light');
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -288,22 +291,51 @@ test('theme and reciter are chosen in the player, apply immediately and persist'
   const { page, context, errors } = await openApp(browser, server, { path: 'player', query: '?test' });
   await page.click('[data-testid=open-actions-menu]');
   await page.click('[data-testid=open-background]');
-  await page.click('[data-testid=theme-LIGHT]');
-  assert.equal(await page.getAttribute('html', 'data-theme'), 'light');
+  await page.click('[data-testid=theme-DARK]');
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
   await page.click('.dialog .btn.primary');
   await page.click('[data-testid=expand-controls]');
   await page.selectOption('[data-testid=player-reciter]', 'AL_HUSARY');
   assert.equal(await page.evaluate(() => window.__app.store.settings.reciter), 'AL_HUSARY');
   await page.click('[data-testid=nav-settings]');
   await page.waitForFunction(() => document.title.startsWith('Settings'));
-  assert.equal(await page.locator('[data-testid=theme-LIGHT]').count(), 0);
+  assert.equal(await page.locator('[data-testid=theme-DARK]').count(), 0);
   assert.equal(await page.locator('[data-testid=reciter-AL_HUSARY]').count(), 0);
   await page.reload();
   await page.waitForFunction(() => window.__app?.store);
-  assert.equal(await page.getAttribute('html', 'data-theme'), 'light');
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
   assert.equal(await page.evaluate(() => window.__app.store.settings.reciter), 'AL_HUSARY');
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('Light is the default only for someone new: a saved Dark stays dark', async () => {
+  const fresh = await openApp(browser, server, { path: 'player', query: '?test' });
+  assert.equal(await fresh.page.getAttribute('html', 'data-theme'), 'light');
+  assert.equal(await fresh.page.evaluate(() => window.__app.store.settings.theme), 'LIGHT');
+  assert.deepEqual(fresh.errors, []);
+  await fresh.context.close();
+  // A visitor from before the change has Dark saved with their other settings, chosen or not.
+  const { page, context, errors } = await openApp(browser, server, { path: 'player', query: '?test', settings: { theme: 'DARK' } });
+  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('a saved Dark is on the page before the app starts, so it never flashes light', async () => {
+  for (const [theme, expected] of [['DARK', 'dark'], ['LIGHT', 'light']]) {
+    const context = await browser.newContext({ serviceWorkers: 'block' });
+    // main.js never arrives: what shows is index.html and the theme script alone.
+    await context.route('**/js/main.js', (route) => route.abort());
+    await context.addInitScript((t) => {
+      localStorage.setItem('la:v1:guest', JSON.stringify({ learned: [], bookmarks: [], settings: { seenIntro: true, theme: t }, progress: {} }));
+    }, theme);
+    const page = await context.newPage();
+    await page.goto(`${server.url}#/`);
+    assert.equal(await page.getAttribute('html', 'data-theme'), expected, theme);
+    if (expected === 'dark') assert.equal(await page.getAttribute('meta[name="theme-color"]', 'content'), '#0A1710');
+    await context.close();
+  }
 });
 
 test('unknown routes fall back to the surah list when nothing is marked', async () => {

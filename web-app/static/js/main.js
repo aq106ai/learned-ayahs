@@ -202,7 +202,7 @@ const systemDark = matchMedia('(prefers-color-scheme: dark)');
 
 function applyTheme() {
   const pref = store.settings.theme;
-  const theme = pref === 'LIGHT' ? 'light' : pref === 'SYSTEM' ? (systemDark.matches ? 'dark' : 'light') : 'dark';
+  const theme = pref === 'DARK' ? 'dark' : pref === 'SYSTEM' ? (systemDark.matches ? 'dark' : 'light') : 'light';
   document.documentElement.dataset.theme = theme;
   // A player background colours every page, dark or light with the theme.
   applySceneColours({ plain: store.settings.playerBackground === 'plain' });

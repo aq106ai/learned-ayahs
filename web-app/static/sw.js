@@ -24,6 +24,7 @@ const SHELL = [
   './',
   'index.html',
   'css/app.css',
+  'js/themeFirst.js',
   'manifest.webmanifest',
   'icons/icon.svg',
   'icons/logo.svg',

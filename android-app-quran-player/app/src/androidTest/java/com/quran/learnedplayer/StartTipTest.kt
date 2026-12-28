@@ -6,7 +6,7 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.quran.learnedplayer.player.PlaybackMode
 import com.quran.learnedplayer.player.PlayerSettings
-import com.quran.learnedplayer.player.PlayerStateHolder
+import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.StartTip
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
 import com.quran.learnedplayer.ui.TAG_RECITE

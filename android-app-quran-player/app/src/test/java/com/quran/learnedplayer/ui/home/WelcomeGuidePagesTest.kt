@@ -73,7 +73,7 @@ class WelcomeGuidePagesTest {
     @Test
     fun three_steps_lead_to_listening_or_reciting() {
         show()
-        compose.onNodeWithText("Mark what you've memorised", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Mark what you've memorised, and this app will help you revise it.").assertIsDisplayed()
         // The languages come first, each in its own script; "Phone's language" would need reading.
         compose.onNodeWithText("اردو").assertIsDisplayed()
         compose.onNodeWithTag(uiLanguageTag("")).assertDoesNotExist()

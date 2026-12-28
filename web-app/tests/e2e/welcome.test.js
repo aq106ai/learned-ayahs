@@ -58,7 +58,7 @@ const playing = (page) => page.waitForFunction(() => window.__app.engine.playing
 
 test('three steps to listening: the last ten surahs play from the first of them', async () => {
   const page = await firstRun();
-  assert.match(await page.textContent('[data-testid=intro-heading]'), /Mark what you've memorised/);
+  assert.match(await page.textContent('[data-testid=intro-heading]'), /Mark what you've memorised, and this app will help you revise it/);
   assert.equal(await page.isVisible(BACK), false);
   await page.click(NEXT);
   await at(page, 'know');
@@ -114,7 +114,7 @@ test('Skip plays Al-Fatihah without marking it, and the player says what to do n
     const { engine, store } = window.__app;
     return [engine.track.globalId, engine.mode, store.learned.size, store.settings.seenIntro, store.settings.playbackMode];
   }), [1, 'FULL_SURAH', 0, true, 'REVISE']);
-  await page.click('[data-testid=player-choose] button');
+  await page.click('[data-testid=tip-start] [data-testid=tip-choose]');
   await at(page, 'know');
   assert.equal(await page.evaluate(() => window.__app.engine.isActive), false, 'the sample waits meanwhile');
   await page.click(know('juz30'));
@@ -356,10 +356,21 @@ test('the surah list and the player with nothing marked fit a small phone', asyn
     const context = await browser.newContext({ serviceWorkers: 'block', locale, viewport: { width, height: 700 } });
     const { page } = await openApp(browser, server, { seenIntro: false, query: '?test', context });
     await page.click(SKIP);
-    await page.waitForSelector('[data-testid=player-choose]');
+    await page.waitForSelector('[data-testid=tip-start]');
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.equal(await fits(), 0, `${locale}, the player`);
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/player-sample-${locale}.png` });
+    // Its text says more in the other two tips.
+    await page.click('[data-testid=open-actions-menu]');
+    await page.click('[data-testid=mode-REVISE]');
+    await page.waitForSelector('[data-testid=tip-learned]');
+    assert.equal(await fits(), 0, `${locale}, nothing to revise`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/tip-learned-${locale}.png` });
+    await page.click('[data-testid=recite]');
+    await page.click('.dialog .btn:not(.primary)');
+    await page.waitForSelector('[data-testid=tip-recite]');
+    assert.equal(await fits(), 0, `${locale}, reciting`);
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/tip-recite-${locale}.png` });
     await page.evaluate(() => { location.hash = '#/surahs'; });
     await page.waitForSelector('[data-testid=choose-known]');
     assert.equal(await fits(), 0, `${locale}, the surah list`);

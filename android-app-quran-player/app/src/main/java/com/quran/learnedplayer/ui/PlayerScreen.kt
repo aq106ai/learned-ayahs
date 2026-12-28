@@ -141,7 +141,6 @@ import com.quran.learnedplayer.ui.theme.TextPrimary
 import com.quran.learnedplayer.ui.theme.currentPalette
 
 const val TAG_EMPTY_BROWSE = "empty_browse_surahs"
-const val TAG_PLAYER_CHOOSE = "player_choose"
 const val TAG_TOGGLE_WORD_BY_WORD = "toggle_word_by_word"
 const val TAG_VIEW_FULL_AYAH = "view_ayah"
 const val TAG_OPEN_SECTIONS = "open_sections"
@@ -237,6 +236,18 @@ fun PlayerScreen(
         if (from != null && recite.ui.value == null) recite.start(from)
     }
 
+    // Told once each, but for the answer to choosing a mode that has nothing to play.
+    var tip by rememberSaveable { mutableStateOf<StartTip?>(null) }
+    val welcomed by PlayerSettings.seenIntroFlow.collectAsState()
+    LaunchedEffect(learnedIds.isEmpty(), state.tracks.isNotEmpty(), welcomed) {
+        if (learnedIds.isNotEmpty()) {
+            tip = null
+        } else if (state.tracks.isNotEmpty() && welcomed && !PlayerSettings.seenStartTip) {
+            PlayerSettings.seenStartTip = true
+            tip = StartTip.START
+        }
+    }
+
     // Revise by section: a full screen of every run of consecutive learned ayahs. Only offered
     // while revising those ayahs — Full surah streams every ayah, marked or not, so there is
     // nothing to divide into sections.
@@ -277,7 +288,8 @@ fun PlayerScreen(
                         showWordMeanings = showWordMeanings,
                         allLearned = allLearned,
                         onToggleWordMeanings = { viewModel.setShowWordTranslations(!showWordMeanings) },
-                        onModeChange = { viewModel.setMode(it) },
+                        // With nothing marked there is nothing to revise: say so, and let the surah go on.
+                        onModeChange = { if (it == PlaybackMode.REVISE && learnedIds.isEmpty()) tip = StartTip.LEARNED else viewModel.setMode(it) },
                         onWordViewChange = { viewModel.setWordView(it) },
 
                         onToggleTranslation = { PlayerSettings.showAyahTranslation = !showTranslation },
@@ -288,7 +300,17 @@ fun PlayerScreen(
                         onShare = if (state.currentTrack != null) ({ showShare = true }) else null,
                         onTafsir = if (state.currentTrack != null) ({ showTafsir = true }) else null,
                         onRecite = state.currentTrack?.takeIf { showRecite && (reciting != null || recite.offers(it)) }?.let { track ->
-                            { if (recite.ui.value == null) recite.start(track) else recite.back() }
+                            {
+                                if (recite.ui.value == null) {
+                                    recite.start(track)
+                                    if (learnedIds.isEmpty() && !PlayerSettings.seenReciteTip) {
+                                        PlayerSettings.seenReciteTip = true
+                                        tip = StartTip.RECITE
+                                    }
+                                } else {
+                                    recite.back()
+                                }
+                            }
                         },
                         reciting = reciting != null,
                         // Its items show or play the ayah, which would give it away.
@@ -298,6 +320,12 @@ fun PlayerScreen(
                         onMistakes = { offerReview = false; recite.reviewing(); showMistakes = true },
                         chrome = chrome,
                     )
+                }
+
+                tip?.let {
+                    Box(Modifier.heightIn(max = headerMaxHeight).fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
+                        StartTipCard(it, onChoose = { tip = null; recite.close(); onChoose() }, onClose = { tip = null })
+                    }
                 }
 
                 // Takes no room of its own: it lies over the top of the ayah.
@@ -382,8 +410,6 @@ fun PlayerScreen(
                                 .testTag(TAG_PLAYBACK_ERROR),
                         )
                     }
-
-                    if (learnedIds.isEmpty() && state.tracks.isNotEmpty()) ChooseRow(onChoose, chrome)
 
                     BottomPlaybackPanel(
                         state = state,
@@ -658,24 +684,6 @@ private fun EmptyContent(onChoose: () -> Unit, onBrowseSurahs: () -> Unit) {
         modifier = Modifier.testTag(TAG_EMPTY_BROWSE),
     ) {
         Text(tx("Browse surahs"))
-    }
-}
-
-/** A surah can be heard with nothing marked, and that is not yet what the app is for. */
-@Composable
-private fun ChooseRow(onChoose: () -> Unit, chrome: Color) {
-    Row(
-        modifier = Modifier.fillMaxWidth().background(chrome).padding(start = 16.dp, end = 16.dp, top = 8.dp).testTag(TAG_PLAYER_CHOOSE),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            tx("No ayahs marked yet."),
-            color = TextPrimary,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.weight(1f),
-        )
-        ChooseButton(onChoose)
     }
 }
 

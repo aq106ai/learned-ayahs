@@ -19,7 +19,7 @@ import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
-import com.quran.learnedplayer.ui.TAG_PLAYER_CHOOSE
+import com.quran.learnedplayer.ui.StartTip
 import com.quran.learnedplayer.ui.home.GuideChoice
 import com.quran.learnedplayer.ui.home.GuidePage
 import com.quran.learnedplayer.ui.home.TAG_ADD_BY_DESCRIPTION
@@ -40,6 +40,7 @@ import com.quran.learnedplayer.ui.home.guidePageTag
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_APPLY
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_FIELD
+import com.quran.learnedplayer.ui.startTipTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -54,6 +55,7 @@ class WelcomeGuideTest : BaseAppTest() {
 
     override fun beforeLaunch() {
         PlayerSettings.seenIntro = false
+        PlayerSettings.seenStartTip = false
     }
 
     private fun viewModel(): PlayerViewModel {
@@ -139,7 +141,7 @@ class WelcomeGuideTest : BaseAppTest() {
         press(TAG_GUIDE_SKIP)
         composeRule.waitUntil(20_000) { listening() }
         assertGuideOver()
-        awaitTag(TAG_PLAYER_CHOOSE)
+        awaitTag(startTipTag(StartTip.START))
         assertEquals(1, PlayerStateHolder.uiState.value.currentTrack?.globalId)
         assertEquals(emptySet<Int>(), learned)
 
@@ -152,7 +154,7 @@ class WelcomeGuideTest : BaseAppTest() {
         press(TAG_GUIDE_NEXT)
         press(TAG_GUIDE_LISTEN)
         assertRevising(7)
-        composeRule.onNodeWithTag(TAG_PLAYER_CHOOSE).assertDoesNotExist()
+        composeRule.onNodeWithTag(startTipTag(StartTip.START)).assertDoesNotExist()
     }
 
     @Test

@@ -47,15 +47,15 @@ test('what the student is told about the download matches the files', () => {
 // -- audio saved for offline --------------------------------------------------------------------
 
 /** Asks sw.js for `url` while offline, with `saved` in the audio cache; null when it leaves the request alone. */
-async function offlineAnswer(url, { saved = {}, range } = {}) {
+async function offlineAnswer(url, { saved = {}, range, mode = 'no-cors', scope = 'https://learnedayahs.com/' } = {}) {
   const listeners = {};
-  const self = { addEventListener: (type, fn) => { listeners[type] = fn; }, location: { origin: 'https://learnedayahs.com' } };
+  const self = { addEventListener: (type, fn) => { listeners[type] = fn; }, location: { origin: 'https://learnedayahs.com', href: `${scope}sw.js` } };
   const cache = { match: async (key) => (saved[key] ? new Response(saved[key], { headers: { 'Content-Type': 'audio/mpeg' } }) : undefined) };
   const caches = { open: async (name) => (name === 'la-audio-v1' ? cache : { match: async () => undefined }), match: async () => undefined };
   const fetch = async () => { throw new TypeError('offline'); };
   new Function('self', 'caches', 'fetch', sw)(self, caches, fetch);
   let answer = null;
-  const request = { url, method: 'GET', mode: 'no-cors', headers: new Headers(range ? { Range: range } : {}) };
+  const request = { url, method: 'GET', mode, headers: new Headers(range ? { Range: range } : {}) };
   listeners.fetch({ request, respondWith: (p) => { answer = p; } });
   return answer;
 }
@@ -97,4 +97,15 @@ test('audio that was not saved, and every other site, is left to the network', a
   for (const url of ['https://api.quran.com/api/v4/x', 'https://everyayah.com.example/data/a.mp3', 'https://raw.githubusercontent.com/a.jpg']) {
     assert.equal(await offlineAnswer(url), null, url);
   }
+});
+
+test('a link to an ayah opens the app there, also offline and below another address', async () => {
+  const opens = async (url, options) => (await offlineAnswer(url, { mode: 'navigate', ...options }))?.headers.get('Location') ?? null;
+  assert.equal(await opens('https://learnedayahs.com/67/12'), 'https://learnedayahs.com/#/67/12');
+  assert.equal(await opens('https://learnedayahs.com/12/'), 'https://learnedayahs.com/#/12');
+  const scope = 'https://learnedayahs.com/app/';
+  assert.equal(await opens('https://learnedayahs.com/app/12?a=1', { scope }), 'https://learnedayahs.com/app/#/12');
+  // Only the page itself, and only these addresses.
+  assert.notEqual((await offlineAnswer('https://learnedayahs.com/12')).status, 302);
+  for (const path of ['', 'surah/36', '12a', 'js/12']) assert.equal((await offlineAnswer(`https://learnedayahs.com/${path}`, { mode: 'navigate' }))?.status === 302, false, path);
 });

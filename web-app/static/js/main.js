@@ -8,7 +8,8 @@ import * as content from './services/content.js';
 import { registerServiceWorker } from './services/offline.js';
 import { store } from './state/store.js';
 import { PlayerEngine } from './player/engine.js';
-import { PlaybackMode, trackTitle } from './core/quran.js';
+import { PlaybackMode, VERSE_COUNTS, surahName, trackTitle } from './core/quran.js';
+import { parseAyahLink } from './core/ayahLink.js';
 import { BRING, isOldAddress } from './core/move.js';
 import { playerView } from './views/player.js';
 import { surahsView } from './views/surahs.js';
@@ -55,6 +56,9 @@ let server = { available: false };
 let engine = null;
 let current = null; // { name, params, view }
 let offer = null; // the card above the page (views/topCard.js)
+// This visit began with a link to an ayah: that is what it is for, and the welcome waits for another visit.
+const LINK_KEY = 'la.byLink';
+let byLink = false;
 let arriving = null; // a list brought from the old address, while its question is open
 
 // -- navigation ------------------------------------------------------------------------------
@@ -113,6 +117,11 @@ function defaultRoute() {
 function route({ focus = true } = {}) {
   let { name, params } = parseHash();
   const brought = name === BRING ? params : null;
+  if (openLink(parseAyahLink([name, ...params]))) {
+    name = 'player';
+    params = [];
+    history.replaceState(null, '', '#/player'); // so that Back and a reload do not begin it again
+  }
   if (!ROUTES[name] || (name === 'admin' && !server.available)) {
     name = defaultRoute();
     params = [];
@@ -123,9 +132,23 @@ function route({ focus = true } = {}) {
   if (brought) arriving = bringList(store, brought).then((here) => { if (here) go('/player'); });
 }
 
+/** A link to a surah or an ayah (#/12, #/67/12). False when it leads nowhere: then the page is the usual one. */
+function openLink(link) {
+  if (!link) return false;
+  if (link.wrong === 'surah') {
+    toast(tx("There is no surah {n}. The Qur'an has 114 surahs.", { n: link.surah }), { error: true });
+    return false;
+  }
+  if (link.wrong === 'ayah') toast(tx('{surah} has {n} ayahs. This is the first.', { surah: surahName(link.surah), n: VERSE_COUNTS[link.surah - 1] }));
+  byLink = true;
+  try { sessionStorage.setItem(LINK_KEY, '1'); } catch { /* the welcome may come at a reload */ }
+  engine.openAyah(link.surah, link.ayah);
+  return true;
+}
+
 function mount(name, params, { focus = true } = {}) {
   current?.view.destroy?.();
-  const view = ROUTES[name]({ store, engine, server, go, guide: openGuide, params });
+  const view = ROUTES[name]({ store, engine, server, go, guide: openGuide, byLink, params });
   current = { name, params, view };
   viewHost.replaceChildren(view.el);
   document.title = view.title && view.title !== 'Learned Ayahs' ? `${view.title} · ${tx('Learned Ayahs')}` : tx('Learned Ayahs');
@@ -301,6 +324,8 @@ async function boot() {
   window.addEventListener('storage', (e) => { if (e.key) store.catchUp(e.key); });
   window.addEventListener('online', () => store.reconnect());
 
+  // A reload in the middle of a visit that began with a link is still that visit; the bare address is not.
+  try { byLink = location.hash.length > 1 && sessionStorage.getItem(LINK_KEY) === '1'; } catch { /* no storage */ }
   window.addEventListener('hashchange', () => route());
   route({ focus: false });
 
@@ -308,7 +333,7 @@ async function boot() {
   if (new URLSearchParams(location.search).has('test')) window.__app = { store, engine, server, go };
 
   await arriving; // before the welcome, which is not for someone who brings a list
-  if (!store.settings.seenIntro || introWasOpen()) openGuide();
+  if (!byLink && (!store.settings.seenIntro || introWasOpen())) openGuide();
   const above = { host: document.getElementById('get-app'), engine, leaveFocus: () => viewHost.focus({ preventScroll: true }) };
   offer = isOldAddress(location.hostname) ? moveOffer({ store, ...above }) : getAppOffer(above);
   offer.mounted(current.name, current.view.el);

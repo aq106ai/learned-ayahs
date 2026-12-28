@@ -57,6 +57,12 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   the same address, so a phone's own Back goes one step back and the router hears nothing of it. `onDone` is called
   within the tap that ends it, because a browser lets a page make a sound only from one. Views open it with `guide()`
   from their context (`guide('know')` for "Choose what you know").
+- **Links to an ayah** (`core/ayahLink.js`): the host, `server.py` or `sw.js` redirects `/67/12` to `/#/67/12`, because
+  the app's files are found next to the page; `openLink` in `main.js` opens it (`engine.openAyah`, no sound, the saved
+  mode kept) and replaces the address by `#/player`. `sessionStorage` `la.byLink` marks the visit: the welcome waits for
+  one that begins at the site's own address, a reload included.
+- **The player's tips** for someone with nothing marked are `views/tip.js` (`android-app-quran-player/CLAUDE.md`
+  explains them).
 - **The Android app is offered** by `views/getApp.js` (the `#/android` page and the card on Android devices);
   `core/androidApp.js` has both links and the rule for when the card shows. The card (`views/topCard.js`) is above
   the page, not over it, and `.player` gives up its height (`--offer-height`), so it never covers a header's buttons.

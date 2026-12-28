@@ -26,18 +26,4 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           working-directory: android-app-quran-player
-          script: SKIP_BUILD=1 bash store/capture-guide.sh store/raw/guide
-      # As store-screenshots.yml does: onto this temporary branch, for a look before it is deleted.
-      - name: Keep the pictures on this branch
-        if: always()
-        working-directory: .
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p pictures/android && cp android-app-quran-player/store/raw/guide/*.png pictures/android/ && git add pictures
-          git commit -m "Pictures: android"
-          for attempt in 1 2 3; do
-            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
-            sleep 5
-          done
-          exit 1
+          script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.quran.learnedplayer.StartTipTest,com.quran.learnedplayer.WelcomeGuideTest,com.quran.learnedplayer.FreshInstallTest

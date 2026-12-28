@@ -134,6 +134,45 @@ test('Skip after a choice opens the player on it, without a sound', async () => 
   assert.equal(await page.evaluate(() => window.__app.engine.isActive), false);
 });
 
+test('opened from a page, the browser\'s own Back closes the guide and leaves that page on screen; so does Close', async () => {
+  open = await openApp(browser, server, { path: 'surahs', query: '?test' });
+  const { page } = open;
+  const left = async () => {
+    await page.waitForFunction(() => !document.querySelector('[data-testid=intro]'));
+    await page.waitForTimeout(100); // the history moves on its own time
+    assert.deepEqual(await page.evaluate(() => [location.hash, history.state?.guide ?? null, document.getElementById('app').inert]), ['#/surahs', null, false]);
+  };
+  const choose = async () => {
+    await page.click('[data-testid=choose-known]');
+    await at(page, 'know');
+  };
+  await choose();
+  await page.goBack();
+  await left();
+  await choose();
+  await page.click('[data-testid=know-more]');
+  await at(page, 'more');
+  await page.goBack();
+  await at(page, 'know');
+  await page.goBack();
+  await left();
+  await choose();
+  await page.click('[data-testid=know-more]');
+  await at(page, 'more');
+  await page.click(SKIP);
+  await left();
+});
+
+test('on a short screen every step opens at its top', async () => {
+  const page = await firstRun();
+  await page.setViewportSize({ width: 740, height: 360 });
+  await page.locator(NEXT).scrollIntoViewIfNeeded();
+  assert.ok(await page.evaluate(() => document.querySelector('[data-testid=intro]').scrollTop) > 0);
+  await page.click(NEXT);
+  await at(page, 'know');
+  assert.equal(await page.evaluate(() => document.querySelector('[data-testid=intro]').scrollTop), 0);
+});
+
 test('a tap outside does nothing, Escape neither; Back goes one step back, the browser\'s own too, and keeps the marks', async () => {
   const page = await firstRun();
   await page.mouse.click(5, 400);

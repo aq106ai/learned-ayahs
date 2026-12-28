@@ -637,6 +637,18 @@ export class PlayerEngine extends EventTarget {
     this.loadIndex(i, { autoplay });
   }
 
+  /**
+   * A link to an ayah (core/ayahLink.js): on screen and ready to play, in Full Surah Mode for now. A page may
+   * not make a sound before it is touched, and the saved mode is still the user's own choice.
+   */
+  openAyah(surah, ayah = 1) {
+    this.followOnPlay = false;
+    this.mode = PlaybackMode.FULL_SURAH;
+    this.surah = surah;
+    this.queue = QueueBuilder.buildQueue(this.master, this.mode, this.repeat, surah);
+    this.loadIndex(ayah - 1, { autoplay: false });
+  }
+
   /** The surah screen's "listen from here": full-surah playback starting at that ayah. */
   playSurahFrom(surah, ayah = 1) {
     this.setModeInternal(PlaybackMode.FULL_SURAH);

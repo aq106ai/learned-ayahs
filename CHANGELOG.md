@@ -8,6 +8,20 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 
 ### Added (web)
 - The web app moves to its own address, **learnedayahs.com**. At the old GitHub address a card offers **Take my list with me**, which opens the new one with your learned ayahs and bookmarks; it shows what came and asks before adding it. The list travels inside the link and is sent to no server. The old address stays up. Settings, Mistakes to review and Words to check do not come along.
+- **Links to a surah or an ayah**: learnedayahs.com/12 opens Surah Yusuf, and learnedayahs.com/67/12 opens ayah 12 of Al-Mulk, in Full Surah Mode and ready to play. Someone new goes straight there, without the welcome. The saved mode does not change.
+
+### Added (Android)
+- **Remove saved recitations**, in Settings under Offline, with how much space they take. It removes the saved ayahs of every reciter after asking; your learned list and the word clips stay.
+
+### Fixed (Android)
+- Changing the reciter while **Save learned ayahs for offline** was still running could keep the rest of the ayahs in the old reciter's voice under the new reciter's name. Each ayah is now always kept under its own reciter, and changing the reciter stops the save and says so. **If you have done this before and hear the wrong voice, use Remove saved recitations and save again.**
+
+### Fixed (web)
+- With the app open in two tabs, the one opened earlier could write its old list over the ayahs, bookmarks and settings changed in the other. Tabs now take in each other's changes, unmarking included, and show them at once.
+- Audio saved for offline now plays offline on learnedayahs.com. It was saved, but only copies of the app that run their own server played it.
+
+### Fixed (privacy policy)
+- It now names api.quran.com, from which the Android app downloads the translations, word meanings and tafsir you choose.
 
 ### Changed (Android)
 - A new install now starts in the **Light** theme. If you already use the app you keep the theme you have, and Dark is still in the Theme sheet.
@@ -15,8 +29,9 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 
 ### Changed (both apps)
 - **A new, shorter welcome: three full-screen steps instead of six pages.** The first shows what the app does, listening and reciting from memory. The second asks **What do you know by heart?**, with big buttons for Al-Fatihah, the last 10 surahs, Juz 30 and the whole Qur'an; **Something else** has every other way of marking. The third begins your revision, with **Listen** or **Recite**. Every step after the first has **Back**, and a tap outside no longer closes it. If you have already seen the old welcome, this one does not appear by itself; it is in Settings.
-- **Skip** in the welcome plays Al-Fatihah as a sample, without marking it as learned.
-- With nothing marked yet, the surah list and the player lead with one button, **Choose what you know**. Once something is marked, the surah list has **Start revising**.
+- **Skip** in the welcome plays Al-Fatihah as a sample, in Full Surah Mode and without marking it as learned.
+- With nothing marked yet, the surah list leads with one button, **Choose what you know**. Once something is marked, it has **Start revising**.
+- With nothing marked yet, the player says what to do next in a small card above the ayah, which one tap closes. It comes once the first time a surah is on, and once in **Recite & review**, where it says how to have the words hidden. **Revise Learned Ayahs** now answers with such a card when there is nothing to revise, and the surah goes on; it used to empty the player.
 - The welcome no longer asks for the theme, background, translation or reciter. They are in Settings and the player as before, and the hadith about keeping what you have learned is in Settings, under **Why revise**.
 - The closing card of a shared video links to learnedayahs.com.
 

@@ -19,7 +19,7 @@ import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
-import com.quran.learnedplayer.ui.TAG_PLAYER_CHOOSE
+import com.quran.learnedplayer.ui.StartTip
 import com.quran.learnedplayer.ui.home.GuideChoice
 import com.quran.learnedplayer.ui.home.GuidePage
 import com.quran.learnedplayer.ui.home.TAG_ADD_BY_DESCRIPTION
@@ -40,6 +40,7 @@ import com.quran.learnedplayer.ui.home.guidePageTag
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_APPLY
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_FIELD
+import com.quran.learnedplayer.ui.startTipTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -54,6 +55,7 @@ class WelcomeGuideTest : BaseAppTest() {
 
     override fun beforeLaunch() {
         PlayerSettings.seenIntro = false
+        PlayerSettings.seenStartTip = false
     }
 
     private fun viewModel(): PlayerViewModel {
@@ -61,6 +63,9 @@ class WelcomeGuideTest : BaseAppTest() {
         composeRule.activityRule.scenario.onActivity { viewModel = ViewModelProvider(it)[PlayerViewModel::class.java] }
         return viewModel
     }
+
+    /** The player answers only on its own thread. */
+    private fun listening(): Boolean = composeRule.runOnUiThread { PlayerStateHolder.isListening() }
 
     private fun tap(tag: String) {
         composeRule.onNodeWithTag(tag).performScrollTo().performClick()
@@ -111,7 +116,7 @@ class WelcomeGuideTest : BaseAppTest() {
         composeRule.onNodeWithTag(TAG_GUIDE_DEMO).assertIsDisplayed()
         toStart(GuideChoice.JUZ_30)
         press(TAG_GUIDE_LISTEN)
-        composeRule.waitUntil(20_000) { PlayerStateHolder.isListening() }
+        composeRule.waitUntil(20_000) { listening() }
         assertRevising(564)
         awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
         // The player is the first screen, as at the next start: Back leaves the app.
@@ -126,7 +131,7 @@ class WelcomeGuideTest : BaseAppTest() {
         press(TAG_GUIDE_RECITE)
         awaitTag(TAG_RECITE_PANEL)
         assertRevising(48)
-        assertFalse(PlayerStateHolder.isListening())
+        assertFalse(listening())
     }
 
     @Test
@@ -134,22 +139,22 @@ class WelcomeGuideTest : BaseAppTest() {
         at(GuidePage.WHAT)
         composeRule.onNodeWithTag(TAG_GUIDE_SKIP).assertTextEquals("Skip")
         press(TAG_GUIDE_SKIP)
-        composeRule.waitUntil(20_000) { PlayerStateHolder.isListening() }
+        composeRule.waitUntil(20_000) { listening() }
         assertGuideOver()
-        awaitTag(TAG_PLAYER_CHOOSE)
+        awaitTag(startTipTag(StartTip.START))
         assertEquals(1, PlayerStateHolder.uiState.value.currentTrack?.globalId)
         assertEquals(emptySet<Int>(), learned)
 
         // From there the guide opens at the question, and the sample waits.
         press(TAG_CHOOSE_KNOWN)
         at(GuidePage.KNOW)
-        composeRule.waitUntil(10_000) { !PlayerStateHolder.isListening() }
+        composeRule.waitUntil(10_000) { !listening() }
         composeRule.onNodeWithTag(TAG_GUIDE_BACK).assertDoesNotExist()
         tap(guideChoiceTag(GuideChoice.FATIHA))
         press(TAG_GUIDE_NEXT)
         press(TAG_GUIDE_LISTEN)
         assertRevising(7)
-        composeRule.onNodeWithTag(TAG_PLAYER_CHOOSE).assertDoesNotExist()
+        composeRule.onNodeWithTag(startTipTag(StartTip.START)).assertDoesNotExist()
     }
 
     @Test
@@ -177,7 +182,7 @@ class WelcomeGuideTest : BaseAppTest() {
         assertEquals(5, learned.size)
         press(TAG_GUIDE_SKIP)
         assertRevising(5)
-        assertFalse("Skip makes no sound over a choice", PlayerStateHolder.isListening())
+        assertFalse("Skip makes no sound over a choice", listening())
     }
 
     @Test

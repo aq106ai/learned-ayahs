@@ -122,3 +122,15 @@ test('a word with no meaning in the chosen language is null, so the reader falls
   };
   assert.deepEqual(alignWordMeanings(ours, verse, 'urdu'), ['سب تعریف', null, null, null]);
 });
+
+test('the privacy policy names every site the Android app connects to', () => {
+  const repo = (path) => readFileSync(new URL(`../../../${path}`, import.meta.url), 'utf8');
+  const code = 'android-app-quran-player/app/src/main/java/com/quran/learnedplayer/';
+  const addresses = [
+    JSON.parse(repo('android-app-quran-player/app/src/main/assets/content_catalog.json')).api,
+    ...['data/QuranConstants.kt', 'data/WordReciter.kt', 'data/QuranDataRepository.kt', 'video/NaturePhotos.kt', 'recite/ReciteModel.kt']
+      .flatMap((file) => repo(code + file).match(/"https:\/\/[^"$]+/g).map((a) => a.slice(1))),
+  ];
+  const table = repo('PRIVACY.md').split('\n').filter((line) => line.startsWith('|')).join('\n');
+  for (const host of new Set(addresses.map((a) => new URL(a).host))) assert.ok(table.includes(`| ${host} `), host);
+});

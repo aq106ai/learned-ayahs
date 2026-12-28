@@ -27,6 +27,9 @@ class is gone. Don't reintroduce anything that marks ayahs the user did not choo
 `QuranConstants.RECITER_FOLDER`/`BASE_URL` read `PlayerSettings.reciter` at call time, so every
 `AyahTrack.remoteUrl` and the audio cache directory follow the choice — changing reciter must
 rebuild the playlist (`PlayerViewModel.setReciter`), or existing tracks keep the old URLs.
+**A saved file's folder comes from its track (`AyahTrack.reciterFolder`), never from the chosen reciter**: up to
+1.6.1 a reciter changed during "Save learned ayahs for offline" filed the old voice under the new name for good.
+`setReciter` also stops that save. Settings → Offline → Remove saved recitations clears every reciter's folder.
 
 **Word reciter** is a separate list (`data/WordReciter.kt`), defaulting to Quran.com isolated
 word MP3s (`https://audio.qurancdn.com/wbw/sss_aaa_www.mp3`), streamed or cached under
@@ -214,10 +217,16 @@ page of the guide. The guide is drawn over the app, not in a dialog, so its page
 (`WelcomeGuidePagesTest`); where they lead is `WelcomeGuideTest`, on a device.
 
 **With nothing marked there is one thing to do**: "Choose what you know" (`ChooseButton`), on the surah list, in the
-empty player and over the player's controls while a surah plays. It opens the guide at its second step
+empty player and in the player's tips. It opens the guide at its second step
 (`PlayerSettings.guideOpen`, not saved, so it is never taken for a first run; Settings → About opens it at the first).
 "Mark many ayahs at once" is on the surah list once something is marked. The key `seenIntro` is the old guide's, so
 whoever saw that one is not shown this one.
+
+**The player's tips** (`ui/StartTip.kt`, web `views/tip.js`) are only for someone with nothing marked. `START` comes once,
+the first time a surah is on; `RECITE` once, with Recite & review, because only marked ayahs are covered there; both are
+saved as seen when shown (`seenStartTip`, `seenReciteTip`). `LEARNED` is the answer to "Revise Learned Ayahs", so it comes
+at every press: the mode is not changed, or the player would be empty. A tip stands above the ayah, which makes room for
+it, and one tap closes it. Keep it so: no timer, nothing covered, nothing to confirm.
 
 ### Translations, word meanings and tafsir (`data/ContentCatalog.kt`, `data/ContentRepository.kt`)
 

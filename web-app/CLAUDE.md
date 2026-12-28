@@ -57,6 +57,12 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   the same address, so a phone's own Back goes one step back and the router hears nothing of it. `onDone` is called
   within the tap that ends it, because a browser lets a page make a sound only from one. Views open it with `guide()`
   from their context (`guide('know')` for "Choose what you know").
+- **Links to an ayah** (`core/ayahLink.js`): the host, `server.py` or `sw.js` redirects `/67/12` to `/#/67/12`, because
+  the app's files are found next to the page; `openLink` in `main.js` opens it (`engine.openAyah`, no sound, the saved
+  mode kept) and replaces the address by `#/player`. `sessionStorage` `la.byLink` marks the visit: the welcome waits for
+  one that begins at the site's own address, a reload included.
+- **The player's tips** for someone with nothing marked are `views/tip.js` (`android-app-quran-player/CLAUDE.md`
+  explains them).
 - **The Android app is offered** by `views/getApp.js` (the `#/android` page and the card on Android devices);
   `core/androidApp.js` has both links and the rule for when the card shows. The card (`views/topCard.js`) is above
   the page, not over it, and `.player` gives up its height (`--offer-height`), so it never covers a header's buttons.
@@ -176,6 +182,22 @@ instead, in index.html's meta tag and the CSP. The engine checks its checksum ag
 **Word clips are a different feature and still work.** They serve word-by-word *playback*
 (`engine.wordPlayback`, `core/wordSync.js`); their Settings download sits in a **Word audio**
 section, named for playback, as it does on Android.
+
+## The list in several tabs
+
+Every tab holds its own copy of the profile in `localStorage`, so **a tab never writes its copy as it is**:
+`persistLocal()` first takes in what is there (`takeInSaved()`), with what was changed in this tab since it last
+read or wrote it (`seen`) on top, additions and removals alike. An older tab once wiped a list just by moving to
+its next ayah. `catchUp()` shows another tab's changes at once (the `storage` event, or coming back on screen),
+but the merge on writing is what keeps them. `v: 2` in the copy says that a tab which does this wrote it; what is
+missing from a copy without it was not removed by anyone. Recite & review's two lists (`mistakes`, `checks`) are
+still written whole.
+
+## Audio saved for offline
+
+`services/offline.js` saves it under the address the player asks for, and `sw.js` answers from there: `/audio/`
+from our own server, and `AUDIO_SITES` (everyayah.com and audio.qurancdn.com) on the static site, which plays
+them directly. A new audio host goes in both `core/reciters.js` and `AUDIO_SITES` (`tests/unit/sw.test.js`).
 
 ## The account's data
 

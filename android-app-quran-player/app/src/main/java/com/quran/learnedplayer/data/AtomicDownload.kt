@@ -1,5 +1,6 @@
 package com.quran.learnedplayer.data
 
+import androidx.annotation.VisibleForTesting
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -17,6 +18,10 @@ import java.net.URL
 internal object AtomicDownload {
     private const val USER_AGENT = "LearnedAyahsPlayer/1.0"
 
+    /** Replaced in unit tests, which have no network. */
+    @VisibleForTesting
+    @Volatile var connect: (String) -> HttpURLConnection = { URL(it).openConnection() as HttpURLConnection }
+
     /** [accept] checks the finished file before it replaces [dest]; recitation by default. */
     fun toFile(url: String, dest: File, accept: (File) -> Boolean = ::looksLikeAudio): Boolean {
         val dir = dest.parentFile ?: return false
@@ -30,7 +35,7 @@ internal object AtomicDownload {
             return false
         }
         return try {
-            val connection = (URL(url).openConnection() as HttpURLConnection).apply {
+            val connection = connect(url).apply {
                 connectTimeout = 30_000
                 readTimeout = 60_000
                 setRequestProperty("User-Agent", USER_AGENT)

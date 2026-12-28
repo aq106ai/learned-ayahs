@@ -70,6 +70,7 @@ WORD_CLIPS = "https://audio.qurancdn.com/wbw"
 QURAN_FONTS = ("scheherazade_new.ttf", "amiri_quran.ttf", "kfgqpc_hafs.ttf")
 DATA_FILES = re.compile(r"^(quran_text|word_translations|word_timings_[a-z_]+|translation_en_saheeh|video_themes|nature_photos|content_catalog)\.json$")
 # The CC0 nature photos video and player backgrounds can use (see backgrounds/README).
+AYAH_LINK = re.compile(r"^/[0-9]+(/[0-9]+)?/?$")
 PHOTO_FILE = re.compile(r"^[a-z_]+_\d+(_thumb)?\.jpg$")
 AYAH_AUDIO = re.compile(r"^(?P<folder>[A-Za-z0-9_\-]+)/(?P<file>\d{6}\.mp3)$")
 INTRO_AUDIO = re.compile(r"^(audhubillah|bismillah)\.mp3$")
@@ -825,6 +826,10 @@ def make_handler(app: App):
                     # The mushaf styles' fonts (content_catalog.json "mushafStyles"), from the
                     # Android app's res/font, like the Qur'an data from its assets.
                     self.serve_file(config.font_path.parent / path[len("/fonts/"):], "font/ttf", "public, max-age=604800")
+                elif AYAH_LINK.match(path):
+                    # /67/12 is ayah 12 of surah 67. The app finds its files next to the page, so it
+                    # opens there as /#/67/12 (static/js/core/ayahLink.js), and says when a number is wrong.
+                    self.send_bytes(302, b"", "text/plain; charset=utf-8", {"Location": f"/#{path.rstrip('/')}", "Cache-Control": "no-cache"})
                 else:
                     self.serve_static(path)
             except ApiError as err:

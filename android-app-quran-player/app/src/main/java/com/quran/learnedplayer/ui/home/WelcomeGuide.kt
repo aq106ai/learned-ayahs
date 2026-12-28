@@ -192,7 +192,7 @@ private fun Heading(text: String) = Text(
 @Composable
 private fun WhatPage() {
     UiLanguagePicker(phone = false)
-    Heading(tx("Mark what you've memorised, and we'll help you not forget it."))
+    Heading(tx("Mark what you've memorised, and this app will help you revise it."))
     GuideDemo()
     Does(Icons.Filled.Headphones, tx("Listen"), tx("Repeat an ayah, go word by word, or follow along."))
     Does(Icons.Filled.Mic, tx("Recite"), tx("Say it from memory while the app listens. It helps when you forget."))

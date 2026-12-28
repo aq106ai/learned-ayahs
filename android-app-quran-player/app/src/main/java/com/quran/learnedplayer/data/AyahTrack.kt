@@ -11,6 +11,9 @@ data class AyahTrack(
 ) {
     val label: String get() = SurahNames.trackTitle(surah, ayah)
 
+    /** everyayah's directory for the reciter this track was made for, who need not be the one chosen now. */
+    val reciterFolder: String get() = remoteUrl.substringBeforeLast('/').substringAfterLast('/')
+
     fun withLocalPath(path: String): AyahTrack = copy(localPath = path)
 }
 

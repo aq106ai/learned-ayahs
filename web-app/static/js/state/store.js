@@ -8,6 +8,11 @@
 // data was last seen (`base`), never the whole list, and what comes back is taken with the changes made
 // here meanwhile on top. `base` is kept with the local copy: a change made offline outlives a restart.
 //
+// Two tabs of one browser share the local copy in the same way: each has read it once and holds its own.
+// So a tab never writes what it holds over it: it takes in what is there now, puts what was changed in
+// this tab since it last looked (`seen`) on top, and writes that. An open tab hears of the others' writes
+// (`catchUp`, from main.js), but nothing rests on it, since a phone may have frozen the page.
+//
 // The learned list is the user's and only the user's: nothing is ever marked on their behalf.
 
 import { api, ApiError } from '../services/api.js';
@@ -49,6 +54,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   recite: true,
   // Onboarding
   seenIntro: false,
+  // The one-time tips for someone with nothing marked (views/tip.js).
+  seenStartTip: false,
+  seenReciteTip: false,
   // Web only: stream from everyayah.com directly instead of the server's audio cache.
   streamDirect: false,
 });
@@ -60,6 +68,8 @@ const SAVE_DELAY_MS = 600;
 const RETRY_DELAY_MS = 15000;
 /** Words to look at again after Recite & review; the oldest make room. */
 const MAX_MISTAKES = 200;
+/** Marks a local copy written by a tab that took in the others' changes first; pages from before did not. */
+const TABS_MERGED = 2;
 
 function sanitizeIds(values) {
   const out = new Set();
@@ -138,11 +148,13 @@ function removeLocal(key) {
   }
 }
 
+/** Whether it was written. */
 function writeLocal(key, value) {
   try {
     localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(value));
+    return true;
   } catch {
-    // Private mode / quota: the session still works, it just won't persist locally.
+    return false; // Private mode / quota: the session still works, it just won't persist locally.
   }
 }
 
@@ -158,6 +170,8 @@ export class Store extends EventTarget {
     this.mistakes = []; // newest first; on this device only, never part of an account's data
     this.checks = []; // likewise: words that were not clear, which may be fine
     this.base = snapshot(this);
+    this.seen = null; // the profile's local copy as this tab last read or wrote it: { key, data }
+    this.revision = 0; // of the account's data in `base`
     this.saveTimer = null;
     this.saving = null; // the save under way, if any
     this.saves = 0;
@@ -234,37 +248,89 @@ export class Store extends EventTarget {
     this.settings = sanitizeSettings(saved?.settings);
     this.progress = { lastGlobalId: 0, ...(saved?.progress ?? {}) };
     this.base = saved?.base ? snapshot({ ...NOTHING_SAVED, ...saved.base }) : snapshot(this);
+    this.revision = saved?.revision ?? 0;
+    this.seen = { key: this.profileKey, data: snapshot(this) };
     this.loadMistakes();
     this.syncState = this.user ? 'synced' : 'local';
     this.emit('all');
   }
 
   persistLocal() {
-    writeLocal(this.profileKey, { ...snapshot(this), ...(this.user ? { base: this.base } : {}) });
+    const others = this.takeInSaved();
+    this.writeProfile();
+    if (others) this.emit('all');
   }
 
-  /** The account's data, with the changes made here since `before` on top. */
-  applyRemote(data, before = this) {
-    const now = withChanges(data, changesBetween(before, this));
-    Object.assign(this, now);
-    this.base = snapshot(withChanges(data, {}));
-    this.revision = data.revision;
-    this.persistLocal();
+  /** Writes the local copy as it is here: only right after [takeInSaved], or for a profile new to this tab. */
+  writeProfile() {
+    const data = snapshot(this);
+    const written = writeLocal(this.profileKey, { v: TABS_MERGED, ...data, ...(this.user ? { base: this.base, revision: this.revision } : {}) });
+    // Storage that is full keeps the older copy: what it lacks is still a change made here.
+    if (written) this.seen = { key: this.profileKey, data };
+  }
+
+  /**
+   * Takes in what other tabs saved since this one last looked, with the changes made here since then on
+   * top. True when that changed the list, the bookmarks or a setting here.
+   */
+  takeInSaved() {
+    if (this.seen?.key !== this.profileKey) return false; // just signed in: what is here is to be written
+    const saved = readLocal(this.profileKey);
+    if (!saved) return false;
+    const before = snapshot(this);
+    // A page that was open before tabs did this writes its whole old copy. What is missing from that was
+    // not removed by anyone, so everything here is kept.
+    const since = saved.v === TABS_MERGED ? this.seen.data : NOTHING_SAVED;
+    Object.assign(this, withChanges(saved, changesBetween(since, before)));
+    if (this.user && saved.base) {
+      this.base = snapshot({ ...NOTHING_SAVED, ...saved.base });
+      this.revision = saved.revision ?? this.revision;
+    }
+    this.seen = { key: this.profileKey, data: snapshot(withChanges(saved, {})) };
+    const others = changesBetween(before, this);
+    return Boolean(others.learned || others.bookmarks || others.settings);
+  }
+
+  /** Another tab wrote `key`, or this one is back on screen and may have missed it. */
+  catchUp(key = STORAGE_PREFIX + this.profileKey) {
+    if (key !== STORAGE_PREFIX + this.profileKey) return;
+    const saved = readLocal(this.profileKey);
+    if (!saved) return; // signed out there, or the browser's data cleared: not to be written back
+    const others = this.takeInSaved();
+    if (saved.v !== TABS_MERGED) this.writeProfile(); // put back what an old page left out
+    if (others) this.emit('all');
+  }
+
+  /**
+   * The account's data, with the changes made here since `before` on top. `asked` is the revision known
+   * when it was asked for: if another tab has been given a newer one meanwhile, that one stays.
+   */
+  applyRemote(data, before = this, asked = this.revision) {
+    if (this.revision === asked || this.revision <= data.revision) {
+      const now = withChanges(data, changesBetween(before, this));
+      Object.assign(this, now);
+      this.base = snapshot(withChanges(data, {}));
+      this.revision = data.revision;
+    }
+    this.writeProfile();
   }
 
   /** Refreshes from the account (on sign-in, and when the tab regains focus). */
   async pull() {
     if (!this.user) return;
     if (this.saving) { await this.saving; return; } // its answer is the account's data too
-    const { user, saves } = this;
+    const { user, saves, revision } = this;
     try {
       const data = await api('GET', 'data');
       if (this.user !== user || this.saving || this.saves !== saves) return; // a save since then knows better
+      this.takeInSaved();
       if (data.revision === 0 && !data.updatedAt) {
         // A brand-new account: what this device has for it is all there is, its settings included.
         this.base = snapshot(NOTHING_SAVED);
+        this.revision = 0;
+        this.writeProfile();
       } else {
-        this.applyRemote(data, this.base);
+        this.applyRemote(data, this.base, revision);
         this.emit('all');
       }
       if (this.dirty.size) this.scheduleSave();
@@ -311,7 +377,7 @@ export class Store extends EventTarget {
   }
 
   async save() {
-    const { user } = this;
+    const { user, revision } = this;
     const sent = snapshot(this);
     const { progress, ...changes } = changesBetween(this.base, sent);
     this.setSync('saving');
@@ -319,7 +385,8 @@ export class Store extends EventTarget {
       const data = await api('PUT', 'data', { ...(Object.keys(changes).length ? { changes } : {}), ...(progress ? { progress } : {}) });
       this.saves++;
       if (this.user !== user) return;
-      this.applyRemote(data, sent);
+      this.takeInSaved();
+      this.applyRemote(data, sent, revision);
       // Another device's changes came back with ours.
       const others = changesBetween(sent, this);
       if (others.learned || others.bookmarks || others.settings) this.emit('all');
@@ -473,6 +540,8 @@ export class Store extends EventTarget {
     const data = await api('GET', 'data');
     const accountIsNew = data.revision === 0 && !data.updatedAt;
     this.user = res.user;
+    this.seen = null; // that was another profile's
+    this.revision = 0;
     this.loadMistakes();
     this.rememberSession(res.user);
     if (accountIsNew) {

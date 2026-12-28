@@ -3,7 +3,7 @@
 
 import { confirmDialog, h, icon, toast } from '../lib/dom.js';
 import { reciterFromKey } from '../core/reciters.js';
-import { PlaybackMode, buildMaster } from '../core/quran.js';
+import { buildMaster } from '../core/quran.js';
 import * as quran from '../services/quranData.js';
 import { clearOfflineAudio, countCached, saveForOffline } from '../services/offline.js';
 import { exportFlow, importFlow } from './common.js';
@@ -13,13 +13,12 @@ import { uiLanguagePicker } from './uiLanguage.js';
 import { clearDownloaded, downloadedCount } from '../services/content.js';
 import { removeModel } from '../services/recite.js';
 
-import { showIntro } from './intro.js';
 import { unmarkEverything } from './markMany.js';
 import { tx } from '../core/i18n.js';
 const VERSION = '1.6.1';
 
 /** `#/settings/export` opens at Export, for the page that offers the Android app. */
-export function settingsView({ store, engine, server, go, params = [] }) {
+export function settingsView({ store, engine, server, guide, params = [] }) {
   const s = () => store.settings;
 
   function toggle(key, title, description, { onTurnOn } = {}) {
@@ -103,7 +102,7 @@ export function settingsView({ store, engine, server, go, params = [] }) {
     card(
       tx('Translation and tafsir'),
       tx('Shown beside the Arabic in the player, the surah pages, shared text and videos. Saheeh International and the English word meanings come with the app; other editions download from Quran.com when chosen and are kept for offline use.'),
-      contentChoices(store, { style: false }),
+      contentChoices(store),
       h('div', { class: 'row', style: { marginTop: '10px' } },
         h('button', {
           class: 'btn small ghost', type: 'button', 'data-testid': 'content-clear',
@@ -188,15 +187,18 @@ export function settingsView({ store, engine, server, go, params = [] }) {
       null,
       h('p', { class: 'small', style: { margin: 0 } }, tx('Learned Ayahs web v{version} · open source (MIT).', { version: VERSION })),
       h('p', { class: 'small muted' }, tx('Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: KFGQPC Hafs (King Fahd Complex).')),
-      h('div', { class: 'row wrap' }, h('button', { class: 'btn small', type: 'button', 'data-testid': 'show-intro', onClick: () => showIntro(store, (to) => {
-        if (to === 'player') engine.setMode(PlaybackMode.REVISE); // "Start revising", whatever mode was on
-        if (to) { go(`/${to}`); return; }
-        // What was chosen or marked in the guide shows here too: main.js draws the page again.
-        window.dispatchEvent(new Event('hashchange'));
-        document.querySelector('[data-testid=show-intro]')?.focus();
-      }) }, tx('See the welcome guide again')),
+      h('div', { class: 'row wrap' }, h('button', { class: 'btn small', type: 'button', 'data-testid': 'show-intro', onClick: () => guide() }, tx('See the welcome guide again')),
       h('a', { class: 'btn small', href: '#/android', 'data-testid': 'settings-android' }, icon('phone'), tx('Get the Android app'))),
       h('p', { class: 'small' }, h('a', { href: 'https://github.com/aq106ai/learned-ayahs', target: '_blank', rel: 'noopener' }, tx('Source code and Android app'))),
+    ),
+    card(
+      tx('Why revise'),
+      null,
+      h('div', { class: 'stack', 'data-testid': 'hadith' },
+        h('p', { class: 'arabic', lang: 'ar', style: { fontSize: '1.5rem', textAlign: 'center', margin: 0 } },
+          'تَعَاهَدُوا هَذَا الْقُرْآنَ، فَوَالَّذِي نَفْسُ مُحَمَّدٍ بِيَدِهِ لَهُوَ أَشَدُّ تَفَلُّتًا مِنَ الْإِبِلِ فِي عُقُلِهَا'),
+        h('p', { style: { margin: 0 } }, tx('"Keep refreshing your knowledge of the Qur\'an, for by Him in Whose Hand my soul is, it is more liable to escape than camels which are tied."')),
+        h('p', { class: 'small muted', style: { margin: 0 } }, tx('Sahih al-Bukhari 5033 · Sahih Muslim 791'))),
     ),
     card(tx('Sources and disclaimer'), null, h('div', { class: 'small' }, sourcesAndDisclaimer())),
   );

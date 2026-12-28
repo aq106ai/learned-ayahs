@@ -1,5 +1,5 @@
 // Browse and mark: how much is marked, the way to mark a lot at once (markMany.js), and all 114
-// surahs with search. Export is in Settings. Port of ui/home/SurahListScreen.kt.
+// surahs with search. With nothing marked it leads with one thing to do, "Choose what you know". Export is in Settings. Port of ui/home/SurahListScreen.kt.
 
 import { h, icon } from '../lib/dom.js';
 import { VERSE_COUNTS, surahAyahToGlobal, surahName } from '../core/quran.js';
@@ -7,10 +7,11 @@ import { learnedSummary } from './markMany.js';
 import { learnedCountsBySurah, matchSurahs } from './common.js';
 
 import { tx } from '../core/i18n.js';
-export function surahsView({ store, go }) {
+export function surahsView({ store, guide }) {
   let query = '';
   const summary = learnedSummary(store);
   const about = h('p', { class: 'muted' }, tx('Mark the ayahs you have memorised. Your revision plays exactly these.'));
+  const choose = h('button', { class: 'btn primary block choose-known', type: 'button', 'data-testid': 'choose-known', onClick: () => guide('know') }, tx('Choose what you know'));
   const hint = h('p', { class: 'small muted', 'data-testid': 'surah-hint' }, tx('Tap a circle to mark the whole surah. Open a surah to mark single ayahs.'));
   const many = h('a', { class: 'mark-row accent', href: '#/many', 'data-testid': 'mark-many' },
     h('span', { class: 'mark-icon' }, icon('layers')),
@@ -35,8 +36,9 @@ export function surahsView({ store, go }) {
     const searching = Boolean(query.trim());
     summary.draw();
     about.hidden = store.learned.size > 0;
+    choose.hidden = store.learned.size > 0 || searching;
     hint.hidden = store.learned.size > 0 || searching;
-    many.hidden = searching;
+    many.hidden = searching || store.learned.size === 0; // the welcome's step has the same
   }
 
   function renderList() {
@@ -86,6 +88,7 @@ export function surahsView({ store, go }) {
     { class: 'page' },
     h('h1', {}, tx('Manage learned ayahs')),
     about,
+    choose,
     summary.el,
     h('div', { class: 'manage-tools' }, many, h('div', { class: 'search' }, icon('search'), search)),
     hint,
@@ -100,6 +103,5 @@ export function surahsView({ store, go }) {
       renderList();
     }
   });
-  void go;
   return { el, destroy: off, title: tx('Manage') };
 }

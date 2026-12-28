@@ -3818,5 +3818,150 @@
   "ur": "آپ کی فہرست یہاں آ گئی ہے۔",
   "ar": "قائمتك هنا الآن.",
   "id": "Daftar Anda sudah ada di sini."
+ },
+ "Mark what you've memorised, and we'll help you not forget it.": {
+  "ur": "جو آپ کو یاد ہے اسے نشان زد کریں، ہم اسے نہ بھولنے میں آپ کی مدد کریں گے۔",
+  "ar": "حدِّد ما حفظته، وسنعينك على ألا تنساه.",
+  "id": "Tandai yang sudah Anda hafal, dan kami bantu agar tidak lupa."
+ },
+ "Listen": {
+  "ur": "سنیں",
+  "ar": "استمع",
+  "id": "Dengarkan"
+ },
+ "Repeat an ayah, go word by word, or follow along.": {
+  "ur": "ایک آیت بار بار سنیں، لفظ بہ لفظ چلیں، یا ساتھ ساتھ پڑھیں۔",
+  "ar": "كرِّر آية، أو امضِ كلمةً كلمة، أو تابع القراءة مع التلاوة.",
+  "id": "Ulangi satu ayat, ikuti kata demi kata, atau ikut membaca."
+ },
+ "Recite": {
+  "ur": "زبانی پڑھیں",
+  "ar": "سمِّع",
+  "id": "Baca dari hafalan"
+ },
+ "Say it from memory while the app listens. It helps when you forget.": {
+  "ur": "زبانی پڑھیں اور ایپ سنتی رہے گی۔ بھول جائیں تو یہ مدد کرتی ہے۔",
+  "ar": "اقرأ من حفظك والتطبيق يستمع، ويعينك إذا نسيت.",
+  "id": "Bacalah tanpa melihat selagi aplikasi mendengarkan. Aplikasi membantu saat Anda lupa."
+ },
+ "Listen: each word lights up as it is recited.": {
+  "ur": "سنیں: ہر لفظ تلاوت کے ساتھ روشن ہوتا ہے۔",
+  "ar": "استمع: تُضاء كل كلمة عند تلاوتها.",
+  "id": "Dengarkan: tiap kata menyala saat dibaca."
+ },
+ "Recite: the words are covered, and each appears once it is heard.": {
+  "ur": "زبانی پڑھیں: الفاظ ڈھکے ہوتے ہیں، اور ہر لفظ سنائی دینے پر ظاہر ہو جاتا ہے۔",
+  "ar": "سمِّع: الكلمات مغطاة، وتظهر كل كلمة عندما تُسمع.",
+  "id": "Baca dari hafalan: kata-kata tertutup, dan tiap kata muncul setelah terdengar."
+ },
+ "What do you know by heart?": {
+  "ur": "آپ کو کیا زبانی یاد ہے؟",
+  "ar": "ماذا تحفظ؟",
+  "id": "Apa yang sudah Anda hafal?"
+ },
+ "Choose all that apply. You can add more as you learn.": {
+  "ur": "جو جو یاد ہے سب چنیں۔ جیسے جیسے یاد کریں، مزید شامل کر سکتے ہیں۔",
+  "ar": "اختر كل ما تحفظه. ويمكنك إضافة المزيد كلما حفظت.",
+  "id": "Pilih semua yang sesuai. Anda bisa menambah lagi seiring hafalan bertambah."
+ },
+ "The last 10 surahs": {
+  "ur": "آخری 10 سورتیں",
+  "ar": "آخر 10 سور",
+  "id": "10 surah terakhir"
+ },
+ "{from} to {to}": {
+  "ur": "{from} سے {to} تک",
+  "ar": "من {from} إلى {to}",
+  "id": "{from} sampai {to}"
+ },
+ "{0} to {1}": {
+  "ur": "{0} سے {1} تک",
+  "ar": "من {0} إلى {1}",
+  "id": "{0} sampai {1}"
+ },
+ "The whole Qur'an": {
+  "ur": "پورا قرآن",
+  "ar": "القرآن كاملًا",
+  "id": "Seluruh Al-Qur'an"
+ },
+ "Something else": {
+  "ur": "کچھ اور",
+  "ar": "غير ذلك",
+  "id": "Yang lain"
+ },
+ "By surah, by juz, a typed list or a file": {
+  "ur": "سورت یا پارے کے حساب سے، لکھ کر، یا فائل سے",
+  "ar": "بالسورة، أو بالجزء، أو بكتابة قائمة، أو من ملف",
+  "id": "Per surah, per juz, daftar yang diketik, atau berkas"
+ },
+ "Choose at least one to go on.": {
+  "ur": "آگے بڑھنے کے لیے کم از کم ایک چنیں۔",
+  "ar": "اختر واحدًا على الأقل للمتابعة.",
+  "id": "Pilih minimal satu untuk melanjutkan."
+ },
+ "1 ayah marked": {
+  "ur": "1 آیت نشان زد",
+  "ar": "آية واحدة محدَّدة",
+  "id": "1 ayat ditandai"
+ },
+ "{n} ayahs marked": {
+  "ur": "{n} آیات نشان زد",
+  "ar": "الآيات المحدَّدة: {n}",
+  "id": "{n} ayat ditandai"
+ },
+ "{0} ayahs marked": {
+  "ur": "{0} آیات نشان زد",
+  "ar": "الآيات المحدَّدة: {0}",
+  "id": "{0} ayat ditandai"
+ },
+ "How would you like to revise?": {
+  "ur": "آپ دہرائی کیسے کرنا چاہیں گے؟",
+  "ar": "كيف تودّ أن تراجع؟",
+  "id": "Bagaimana Anda ingin muraja'ah?"
+ },
+ "You can switch between the two at any time.": {
+  "ur": "آپ کسی بھی وقت ایک سے دوسرے پر جا سکتے ہیں۔",
+  "ar": "يمكنك التنقل بينهما في أي وقت.",
+  "id": "Anda bisa beralih di antara keduanya kapan saja."
+ },
+ "Your ayahs are recited in order. Repeat one as often as you like.": {
+  "ur": "آپ کی آیات ترتیب سے پڑھی جائیں گی۔ کسی بھی آیت کو جتنی بار چاہیں دہرائیں۔",
+  "ar": "تُتلى آياتك بالترتيب، وتكرِّر أي آية كما تشاء.",
+  "id": "Ayat-ayat Anda dibacakan berurutan. Ulangi satu ayat sesering yang Anda mau."
+ },
+ "The ayah is covered while you say it from memory. If you get stuck, you hear the next word.": {
+  "ur": "آیت ڈھکی رہتی ہے اور آپ اسے زبانی پڑھتے ہیں۔ اٹک جائیں تو اگلا لفظ سنائی دیتا ہے۔",
+  "ar": "تُغطّى الآية وأنت تقرؤها من حفظك. وإذا توقفت سمعت الكلمة التالية.",
+  "id": "Ayat ditutup selagi Anda membacanya dari hafalan. Jika macet, Anda akan mendengar kata berikutnya."
+ },
+ "Reciting uses the microphone and needs a one-time download of up to {n} MB. The app asks you first. Your voice stays on this device.": {
+  "ur": "زبانی پڑھنے میں مائیکروفون استعمال ہوتا ہے اور ایک بار زیادہ سے زیادہ {n} MB ڈاؤن لوڈ کرنے ہوں گے۔ ایپ پہلے آپ سے پوچھے گی۔ آپ کی آواز اسی آلے پر رہتی ہے۔",
+  "ar": "يستخدم التسميع الميكروفون ويحتاج إلى تنزيل لمرة واحدة حتى {n} ميغابايت. يستأذنك التطبيق أولًا، ويبقى صوتك على هذا الجهاز.",
+  "id": "Membaca dari hafalan memakai mikrofon dan perlu sekali unduhan hingga {n} MB. Aplikasi akan bertanya dahulu. Suara Anda tetap di perangkat ini."
+ },
+ "Reciting uses the microphone and needs a one-time download of up to {0} MB. The app asks you first. Your voice stays on this device.": {
+  "ur": "زبانی پڑھنے میں مائیکروفون استعمال ہوتا ہے اور ایک بار زیادہ سے زیادہ {0} MB ڈاؤن لوڈ کرنے ہوں گے۔ ایپ پہلے آپ سے پوچھے گی۔ آپ کی آواز اسی آلے پر رہتی ہے۔",
+  "ar": "يستخدم التسميع الميكروفون ويحتاج إلى تنزيل لمرة واحدة حتى {0} ميغابايت. يستأذنك التطبيق أولًا، ويبقى صوتك على هذا الجهاز.",
+  "id": "Membaca dari hafalan memakai mikrofon dan perlu sekali unduhan hingga {0} MB. Aplikasi akan bertanya dahulu. Suara Anda tetap di perangkat ini."
+ },
+ "Choose what you know": {
+  "ur": "جو یاد ہے وہ چنیں",
+  "ar": "اختر ما تحفظه",
+  "id": "Pilih yang sudah Anda hafal"
+ },
+ "Step {n} of {total}": {
+  "ur": "مرحلہ {n} از {total}",
+  "ar": "الخطوة {n} من {total}",
+  "id": "Langkah {n} dari {total}"
+ },
+ "Step {0} of {1}": {
+  "ur": "مرحلہ {0} از {1}",
+  "ar": "الخطوة {0} من {1}",
+  "id": "Langkah {0} dari {1}"
+ },
+ "Why revise": {
+  "ur": "دہرائی کیوں؟",
+  "ar": "لماذا نراجع؟",
+  "id": "Mengapa muraja'ah"
  }
 }

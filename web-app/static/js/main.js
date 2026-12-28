@@ -21,7 +21,7 @@ import { adminView } from './views/admin.js';
 import { videoView } from './views/video.js';
 import { getAppOffer, getAppView } from './views/getApp.js';
 import { bringList, moveOffer } from './views/move.js';
-import { introWasOpen, showIntro } from './views/intro.js';
+import { introIsOpen, introWasOpen, showIntro } from './views/intro.js';
 import { applySceneColours } from './views/sceneColours.js';
 import { applyMushafStyle } from './views/quranText.js';
 
@@ -125,7 +125,7 @@ function route({ focus = true } = {}) {
 
 function mount(name, params, { focus = true } = {}) {
   current?.view.destroy?.();
-  const view = ROUTES[name]({ store, engine, server, go, params });
+  const view = ROUTES[name]({ store, engine, server, go, guide: openGuide, params });
   current = { name, params, view };
   viewHost.replaceChildren(view.el);
   document.title = view.title && view.title !== 'Learned Ayahs' ? `${view.title} · ${tx('Learned Ayahs')}` : tx('Learned Ayahs');
@@ -139,6 +139,33 @@ function mount(name, params, { focus = true } = {}) {
 
 function remount() {
   if (current) mount(current.name, current.params, { focus: false });
+}
+
+// -- the welcome -----------------------------------------------------------------------------
+
+/** Opens the guide, at its first page or at `from`: "Choose what you know" is its second. */
+function openGuide(from) {
+  if (introIsOpen()) return;
+  if (engine.isActive) engine.pause();
+  const opener = document.activeElement?.dataset?.testid;
+  showIntro(store, (to) => afterGuide(to, opener), { from });
+}
+
+/** Where the guide leads (core/welcome.js says when). Within the tap: see showIntro. */
+function afterGuide(to, opener) {
+  store.setSetting('seenIntro', true);
+  if (!to) {
+    remount(); // what was marked in the guide shows on the page behind it too
+    if (opener) viewHost.querySelector(`[data-testid="${opener}"]`)?.focus();
+    return;
+  }
+  if (['listen', 'recite', 'player'].includes(to)) engine.setMode(PlaybackMode.REVISE); // whatever mode was on
+  if (to === 'listen') engine.play();
+  if (to === 'sample') engine.playGlobal(1); // Al-Fatihah: nothing is marked, and the saved mode stays
+  // In place of the guide's last step in the history, so that Back does not lead through it again.
+  history.replaceState(null, '', to === 'surahs' ? '#/surahs' : '#/player');
+  route();
+  if (to === 'recite') current.view.recite();
 }
 
 // -- mini player -----------------------------------------------------------------------------
@@ -279,14 +306,7 @@ async function boot() {
   if (new URLSearchParams(location.search).has('test')) window.__app = { store, engine, server, go };
 
   await arriving; // before the welcome, which is not for someone who brings a list
-  if (!store.settings.seenIntro || introWasOpen()) {
-    showIntro(store, (to) => {
-      store.setSetting('seenIntro', true);
-      if (to === 'player') engine.setMode(PlaybackMode.REVISE);
-      if (to) go(`/${to}`);
-      else remount(); // Settings may be underneath, showing what the guide has just changed
-    });
-  }
+  if (!store.settings.seenIntro || introWasOpen()) openGuide();
   const above = { host: document.getElementById('get-app'), engine, leaveFocus: () => viewHost.focus({ preventScroll: true }) };
   offer = isOldAddress(location.hostname) ? moveOffer({ store, ...above }) : getAppOffer(above);
   offer.mounted(current.name, current.view.el);

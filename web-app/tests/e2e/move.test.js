@@ -110,11 +110,11 @@ test('a new visitor who cancels gets the welcome, and a made-up link asks nothin
   await open(`${NEW}#/bring/112/-`);
   await page.waitForSelector('[data-testid=bring]');
   await page.click('.dialog .btn:not(.primary)');
-  await page.waitForSelector('.dialog.intro');
+  await page.waitForSelector('.welcome');
   assert.equal((await saved())?.learned?.length ?? 0, 0);
   await page.goto('about:blank');
   await open(`${NEW}#/bring/%3Cb%3E/999:1`);
-  await page.waitForSelector('.dialog.intro');
+  await page.waitForSelector('.welcome');
   assert.equal(await page.locator('[data-testid=bring]').count(), 0);
   assert.deepEqual(errors, []);
   await context.close();

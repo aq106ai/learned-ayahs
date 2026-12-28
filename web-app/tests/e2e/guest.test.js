@@ -21,77 +21,28 @@ after(async () => {
 
 const learnedIds = (page) => page.evaluate(() => [...window.__app.store.learned].sort((a, b) => a - b));
 
-test('first run: the welcome sets the theme and background, with the sources a tap away and no agreement asked', async () => {
+test('first run asks for no agreement; the sources, and why to revise, are in Settings', async () => {
   const { page, context, errors } = await openApp(browser, server, { seenIntro: false, query: '?test' });
   await page.waitForSelector('[data-testid=intro]');
   assert.equal(await page.locator('[data-testid=terms]').count(), 0);
-  assert.match(await page.textContent('[data-testid=intro]'), /Keep refreshing your knowledge/);
-  await page.click('[data-testid=intro-next]');
-  await page.waitForSelector('[data-testid=intro-look]');
-  // Someone new starts in Light, and the welcome shows it as chosen.
+  // Someone new starts in Light.
   assert.equal(await page.getAttribute('html', 'data-theme'), 'light');
-  assert.equal(await page.getAttribute('[data-testid=intro-theme-LIGHT]', 'aria-pressed'), 'true');
-  // Picked here, applied at once, behind the dialog.
-  await page.click('[data-testid=intro-theme-DARK]');
-  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
-  assert.equal(await page.locator('[data-testid=intro-backdrop]').isVisible(), false);
-  await page.click('[data-testid=intro-background-matched]');
-  // The scene shows behind the welcome at once, and the app takes its colours.
-  await page.waitForFunction(() => {
-    const c = document.querySelector('[data-testid=intro-backdrop]');
-    if (!c || c.hidden || !c.width) return false;
-    return c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data[3] > 0;
-  });
-  await page.waitForFunction(() => document.documentElement.style.getPropertyValue('--panel'));
-  await page.click('[data-testid=intro-next]');
-  await page.waitForSelector('[data-testid=intro-content] [data-testid=content-translation]');
-  await page.click('[data-testid=intro-next]');
-  await page.click('[data-testid=intro-sources]');
-  const sources = await page.textContent('[data-testid=sources-dialog]');
+  await page.click('[data-testid=intro-skip]');
+  await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
+  await page.goto(`${server.url}?test#/settings`);
+  const sources = await page.textContent('[data-testid=sources]');
   assert.match(sources, /EveryAyah/);
   assert.match(sources, /Tanzil/);
   assert.match(sources, /Wikimedia Commons/);
   assert.match(sources, /Recite & review \(MIT License\): Tilawa/);
   assert.match(sources, /ONNX Runtime/);
-  await page.click('[data-testid=sources-close]');
-  await page.click('[data-testid=intro-next]');
-  await page.waitForSelector('[data-testid=intro-recite] [data-testid=recite-demo]');
-  await page.click('[data-testid=intro-next]');
-  await page.waitForSelector('[data-testid=intro-mark]');
-  await page.click('[data-testid=intro-next]'); // "Begin"
-  await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
-  await page.reload();
-  await page.waitForSelector('#view > :not(.boot)');
-  assert.equal(await page.locator('[data-testid=intro]').count(), 0);
-  const settings = await page.evaluate(() => window.__app.store.settings);
-  assert.equal(settings.theme, 'DARK');
-  assert.equal(settings.playerBackground, 'matched');
-  assert.equal(settings.showAyahTranslation, true);
-  assert.equal(await page.getAttribute('html', 'data-theme'), 'dark');
+  assert.match(await page.textContent('[data-testid=hadith]'), /Keep refreshing your knowledge.*Sahih al-Bukhari 5033/);
   assert.deepEqual(errors, []);
   await context.close();
 });
 
-test('first run shows the welcome, then lands on the surah list; it is not shown again', async () => {
-  const { page, context, errors } = await openApp(browser, server, { seenIntro: false, query: '?test' });
-  await page.waitForSelector('[data-testid=intro]');
-  for (let i = 0; i < 6; i++) await page.click('[data-testid=intro-next]'); // the last is "Begin"
-  await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
-  assert.equal(new URL(page.url()).hash, '#/surahs');
-  // Left as they were: plain, and the default theme.
-  assert.equal(await page.evaluate(() => window.__app.store.settings.playerBackground), 'plain');
-  await page.reload();
-  await page.waitForSelector('#view > :not(.boot)');
-  assert.equal(await page.locator('[data-testid=intro]').count(), 0);
-  assert.deepEqual(errors, []);
-  await context.close();
-});
-
-test('a hafiz marks the whole Qur\'an in the welcome; Undo puts back what was there; a juz is one tap', async () => {
-  const { page, context, errors } = await openApp(browser, server, { seenIntro: false, query: '?test' });
-  await page.waitForSelector('[data-testid=intro]');
-  await page.evaluate(() => window.__app.store.setLearnedIds([1, 2, 3]));
-  for (let i = 0; i < 5; i++) await page.click('[data-testid=intro-next]');
+test('"Mark many ayahs at once" can mark the whole Qur\'an; Undo puts back what was there; a juz is one tap', async () => {
+  const { page, context, errors } = await openApp(browser, server, { path: 'many', query: '?test', learned: [1, 2, 3] });
   // Undo goes with the page, so a list already in use is asked about first.
   await page.click('[data-testid=whole-quran]');
   assert.deepEqual(await learnedIds(page), [1, 2, 3]);
@@ -120,27 +71,25 @@ test('a hafiz marks the whole Qur\'an in the welcome; Undo puts back what was th
   await context.close();
 });
 
-test('the welcome shows how Recite & review works, without a microphone or a download; Settings opens the guide again', async () => {
-  const { page, context, errors } = await openApp(browser, server, { path: 'settings', query: '?test' });
-  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => { throw new Error('the guide asked for the microphone'); }; });
-  await page.click('[data-testid=show-intro]');
-  // Choosing a language reloads the page; the guide is still open after it.
-  await page.click('[data-testid=intro-next]');
-  await Promise.all([page.waitForEvent('load'), page.click('[data-testid=intro] [data-testid=ui-language-en]')]);
-  await page.waitForSelector('[data-testid=intro]');
-  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = () => { throw new Error('the guide asked for the microphone'); }; });
-  for (let i = 0; i < 3; i++) await page.click('[data-testid=intro-next]');
-  const covered = () => page.locator('[data-testid=recite-demo] .word.covered').count();
-  assert.equal(await covered(), 4);
-  await page.waitForSelector('[data-testid=recite-demo] .word.fixing', { timeout: 10000 });
-  await page.waitForSelector('[data-testid=recite-demo][data-step="5"]', { timeout: 10000 });
-  assert.equal(await covered(), 0);
-  await page.click('[data-testid=recite-demo-again]');
-  assert.equal(await covered(), 4);
-  await page.click('[data-testid=intro-next]');
-  await page.click('[data-testid=intro-next]');
+test('with nothing marked, the surah list and the player lead with one thing to do', async () => {
+  const { page, context, errors } = await openApp(browser, server, { path: 'surahs', query: '?test' });
+  assert.equal(await page.isVisible('[data-testid=choose-known]'), true);
+  assert.equal(await page.isVisible('[data-testid=mark-many]'), false);
+  await page.click('[data-testid=nav-player]');
+  await page.click('[data-testid=player-choose] button');
+  // Straight to the question, which has no Back here; Close goes back to the player.
+  await page.waitForSelector('[data-testid=intro][data-page=know]');
+  assert.equal(await page.isVisible('[data-testid=intro-back]'), false);
+  await page.click('[data-testid=know-last10]');
+  await page.click('[data-testid=intro-skip]');
   await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
-  assert.equal(await page.evaluate(() => document.querySelectorAll('audio').length), 0);
+  assert.equal(await page.evaluate(() => location.hash), '#/player');
+  assert.equal(await page.isVisible('[data-testid=player-choose]'), false);
+  await page.click('[data-testid=nav-surahs]');
+  await page.waitForSelector('[data-testid=revise]');
+  assert.equal(await page.isVisible('[data-testid=choose-known]'), false);
+  assert.equal(await page.isVisible('[data-testid=mark-many]'), true);
+  assert.equal(await page.textContent('[data-testid=revise]'), 'Start revising');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -151,9 +100,8 @@ test('marking many at once: a juz, then everything once asked, plays all of it, 
   assert.equal(await page.isVisible('[data-testid=surah-hint]'), true);
   // A search has the page to itself.
   await page.fill('.search input', 'ikhlas');
-  assert.equal(await page.isVisible('[data-testid=mark-many]'), false);
-  await page.fill('.search input', '');
-  await page.click('[data-testid=mark-many]');
+  assert.equal(await page.isVisible('[data-testid=choose-known]'), false);
+  await page.goto(`${server.url}?test#/many`);
   await page.click('[data-testid=mark-by-juz]');
   await page.click('[data-testid=juz-1]');
   assert.equal((await learnedIds(page)).length, 148);

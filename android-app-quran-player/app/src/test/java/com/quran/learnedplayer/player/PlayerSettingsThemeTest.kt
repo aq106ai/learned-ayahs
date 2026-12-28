@@ -13,10 +13,16 @@ class PlayerSettingsThemeTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private fun prefs() = context.getSharedPreferences("player_settings", Context.MODE_PRIVATE)
 
-    @Test fun aNewInstallStartsInLight() {
+    @Test fun aNewInstallStartsInLightAndStaysLight() {
         prefs().edit().clear().commit()
         PlayerSettings.init(context)
         assertEquals(AppTheme.LIGHT, PlayerSettings.appTheme)
+        // The first visit saves other settings without picking a theme; the next launch keeps Light.
+        PlayerSettings.seenIntro = true
+        PlayerSettings.lastGlobalId = 262
+        PlayerSettings.init(context)
+        assertEquals(AppTheme.LIGHT, PlayerSettings.appTheme)
+        assertEquals("LIGHT", prefs().getString("app_theme", null))
     }
 
     @Test fun anInstallFromBeforeThatNeverChoseKeepsDark() {

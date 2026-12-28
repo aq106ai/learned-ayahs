@@ -209,14 +209,15 @@ object PlayerSettings {
     /**
      * The saved theme, or Light for a new install. Dark was the default until Light took its place,
      * and it was saved only when picked, so an install with other settings but no theme saved has
-     * been looking at Dark all along: it keeps Dark, saved now so that it stays.
+     * been looking at Dark all along: it keeps Dark. Either way the theme is saved now, so that a
+     * new install's later settings never make it look like an older one.
      */
     private fun initialTheme(): AppTheme {
         val saved = prefs?.getString(KEY_APP_THEME, null)
         if (saved != null) return AppTheme.fromKey(saved)
-        if (prefs?.all?.isNotEmpty() != true) return AppTheme.DEFAULT
-        prefs?.edit()?.putString(KEY_APP_THEME, AppTheme.DARK.name)?.apply()
-        return AppTheme.DARK
+        val theme = if (prefs?.all?.isNotEmpty() == true) AppTheme.DARK else AppTheme.DEFAULT
+        prefs?.edit()?.putString(KEY_APP_THEME, theme.name)?.apply()
+        return theme
     }
 
     private val _wordView = MutableStateFlow(false)

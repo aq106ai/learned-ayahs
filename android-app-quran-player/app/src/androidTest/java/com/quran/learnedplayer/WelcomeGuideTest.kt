@@ -62,6 +62,9 @@ class WelcomeGuideTest : BaseAppTest() {
         return viewModel
     }
 
+    /** The player answers only on its own thread. */
+    private fun listening(): Boolean = composeRule.runOnUiThread { PlayerStateHolder.isListening() }
+
     private fun tap(tag: String) {
         composeRule.onNodeWithTag(tag).performScrollTo().performClick()
         composeRule.waitForIdle()
@@ -111,7 +114,7 @@ class WelcomeGuideTest : BaseAppTest() {
         composeRule.onNodeWithTag(TAG_GUIDE_DEMO).assertIsDisplayed()
         toStart(GuideChoice.JUZ_30)
         press(TAG_GUIDE_LISTEN)
-        composeRule.waitUntil(20_000) { PlayerStateHolder.isListening() }
+        composeRule.waitUntil(20_000) { listening() }
         assertRevising(564)
         awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
         // The player is the first screen, as at the next start: Back leaves the app.
@@ -126,7 +129,7 @@ class WelcomeGuideTest : BaseAppTest() {
         press(TAG_GUIDE_RECITE)
         awaitTag(TAG_RECITE_PANEL)
         assertRevising(48)
-        assertFalse(PlayerStateHolder.isListening())
+        assertFalse(listening())
     }
 
     @Test
@@ -134,7 +137,7 @@ class WelcomeGuideTest : BaseAppTest() {
         at(GuidePage.WHAT)
         composeRule.onNodeWithTag(TAG_GUIDE_SKIP).assertTextEquals("Skip")
         press(TAG_GUIDE_SKIP)
-        composeRule.waitUntil(20_000) { PlayerStateHolder.isListening() }
+        composeRule.waitUntil(20_000) { listening() }
         assertGuideOver()
         awaitTag(TAG_PLAYER_CHOOSE)
         assertEquals(1, PlayerStateHolder.uiState.value.currentTrack?.globalId)
@@ -143,7 +146,7 @@ class WelcomeGuideTest : BaseAppTest() {
         // From there the guide opens at the question, and the sample waits.
         press(TAG_CHOOSE_KNOWN)
         at(GuidePage.KNOW)
-        composeRule.waitUntil(10_000) { !PlayerStateHolder.isListening() }
+        composeRule.waitUntil(10_000) { !listening() }
         composeRule.onNodeWithTag(TAG_GUIDE_BACK).assertDoesNotExist()
         tap(guideChoiceTag(GuideChoice.FATIHA))
         press(TAG_GUIDE_NEXT)
@@ -177,7 +180,7 @@ class WelcomeGuideTest : BaseAppTest() {
         assertEquals(5, learned.size)
         press(TAG_GUIDE_SKIP)
         assertRevising(5)
-        assertFalse("Skip makes no sound over a choice", PlayerStateHolder.isListening())
+        assertFalse("Skip makes no sound over a choice", listening())
     }
 
     @Test

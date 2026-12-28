@@ -16,25 +16,28 @@ export function setBearer(source) {
 }
 const PERSONAL = ['data', 'account'];
 
-export async function api(method, path, body, { fresh = false, timeout = 0 } = {}) {
+export async function api(method, path, body, { fresh = false, timeout = 0, leaving = false } = {}) {
   const headers = { 'X-Requested-With': 'learned-ayahs' };
   const personal = bearer && PERSONAL.includes(path);
   if (personal) headers.Authorization = `Bearer ${await bearer({ fresh })}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const text = body === undefined ? undefined : JSON.stringify(body);
   let res;
   try {
     res = await fetch(`api/${path}`, {
       method,
       headers,
       credentials: 'same-origin',
-      body: body === undefined ? undefined : JSON.stringify(body),
-      ...(timeout ? { signal: AbortSignal.timeout(timeout) } : {}),
+      body: text,
+      ...(timeout ? { signal: AbortSignal.timeout?.(timeout) } : {}),
+      // So that it still arrives once the page is gone; a browser takes no more than 64 KB that way.
+      ...(leaving && text?.length < 60_000 ? { keepalive: true } : {}),
     });
   } catch {
     throw new ApiError(0, 'offline', 'Could not reach the server.');
   }
   // A token can end early, or this device's clock be wrong: only a new one's refusal means signed out.
-  if (personal && res.status === 401 && !fresh) return api(method, path, body, { fresh: true });
+  if (personal && res.status === 401 && !fresh) return api(method, path, body, { fresh: true, leaving });
   let data = null;
   try {
     data = await res.json();

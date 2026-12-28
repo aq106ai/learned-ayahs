@@ -72,8 +72,8 @@ const STORAGE_PREFIX = 'la:v1:';
 const GUEST_IN = 'guest-in';
 const SAVE_DELAY_MS = 600;
 const RETRY_DELAY_MS = 15000;
-/** The place moves on with every ayah: one save a minute will do, and leaving the page saves it too (main.js). */
-const PLACE_DELAY_MS = 60000;
+/** The place moves on with every ayah: two saves a minute will do, and leaving the page saves it too (main.js). */
+const PLACE_DELAY_MS = 30000;
 /** Words to look at again after Recite & review; the oldest make room. */
 const MAX_MISTAKES = 200;
 /** Marks a local copy written by a tab that took in the others' changes first; pages from before did not. */
@@ -405,11 +405,11 @@ export class Store extends EventTarget {
     }, delay);
   }
 
-  /** Saves what changed here, one save at a time. */
-  async flush() {
+  /** Saves what changed here, one save at a time. `leaving`: the page may be gone before the answer. */
+  async flush({ leaving = false } = {}) {
     while (this.saving) await this.saving;
     if (!this.dirty.size) return;
-    this.saving = this.save();
+    this.saving = this.save({ leaving });
     try {
       await this.saving;
     } finally {
@@ -417,13 +417,13 @@ export class Store extends EventTarget {
     }
   }
 
-  async save() {
+  async save({ leaving = false } = {}) {
     const { user, revision } = this;
     const sent = snapshot(this);
     const { progress, ...changes } = changesBetween(this.base, sent);
     this.setSync('saving');
     try {
-      const data = await api('PUT', 'data', { ...(Object.keys(changes).length ? { changes } : {}), ...(progress ? { progress } : {}) });
+      const data = await api('PUT', 'data', { ...(Object.keys(changes).length ? { changes } : {}), ...(progress ? { progress } : {}) }, { leaving });
       this.saves++;
       if (this.user !== user) return;
       this.takeInSaved();
@@ -432,7 +432,7 @@ export class Store extends EventTarget {
       const others = changesBetween(sent, this);
       if (others.learned || others.bookmarks || others.settings) this.emit('all');
       const left = this.dirty;
-      left.delete('progress'); // it waits its minute
+      left.delete('progress'); // it waits its turn
       this.setSync(left.size ? 'saving' : 'synced');
     } catch (err) {
       if (this.user !== user) return;

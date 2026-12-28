@@ -471,7 +471,7 @@ test('the next person to make an account on this browser is asked about the list
   assert.deepEqual(first.learned, [5, 6]);
 });
 
-test('moving through the Qur\'an saves once a minute; a mark still saves at once', async (t) => {
+test('moving through the Qur\'an saves now and then, not at every ayah; a mark still saves at once', async (t) => {
   const a = await device('a');
   delete a.scheduleSave; // the real one
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -481,7 +481,7 @@ test('moving through the Qur\'an saves once a minute; a mark still saves at once
     a.setLastGlobalId(id + 100);
     t.mock.timers.tick(9000); // 180 seconds in all
   }
-  assert.ok(saves >= 2 && saves <= 3, `${saves} saves`);
+  assert.ok(saves >= 4 && saves <= 6, `${saves} saves`);
   a.setLastGlobalId(200);
   a.toggleLearned(50);
   const before = saves;

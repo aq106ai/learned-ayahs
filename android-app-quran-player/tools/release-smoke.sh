@@ -45,49 +45,23 @@ for node in re.findall(r"<node [^>]*>", sys.stdin.read()):
   fail "'$1' never appeared"
 }
 
-# Whether an element whose text or description is $1 is on screen now.
+# Whether an element whose text or description is $1 is on screen now. The last look is removed first:
+# a screen that never settles, as while ayahs play, gives no new one.
 on_screen() {
-  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 || true
+  adb shell "rm -f /sdcard/ui.xml; uiautomator dump /sdcard/ui.xml" >/dev/null 2>&1 || true
   (adb shell cat /sdcard/ui.xml 2>/dev/null || true) | grep -qE "(text|content-desc)=\"$1\""
 }
 
-# Taps $1 until it's gone: a tap that lands while a dialog is still settling can do nothing.
-# A dialog that did take the tap can still be on screen for a moment as it closes, so give it
-# a few seconds to go before tapping again.
-tap_away() {
-  for _ in 1 2 3; do
-    tap "$1"
-    for _ in 1 2 3 4 5; do
-      on_screen "$1" || return 0
-      sleep 1
-    done
-    echo "'$1' still on screen, tapping again"
-  done
-  fail "'$1' stayed on screen"
-}
-
-# Taps $1 until $2 is on screen: a tap that lands while the screen is still settling (the
-# welcome closing, on a slow first launch) does nothing. The debug baseline once stayed on the
-# surah list after tapping Al-Fatihah, and waited in vain for the surah's page.
-tap_until() {
-  for _ in 1 2 3; do
-    tap "$1"
-    for _ in 1 2 3 4 5 6 7 8; do
-      on_screen "$2" && return 0
-      sleep 1
-    done
-    echo "'$2' not on screen after tapping '$1', tapping again"
-  done
-  fail "tapping '$1' never showed '$2'"
-}
-
-tap_away "Skip"
-tap_until "Al-Fatihah" "Mark learned"
-tap "Mark learned" 300   # the ayah row beside ayah 1's mark button plays it
-
 # Android 14 prints "state=PLAYING(3)", older versions "state=3".
 playing() { adb shell dumpsys media_session | grep -qE "state=PlaybackState \{state=(3|PLAYING)"; }
-for _ in $(seq 1 45); do playing && break; sleep 1; done
+
+# Skip in the welcome opens the player and recites Al-Fatihah as a sample. A tap that lands while the
+# screen is still settling, on a slow first launch, does nothing: then Skip is still there to tap again.
+tap "Skip"
+for _ in 1 2 3; do
+  for _ in $(seq 1 15); do playing && break 2; sleep 1; done
+  if on_screen "Skip"; then echo "'Skip' still on screen, tapping again"; tap "Skip"; fi
+done
 playing || fail "recitation never started"
 echo "playing"
 

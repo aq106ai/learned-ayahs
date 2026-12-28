@@ -279,6 +279,8 @@ async function boot() {
   meaningsForTrack();
   engine.on('error', () => engine.error && toast(engine.error, { error: true }));
 
+  const signedOut = () => toast(tx('You have been signed out. Sign in again to see your account’s list.'));
+  if (store.ended) signedOut(); // while it was starting
   store.on((what) => {
     if (what === 'settings' || what === 'all') {
       applyTheme();
@@ -288,6 +290,7 @@ async function boot() {
       remount();
       return;
     }
+    if (what === 'ended') signedOut();
     if (['settings', 'all', 'learned', 'sync'].includes(what)) renderNav();
   });
   systemDark.addEventListener('change', applyTheme);

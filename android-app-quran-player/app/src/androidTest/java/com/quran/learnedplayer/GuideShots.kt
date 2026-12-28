@@ -7,7 +7,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.quran.learnedplayer.data.AppTheme
 import com.quran.learnedplayer.player.PlayerSettings
-import com.quran.learnedplayer.ui.TAG_PLAYER_CHOOSE
+import com.quran.learnedplayer.ui.*
+import com.quran.learnedplayer.player.PlaybackMode
 import com.quran.learnedplayer.ui.home.*
 import com.quran.learnedplayer.ui.i18n.UiStrings
 import org.junit.Test
@@ -44,20 +45,32 @@ class GuideShots : BaseAppTest() {
         shot("$name-3")
     }
 
-    private fun english() { PlayerSettings.uiLanguage = ""; UiStrings.use(InstrumentationRegistry.getInstrumentation().targetContext, "en") }
+    private fun unused() { PlayerSettings.uiLanguage = ""; UiStrings.use(InstrumentationRegistry.getInstrumentation().targetContext, "en") }
 
-    @Test fun light() { walk("light", "en", AppTheme.LIGHT); composeRule.onNodeWithTag(TAG_GUIDE_LISTEN).performClick(); shot("light-4listen", 60); english() }
-    @Test fun dark() { walk("dark", "en", AppTheme.DARK); composeRule.onNodeWithTag(TAG_GUIDE_RECITE).performClick(); shot("dark-4recite", 40); english() }
-    @Test fun urdu() { walk("urdu", "ur", AppTheme.LIGHT); english() }
-    @Test fun skip() {
-        PlayerSettings.appTheme = AppTheme.LIGHT
+    private fun english() { }
+
+    private fun tips(name: String, lang: String, theme: AppTheme) {
+        PlayerSettings.appTheme = theme
+        PlayerSettings.uiLanguage = lang
+        PlayerSettings.seenStartTip = false
+        PlayerSettings.seenReciteTip = false
+        UiStrings.use(InstrumentationRegistry.getInstrumentation().targetContext, lang)
         composeRule.activityRule.scenario.recreate()
         awaitTag(TAG_GUIDE)
+        shot("$name-1", 60)
         composeRule.onNodeWithTag(TAG_GUIDE_SKIP).performClick()
-        awaitTag(TAG_PLAYER_CHOOSE)
-        shot("light-5skip-a", 2)
-        shot("light-5skip-b", 60)
-        reachHome()
-        shot("light-6home")
+        awaitTag(startTipTag(StartTip.START))
+        shot("$name-2skip", 40)
+        composeRule.onNodeWithTag(TAG_TIP_CLOSE).performClick()
+        shot("$name-3closed")
+        tapMenuItem(playbackModeTag(PlaybackMode.REVISE))
+        shot("$name-4learned")
+        composeRule.onNodeWithTag(TAG_RECITE).performClick()
+        shot("$name-5recite", 20)
+        PlayerSettings.uiLanguage = ""
+        UiStrings.use(InstrumentationRegistry.getInstrumentation().targetContext, "en")
     }
+    @Test fun light() = tips("light", "en", AppTheme.LIGHT)
+    @Test fun dark() = tips("dark", "en", AppTheme.DARK)
+    @Test fun urdu() = tips("urdu", "ur", AppTheme.LIGHT)
 }

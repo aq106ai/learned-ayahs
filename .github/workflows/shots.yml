@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: npm ci && npx playwright install --with-deps chromium
-      - run: mkdir -p "$RUNNER_TEMP/shots" && SHOTS="$RUNNER_TEMP/shots" node --test tests/e2e/welcome.test.js 2>&1 | tail -150
+      - run: mkdir -p "$RUNNER_TEMP/shots" && SHOTS="$RUNNER_TEMP/shots" node --test --test-concurrency=1 tests/e2e/links.test.js tests/e2e/welcome.test.js 2>&1 | tail -250
       # As store-screenshots.yml does: onto this temporary branch, for a look before it is deleted.
       - name: Keep the pictures on this branch
         if: always()

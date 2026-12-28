@@ -16,6 +16,8 @@ const EARLY_MS = 60_000;
 
 let config = null; // { region, clientId }
 let renewing = null;
+/** Whose tokens this page may use. Another tab may sign in as somebody else: they are not for this one's list. */
+let mine = null;
 
 function read() {
   try {
@@ -71,18 +73,24 @@ function keep(result, before = {}) {
   return tokens;
 }
 
+/** These tokens if they are this page's person's. */
+const own = (tokens) => (tokens && tokens.id === mine ? tokens : null);
+
 async function renew(tokens) {
   try {
     const { AuthenticationResult } = await cognito('InitiateAuth', {
       AuthFlow: 'REFRESH_TOKEN_AUTH',
       AuthParameters: { REFRESH_TOKEN: tokens.refresh },
     });
-    // Signed out, or in as somebody else, in another tab meanwhile: that stands.
+    // Signed out, or in again, in another tab meanwhile: that stands.
     const now = read();
-    if (now?.refresh !== tokens.refresh) return now?.access ?? null;
+    if (now?.refresh !== tokens.refresh) return own(now)?.access ?? null;
     return keep(AuthenticationResult, now).access;
   } catch (err) {
-    if (/^(NotAuthorized|UserNotFound)Exception$/.test(err.code)) return null; // ended on the server, or the account is gone
+    if (/^(NotAuthorized|UserNotFound)Exception$/.test(err.code)) {
+      const now = own(read());
+      return now && now.refresh !== tokens.refresh ? now.access : null; // ended on the server, or the account is gone
+    }
     throw err.status === 0 || err.status >= 500 || /TooMany|Limit/.test(err.code) ? new ApiError(0, 'offline', err.message) : err;
   }
 }
@@ -101,11 +109,12 @@ export const emailAuth = {
   /** Who is signed in on this device, as server.py describes a user; known without the network. */
   user() {
     const tokens = config && read();
-    return tokens?.id ? { id: tokens.id, username: tokens.email, displayName: tokens.email, role: 'user' } : null;
+    mine = tokens?.id ?? null;
+    return mine ? { id: tokens.id, username: tokens.email, displayName: tokens.email, role: 'user' } : null;
   },
 
   async token({ fresh = false } = {}) {
-    const tokens = read();
+    const tokens = own(read());
     let access = null;
     if (tokens) {
       if (!fresh && tokens.until - EARLY_MS > Date.now()) return tokens.access;
@@ -139,10 +148,12 @@ export const emailAuth = {
     return this.user();
   },
 
-  /** Forgets the tokens at once; the server hears of it if it can. */
+  /** Forgets this page's tokens at once; the server hears of it if it can. */
   signOut() {
-    const tokens = read();
+    const tokens = own(read());
+    mine = null;
+    if (!tokens) return;
     write(null);
-    if (config && tokens?.refresh) cognito('RevokeToken', { Token: tokens.refresh }, { keepalive: true }).catch(() => {});
+    if (config && tokens.refresh) cognito('RevokeToken', { Token: tokens.refresh }, { keepalive: true }).catch(() => {});
   },
 };

@@ -13,6 +13,9 @@
 // this tab since it last looked (`seen`) on top, and writes that. An open tab hears of the others' writes
 // (`catchUp`, from main.js), but nothing rests on it, since a phone may have frozen the page.
 //
+// A session can end by itself, with changes the account has not got yet. They wait on this device
+// (`unsaved:…`) for the next sign-in to that account.
+//
 // The learned list is the user's and only the user's: nothing is ever marked on their behalf.
 
 import { api, ApiError } from '../services/api.js';
@@ -115,6 +118,21 @@ function changesBetween(before, after) {
   return changes;
 }
 
+/** `first`, and then `then`, as one. */
+function bothChanges(first, then) {
+  const out = { ...first, ...then };
+  if (first.settings && then.settings) out.settings = { ...first.settings, ...then.settings };
+  for (const field of ['learned', 'bookmarks']) {
+    if (!first[field] || !then[field]) continue;
+    const after = (list, undone, more) => [...new Set([...list.filter((id) => !undone.includes(id)), ...more])];
+    out[field] = {
+      add: after(first[field].add, then[field].remove, then[field].add),
+      remove: after(first[field].remove, then[field].add, then[field].remove),
+    };
+  }
+  return out;
+}
+
 function withChanges(data, changes) {
   const ids = (field) => {
     const out = sanitizeIds(data[field]);
@@ -173,6 +191,7 @@ export class Store extends EventTarget {
     this.saveTimer = null;
     this.saving = null; // the save under way, if any
     this.saves = 0;
+    this.ended = false; // the last session here ended without anybody asking for it
     this.syncState = 'local'; // local | synced | saving | offline | error
   }
 
@@ -346,7 +365,7 @@ export class Store extends EventTarget {
     } catch (err) {
       if (this.user !== user) return;
       if (err instanceof ApiError && err.status === 401) {
-        this.forgetSession(); // signed out elsewhere, password changed, or account disabled
+        this.forgetSession({ ended: true }); // signed out elsewhere, password changed, or account disabled
       } else {
         this.setSync('offline');
         if (this.dirty.size) this.scheduleSave(RETRY_DELAY_MS);
@@ -402,7 +421,7 @@ export class Store extends EventTarget {
     } catch (err) {
       if (this.user !== user) return;
       if (err instanceof ApiError && err.status === 401) {
-        this.forgetSession(); // the session ended on the server; nothing to retry
+        this.forgetSession({ ended: true }); // the session ended on the server; nothing to retry
         return;
       }
       this.setSync(err.status === 0 ? 'offline' : 'error');
@@ -538,6 +557,10 @@ export class Store extends EventTarget {
 
   // -- accounts ----------------------------------------------------------------------------
 
+  get unsavedKey() {
+    return `unsaved:${this.profileKey}`;
+  }
+
   async signIn(username, password, { register = false, displayName = '' } = {}) {
     const body = register ? { username, password, displayName } : { username, password };
     await this.flush();
@@ -566,6 +589,9 @@ export class Store extends EventTarget {
     this.user = user;
     this.seen = null; // that was another profile's
     this.revision = 0;
+    // What the account has not got yet: from a session that ended by itself, or another tab signed in to it.
+    const local = readLocal(this.profileKey);
+    const unsaved = bothChanges(readLocal(this.unsavedKey) ?? {}, local?.base ? changesBetween(snapshot({ ...NOTHING_SAVED, ...local.base }), withChanges(local, {})) : {});
     this.loadMistakes();
     if (!emailAuth.active) this.rememberSession(user); // the tokens remember it
     if (accountIsNew) {
@@ -576,14 +602,15 @@ export class Store extends EventTarget {
         this.bookmarks = new Set();
       }
       this.base = snapshot(NOTHING_SAVED);
-      this.persistLocal();
-      await this.flush();
-      this.emit('all');
     } else {
       this.applyRemote(data);
-      this.emit('all');
     }
-    this.setSync('synced');
+    Object.assign(this, withChanges(this, unsaved));
+    this.writeProfile();
+    if (this.seen) removeLocal(this.unsavedKey); // it is in the local copy now
+    await this.flush();
+    this.emit('all');
+    if (!this.dirty.size) this.setSync('synced');
     this.emit('session');
     return { guestLearned: wasGuest ? guestLearned : new Set(), accountIsNew };
   }
@@ -600,17 +627,30 @@ export class Store extends EventTarget {
     this.forgetSession();
   }
 
-  /** Leaves the account on this device: back to the guest profile, the account's copy removed. */
-  forgetSession() {
+  /**
+   * Leaves the account on this device: back to the guest profile, the account's copy removed. When nobody
+   * asked for it (`ended`), what only this device has stays for the next sign-in to that account.
+   */
+  forgetSession({ ended = false } = {}) {
     clearTimeout(this.saveTimer);
+    if (!this.user) return; // it had ended already: what is here now is the guest's
+    if (ended) {
+      this.takeInSaved();
+      const changes = bothChanges(readLocal(this.unsavedKey) ?? {}, changesBetween(this.base, this));
+      if (Object.keys(changes).length) writeLocal(this.unsavedKey, changes);
+    } else {
+      removeLocal(this.unsavedKey);
+      removeLocal(this.mistakesKey);
+      removeLocal(this.checksKey);
+    }
     removeLocal(this.profileKey);
-    removeLocal(this.mistakesKey);
-    removeLocal(this.checksKey);
     this.rememberSession(null);
     emailAuth.signOut();
     this.user = null;
     this.loadLocal();
     this.emit('session');
+    this.ended = ended;
+    if (ended) this.emit('ended');
   }
 
   /** Merge a guest list into the signed-in account (union), used after sign-in. */

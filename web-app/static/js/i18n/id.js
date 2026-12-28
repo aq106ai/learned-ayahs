@@ -716,6 +716,7 @@ export default {
 "You can change these any time in Settings, or from the background button in the player.": "Anda dapat mengubahnya kapan saja di Pengaturan, atau dari tombol latar belakang di pemutar.",
 "You can switch between the two at any time.": "Anda bisa beralih di antara keduanya kapan saja.",
 "You had stopped before this word, or it was not heard.": "Anda berhenti sebelum kata ini, atau kata ini tidak terdengar.",
+"You have been signed out. Sign in again to see your account’s list.": "Anda telah keluar. Masuk lagi untuk melihat daftar akun Anda.",
 "You looked at this word before reciting it.": "Anda melihat kata ini sebelum membacanya.",
 "You paused here, and the word was played.": "Anda berhenti di sini, dan kata ini diputar.",
 "YouTube": "YouTube",

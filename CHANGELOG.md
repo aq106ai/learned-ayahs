@@ -18,6 +18,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 
 ### Fixed (web)
 - With the app open in two tabs, the one opened earlier could write its old list over the ayahs, bookmarks and settings changed in the other. Tabs now take in each other's changes, unmarking included, and show them at once.
+- When a sign-in to a copy of the app with accounts ended by itself, ayahs marked since the last save were lost, and pressing **Sign out** after that could clear the list kept in the browser. Both are kept now: what was not saved yet goes to the account at the next sign-in.
 - Audio saved for offline now plays offline on learnedayahs.com. It was saved, but only copies of the app that run their own server played it.
 
 ### Fixed (privacy policy)

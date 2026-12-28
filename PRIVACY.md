@@ -31,8 +31,11 @@ make one there, it keeps your email address and your list, as described under
 
 ## Web app accounts (optional)
 
-Without an account, the web app keeps everything in your browser. If you sign in at learnedayahs.com, so that your
-list follows you between devices, these are kept on our server:
+Accounts are being added to the web app. Until its menu offers **Sign in**, there are none, and nothing in this section
+applies yet.
+
+Without an account, the web app keeps everything in your browser. If you ask for a sign-in code at learnedayahs.com,
+so that your list follows you between devices, these are kept on our server:
 
 - **Your email address**, to send you a code each time you sign in. There is no password, and we send no other email.
 - **Your learned ayahs, bookmarks, app settings and the last ayah you were on**, with the time they were last saved.
@@ -48,7 +51,8 @@ cannot sign in, write to us as described under Contact, without putting your ema
 
 ## What the app connects to
 
-The app connects to the internet only to fetch Qur'an recitation and text:
+Apart from [web app accounts](#web-app-accounts-optional), the app connects to the internet only to fetch Qur'an
+recitation and text:
 
 | Service | What for |
 | --- | --- |
@@ -62,7 +66,7 @@ The app connects to the internet only to fetch Qur'an recitation and text:
 These requests contain only what is needed to download the file (which ayah or word, and which
 translation, language or tafsir). Like any
 internet request, they reveal your IP address and the app's name to that service, which handles
-it under its own privacy policy. The app sends no identifiers, account details or usage data.
+it under its own privacy policy. The app sends these services no identifiers, account details or usage data.
 
 ## Microphone
 
@@ -106,7 +110,8 @@ notification and lock screen. It sends no other notifications.
 
 ## Children
 
-The app does not knowingly collect personal information from anyone, including children.
+The Android app collects no personal information from anyone, including children. The web app works fully without an
+account, and keeps an email address only for someone who asks for one.
 
 ## Changes
 

@@ -3719,6 +3719,11 @@
   "ar": "تم تسجيل دخولك.",
   "id": "Anda sudah masuk."
  },
+ "You have been signed out. Sign in again to see your account’s list.": {
+  "ur": "آپ سائن آؤٹ ہو گئے ہیں۔ اپنے اکاؤنٹ کی فہرست دیکھنے کے لیے دوبارہ سائن ان کریں۔",
+  "ar": "تم تسجيل خروجك. سجّل الدخول مرة أخرى لرؤية قائمة حسابك.",
+  "id": "Anda telah keluar. Masuk lagi untuk melihat daftar akun Anda."
+ },
  "Could not reach the server. Check your connection and try again.": {
   "ur": "سرور سے رابطہ نہیں ہو سکا۔ اپنا کنکشن دیکھ کر دوبارہ کوشش کریں۔",
   "ar": "تعذر الوصول إلى الخادم. تحقق من اتصالك وحاول مرة أخرى.",

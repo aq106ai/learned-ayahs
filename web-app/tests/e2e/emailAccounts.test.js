@@ -267,6 +267,46 @@ test('deleting asks for a new code; other devices are then signed out', async ()
   }
 });
 
+test('two tabs: whoever signs in next in one never gets what the other had marked for its own account', async () => {
+  const one = await open({ learned: [1] });
+  await signIn(one.page);
+  const two = await open({ context: one.context });
+  assert.equal(await store(two.page, (s) => s.user.username), EMAIL);
+  aws.down = 503; // so that the mark waits
+  await store(two.page, (s) => { s.toggleLearned(77); return s.flush(); });
+  aws.down = 0;
+  await one.page.evaluate(() => { location.hash = '#/account'; });
+  await one.page.click('[data-testid=sign-out]');
+  await one.page.waitForSelector('[data-testid=email]');
+  await signIn(one.page, 'other@example.com');
+  await store(two.page, (s) => s.reconnect());
+  assert.equal(await store(two.page, (s) => s.user), null);
+  await two.page.waitForSelector('.toast:has-text("You have been signed out")');
+  await store(one.page, (s) => { s.toggleLearned(5); return s.flush(); });
+  assert.ok(!aws.users.get('other@example.com').data.learned.includes(77));
+  assert.equal(await store(one.page, (s) => s.user.username), 'other@example.com', 'that sign-in stands');
+  await signIn(two.page);
+  assert.ok(aws.users.get(EMAIL).data.learned.includes(77), 'kept for the account it was meant for');
+  assert.deepEqual([one.errors, two.errors], [[], []]);
+  await one.context.close();
+});
+
+test('a sign-in that ended while the app was closed says so, and what was marked since comes back', async () => {
+  const { page, context, errors } = await open({ learned: [1] });
+  await signIn(page);
+  aws.down = 503;
+  await store(page, (s) => { s.toggleLearned(9); return s.flush(); });
+  aws.down = 0;
+  aws.live.clear();
+  aws.refresh.clear();
+  await page.reload();
+  await page.waitForSelector('.toast:has-text("You have been signed out")');
+  await signIn(page);
+  assert.deepEqual([aws.users.get(EMAIL).data.learned, await learned(page)], [[1, 9], [1, 9]]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('making a video and settings do not take this server for one that relays audio', async () => {
   const { page, context, errors } = await open({ learned: [1] });
   await page.evaluate(() => { location.hash = '#/settings'; });

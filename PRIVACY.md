@@ -1,6 +1,6 @@
 # Privacy Policy — Learned Ayahs
 
-_Effective 23 December 2026_
+_Effective 28 December 2026_
 
 This policy covers the **Learned Ayahs** Android app (package `com.quran.learnedayahs`), published
 on Google Play from the open-source project at
@@ -15,7 +15,7 @@ receive any information about you or how you use the app.
 ## What stays on your phone
 
 - **Your learned ayahs, bookmarks and settings** are stored on your phone only.
-- **Downloaded recitation audio** is stored in the app's private storage.
+- **Downloaded recitation audio, translations, word meanings and tafsir** are stored in the app's private storage.
 - **Your mistakes to review and words to check**, from Recite & review: which word, what was wrong or not
   clear, and how often. These lists are left out of Android's backups and of exports.
 - **Crash reports.** If the app crashes, it saves a description of the error on your phone and
@@ -36,10 +36,12 @@ The app connects to the internet only to fetch Qur'an recitation and text:
 | everyayah.com | Ayah recitation audio |
 | audio.qurancdn.com (Quran.com) | Word-by-word audio |
 | api.qurancdn.com (Quran.com) | Ayah text, if it is missing from the app |
+| api.quran.com (Quran.com) | Translations, word meanings in other languages and tafsir, only the ones you choose |
 | raw.githubusercontent.com (this project on GitHub) | Nature photos for video backgrounds, only if you choose them |
 | github.com (**Android app only**) | The listening model for Recite & review, once, only if you press its button and agree to the download. The web app has its own copy |
 
-These requests contain only what is needed to download the file (which ayah or word). Like any
+These requests contain only what is needed to download the file (which ayah or word, and which
+translation, language or tafsir). Like any
 internet request, they reveal your IP address and the app's name to that service, which handles
 it under its own privacy policy. The app sends no identifiers, account details or usage data.
 

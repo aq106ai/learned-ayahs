@@ -14,6 +14,7 @@ import tempfile
 import threading
 import unittest
 from unittest import mock
+from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.error import HTTPError
@@ -337,6 +338,12 @@ class ServerTest(unittest.TestCase):
         self.assertTrue(headers["Content-Type"].startswith("text/javascript"))
         self.assertEqual(c.request("GET", "/surah/36")[0], 200, "client-side routes get the app shell")
         self.assertEqual(c.request("GET", "/missing.js")[0], 404)
+        for path, there in (("/12", "/#/12"), ("/67/12", "/#/67/12"), ("/67/12/", "/#/67/12"), ("/115", "/#/115")):
+            conn = HTTPConnection(self.base.split("//")[1], timeout=10)  # Client would follow the redirect
+            conn.request("GET", path)
+            answer = conn.getresponse()
+            self.assertEqual((answer.status, answer.getheader("Location")), (302, there), "a link to an ayah")
+            conn.close()
         self.assertEqual(c.request("GET", "/../secret.txt")[0], 404)
         self.assertEqual(c.request("GET", "/%2e%2e/secret.txt")[0], 404)
 

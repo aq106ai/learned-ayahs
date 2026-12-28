@@ -55,6 +55,10 @@ internal object AppReset {
         PlayerSettings.tafsirEdition = ""
         // The welcome guide would sit over every screen these tests drive; WelcomeGuideTest asks for it.
         PlayerSettings.seenIntro = true
+        PlayerSettings.guideOpen.value = false // a test can end with it open, and the process goes on
+        // So would its tips take room in the player; StartTipTest and WelcomeGuideTest ask for them.
+        PlayerSettings.seenStartTip = true
+        PlayerSettings.seenReciteTip = true
         PlayerSettings.lastGlobalId = 0
         LearnedAyahsStore.addAll(seed)
         BookmarksStore.init(context)

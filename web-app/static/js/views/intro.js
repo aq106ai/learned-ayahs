@@ -22,7 +22,7 @@ function whatPage() {
     h('div', {}, h('strong', {}, name), h('p', { class: 'small muted' }, text)));
   return [
     h('div', { class: 'guide-languages', 'data-testid': 'intro-languages' }, uiLanguagePicker({ browser: false })),
-    heading(tx("Mark what you've memorised, and we'll help you not forget it.")),
+    heading(tx("Mark what you've memorised, and this app will help you revise it.")),
     guideDemo(),
     does('headphones', tx('Listen'), tx('Repeat an ayah, go word by word, or follow along.')),
     does('mic', tx('Recite'), tx('Say it from memory while the app listens. It helps when you forget.')),

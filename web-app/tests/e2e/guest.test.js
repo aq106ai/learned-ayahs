@@ -76,7 +76,7 @@ test('with nothing marked, the surah list and the player lead with one thing to 
   assert.equal(await page.isVisible('[data-testid=choose-known]'), true);
   assert.equal(await page.isVisible('[data-testid=mark-many]'), false);
   await page.click('[data-testid=nav-player]');
-  await page.click('[data-testid=player-choose] button');
+  await page.click('[data-testid=tip-start] [data-testid=tip-choose]');
   // Straight to the question, which has no Back here; Close goes back to the player.
   await page.waitForSelector('[data-testid=intro][data-page=know]');
   assert.equal(await page.isVisible('[data-testid=intro-back]'), false);
@@ -84,7 +84,7 @@ test('with nothing marked, the surah list and the player lead with one thing to 
   await page.click('[data-testid=intro-skip]');
   await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
   assert.equal(await page.evaluate(() => location.hash), '#/player');
-  assert.equal(await page.isVisible('[data-testid=player-choose]'), false);
+  assert.equal(await page.locator('.start-tip').count(), 0);
   await page.click('[data-testid=nav-surahs]');
   await page.waitForSelector('[data-testid=revise]');
   assert.equal(await page.isVisible('[data-testid=choose-known]'), false);

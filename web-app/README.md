@@ -190,6 +190,22 @@ Everything else works there too, video making included: the backgrounds' photos 
 export (`backgrounds/nature/`), and everyayah.com and Quran.com's word clips let any site fetch
 their audio (they send `Access-Control-Allow-Origin: *`), which the video's soundtrack needs.
 
+### Links to a surah or an ayah
+
+`/12` opens Surah Yusuf and `/67/12` opens ayah 12 of Al-Mulk. `server.py` answers such an address with a
+redirect to `/#/67/12`. A static host has to do the same, as a redirect (302) and not by serving
+`index.html` there: the app finds its files next to the page. In a CloudFront function, on viewer request:
+
+```js
+function handler(event) {
+  var link = /^\/([0-9]+(\/[0-9]+)?)\/?$/.exec(event.request.uri);
+  if (!link) return event.request;
+  return { statusCode: 302, statusDescription: 'Found', headers: { location: { value: '/#/' + link[1] } } };
+}
+```
+
+Without it the links work only in a browser that has opened the app before, whose service worker does it.
+
 ### Deploying
 
 `server.py` uses Python's threaded HTTP server, which suits a family, a class or a masjid.

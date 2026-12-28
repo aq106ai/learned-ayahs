@@ -100,6 +100,16 @@ self.addEventListener('fetch', (event) => {
   const path = url.pathname;
 
   if (path.includes('/api/')) return;
+  // A link to a surah or an ayah, /67/12: the page finds its files next to it, so it opens as /#/67/12
+  // (core/ayahLink.js). The server does the same; here it also works offline.
+  if (request.mode === 'navigate') {
+    const base = new URL('./', self.location.href).href;
+    const link = /^(\d+(?:\/\d+)?)\/?$/.exec(`${url.origin}${path}`.slice(base.length));
+    if (link) {
+      event.respondWith(Response.redirect(`${base}#/${link[1]}`, 302));
+      return;
+    }
+  }
   // The listening model is kept by the engine itself (la-recite-v1), after checking it. Not twice.
   if (path.includes('/recite-models/')) return;
 

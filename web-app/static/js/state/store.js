@@ -58,6 +58,9 @@ export const DEFAULT_SETTINGS = Object.freeze({
   recite: true,
   // Onboarding
   seenIntro: false,
+  // The one-time tips for someone with nothing marked (views/tip.js).
+  seenStartTip: false,
+  seenReciteTip: false,
   // Web only: stream from everyayah.com directly instead of the server's audio cache.
   streamDirect: false,
 });

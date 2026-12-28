@@ -133,6 +133,8 @@ object PlayerSettings {
     private const val PREFS = "player_settings"
     private const val KEY_REVISION_DELAY = "revision_delay_seconds"
     private const val KEY_SEEN_INTRO = "seen_intro"
+    private const val KEY_SEEN_START_TIP = "seen_start_tip"
+    private const val KEY_SEEN_RECITE_TIP = "seen_recite_tip"
     private const val KEY_RECITER = "reciter"
     private const val KEY_WORD_TRANSLATIONS = "show_word_translations"
     private const val KEY_APP_THEME = "app_theme"
@@ -291,6 +293,14 @@ object PlayerSettings {
             _seenIntro.value = value
             prefs?.edit()?.putBoolean(KEY_SEEN_INTRO, value)?.apply()
         }
+
+    /** The one-time tips for someone with nothing marked (`ui/StartTip.kt`): the player's, and Recite & review's. */
+    var seenStartTip: Boolean
+        get() = prefs?.getBoolean(KEY_SEEN_START_TIP, false) ?: false
+        set(value) { prefs?.edit()?.putBoolean(KEY_SEEN_START_TIP, value)?.apply() }
+    var seenReciteTip: Boolean
+        get() = prefs?.getBoolean(KEY_SEEN_RECITE_TIP, false) ?: false
+        set(value) { prefs?.edit()?.putBoolean(KEY_SEEN_RECITE_TIP, value)?.apply() }
 
     private val _reciter = MutableStateFlow(Reciter.DEFAULT)
     val reciterFlow: StateFlow<Reciter> = _reciter.asStateFlow()

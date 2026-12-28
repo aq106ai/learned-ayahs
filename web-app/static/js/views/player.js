@@ -20,6 +20,7 @@ import { REVISION_DELAY_CHOICES } from '../state/store.js';
 import { learnedCountsBySurah, matchSurahs } from './common.js';
 import { onQuranRedrawn, quranText, setQuran } from './quranText.js';
 import { wordReader } from './wordReader.js';
+import { startTip } from './tip.js';
 import { playerBackground } from './playerBackground.js';
 import { download } from './video.js';
 import { showTafsir } from './tafsir.js';
@@ -36,7 +37,7 @@ import { copyPlain, sharePlain, shareTextOf } from '../video/shareText.js';
 import { onContentLoaded, translationLanguageSync } from '../services/content.js';
 
 import { tx } from '../core/i18n.js';
-export function playerView({ store, engine, server, go, guide }) {
+export function playerView({ store, engine, server, go, guide, byLink = false }) {
   // One word at a time on screen, or the whole ayah. What plays is separate (engine.wordPlayback).
   const wordView = () => Boolean(store.settings.wordView);
   let reader = null;
@@ -74,6 +75,11 @@ export function playerView({ store, engine, server, go, guide }) {
   // The settings listener below redraws the reader, the menu and the footer.
   const showWords = () => store.setSetting('wordView', true);
   const showAyah = () => store.setSetting('wordView', false);
+  /** With nothing marked there is nothing to revise: say so, and let the surah go on. */
+  const chooseMode = (mode) => {
+    if (mode === PlaybackMode.REVISE && !store.learned.size) tip.show('learned');
+    else engine.setMode(mode);
+  };
   const learnedInSurah = (surah) => learnedCountsBySurah(store.learned).get(surah) ?? 0;
   function renderMenu() {
     const other = engine.mode === PlaybackMode.FULL_SURAH ? PlaybackMode.REVISE : PlaybackMode.FULL_SURAH;
@@ -83,7 +89,7 @@ export function playerView({ store, engine, server, go, guide }) {
     // enough: Full Surah Mode is also the way to all the other surahs.
     const sameList = other === PlaybackMode.FULL_SURAH && store.learned.size >= TOTAL_AYAHS;
     menuItems.replaceChildren(...[
-      sameList ? null : menuItem(other === PlaybackMode.REVISE ? tx('Revise Learned Ayahs') : tx('Full Surah Mode'), 'repeat', `mode-${other}`, () => engine.setMode(other)),
+      sameList ? null : menuItem(other === PlaybackMode.REVISE ? tx('Revise Learned Ayahs') : tx('Full Surah Mode'), 'repeat', `mode-${other}`, () => chooseMode(other)),
       wordView()
         ? menuItem(tx('View Full Ayah'), 'type', 'view-ayah', showAyah)
         : menuItem(tx('Word by Word'), 'type', 'toggle-word-by-word', showWords),
@@ -328,20 +334,25 @@ export function playerView({ store, engine, server, go, guide }) {
   const errorRow = h('div', { class: 'notice error row', hidden: true, role: 'alert', 'data-testid': 'player-error' },
     errorText,
     h('button', { class: 'btn small', type: 'button', 'data-testid': 'retry', onClick: () => engine.retry() }, icon('refresh'), tx('Retry')));
-  // With nothing marked a surah can be heard, but there is nothing to revise yet: say what to do next.
-  const chooseRow = h('div', { class: 'notice choose-row', 'data-testid': 'player-choose' },
-    h('span', {}, tx('No ayahs marked yet.')),
-    h('button', { class: 'btn small primary', type: 'button', onClick: () => guide('know') }, tx('Choose what you know')));
   const more = h('div', { class: 'more', 'data-testid': 'more-controls' });
   const reciteHost = h('div', { class: 'recite-host', hidden: true });
   const reviewHost = h('div', { class: 'review-host', role: 'status', hidden: true });
+  // What someone who has marked nothing is told, once each (seenStartTip, seenReciteTip).
+  const tip = startTip({
+    onChoose: () => { reciting?.close(); guide('know'); },
+    onClosed: (focused) => { if (focused) (reciting ?? playBtn).focus(); },
+  });
+  function tipOnce(kind, setting) {
+    if (store.learned.size || store.settings[setting]) return;
+    store.setSetting(setting, true);
+    tip.show(kind);
+  }
 
   const controls = h(
     'div',
     { class: 'controls' },
     reciteHost,
     errorRow,
-    chooseRow,
     h('div', { class: 'now' }, nowTitle, nowMode, moreBtn),
     h('div', { class: 'transport' }, prevAyahBtn, prevBtn, playBtn, nextBtn, nextAyahBtn),
     seekRow,
@@ -423,7 +434,6 @@ export function playerView({ store, engine, server, go, guide }) {
     if (engine.gapPending) nowTitle.textContent += tx(' · pausing before repeat');
     nowMode.textContent = engine.modeLabel;
     errorRow.hidden = !engine.error;
-    chooseRow.hidden = !t || store.learned.size > 0;
     errorText.textContent = engine.error ? `${engine.error} ${tx('Check your connection, or save ayahs for offline in Settings.')}` : '';
     seekRow.hidden = engine.wordPlayback || !t;
     if (t) {
@@ -484,6 +494,7 @@ export function playerView({ store, engine, server, go, guide }) {
       },
     });
     showReciting();
+    tipOnce('recite', 'seenReciteTip');
     reciting?.focus();
   }
 
@@ -1076,7 +1087,7 @@ export function playerView({ store, engine, server, go, guide }) {
 
   // -- wiring ------------------------------------------------------------------------------
 
-  const el = h('div', { class: 'player' }, background.el, head, reviewHost, readerEl, controls);
+  const el = h('div', { class: 'player' }, background.el, head, tip.el, reviewHost, readerEl, controls);
   // The scene on screen colours the whole app, dark or light as the theme says (sceneColours.js).
   // Here it only decides how see-through the bars and the card are.
   function markLightScene() {
@@ -1114,6 +1125,7 @@ export function playerView({ store, engine, server, go, guide }) {
     }),
     engine.on('tick', renderTick),
     store.on((what) => { if (what === 'mistakes') renderMenu(); }),
+    store.on(() => { if (store.learned.size) tip.close(); }),
     store.on((what) => { if (what === 'settings' || what === 'all') {
       applyBackground();
       markLightScene(); // main.js has already re-applied the colours for a theme change
@@ -1132,6 +1144,8 @@ export function playerView({ store, engine, server, go, guide }) {
   renderTick();
   keepAwake();
   void go;
+  // Not behind the welcome, which is on its way for someone new who did not come by a link.
+  if (engine.track && (store.settings.seenIntro || byLink)) tipOnce('start', 'seenStartTip');
 
   return {
     el,

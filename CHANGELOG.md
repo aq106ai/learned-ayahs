@@ -9,6 +9,19 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 ### Added (web)
 - The web app moves to its own address, **learnedayahs.com**. At the old GitHub address a card offers **Take my list with me**, which opens the new one with your learned ayahs and bookmarks; it shows what came and asks before adding it. The list travels inside the link and is sent to no server. The old address stays up. Settings, Mistakes to review and Words to check do not come along.
 
+### Added (Android)
+- **Remove saved recitations**, in Settings under Offline, with how much space they take. It removes the saved ayahs of every reciter after asking; your learned list and the word clips stay.
+
+### Fixed (Android)
+- Changing the reciter while **Save learned ayahs for offline** was still running could keep the rest of the ayahs in the old reciter's voice under the new reciter's name. Each ayah is now always kept under its own reciter, and changing the reciter stops the save and says so. **If you have done this before and hear the wrong voice, use Remove saved recitations and save again.**
+
+### Fixed (web)
+- With the app open in two tabs, the one opened earlier could write its old list over the ayahs, bookmarks and settings changed in the other. Tabs now take in each other's changes, unmarking included, and show them at once.
+- Audio saved for offline now plays offline on learnedayahs.com. It was saved, but only copies of the app that run their own server played it.
+
+### Fixed (privacy policy)
+- It now names api.quran.com, from which the Android app downloads the translations, word meanings and tafsir you choose.
+
 ### Changed (Android)
 - A new install now starts in the **Light** theme. If you already use the app you keep the theme you have, and Dark is still in the Theme sheet.
 - **The first Play starts at once.** It used to save up to three audio files first, and on a slow connection it seemed to do nothing. The sound is now streamed straight away, the Play button shows a ring while it loads, and the files are saved for offline use after that.

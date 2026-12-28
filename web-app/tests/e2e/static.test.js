@@ -8,7 +8,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { launchBrowser, openApp } from './harness.js';
+import { ids, launchBrowser, openApp, wav } from './harness.js';
 
 const WEB_APP = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 // Python's own static server, with a longer queue than its 5: a browser asks for all the app's modules
@@ -102,5 +102,54 @@ test('Recite & review finds its engine under the sub-path', async () => {
   });
   assert.equal(wasm, 'application/wasm');
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await context.close();
+});
+
+test('audio saved for offline plays without a connection, straight from everyayah.com as here', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'allow' });
+  await context.addInitScript(() => {
+    if (!localStorage.getItem('la:v1:guest')) localStorage.setItem('la:v1:guest', JSON.stringify({ settings: { seenIntro: true } }));
+  });
+  const { page, errors } = await openApp(browser, site, { path: 'surahs', query: '?test', context });
+  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.evaluate(async (l) => window.__app.store.setLearnedIds(l), await ids(page, [[112, 1], [112, 2]]));
+  await page.reload(); // now under the service worker
+  await page.waitForSelector('#view > :not(.boot)');
+  // What "Save learned ayahs for offline" leaves (services/offline.js), without asking everyayah.com for it.
+  await page.evaluate(async (bytes) => {
+    const { engine } = window.__app;
+    const cache = await caches.open('la-audio-v1');
+    const urls = [engine.urls.audhu(), engine.urls.bismillah(), ...engine.queue.map((t) => engine.ayahUrl(t))];
+    for (const url of urls) await cache.put(url, new Response(new Uint8Array(bytes), { headers: { 'Content-Type': 'audio/wav' } }));
+  }, [...wav(1.2)]);
+  await context.setOffline(true);
+  await page.reload();
+  await page.waitForSelector('#view > :not(.boot)');
+  await page.click('[data-testid=nav-player]');
+  await page.waitForSelector('[data-testid=reader]');
+  await page.click('[data-testid=play]');
+  await page.waitForFunction(() => window.__app.engine.error || (window.__app.engine.playing && !window.__app.engine.intro), null, { timeout: 15000 });
+  const e = await page.evaluate(() => ({ src: window.__app.engine.audio.dataset.src, error: window.__app.engine.error }));
+  assert.equal(e.error, null);
+  assert.match(e.src, /^https:\/\/everyayah\.com\/data\/MaherAlMuaiqly128kbps\/112/);
+  // A saved ayah can be moved about in, which asks for a part of the file.
+  const answer = await page.evaluate(async (url) => {
+    const res = await fetch(url, { headers: { Range: 'bytes=10-19' } });
+    return [res.status, (await res.arrayBuffer()).byteLength];
+  }, e.src);
+  assert.deepEqual(answer, [206, 10]);
+  assert.deepEqual(errors.filter((x) => !/404/.test(x)), []);
+  await context.close();
+});
+
+test('a tab opened earlier keeps what a newer one marks, and shows it', async () => {
+  const { page: older, context } = await openApp(browser, site, { path: 'surah/112', query: '?test' });
+  const { page: newer } = await openApp(browser, site, { path: 'surah/112', query: '?test', context });
+  await newer.click('[data-testid=learn-1]');
+  await older.waitForFunction(() => window.__app.store.learned.size === 1);
+  await older.evaluate(() => window.__app.store.setLastGlobalId(50)); // it moves on to another ayah
+  await newer.reload();
+  await newer.waitForSelector('#view > :not(.boot)');
+  assert.equal(await newer.evaluate(() => window.__app.store.learned.size), 1);
   await context.close();
 });

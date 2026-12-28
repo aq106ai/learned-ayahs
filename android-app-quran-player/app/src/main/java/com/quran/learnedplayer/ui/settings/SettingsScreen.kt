@@ -43,6 +43,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.quran.learnedplayer.BuildConfig
 import com.quran.learnedplayer.data.AppTheme
+import com.quran.learnedplayer.data.AudioDownloader
 import com.quran.learnedplayer.data.Reciter
 import com.quran.learnedplayer.data.WordAudioDownloader
 import com.quran.learnedplayer.data.WordReciter
@@ -90,6 +92,8 @@ const val TAG_RECITE_TOGGLE = "recite_toggle"
 const val TAG_RECITE_REMOVE = "recite_remove_model"
 const val TAG_TAP_TO_ADVANCE_TOGGLE = "tap_to_advance_toggle"
 const val TAG_DOWNLOAD_OFFLINE = "download_offline"
+const val TAG_REMOVE_RECITATIONS = "remove_saved_recitations"
+const val TAG_REMOVE_RECITATIONS_CONFIRM = "remove_saved_recitations_confirm"
 const val TAG_DOWNLOAD_WORD_CLIPS = "download_word_clips"
 fun reciterTag(reciter: Reciter) = "reciter_${reciter.name}"
 fun wordReciterTag(reciter: WordReciter) = "word_reciter_${reciter.name}"
@@ -114,12 +118,14 @@ fun SettingsScreen(
     val context = LocalContext.current
     val mainExecutor = remember(context) { ContextCompat.getMainExecutor(context) }
 
-    // Counting the cache lists the directory and stats every clip, so it runs off the main thread,
+    // Counting the saved audio lists its directories and stats every file, so it runs off the main thread,
     // and only once the download progress has settled for a moment (it ticks once per file).
     var wordClipsCached by remember { mutableStateOf(0) }
+    var recitationBytes by remember { mutableStateOf(0L) }
     LaunchedEffect(state.downloadProgress, state.tracks) {
         delay(300)
         wordClipsCached = withContext(Dispatchers.IO) { WordAudioDownloader(context).cachedCount() }
+        recitationBytes = withContext(Dispatchers.IO) { AudioDownloader(context).savedBytes() }
     }
 
     Column(
@@ -314,6 +320,7 @@ fun SettingsScreen(
                     modifier = Modifier.padding(top = 8.dp),
                 )
             }
+            if (recitationBytes > 0) RemoveRecitations(recitationBytes, viewModel::removeSavedRecitations)
         }
 
         Section(tx("Your learned ayahs")) {
@@ -368,6 +375,36 @@ private fun Section(title: String, content: @Composable () -> Unit) {
         Column(modifier = Modifier.padding(top = 6.dp)) { content() }
     }
 }
+
+/** The saved ayahs of every reciter, asked about first. */
+@Composable
+private fun RemoveRecitations(bytes: Long, onRemove: () -> Unit) {
+    var asking by rememberSaveable { mutableStateOf(false) }
+    val mb = (bytes + BYTES_IN_MB - 1) / BYTES_IN_MB
+    TextButton(onClick = { asking = true }, modifier = Modifier.testTag(TAG_REMOVE_RECITATIONS)) {
+        Text(tx("Remove saved recitations ({0} MB)", mb), color = AccentGreen)
+    }
+    if (!asking) return
+    AlertDialog(
+        onDismissRequest = { asking = false },
+        containerColor = Panel,
+        title = { Text(tx("Remove saved recitations?"), color = TextPrimary) },
+        text = {
+            Text(
+                tx("This removes the saved ayahs of every reciter from this phone. They play online until you save them again. Your learned list and word clips stay."),
+                color = TextMuted,
+            )
+        },
+        confirmButton = {
+            TextButton(onClick = { asking = false; onRemove() }, modifier = Modifier.testTag(TAG_REMOVE_RECITATIONS_CONFIRM)) {
+                Text(tx("Remove"), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text(tx("Cancel"), color = TextMuted) } },
+    )
+}
+
+private const val BYTES_IN_MB = 1024L * 1024L
 
 @Composable
 private fun Hadith() = Column(Modifier.testTag(TAG_HADITH), verticalArrangement = Arrangement.spacedBy(12.dp)) {

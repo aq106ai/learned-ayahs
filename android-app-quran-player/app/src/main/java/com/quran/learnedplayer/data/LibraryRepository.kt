@@ -103,6 +103,9 @@ class LibraryRepository(context: Context) {
         }
     }
 
+    /** Removes every reciter's saved ayahs; the word clips stay. */
+    suspend fun removeSavedRecitations() = withContext(Dispatchers.IO) { downloader.removeSaved() }
+
     suspend fun cacheAudhuBillah(): Boolean = downloader.cacheAudhuBillah()
 
     suspend fun cacheIntroClips(): Pair<Boolean, Boolean> = downloader.cacheIntroClips()

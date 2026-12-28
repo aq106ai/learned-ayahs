@@ -41,6 +41,11 @@ async function device(name) {
   use();
   const store = new Store();
   store.use = use;
+  // Each device has its own storage, whichever of them was opened last.
+  for (const name of ['persistLocal', 'loadLocal', 'takeInSaved', 'writeProfile']) {
+    const method = store[name]?.bind(store);
+    if (method) store[name] = (...args) => { use(); return method(...args); };
+  }
   store.scheduleSave = () => {}; // the tests say when
   await store.init({ available: true, reachable: online });
   return store;
@@ -160,4 +165,161 @@ test('words to check are a list of their own, on this device only, and an old li
   a.use();
   a.clearChecks();
   assert.equal(storages.a.has('la:v1:checks:user:1'), false);
+});
+
+// -- tabs of one browser: one storage, a copy of it in each -----------------------------------
+
+const GUEST = 'la:v1:guest';
+
+/** One browser. `asleep` tabs hear nothing of the others' writes, as a page the phone has frozen. */
+function oneBrowser(profile = {}) {
+  const data = new Map([[GUEST, JSON.stringify({ v: 2, ...profile })]]);
+  const tabs = [];
+  globalThis.localStorage = {
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => {
+      if (data.get(k) === v) return; // as a browser: no event for the same value
+      data.set(k, v);
+      const from = globalThis.localStorage.writer;
+      for (const tab of tabs) if (tab !== from && !tab.asleep) tab.waiting.push(k);
+    },
+    removeItem: (k) => data.delete(k),
+  };
+  return {
+    data,
+    async open({ asleep = false, server: at = { available: false } } = {}) {
+      const store = new Store();
+      Object.assign(store, { asleep, waiting: [], heard: [], scheduleSave: () => {} });
+      store.on((what) => store.heard.push(what));
+      await store.init(at);
+      store.heard.length = 0;
+      tabs.push(store);
+      return store;
+    },
+    /** What `tab` does, and then the others hearing of it. */
+    act(tab, fn) {
+      globalThis.localStorage.writer = tab;
+      fn(tab);
+      globalThis.localStorage.writer = null;
+      for (const other of tabs) for (const key of other.waiting.splice(0)) other.catchUp?.(key);
+    },
+  };
+}
+
+for (const asleep of [false, true]) {
+  const how = asleep ? 'asleep meanwhile' : 'awake';
+  test(`a tab opened earlier does not undo what a newer one marked (${how})`, async () => {
+    const browser = oneBrowser();
+    const older = await browser.open({ asleep });
+    const newer = await browser.open();
+    browser.act(newer, (s) => s.addLearned([1, 2, 3, 4, 5, 6, 7]));
+    browser.act(newer, (s) => s.toggleBookmark(9));
+    browser.act(older, (s) => s.setLastGlobalId(50)); // it only moved to its next ayah
+    for (const s of [older, await browser.open()]) {
+      assert.deepEqual(ids(s.learned), [1, 2, 3, 4, 5, 6, 7]);
+      assert.deepEqual(ids(s.bookmarks), [9]);
+    }
+  });
+
+  test(`marks, unmarks, bookmarks and settings from two tabs all hold (${how})`, async () => {
+    const browser = oneBrowser({ learned: [1, 2, 3], bookmarks: [7, 8] });
+    const a = await browser.open({ asleep });
+    const b = await browser.open({ asleep });
+    browser.act(a, (s) => s.toggleLearned(1));
+    browser.act(a, (s) => s.toggleBookmark(7));
+    browser.act(b, (s) => s.toggleLearned(20));
+    browser.act(b, (s) => s.removeLearned([2]));
+    browser.act(b, (s) => s.toggleBookmark(9));
+    browser.act(b, (s) => s.setSetting('theme', 'DARK'));
+    browser.act(a, (s) => s.toggleLearned(10));
+    browser.act(a, (s) => s.setSetting('tapToAdvance', false));
+    browser.act(b, (s) => s.setLastGlobalId(50));
+    const again = await browser.open();
+    assert.deepEqual(ids(again.learned), [3, 10, 20]);
+    assert.deepEqual(ids(again.bookmarks), [8, 9]);
+    assert.equal(again.settings.theme, 'DARK');
+    assert.equal(again.settings.tapToAdvance, false);
+  });
+
+  test(`a list cleared in one tab is not brought back by another (${how})`, async () => {
+    const browser = oneBrowser({ learned: [1, 2, 3], bookmarks: [7] });
+    const older = await browser.open({ asleep });
+    const newer = await browser.open();
+    browser.act(newer, (s) => s.setLearnedIds([]));
+    browser.act(newer, (s) => s.toggleBookmark(7));
+    browser.act(older, (s) => s.setLastGlobalId(50));
+    const again = await browser.open();
+    assert.deepEqual([ids(again.learned), ids(again.bookmarks)], [[], []]);
+  });
+}
+
+test('a tab shows what another marked at once, and is not disturbed by its place in the Qur\'an', async () => {
+  const browser = oneBrowser();
+  const a = await browser.open();
+  const b = await browser.open();
+  browser.act(a, (s) => s.addLearned([5]));
+  assert.ok(b.isLearned(5));
+  assert.deepEqual(b.heard, ['all']);
+  b.heard.length = 0;
+  browser.act(a, (s) => s.setLastGlobalId(60));
+  assert.deepEqual(b.heard, []);
+});
+
+test('a page from before the tabs worked together, still open, unmarks nothing', async () => {
+  const browser = oneBrowser();
+  const tab = await browser.open();
+  browser.act(tab, (s) => s.addLearned([1, 2, 3]));
+  // That page writes its whole old copy, with the one mark made in it.
+  browser.act(null, () => globalThis.localStorage.setItem(GUEST, JSON.stringify({ learned: [9], bookmarks: [], settings: {}, progress: {} })));
+  for (const s of [tab, await browser.open()]) assert.deepEqual(ids(s.learned), [1, 2, 3, 9]);
+});
+
+test('two tabs on one account keep and send each other\'s changes, and undo nothing done elsewhere', async () => {
+  const browser = oneBrowser();
+  const at = { available: true, reachable: true };
+  const a = await browser.open({ asleep: true, server: at });
+  const b = await browser.open({ asleep: true, server: at });
+  a.toggleLearned(10);
+  await a.flush();
+  server.learned = [1, 2, 3]; // 10 is unmarked on the phone
+  b.setLastGlobalId(50);
+  await b.flush();
+  assert.deepEqual(server.learned, [1, 2, 3], 'the older tab did not mark it again');
+  assert.deepEqual(ids(b.learned), [1, 2, 3]);
+  online = false;
+  a.toggleLearned(11);
+  b.toggleLearned(1);
+  await a.flush();
+  online = true;
+  await b.flush(); // for both of them: the other may be closed by now
+  assert.deepEqual(server.learned, [2, 3, 11]);
+  await a.pull();
+  assert.deepEqual(ids(a.learned), [2, 3, 11]);
+  assert.equal(a.dirty.size, 0);
+});
+
+test('storage that is full loses nothing marked in this visit', async () => {
+  const browser = oneBrowser({ learned: [1] });
+  const tab = await browser.open();
+  const { setItem } = globalThis.localStorage;
+  globalThis.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
+  tab.toggleLearned(2);
+  tab.toggleLearned(1);
+  tab.toggleLearned(3);
+  assert.deepEqual(ids(tab.learned), [2, 3]);
+  globalThis.localStorage.setItem = setItem;
+  tab.setLastGlobalId(50);
+  assert.deepEqual(ids((await browser.open()).learned), [2, 3]);
+});
+
+test('a tab still open does not write back the copy that signing out in another removed', async () => {
+  const browser = oneBrowser();
+  const at = { available: true, reachable: true };
+  const a = await browser.open({ server: at });
+  const b = await browser.open({ server: at });
+  a.toggleLearned(10);
+  assert.ok(browser.data.has('la:v1:user:1'));
+  await a.signOut();
+  b.catchUp('la:v1:user:1');
+  assert.equal(browser.data.has('la:v1:user:1'), false);
 });

@@ -177,6 +177,22 @@ instead, in index.html's meta tag and the CSP. The engine checks its checksum ag
 (`engine.wordPlayback`, `core/wordSync.js`); their Settings download sits in a **Word audio**
 section, named for playback, as it does on Android.
 
+## The list in several tabs
+
+Every tab holds its own copy of the profile in `localStorage`, so **a tab never writes its copy as it is**:
+`persistLocal()` first takes in what is there (`takeInSaved()`), with what was changed in this tab since it last
+read or wrote it (`seen`) on top, additions and removals alike. An older tab once wiped a list just by moving to
+its next ayah. `catchUp()` shows another tab's changes at once (the `storage` event, or coming back on screen),
+but the merge on writing is what keeps them. `v: 2` in the copy says that a tab which does this wrote it; what is
+missing from a copy without it was not removed by anyone. Recite & review's two lists (`mistakes`, `checks`) are
+still written whole.
+
+## Audio saved for offline
+
+`services/offline.js` saves it under the address the player asks for, and `sw.js` answers from there: `/audio/`
+from our own server, and `AUDIO_SITES` (everyayah.com and audio.qurancdn.com) on the static site, which plays
+them directly. A new audio host goes in both `core/reciters.js` and `AUDIO_SITES` (`tests/unit/sw.test.js`).
+
 ## The account's data
 
 `state/store.js` keeps `base`, the account's data as this browser last saw it, and sends the server only

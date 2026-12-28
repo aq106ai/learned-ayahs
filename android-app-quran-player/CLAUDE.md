@@ -27,6 +27,9 @@ class is gone. Don't reintroduce anything that marks ayahs the user did not choo
 `QuranConstants.RECITER_FOLDER`/`BASE_URL` read `PlayerSettings.reciter` at call time, so every
 `AyahTrack.remoteUrl` and the audio cache directory follow the choice — changing reciter must
 rebuild the playlist (`PlayerViewModel.setReciter`), or existing tracks keep the old URLs.
+**A saved file's folder comes from its track (`AyahTrack.reciterFolder`), never from the chosen reciter**: up to
+1.6.1 a reciter changed during "Save learned ayahs for offline" filed the old voice under the new name for good.
+`setReciter` also stops that save. Settings → Offline → Remove saved recitations clears every reciter's folder.
 
 **Word reciter** is a separate list (`data/WordReciter.kt`), defaulting to Quran.com isolated
 word MP3s (`https://audio.qurancdn.com/wbw/sss_aaa_www.mp3`), streamed or cached under

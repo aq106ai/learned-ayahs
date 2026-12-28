@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { REMOTE } from '../../static/js/core/reciters.js';
 import { ENGINE_BYTES, ENGINE_VERSION, MODELS, MODEL_CACHE } from '../../static/js/core/reciteEngine.js';
 
 const read = (path) => readFileSync(new URL(`../../static/${path}`, import.meta.url));
@@ -40,5 +41,60 @@ test('what the student is told about the download matches the files', () => {
   for (const m of Object.values(MODELS)) {
     assert.match(m.sha256, /^[0-9a-f]{64}$/);
     assert.ok(m.bytes > 20e6);
+  }
+});
+
+// -- audio saved for offline --------------------------------------------------------------------
+
+/** Asks sw.js for `url` while offline, with `saved` in the audio cache; null when it leaves the request alone. */
+async function offlineAnswer(url, { saved = {}, range } = {}) {
+  const listeners = {};
+  const self = { addEventListener: (type, fn) => { listeners[type] = fn; }, location: { origin: 'https://learnedayahs.com' } };
+  const cache = { match: async (key) => (saved[key] ? new Response(saved[key], { headers: { 'Content-Type': 'audio/mpeg' } }) : undefined) };
+  const caches = { open: async (name) => (name === 'la-audio-v1' ? cache : { match: async () => undefined }), match: async () => undefined };
+  const fetch = async () => { throw new TypeError('offline'); };
+  new Function('self', 'caches', 'fetch', sw)(self, caches, fetch);
+  let answer = null;
+  const request = { url, method: 'GET', mode: 'no-cors', headers: new Headers(range ? { Range: range } : {}) };
+  listeners.fetch({ request, respondWith: (p) => { answer = p; } });
+  return answer;
+}
+
+test('the service worker knows every site the audio comes from', () => {
+  const sites = [...sw.match(/const AUDIO_SITES = \[([^\]]+)\]/)[1].matchAll(/'([^']+)'/g)].map((m) => m[1]);
+  assert.deepEqual(sites.sort(), Object.values(REMOTE).map((url) => new URL(url).origin).sort());
+});
+
+const recitation = 'https://everyayah.com/data/MaherAlMuaiqly128kbps/112001.mp3';
+const wordClip = 'https://audio.qurancdn.com/wbw/112_001_001.mp3';
+const own = 'https://learnedayahs.com/audio/everyayah/MaherAlMuaiqly128kbps/112001.mp3';
+
+for (const url of [recitation, wordClip, own]) {
+  test(`saved audio is played offline: ${new URL(url).host}`, async () => {
+    const saved = { [url]: '0123456789' };
+    const whole = await offlineAnswer(url, { saved });
+    assert.equal(whole?.status, 200, 'answered from what was saved');
+    assert.equal(await whole.text(), '0123456789');
+    // Browsers ask for audio in parts; Safari begins with two bytes.
+    for (const [range, body, contentRange] of [
+      ['bytes=0-', '0123456789', 'bytes 0-9/10'],
+      ['bytes=0-1', '01', 'bytes 0-1/10'],
+      ['bytes=4-6', '456', 'bytes 4-6/10'],
+      ['bytes=7-99', '789', 'bytes 7-9/10'],
+      ['bytes=-3', '789', 'bytes 7-9/10'],
+    ]) {
+      const part = await offlineAnswer(url, { saved, range });
+      assert.deepEqual([part.status, await part.text(), part.headers.get('Content-Range')], [206, body, contentRange], range);
+      assert.equal(part.headers.get('Content-Type'), 'audio/mpeg');
+    }
+    const past = await offlineAnswer(url, { saved, range: 'bytes=10-' });
+    assert.deepEqual([past.status, past.headers.get('Content-Range')], [416, 'bytes */10']);
+  });
+}
+
+test('audio that was not saved, and every other site, is left to the network', async () => {
+  await assert.rejects(offlineAnswer(recitation), /offline/);
+  for (const url of ['https://api.quran.com/api/v4/x', 'https://everyayah.com.example/data/a.mp3', 'https://raw.githubusercontent.com/a.jpg']) {
+    assert.equal(await offlineAnswer(url), null, url);
   }
 });

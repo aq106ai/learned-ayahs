@@ -107,8 +107,11 @@ test('Recite & review finds its engine under the sub-path', async () => {
 
 test('audio saved for offline plays without a connection, straight from everyayah.com as here', async () => {
   const context = await browser.newContext({ serviceWorkers: 'allow' });
-  const { page, errors } = await openApp(browser, site, { path: 'surahs', query: '?test', context, seenIntro: false });
-  await page.evaluate(() => { window.__app.store.setSetting('seenIntro', true); return navigator.serviceWorker.ready; });
+  await context.addInitScript(() => {
+    if (!localStorage.getItem('la:v1:guest')) localStorage.setItem('la:v1:guest', JSON.stringify({ settings: { seenIntro: true } }));
+  });
+  const { page, errors } = await openApp(browser, site, { path: 'surahs', query: '?test', context });
+  await page.evaluate(() => navigator.serviceWorker.ready);
   await page.evaluate(async (l) => window.__app.store.setLearnedIds(l), await ids(page, [[112, 1], [112, 2]]));
   await page.reload(); // now under the service worker
   await page.waitForSelector('#view > :not(.boot)');

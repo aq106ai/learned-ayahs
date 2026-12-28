@@ -138,10 +138,11 @@ class SavedRecitationsTest {
     @Test
     fun `with nothing marked, another reciter takes over the surah that is open`() {
         LearnedAyahsStore.clear()
-        PlaylistStore.latest = runBlocking { LibraryRepository(app).buildLocalSnapshot(emptySet()) }
-        model.playSurahFrom(1, 3, persistMode = false, startPlayback = false) // as after Skip in the welcome
+        model.refreshPlaylist()
         settle()
-        assertEquals(7, state.tracks.size)
+        model.playSurahFrom(1, 3, persistMode = false) // as after Skip in the welcome
+        settle()
+        assertEquals(listOf(7, 7), listOf(state.tracks.size, player.mediaItemCount))
         model.setReciter(Reciter.AL_HUSARY)
         settle()
         assertEquals("the surah stays on screen", 7, state.tracks.size)

@@ -3,32 +3,6 @@ on: { push: { branches: [shots/three-step-start] } }
 permissions: { contents: write }
 concurrency: { group: shots, cancel-in-progress: true }
 jobs:
-  web:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    defaults: { run: { working-directory: web-app } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: "22" }
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - run: npm ci && npx playwright install --with-deps chromium
-      - run: mkdir -p "$RUNNER_TEMP/shots" && SHOTS="$RUNNER_TEMP/shots" node --test --test-concurrency=1 tests/e2e/links.test.js tests/e2e/welcome.test.js 2>&1 | tail -250
-      # As store-screenshots.yml does: onto this temporary branch, for a look before it is deleted.
-      - name: Keep the pictures on this branch
-        if: always()
-        working-directory: .
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p pictures/web && cp "$RUNNER_TEMP/shots"/*.png pictures/web/ && git add pictures
-          git commit -m "Pictures: web"
-          for attempt in 1 2 3; do
-            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
-            sleep 5
-          done
-          exit 1
   android:
     runs-on: ubuntu-latest
     timeout-minutes: 45

@@ -17,7 +17,6 @@ import com.quran.learnedplayer.data.ContentRepository
 import com.quran.learnedplayer.player.PlayerSettings
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -96,19 +95,14 @@ class ContentChoicesTest {
         compose.waitUntil(5_000) { compose.onAllNodesWithTagText(TAG_CONTENT_STATUS, "Saheeh International is shown") }
     }
 
+    /** What is shown under the Arabic is the player's switch; without word meanings their language is no choice. */
     @Test
-    fun independent_switches_allow_both_off_and_retain_language() {
+    fun the_language_of_word_meanings_is_offered_only_while_they_are_shown() {
+        PlayerSettings.showWordTranslations = false
         show()
-        val language = PlayerSettings.wordMeaningLanguage
-        compose.onNodeWithTag(TAG_SETTINGS_AYAH_TRANSLATION).performScrollTo().performClick()
-        assertTrue(PlayerSettings.showWordTranslations && PlayerSettings.showAyahTranslation)
-        compose.onNodeWithTag(TAG_WORD_TRANSLATIONS_TOGGLE).performScrollTo().performClick()
-        assertFalse(PlayerSettings.showWordTranslations)
         compose.onNodeWithTag(TAG_CONTENT_WORD_LANGUAGE).assertDoesNotExist()
-        compose.onNodeWithTag(TAG_SETTINGS_AYAH_TRANSLATION).performScrollTo().performClick()
-        assertFalse(PlayerSettings.showAyahTranslation)
-        assertEquals(language, PlayerSettings.wordMeaningLanguage)
-        compose.onNodeWithTag(TAG_WORD_TRANSLATIONS_TOGGLE).performScrollTo().performClick()
+        PlayerSettings.showWordTranslations = true
+        compose.waitForIdle()
         compose.onNodeWithTag(TAG_CONTENT_WORD_LANGUAGE).performScrollTo().assertIsDisplayed()
     }
 

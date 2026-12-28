@@ -2381,6 +2381,10 @@ details.group.current > summary {
   min-height: 56px;
   margin: 14px 0 4px;
   font-size: 1.05rem;
+  white-space: normal; /* enlarged text on a small phone */
+}
+.choose-row .btn {
+  white-space: normal;
 }
 .choose-row {
   display: flex;

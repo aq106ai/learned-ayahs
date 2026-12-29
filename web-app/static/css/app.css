@@ -1361,7 +1361,7 @@ div.mark-row .meta {
   animation: slide-in 0.18s ease-out;
 }
 .panel.start {
-  left: 0;
+  inset-inline-start: var(--menu, 0); /* the menu's width (player.js openPanel) */
 }
 .panel.end {
   right: 0;
@@ -1381,7 +1381,59 @@ div.mark-row .meta {
   padding: 12px 16px 24px;
   flex: 1;
 }
-@keyframes fade {
+@media (max-width: 860px) {
+  .panel.start {
+    inset-inline-start: 0; /* the menu went while it was open */
+  }
+}
+.panel-foot {
+  display: grid;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+}
+.panel-find {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 2px;
+}
+.panel-find .input {
+  flex: 1;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.panel-find .btn {
+  padding-inline: 12px;
+}
+.panel-foot[hidden],
+.panel-find[hidden] {
+  display: none;
+}
+.panel-foot .btn {
+  min-width: 0;
+  white-space: normal;
+}
+.panel-tabs {
+  display: flex;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-tabs button {
+  flex: auto;
+  min-height: 46px;
+  padding: 8px 4px;
+  font-size: 0.9rem;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--accent-2);
+}
+
   from {
     opacity: 0;
   }
@@ -1434,9 +1486,92 @@ details.group summary {
 details.group summary::-webkit-details-marker {
   display: none;
 }
-/* The surah being recited, so a collapsed playlist still says where playback is. */
-details.group.current > summary {
+
+/* The surah list (views/surahPanel.js): a surah, the button that unfolds it, and its ayahs' numbers. */
+.surah-line {
+  display: flex;
+  align-items: center;
+}
+.surah-line .list-row {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+}
+/* Short of room, the count goes onto two lines before the name does. */
+.surah-line .list-row span:first-child {
+  flex: none;
+  max-width: 70%;
+}
+.surah-line .sub {
+  flex: 1 1 0;
+  min-width: 0;
+  font-weight: 400;
+  text-align: end;
+}
+.panel [role='tabpanel'] > p {
+  margin: 0;
+}
+/* Far down a long surah it still says which one it is. */
+.surah-row.unfolded > .surah-line {
+  position: sticky;
+  top: -12px; /* over the panel's own padding */
+  z-index: 1;
+  background: var(--panel);
+}
+.surah-row.current > .surah-line > .list-row {
   color: var(--accent-2);
+  font-weight: 700;
+}
+.surah-line .surah-more,
+.surah-line .star-btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+.surah-more .icon {
+  transition: transform 0.15s;
+}
+.surah-more[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
+}
+.surah-ayahs {
+  padding: 4px 0 14px;
+}
+.ayah-blocks {
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.ayah-blocks .chip {
+  min-height: 40px;
+  padding: 6px 11px;
+}
+.ayah-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+.ayah-cell {
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.ayah-cell:hover {
+  border-color: var(--accent);
+}
+.ayah-cell.learned {
+  background: var(--highlight);
+  color: var(--accent-2);
+  font-weight: 600;
+}
+.ayah-cell.current {
+  outline: 3px solid var(--accent);
+  outline-offset: -1px;
+  font-weight: 700;
 }
 
 .dialog-wrap {

@@ -812,7 +812,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     /**
      * Moves to [surah]:[ayah] in full-surah mode (streams every ayah of the surah).
      * [startPlayback] is true for an explicit Play-from-ayah action (Surah detail);
-     * playlist / bookmark / surah-picker jumps pass false so Play starts audio.
+     * the surah list passes false: what was playing plays on, and what was silent stays silent.
      */
     fun playSurahFrom(surah: Int, ayah: Int) = playSurahFrom(surah, ayah, persistMode = true)
 
@@ -880,16 +880,39 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 playSurahFrom(surah, 1, persistMode = master.isEmpty())
                 return@launch
             }
-            val repeat = PlayerSettings.repeatMode
-            PlayerStateHolder.followListOnPlay = false
-            PlayerSettings.playbackMode = PlaybackMode.REVISE
-            PlayerStateHolder.updateMode(PlaybackMode.REVISE, repeat)
-            val queue = QueueBuilder.buildQueue(master, PlaybackMode.REVISE, repeat, surah)
-            PlayerStateHolder.updateQueue(queue, queue.indexOfFirst { it.globalId == first.globalId })
-            if (PlayerStateHolder.isServiceReady()) {
-                sendModeIntent(PlaybackMode.REVISE, repeat, surah, first.globalId, autoPlay = true, persistMode = true)
+            reviseFrom(master, first, play = true)
+        }
+    }
+
+    private fun reviseFrom(master: List<AyahTrack>, track: AyahTrack, play: Boolean) {
+        val repeat = PlayerSettings.repeatMode
+        PlayerStateHolder.followListOnPlay = false
+        PlayerSettings.playbackMode = PlaybackMode.REVISE
+        PlayerStateHolder.updateMode(PlaybackMode.REVISE, repeat)
+        val queue = QueueBuilder.buildQueue(master, PlaybackMode.REVISE, repeat, track.surah)
+        PlayerStateHolder.updateQueue(queue, queue.indexOfFirst { it.globalId == track.globalId })
+        if (PlayerStateHolder.isServiceReady()) {
+            sendModeIntent(PlaybackMode.REVISE, repeat, track.surah, track.globalId, autoPlay = play, persistMode = true)
+        } else if (play) {
+            playWithServiceForUi()
+        }
+    }
+
+    /**
+     * The surah list's Learned tab: to a learned ayah, in Learned ayahs mode. What was playing plays on from
+     * there; what was silent stays silent, for someone who came to read or recite.
+     */
+    fun goToLearned(globalId: Int) {
+        if (PlaylistStore.latest == null) return
+        viewModelScope.launch {
+            takeInNewMarks()
+            val master = PlaylistStore.latest?.tracks.orEmpty()
+            val track = master.firstOrNull { it.globalId == globalId } ?: return@launch
+            if (uiState.value.mode == PlaybackMode.REVISE && PlayerStateHolder.isServiceReady()) {
+                PlayerSettings.playbackMode = PlaybackMode.REVISE
+                selectTrack(track)
             } else {
-                playWithServiceForUi()
+                reviseFrom(master, track, play = false)
             }
         }
     }
@@ -908,14 +931,6 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             val (surah, ayah) = AyahMapping.globalToSurahAyah(globalId)
             playSurahFrom(surah, ayah, persistMode = false, startPlayback = false)
         }
-    }
-
-    /** Jump to the first learned ayah of [surah] without starting playback. */
-    fun jumpToSurah(surah: Int): Boolean {
-        val master = PlaylistStore.latest?.tracks ?: return false
-        val track = master.firstOrNull { it.surah == surah } ?: return false
-        selectTrack(track)
-        return true
     }
 
     /** Moves to [track] without starting playback. Play starts audio. */

@@ -429,11 +429,6 @@
   "ar": "اختر آية واحدة على الأقل",
   "id": "Pilih minimal satu ayat"
  },
- "Choose surah…": {
-  "ur": "سورت منتخب کریں…",
-  "ar": "اختر سورة…",
-  "id": "Pilih surah…"
- },
  "Chosen": {
   "ur": "منتخب",
   "ar": "مختار",
@@ -649,11 +644,6 @@
   "ar": "مشاهد مرسومة",
   "id": "Pemandangan lukisan"
  },
- "e.g. 114": {
-  "ur": "مثلاً 114",
-  "ar": "مثلًا 114",
-  "id": "mis. 114"
- },
  "Enable": {
   "ur": "فعال کریں",
   "ar": "تفعيل",
@@ -668,11 +658,6 @@
   "ur": "پوری آیات کا انگریزی ترجمہ (پلیئر اور شیئر کی گئی ویڈیوز)",
   "ar": "الترجمة الإنجليزية للآيات كاملة (المشغل والفيديوهات المشتركة)",
   "id": "Terjemahan bahasa Inggris untuk ayat utuh (pemutar dan video yang dibagikan)"
- },
- "Enter a surah number": {
-  "ur": "سورت کا نمبر لکھیں",
-  "ar": "أدخل رقم السورة",
-  "id": "Masukkan nomor surah"
  },
  "EveryAyah · everyayah.com": {
   "ur": "EveryAyah · everyayah.com",
@@ -753,16 +738,6 @@
   "ur": "اشارے",
   "ar": "الإيماءات",
   "id": "Gerakan"
- },
- "Go": {
-  "ur": "جائیں",
-  "ar": "انتقال",
-  "id": "Buka"
- },
- "Go to surah": {
-  "ur": "سورت پر جائیں",
-  "ar": "الذهاب إلى السورة",
-  "id": "Buka surah"
  },
  "If you notice a mistake in the text, a meaning or a recitation, please report it to the source it comes from, listed above. Problems with the app itself can be reported at github.com/aq106ai/learned-ayahs/issues.": {
   "ur": "اگر آپ کو متن، معنی یا تلاوت میں کوئی غلطی نظر آئے تو براہِ کرم اوپر درج اس کے ماخذ کو اطلاع دیں۔ خود ایپ کے مسائل github.com/aq106ai/learned-ayahs/issues پر بتائے جا سکتے ہیں۔",
@@ -868,11 +843,6 @@
   "ur": "یاد کی ہوئی آیات · سورت دہرائیں",
   "ar": "الآيات المحفوظة · تكرار السورة",
   "id": "Ayat hafalan · ulangi surah"
- },
- "Learned surahs ({0})": {
-  "ur": "یاد کی ہوئی سورتیں ({0})",
-  "ar": "السور المحفوظة ({0})",
-  "id": "Surah hafalan ({0})"
  },
  "Let anyone who can reach this server create an account. Close it once your family or class is set up.": {
   "ur": "جو بھی اس سرور تک پہنچ سکے اسے اکاؤنٹ بنانے دیں۔ جب آپ کا خاندان یا جماعت سیٹ ہو جائے تو اسے بند کر دیں۔",
@@ -1124,11 +1094,6 @@
   "ar": "لم يُدخَل شيء بعد.",
   "id": "Belum ada yang diisi."
  },
- "Nothing in the playlist yet.": {
-  "ur": "پلے لسٹ میں ابھی کچھ نہیں۔",
-  "ar": "لا شيء في قائمة التشغيل بعد.",
-  "id": "Daftar putar masih kosong."
- },
  "Nothing is downloaded. The bundled translation and meanings always stay.": {
   "ur": "کچھ ڈاؤن لوڈ نہیں ہوا۔ ایپ کے ساتھ شامل ترجمہ اور معانی ہمیشہ رہتے ہیں۔",
   "ar": "لا شيء منزَّل. تبقى الترجمة والمعاني المضمَّنة دائمًا.",
@@ -1254,11 +1219,6 @@
   "ar": "المشغل",
   "id": "Pemutar"
  },
- "Playlist": {
-  "ur": "پلے لسٹ",
-  "ar": "قائمة التشغيل",
-  "id": "Daftar putar"
- },
  "Preparing preview…": {
   "ur": "پیش منظر تیار ہو رہا ہے…",
   "ar": "جارٍ تجهيز المعاينة…",
@@ -1268,11 +1228,6 @@
   "ur": "آڈیو تیار ہو رہی ہے…",
   "ar": "جارٍ تجهيز الصوت…",
   "id": "Menyiapkan audio…"
- },
- "Prev": {
-  "ur": "پچھلا",
-  "ar": "السابق",
-  "id": "Sebelumnya"
  },
  "Preview of the first ayah": {
   "ur": "پہلی آیت کا پیش منظر",
@@ -1719,16 +1674,6 @@
   "ar": "السورة",
   "id": "Surah"
  },
- "Surah #": {
-  "ur": "سورت نمبر",
-  "ar": "رقم السورة",
-  "id": "No. surah"
- },
- "Surah {0} is not in your learned playlist": {
-  "ur": "سورت {0} آپ کی یاد کی ہوئی پلے لسٹ میں نہیں ہے",
-  "ar": "السورة {0} ليست في قائمة آياتك المحفوظة",
-  "id": "Surah {0} tidak ada di daftar putar hafalan Anda"
- },
  "Surah {0} · {1}": {
   "ur": "سورت {0} · {1}",
   "ar": "سورة {0} · {1}",
@@ -1788,11 +1733,6 @@
   "ur": "تفسیر · {0} {1}:{2}",
   "ar": "التفسير · {0} {1}:{2}",
   "id": "Tafsir · {0} {1}:{2}"
- },
- "Tap a surah to expand · tap an ayah to go there": {
-  "ur": "سورت کھولنے کے لیے دبائیں · آیت پر جانے کے لیے اسے دبائیں",
-  "ar": "اضغط سورة لتوسيعها · اضغط آية للانتقال إليها",
-  "id": "Ketuk surah untuk meluaskannya · ketuk ayat untuk menuju ke sana"
  },
  "Tap the player to move to the next ayah (or word).": {
   "ur": "اگلی آیت (یا لفظ) پر جانے کے لیے پلیئر دبائیں۔",
@@ -2014,11 +1954,6 @@
   "ar": "تفعيل",
   "id": "Nyalakan"
  },
- "Type a surah number or pick from your learned surahs below.": {
-  "ur": "سورت کا نمبر لکھیں یا نیچے اپنی یاد کی ہوئی سورتوں میں سے چنیں۔",
-  "ar": "اكتب رقم السورة أو اختر من سورك المحفوظة أدناه.",
-  "id": "Ketik nomor surah atau pilih dari surah hafalan Anda di bawah."
- },
  "Type what you've learned — for example:\n36:1-83,  2:255,  Al-Baqarah 1-5,  112,  78-114": {
   "ur": "جو یاد کیا ہے وہ لکھیں — مثلاً:\n⁦36:1-83⁩،  2:255،  البقرہ ⁦1-5⁩،  112،  ⁦78-114⁩",
   "ar": "اكتب ما حفظته — مثلًا:\n⁦36:1-83⁩،  2:255،  البقرة ⁦1-5⁩،  112،  ⁦78-114⁩",
@@ -2058,11 +1993,6 @@
   "ur": "ہر آیت کا نشان ہٹائیں؟",
   "ar": "إلغاء تحديد كل آية؟",
   "id": "Hapus tanda semua ayat?"
- },
- "Use a number from 1 to 114": {
-  "ur": "1 سے 114 تک کا نمبر لکھیں",
-  "ar": "استخدم رقمًا من 1 إلى 114",
-  "id": "Gunakan angka 1 sampai 114"
  },
  "User": {
   "ur": "صارف",
@@ -2304,11 +2234,6 @@
   "ar": "{0} مقطع",
   "id": "{0} bagian"
  },
- "{0} surahs · {1} ayahs · {2}": {
-  "ur": "{0} سورتیں · {1} آیات · {2}",
-  "ar": "{0} سورة · {1} آية · {2}",
-  "id": "{0} surah · {1} ayat · {2}"
- },
  "{0} surahs · {1} sections": {
   "ur": "{0} سورتیں · {1} حصّے",
   "ar": "{0} سورة · {1} مقطع",
@@ -2419,11 +2344,6 @@
   "ar": "{percent}% · {perfect} من {total} آيات ممتازة · {mistakes} تحتاج إلى مراجعة",
   "id": "{percent}% · {perfect} dari {total} ayat sempurna · {mistakes} perlu dilatih"
  },
- "{surahs} surahs · {n} ayahs · {mode}": {
-  "ur": "{surahs} سورتیں · {n} آیات · {mode}",
-  "ar": "{surahs} سورة · {n} آية · {mode}",
-  "id": "{surahs} surah · {n} ayat · {mode}"
- },
  "{surahs} surahs · {n} sections": {
   "ur": "{surahs} سورتیں · {n} حصّے",
   "ar": "{surahs} سورة · {n} مقطع",
@@ -2468,11 +2388,6 @@
   "ur": "اس آیت اور قاری کے لیے الفاظ کے اوقات دستیاب نہیں۔ لفظ کی تکرار بند کریں یا لفظی صوتی کلپس منتخب کریں۔",
   "ar": "توقيت الكلمات غير متاح لهذه الآية والقارئ. أوقف تكرار الكلمة أو اختر مقاطع الكلمات.",
   "id": "Waktu kata tidak tersedia untuk ayat dan qari ini. Matikan Ulangi kata atau pilih Klip kata."
- },
- "Manage": {
-  "ur": "انتظام",
-  "ar": "إدارة",
-  "id": "Kelola"
  },
  "Revise": {
   "ur": "دہرائی",
@@ -3993,5 +3908,35 @@
   "ur": "یہ ایپ کس لیے ہے، دہرائی کیوں ضروری ہے، اس کے ماخذ اور رازداری کی پالیسی۔",
   "ar": "الغرض من التطبيق، ولماذا نراجع، ومصادره، وسياسة الخصوصية.",
   "id": "Untuk apa aplikasi ini, mengapa muraja'ah, sumber-sumbernya, dan kebijakan privasinya."
+ },
+ "Mark": {
+  "ur": "نشان لگائیں",
+  "ar": "تحديد",
+  "id": "Tandai"
+ },
+ "Surah name or 2:255": {
+  "ur": "سورت کا نام یا 2:255",
+  "ar": "اسم السورة أو 2:255",
+  "id": "Nama surah atau 2:255"
+ },
+ "Ayahs of {surah}": {
+  "ur": "سورت {surah} کی آیات",
+  "ar": "آيات سورة {surah}",
+  "id": "Ayat surah {surah}"
+ },
+ "Search all surahs": {
+  "ur": "تمام سورتوں میں تلاش کریں",
+  "ar": "ابحث في كل السور",
+  "id": "Cari di semua surah"
+ },
+ "No bookmarks yet.": {
+  "ur": "ابھی کوئی بک مارک نہیں۔",
+  "ar": "لا توجد مفضلة بعد.",
+  "id": "Belum ada markah."
+ },
+ "Ayahs of {0}": {
+  "ur": "سورت {0} کی آیات",
+  "ar": "آيات سورة {0}",
+  "id": "Ayat surah {0}"
  }
 }

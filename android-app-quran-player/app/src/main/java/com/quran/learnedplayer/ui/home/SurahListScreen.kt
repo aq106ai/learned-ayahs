@@ -197,7 +197,7 @@ private fun SurahList(
     head: LazyListScope.() -> Unit,
 ) {
     val surahs = remember(query) {
-        (1..114).filter { matchesSurah(it, query) }
+        (1..114).filter { SurahNames.matches(it, query) }
     }
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag(TAG_SURAH_LIST),
@@ -276,11 +276,4 @@ private fun SurahRow(
             contentAlignment = Alignment.Center,
         ) { MarkCircle(all = allLearned, some = learnedCount > 0) }
     }
-}
-
-private fun matchesSurah(surah: Int, query: String): Boolean {
-    if (query.isBlank()) return true
-    val q = query.trim()
-    return surah.toString() == q ||
-        (SurahNames.name(surah).contains(q, ignoreCase = true) || SurahNames.latin(surah).contains(q, ignoreCase = true))
 }

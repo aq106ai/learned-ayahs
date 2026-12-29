@@ -104,7 +104,7 @@ function surahByName(raw) {
 }
 
 /** One spelling for the ways Arabic and Urdu keyboards write a name: "سورۃ البقرہ", "البقرة" and "بقرة" are one key. */
-function normaliseArabic(name) {
+export function normaliseArabic(name) {
   return name
     .replace(/[أإآٱ]/g, 'ا')
     .replace(/[ىیئ]/g, 'ي')

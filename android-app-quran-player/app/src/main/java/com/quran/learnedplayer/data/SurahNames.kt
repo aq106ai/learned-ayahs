@@ -49,6 +49,14 @@ object SurahNames {
     /** The name to show: in Arabic script when the interface is Urdu or Arabic. */
     fun name(surah: Int): String = if (UiStrings.isRtl) ARABIC.getOrNull(surah - 1) ?: latin(surah) else latin(surah)
 
+    /** What a search for surahs finds: its number, or part of its name in either script. */
+    fun matches(surah: Int, query: String): Boolean {
+        val q = query.trim()
+        if (q.isEmpty() || surah.toString() == q || latin(surah).contains(q, ignoreCase = true)) return true
+        val typed = AyahRef.normaliseArabic(q)
+        return typed.any { it in '\u0621'..'\u06d3' } && AyahRef.normaliseArabic(arabic(surah)).contains(typed)
+    }
+
     fun label(surah: Int): String = "$surah · ${name(surah)}"
 
     fun title(surah: Int): String = tx("Surah {0} · {1}", surah, name(surah))

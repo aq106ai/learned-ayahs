@@ -56,6 +56,7 @@ import androidx.core.content.ContextCompat
 import com.quran.learnedplayer.BuildConfig
 import com.quran.learnedplayer.data.AppTheme
 import com.quran.learnedplayer.data.AudioDownloader
+import com.quran.learnedplayer.data.PinsStore
 import com.quran.learnedplayer.data.Reciter
 import com.quran.learnedplayer.data.WordAudioDownloader
 import com.quran.learnedplayer.data.WordReciter
@@ -325,13 +326,14 @@ fun SettingsScreen(
 
         Section(tx("Your learned ayahs")) {
             val learned by viewModel.learnedIds.collectAsState()
+            val pins by PinsStore.pins.collectAsState()
             Text(
                 text = tx("Back up your list, or move it to another phone or the web app."),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMuted,
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-                OutlinedButton(onClick = onExport, enabled = learned.isNotEmpty(), modifier = Modifier.testTag(TAG_EXPORT)) { Text(tx("Export")) }
+                OutlinedButton(onClick = onExport, enabled = learned.isNotEmpty() || pins.isNotEmpty(), modifier = Modifier.testTag(TAG_EXPORT)) { Text(tx("Export")) }
                 OutlinedButton(onClick = onImport, modifier = Modifier.testTag(TAG_SETTINGS_IMPORT)) { Text(tx("Import")) }
                 UnmarkAll(learned, viewModel::removeLearned, onExport)
             }

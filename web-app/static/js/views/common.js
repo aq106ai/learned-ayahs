@@ -2,7 +2,7 @@
 
 import { dialog, downloadText, h, pickFile, toast } from '../lib/dom.js';
 import { exportLearned, parseImport, suggestedFileName } from '../core/learnedExport.js';
-import { formatRefs, normaliseArabic } from '../core/ayahRef.js';
+import { arabicLetters, formatRefs, normaliseArabic, plain } from '../core/ayahRef.js';
 import { SURAH_COUNT, globalToSurahAyah, surahName, surahNameArabic, surahNameLatin } from '../core/quran.js';
 
 import { tx } from '../core/i18n.js';
@@ -17,12 +17,14 @@ export function learnedCountsBySurah(ids) {
 
 const nameKey = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
 
-export function matchSurahs(query) {
+export function matchSurahs(typed) {
+  const query = plain(typed);
   const q = nameKey(query.trim());
   const all = Array.from({ length: SURAH_COUNT }, (_, i) => i + 1);
   if (!q && /[\u0621-\u06d3]/.test(query)) {
     const name = normaliseArabic(query);
-    return all.filter((s) => normaliseArabic(surahNameArabic(s)).includes(name));
+    const soFar = arabicLetters(query).replace(/^سوره/, ''); // "الب" is on its way to "البقرة"
+    return all.filter((s) => normaliseArabic(surahNameArabic(s)).includes(name) || arabicLetters(surahNameArabic(s)).includes(soFar));
   }
   if (!q) return all;
   return all.filter((s) => String(s) === q || String(s).startsWith(q) || nameKey(surahName(s)).includes(q) || nameKey(surahNameLatin(s)).includes(q));

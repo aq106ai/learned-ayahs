@@ -22,7 +22,7 @@
 //
 // The learned list is the user's and only the user's: nothing is ever marked on their behalf.
 
-import { api, ApiError } from '../services/api.js';
+import { api, ApiError, soon } from '../services/api.js';
 import { emailAuth } from '../services/emailAuth.js';
 import { applyPinChanges, bothPinChanges, cleanName, cleanPins, followBookmarks, listPins, matchBookmarks, newPinId, pinChanges, pinnedAyahs } from '../core/pins.js';
 import { isValidGlobalId } from '../core/quran.js';
@@ -232,6 +232,9 @@ export class Store extends EventTarget {
     this.saveTimer = null;
     this.saving = null; // the save under way, if any
     this.saves = 0;
+    this.arrival = null; // of a sign-in that this start finished
+    this.following = false;
+    this.starting = null; // what is left of a start on a slow connection
     this.ended = false; // the last session here ended without anybody asking for it
     this.syncState = 'local'; // local | synced | saving | offline | error
   }
@@ -262,10 +265,16 @@ export class Store extends EventTarget {
     emailAuth.use(server.available ? server.accounts : null);
     if (emailAuth.active) {
       // The tokens on this device say who it is, with or without a connection.
-      this.user = emailAuth.user();
+      const user = emailAuth.user();
+      if (user && !readLocal(`user:${user.id}`)) {
+        this.loadLocal();
+        if (server.reachable) await this.startWith(this.finishSignIn(user));
+        return;
+      }
+      this.user = user;
       this.loadLocal();
       if (!this.user) return;
-      if (server.reachable) await this.pull();
+      if (server.reachable) await this.startWith(this.pull());
       else this.setSync('offline');
       return;
     }
@@ -278,7 +287,7 @@ export class Store extends EventTarget {
         if (me.user) {
           this.user = me.user;
           this.loadLocal(); // instant start from the local copy...
-          await this.pull(); // ...then the account's data
+          await this.startWith(this.pull()); // ...then the account's data
           return;
         }
       } catch (err) {
@@ -294,6 +303,52 @@ export class Store extends EventTarget {
       }
     }
     this.loadLocal();
+  }
+
+  /**
+   * On a slow connection the start goes on with this device's copy. `starting` is then the rest of `work`,
+   * and 'late' says that it is done.
+   */
+  async startWith(work) {
+    let waiting = true;
+    this.starting = work.then(() => {
+      this.starting = null;
+      if (!waiting) this.emit('late');
+    });
+    await soon(this.starting);
+    waiting = false;
+  }
+
+  /**
+   * The page went away between the code and the account's data: signed in, with nothing taken in yet. Until
+   * the server answers this stays the guest's, and the next start tries again. `arrival` is what enter() found.
+   */
+  async finishSignIn(user) {
+    this.following = true;
+    try {
+      this.arrival = await this.enter(user);
+      this.emit('arrival');
+    } catch (err) {
+      if (err.status === 401) emailAuth.signOut();
+    } finally {
+      this.following = false;
+    }
+  }
+
+  /** Signed in from another tab while this one was a guest's: into the same account, or marks made here would stay behind. */
+  async followSignIn() {
+    // One whose own session ended says so, and waits to be asked.
+    if (this.user || this.ended || this.following || !emailAuth.active) return;
+    const user = emailAuth.user();
+    if (!user || !readLocal(`user:${user.id}`)) return; // nobody, or that tab is still at it
+    this.following = true;
+    try {
+      await this.enter(user);
+    } catch {
+      // Out of reach: when this tab is looked at again.
+    } finally {
+      this.following = false;
+    }
   }
 
   /** Who is signed in on this device, so an offline start opens their profile. */
@@ -362,6 +417,7 @@ export class Store extends EventTarget {
 
   /** Another tab wrote `key`, or this one is back on screen and may have missed it. */
   catchUp(key = STORAGE_PREFIX + this.profileKey) {
+    if (!this.user) this.followSignIn();
     // Only the pins' copy changes when one is renamed.
     if (![this.profileKey, PINS + this.profileKey].some((mine) => key === STORAGE_PREFIX + mine)) return;
     const saved = readLocal(this.profileKey);
@@ -683,10 +739,13 @@ export class Store extends EventTarget {
   }
 
   async enter(user) {
-    const wasGuest = !this.user;
-    const guestLearned = new Set(this.learned);
     // Fetch the account before switching to it, so the app never shows a half-loaded profile.
     const data = await api('GET', 'data');
+    // Only now: an ayah may have been marked in the meantime.
+    const wasGuest = !this.user;
+    const guestLearned = new Set(this.learned);
+    const guestPins = this.listPins().map(({ ayah, name }) => ({ ayah, name }));
+    const { mistakes, checks } = this;
     const accountIsNew = data.revision === 0 && !data.updatedAt;
     this.user = user;
     this.seen = null; // that was another profile's
@@ -707,6 +766,9 @@ export class Store extends EventTarget {
       if (!startsHere) {
         this.learned = new Set();
         this.pins = {};
+      } else {
+        if (mistakes.length && !this.mistakes.length) this.saveMistakes(mistakes);
+        if (checks.length && !this.checks.length) this.saveChecks(checks);
       }
       this.base = snapshot(NOTHING_SAVED);
     } else {
@@ -719,7 +781,7 @@ export class Store extends EventTarget {
     this.emit('all');
     if (!this.dirty.size) this.setSync('synced');
     this.emit('session');
-    return { guestLearned: wasGuest ? guestLearned : new Set(), accountIsNew: startsHere };
+    return { guestLearned: wasGuest ? guestLearned : new Set(), guestPins: wasGuest ? guestPins : [], accountIsNew: startsHere };
   }
 
   async signOut() {

@@ -30,6 +30,7 @@ class Aws {
   live = new Map(); // access token -> email
   refresh = new Map(); // refresh token -> email
   code = '12345678';
+  slow = 0; // ms before it answers a GET
   down = 0; // the status every call to the API gets, such as 503
   seconds = 3600;
   made = 0;
@@ -103,6 +104,7 @@ class Aws {
     });
     await context.route(`${server.url}api/**`, async (route) => {
       const request = route.request();
+      if (this.slow && request.method() === 'GET') await new Promise((resolve) => { setTimeout(resolve, this.slow); });
       const [status, body] = this.api(request.method(), request.url().split('/api/')[1], request.headers(), request.postDataJSON());
       return route.fulfill({ status, json: body });
     });
@@ -144,6 +146,22 @@ test('a new account keeps what the browser had, and brings it to another device'
     assert.deepEqual(x.errors, []);
     await x.context.close();
   }
+});
+
+test('pins made before signing in to an older account are offered on their own too', async () => {
+  aws.users.set(EMAIL, { sub: 's', data: { ...empty(), learned: [50], settings: { seenIntro: true }, revision: 3, updatedAt: 'then' } });
+  const { page, context, errors } = await open();
+  await store(page, (s) => s.addPin(300, 'Mine'));
+  await page.evaluate(() => { location.hash = '#/account'; });
+  await page.fill('[data-testid=email]', EMAIL);
+  await page.click('[data-testid=auth-submit]');
+  await page.fill('[data-testid=code]', aws.code);
+  await page.click('[data-testid=auth-submit]');
+  await page.click('.dialog button:text-is("Add")');
+  await page.waitForSelector('.player');
+  assert.deepEqual(await store(page, (s) => s.listPins().map((pin) => [pin.ayah, pin.name])), [[300, 'Mine']]);
+  assert.deepEqual(errors, []);
+  await context.close();
 });
 
 test('an older account asks before adding this browser’s ayahs', async () => {
@@ -228,6 +246,22 @@ test('with the server down a guest carries on, and someone signed in keeps the l
   assert.equal(await guest.page.locator('[data-testid=nav-account]').count(), 0);
   assert.deepEqual(guest.errors, []);
   await guest.context.close();
+});
+
+test('a slow server: the list on this device shows at once, and the place from another device is still taken up', async () => {
+  const { page, context, errors } = await open({ learned: [1, 2, 3] });
+  await signIn(page);
+  await store(page, (s) => s.flush());
+  Object.assign(aws.users.get(EMAIL).data, { learned: [1, 2, 3, 300], progress: { lastGlobalId: 300 } });
+  aws.users.get(EMAIL).data.revision += 1;
+  aws.slow = 6000;
+  await page.reload();
+  await page.waitForSelector('.player', { timeout: 5500 });
+  assert.deepEqual(await learned(page), [1, 2, 3]);
+  await page.waitForFunction(() => window.__app.engine.track?.globalId === 300, null, { timeout: 15_000 });
+  assert.deepEqual(await learned(page), [1, 2, 3, 300]);
+  assert.deepEqual(errors, []);
+  await context.close();
 });
 
 test('signing out ends the session on the server and takes the account’s list off this device', async () => {

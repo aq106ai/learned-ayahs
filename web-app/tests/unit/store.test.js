@@ -34,6 +34,7 @@ globalThis.fetch = async (url, { method, body }) => {
 };
 
 const { Store } = await import('../../static/js/state/store.js');
+const { emailAuth } = await import('../../static/js/services/emailAuth.js');
 
 /** A page on one of the devices; the same device again is that browser restarted. */
 async function device(name) {
@@ -487,4 +488,95 @@ test('moving through the Qur\'an saves now and then, not at every ayah; a mark s
   const before = saves;
   t.mock.timers.tick(600);
   assert.equal(saves, before + 1);
+});
+
+// -- signing in by email: what a page that closes, or a second tab, must not lose ------------------
+
+const EMAIL = { available: true, reachable: true, accounts: { kind: 'email', region: 'r', clientId: 'c' } };
+const TOKENS = 'la:v1:tokens';
+const tokens = (id = 'x') => JSON.stringify({ id, email: `${id}@example.com`, access: 'a', refresh: 'r', until: Date.now() + 3600_000 });
+const tick = (ms = 20) => new Promise((resolve) => { setTimeout(resolve, ms); });
+
+test('a sign-in whose page closed before the list came is finished by the next start', async () => {
+  const browser = oneBrowser({ learned: [5, 6] });
+  browser.data.set(TOKENS, tokens());
+  browser.data.set('la:v1:unsaved:user:x', JSON.stringify({ learned: { add: [9], remove: [1] } })); // marked offline, before the last session ended
+  const page = await browser.open({ server: EMAIL });
+  assert.equal(page.user.id, 'x');
+  assert.deepEqual(ids(page.learned), [2, 3, 9]);
+  assert.deepEqual(server.learned, [2, 3, 9]);
+  assert.deepEqual([ids(page.arrival.guestLearned), page.arrival.accountIsNew], [[5, 6], false], 'to be offered, as after any sign-in');
+  assert.equal((await browser.open({ server: EMAIL })).arrival, null, 'once');
+});
+
+test('a new account finished that way starts from what the browser had', async () => {
+  server = structuredClone(account);
+  const browser = oneBrowser({ learned: [5, 6] });
+  browser.data.set(TOKENS, tokens());
+  const page = await browser.open({ server: EMAIL });
+  assert.deepEqual([ids(page.learned), server.learned, page.arrival.accountIsNew], [[5, 6], [5, 6], true]);
+});
+
+test('while the server cannot be reached the page stays the guest\'s, and still signed in for next time', async () => {
+  const browser = oneBrowser({ learned: [5, 6] });
+  browser.data.set(TOKENS, tokens());
+  online = false;
+  const page = await browser.open({ server: EMAIL });
+  assert.deepEqual([page.user, ids(page.learned), browser.data.has(TOKENS)], [null, [5, 6], true]);
+  online = true;
+  assert.equal((await browser.open({ server: EMAIL })).user.id, 'x');
+});
+
+test('a second tab follows when somebody signs in in the first', async () => {
+  const browser = oneBrowser({ learned: [5] });
+  const first = await browser.open({ server: EMAIL });
+  const second = await browser.open({ server: EMAIL });
+  browser.data.set(TOKENS, tokens());
+  second.catchUp(TOKENS);
+  await tick();
+  assert.equal(second.user, null, 'not before the first tab is done');
+  await first.enter({ id: 'x' });
+  second.catchUp('la:v1:user:x');
+  await tick();
+  assert.equal(second.user.id, 'x');
+  second.toggleLearned(20);
+  await second.flush();
+  assert.deepEqual(server.learned, [1, 2, 3, 20]);
+  assert.deepEqual(JSON.parse(browser.data.get(GUEST)).learned, [5]);
+});
+
+test('a start shows this device\'s copy when the account\'s answer is slow, and takes the answer in later', async () => {
+  const browser = oneBrowser();
+  browser.data.set(TOKENS, tokens());
+  await browser.open({ server: EMAIL });
+  server.learned.push(30);
+  const { fetch } = globalThis;
+  let answer;
+  globalThis.fetch = async (...args) => { await new Promise((resolve) => { answer = resolve; }); return fetch(...args); };
+  try {
+    const page = new Store();
+    page.scheduleSave = () => {};
+    const before = Date.now();
+    await page.init(EMAIL);
+    assert.ok(Date.now() - before < 3000);
+    assert.deepEqual(ids(page.learned), [1, 2, 3]);
+    page.toggleLearned(40); // meanwhile
+    answer();
+    await tick(50);
+    assert.deepEqual(ids(page.learned), [1, 2, 3, 30, 40]);
+  } finally {
+    globalThis.fetch = fetch;
+  }
+});
+
+test('the lists of Recite & review come along into an account started from this browser', async () => {
+  server = structuredClone(account);
+  const browser = oneBrowser({ learned: [5] });
+  const page = await browser.open({ server: EMAIL });
+  page.noteMistake({ id: 5, word: 1, kind: 'missed' });
+  page.noteCheck({ id: 6, word: 0, kind: 'unclear' });
+  browser.data.set(TOKENS, tokens());
+  await page.enter(emailAuth.user());
+  assert.deepEqual([page.mistakes.length, page.checks.length], [1, 1]);
+  assert.ok(browser.data.has('la:v1:mistakes:user:x'));
 });

@@ -16,6 +16,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - **Remove saved recitations**, in Settings under Offline, with how much space they take. It removes the saved ayahs of every reciter after asking; your learned list and the word clips stay.
 
 ### Fixed (Android)
+- With a pause set before each repeat, choosing another ayah during that pause stopped the sound. It now plays on with the ayah you chose.
 - Changing the reciter while **Save learned ayahs for offline** was still running could keep the rest of the ayahs in the old reciter's voice under the new reciter's name. Each ayah is now always kept under its own reciter, and changing the reciter stops the save and says so. **If you have done this before and hear the wrong voice, use Remove saved recitations and save again.**
 
 ### Fixed (web)

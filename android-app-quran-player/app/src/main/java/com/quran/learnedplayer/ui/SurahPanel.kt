@@ -59,6 +59,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
@@ -308,7 +309,9 @@ private fun Surahs(
         }
         BoxWithConstraints(Modifier.weight(1f)) {
             val nameWidth = (maxWidth - 24.dp - 48.dp - 24.dp) * 0.7f
-            val columns = ((maxWidth - 24.dp + CELL_GAP) / (CELL + CELL_GAP)).toInt().coerceAtLeast(1)
+            // Three digits have to fit in a cell at the largest text sizes too.
+            val cell = CELL * (LocalDensity.current.fontScale / 1.4f).coerceAtLeast(1f)
+            val columns = ((maxWidth - 24.dp + CELL_GAP) / (cell + CELL_GAP)).toInt().coerceAtLeast(1)
             val entries = remember(surahs, unfolded, columns, learnedOnly, learned) { surahPanelEntries(surahs, ::ayahsOf, unfolded, columns) }
             val above = if (typed != null) 1 else 0
             LaunchedEffect(query) { if (query.isNotEmpty()) list.scrollToItem(0) }
@@ -389,12 +392,18 @@ private fun FollowCurrent(
     tab: Any,
     unfold: (AyahTrack) -> Unit,
 ) {
+    fun cellOf(track: AyahTrack) =
+        entries.indexOfFirst { it is SurahPanelEntry.Ayahs && it.surah == track.surah && track.ayah in it.ayahs }
     fun indexOf(track: AyahTrack): Int {
-        val cell = entries.indexOfFirst { it is SurahPanelEntry.Ayahs && it.surah == track.surah && track.ayah in it.ayahs }
+        val cell = cellOf(track)
         val at = if (cell >= 0) cell else entries.indexOfFirst { it is SurahPanelEntry.Head && it.surah == track.surah }
         return if (at < 0) -1 else at + above
     }
-    fun onScreen(index: Int) = list.layoutInfo.visibleItemsInfo.any { it.index == index }
+    // The ayah itself: its surah's name stays on screen above any other stretch of the surah.
+    fun onScreen(track: AyahTrack): Boolean {
+        val cell = cellOf(track)
+        return cell >= 0 && list.layoutInfo.visibleItemsInfo.any { it.index == cell + above }
+    }
 
     var last by remember(tab) { mutableStateOf<AyahTrack?>(null) }
     var goTo by remember(tab) { mutableStateOf(current) }
@@ -402,7 +411,7 @@ private fun FollowCurrent(
         val was = last
         last = current
         if (current == null || was == null || was.globalId == current.globalId) return@LaunchedEffect
-        if (!onScreen(indexOf(was))) return@LaunchedEffect
+        if (!onScreen(was)) return@LaunchedEffect
         unfold(current)
         goTo = current
     }

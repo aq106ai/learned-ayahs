@@ -1437,6 +1437,7 @@ div.mark-row .meta {
   color: var(--accent-2);
 }
 
+@keyframes fade {
   from {
     opacity: 0;
   }

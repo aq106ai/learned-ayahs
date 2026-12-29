@@ -57,6 +57,16 @@ export const TOKENS_KEY = 'la:v1:tokens';
 /** The app starts without a server that takes longer than this to say it is there. */
 const PROBE_TIMEOUT_MS = 6000;
 
+/** How long a start waits for each answer that it can do without: this device has its own copy of the list. */
+const START_WAIT_MS = 1500;
+
+/** What `answer` gives, or `otherwise` when a start has waited long enough for it. */
+export function soon(answer, otherwise) {
+  let timer;
+  const enough = new Promise((resolve) => { timer = setTimeout(resolve, START_WAIT_MS, otherwise); });
+  return Promise.race([answer, enough]).finally(() => clearTimeout(timer));
+}
+
 function remembered() {
   try {
     const saved = JSON.parse(localStorage.getItem(SERVER_KEY) ?? 'null');
@@ -75,9 +85,10 @@ export async function probeServer() {
   const { saved, signedIn } = remembered();
   const asking = askServer();
   // Accounts by email are only there to be signed in to. Nobody is, so nothing here waits for the answer:
-  // it is for the next visit.
-  if (saved?.accounts && !signedIn) return { ...saved, available: true, reachable: true };
-  return asking;
+  // it is for the next visit. Somebody who is signed in waits a little: they have their local copy.
+  if (!saved?.accounts) return asking;
+  const before = { ...saved, available: true, reachable: true };
+  return signedIn ? soon(asking, before) : before;
 }
 
 async function askServer() {

@@ -97,6 +97,26 @@ class SurahPanelTest {
     }
 
     @Test
+    fun another_stretch_of_the_surah_being_played_stays_open_while_it_plays_on() {
+        open((1..200).map { id(2, it) }.toSet(), track(2, 5))
+        tap(surahPanelBlockTag(101))
+        compose.onNodeWithTag(surahPanelAyahTag(id(2, 101))).assertIsDisplayed()
+        current = track(2, 6)
+        compose.waitForIdle()
+        compose.onNodeWithTag(surahPanelAyahTag(id(2, 101))).assertIsDisplayed()
+        compose.onNodeWithTag(surahPanelAyahTag(id(2, 6))).assertDoesNotExist()
+    }
+
+    @Test
+    fun a_surah_folded_away_stays_folded_while_it_plays_on() {
+        open((1..20).map { id(2, it) }.toSet(), track(2, 5))
+        tap(surahPanelUnfoldTag(2))
+        current = track(2, 6)
+        compose.waitForIdle()
+        compose.onNodeWithTag(surahPanelAyahTag(id(2, 6))).assertDoesNotExist()
+    }
+
+    @Test
     fun an_ayah_can_be_typed_in_all_surahs() {
         open(setOf(id(112, 1)), track(112, 1))
         tap(surahPanelTabTag(SurahPanelTab.ALL))
@@ -144,5 +164,12 @@ class SurahPanelTest {
         assertEquals(listOf(2), (1..114).filter { SurahNames.matches(it, "البقرہ") })
         assertEquals(listOf(11), (1..114).filter { SurahNames.matches(it, "11") })
         assertTrue((1..114).all { SurahNames.matches(it, " ") })
+        assertEquals(listOf(36), (1..114).filter { SurahNames.matches(it, "٣٦") })
+        assertEquals(listOf(55), (1..114).filter { SurahNames.matches(it, "الرحمٰن") })
+        // From its first letters on, with "the" in front.
+        for (surah in 1..114) {
+            val name = SurahNames.arabic(surah)
+            for (n in 1..name.length) assertTrue("$surah: ${name.take(n)}", SurahNames.matches(surah, name.take(n)))
+        }
     }
 }

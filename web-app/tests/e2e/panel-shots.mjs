@@ -42,7 +42,7 @@ const sketch = async (page, design, opts) => page.evaluate(async ([kind, o]) => 
     .sk-row.on{background:var(--highlight)}
     .sk-row .surah-num{width:32px;height:32px;font-size:.82rem;border-radius:9px}
     .sk-row .n{font-weight:600;line-height:1.25}.sk-row .m{flex:1;min-width:0}.sk-row .s{font-size:.8rem;color:var(--muted)}
-    .sk-row .icon{width:18px;height:18px;color:var(--muted);flex:none}.sk-row.on .n,.sk-row.on .s{color:var(--accent-2)}
+    .sk-row>.icon{width:18px;height:18px;color:var(--muted);flex:none}.sk-row.on .n,.sk-row.on .s{color:var(--accent-2)}
     .sk-ayahs{display:flex;flex-wrap:wrap;gap:6px;padding:4px 8px 12px 50px}
     .sk-ayahs span{min-width:36px;height:34px;padding:0 6px;display:grid;place-items:center;border:1px solid var(--border);border-radius:9px;font-size:.88rem;font-variant-numeric:tabular-nums}
     .sk-ayahs .on{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff);font-weight:700}

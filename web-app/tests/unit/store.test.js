@@ -527,6 +527,20 @@ test('while the server cannot be reached the page stays the guest\'s, and still 
   assert.equal((await browser.open({ server: EMAIL })).user.id, 'x');
 });
 
+test('an ayah marked while that start is still waiting is offered too', async () => {
+  const browser = oneBrowser({ learned: [5] });
+  browser.data.set(TOKENS, tokens());
+  const page = new Store();
+  page.scheduleSave = () => {};
+  page.server = EMAIL;
+  emailAuth.use(EMAIL.accounts);
+  page.loadLocal();
+  const finishing = page.finishSignIn(emailAuth.user());
+  page.toggleLearned(77);
+  await finishing;
+  assert.deepEqual(ids(page.arrival.guestLearned), [5, 77]);
+});
+
 test('a second tab follows when somebody signs in in the first', async () => {
   const browser = oneBrowser({ learned: [5] });
   const first = await browser.open({ server: EMAIL });
@@ -561,8 +575,13 @@ test('a start shows this device\'s copy when the account\'s answer is slow, and 
     assert.ok(Date.now() - before < 3000);
     assert.deepEqual(ids(page.learned), [1, 2, 3]);
     page.toggleLearned(40); // meanwhile
+    server.progress = { lastGlobalId: 5000 }; // from another device
+    const heard = [];
+    page.on((what) => heard.push(what));
     answer();
     await tick(50);
+    assert.equal(page.progress.lastGlobalId, 5000);
+    assert.equal(heard.at(-1), 'late', 'for the player to go there');
     assert.deepEqual(ids(page.learned), [1, 2, 3, 30, 40]);
   } finally {
     globalThis.fetch = fetch;

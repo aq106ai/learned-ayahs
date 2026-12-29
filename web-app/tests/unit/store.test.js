@@ -611,6 +611,7 @@ test('the lists of Recite & review come along into an account started from this 
   await page.enter(emailAuth.user());
   assert.deepEqual([page.mistakes.length, page.checks.length], [1, 1]);
   assert.ok(browser.data.has('la:v1:mistakes:user:x'));
+});
 
 // -- pins ------------------------------------------------------------------------------------
 

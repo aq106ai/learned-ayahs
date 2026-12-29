@@ -51,6 +51,7 @@ import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -239,6 +240,19 @@ fun PlayerScreen(
     // nothing to divide into sections.
     var showSections by remember { mutableStateOf(false) }
 
+    val pinnedHere = state.currentTrack?.let { now -> pins.any { it.ayah == now.globalId } } == true
+    val onPin: () -> Unit = {
+        state.currentTrack?.globalId?.let { ayah ->
+            val here = PinsStore.at(ayah)
+            pinNotice = null
+            when {
+                here.isEmpty() -> pinNotice = pinAyah(ayah)
+                here.size == 1 -> editingPin = here.first().id
+                else -> { panelOnPins = true; showSurahPanel = true }
+            }
+        }
+    }
+
     // The scene palette is already the app's colours. The bars let the picture show through them;
     // a light palette lets less through, so dark text never lands on a dark part of the picture.
     val lightScene = withBackground && currentPalette.isLight
@@ -283,6 +297,8 @@ fun PlayerScreen(
                         onOpenSettings = onOpenSettings,
                         onOpenBackground = { showBackgroundSheet = true },
                         onShare = if (state.currentTrack != null) ({ showShare = true }) else null,
+                        pinned = pinnedHere,
+                        onPin = if (state.currentTrack != null) onPin else null,
                         onTafsir = if (state.currentTrack != null) ({ showTafsir = true }) else null,
                         onRecite = state.currentTrack?.takeIf { showRecite && (reciting != null || recite.offers(it)) }?.let { track ->
                             {
@@ -369,7 +385,7 @@ fun PlayerScreen(
                     }
                 }
 
-                // Takes no room of its own either: over the foot of the ayah, by the button that brings it.
+                // Takes no room of its own either: over the foot of the ayah.
                 pinNotice?.takeIf { !showSurahPanel }?.let { notice ->
                     Box(
                         Modifier.zIndex(1f).fillMaxWidth().height(0.dp).wrapContentHeight(Alignment.Bottom, unbounded = true),
@@ -412,18 +428,8 @@ fun PlayerScreen(
                         onPlayRequested = onPlayRequested,
                         expanded = panelExpanded,
                         onToggleExpanded = { panelExpanded = !panelExpanded },
-                        pinned = state.currentTrack?.let { now -> pins.any { it.ayah == now.globalId } } == true,
-                        onPin = {
-                            state.currentTrack?.globalId?.let { ayah ->
-                                val here = PinsStore.at(ayah)
-                                pinNotice = null
-                                when {
-                                    here.isEmpty() -> pinNotice = pinAyah(ayah)
-                                    here.size == 1 -> editingPin = here.first().id
-                                    else -> { panelOnPins = true; showSurahPanel = true }
-                                }
-                            }
-                        },
+                        pinned = pinnedHere,
+                        onPin = onPin,
                         chrome = chrome,
                     )
                 }
@@ -528,6 +534,8 @@ private fun ReaderHeader(
     onOpenSettings: () -> Unit,
     onOpenBackground: () -> Unit,
     onShare: (() -> Unit)?,
+    pinned: Boolean = false,
+    onPin: (() -> Unit)? = null,
     onTafsir: (() -> Unit)? = null,
     onRecite: (() -> Unit)? = null,
     reciting: Boolean = false,
@@ -608,6 +616,9 @@ private fun ReaderHeader(
                     tag = TAG_WORD_MEANINGS_MENU,
                 ) { menuOpen = false; onToggleWordMeanings() }
                 androidx.compose.material3.HorizontalDivider(color = Border)
+                MenuAction(if (pinned) tx("Edit pin") else tx("Pin this ayah"), Icons.Outlined.PushPin, TAG_PIN_AYAH_MENU, enabled = onPin != null) {
+                    menuOpen = false; onPin?.invoke()
+                }
                 MenuAction(tx("Tafsir"), Icons.AutoMirrored.Filled.MenuBook, TAG_OPEN_TAFSIR, enabled = onTafsir != null) {
                     menuOpen = false; onTafsir?.invoke()
                 }
@@ -746,7 +757,7 @@ private fun BottomPlaybackPanel(
                     maxLines = 1,
                 )
             }
-            if (state.currentTrack != null) PinButton(pinned, onPin)
+            if (pinned) PinButton(onPin)
             Icon(
                 imageVector = if (expanded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess,
                 contentDescription = if (expanded) tx("Collapse controls") else tx("Expand controls"),

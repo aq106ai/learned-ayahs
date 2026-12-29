@@ -76,6 +76,7 @@ import com.quran.learnedplayer.ui.theme.TextPrimary
 import kotlinx.coroutines.delay
 
 const val TAG_PIN = "pin"
+const val TAG_PIN_AYAH_MENU = "pin_ayah_menu"
 const val TAG_PIN_CARD = "pin_card"
 const val TAG_PIN_UNDO = "pin_undo"
 const val TAG_PIN_NAME_IT = "pin_name_it"
@@ -107,15 +108,18 @@ private fun moveInstead(new: Pin, id: String): PinNotice? {
     return PinNotice(if (was.name.isEmpty()) tx("Pinned: {0}", new.place) else tx("{0} is here now.", was.name)) { PinsStore.put(was) }
 }
 
-/** On the ayah on screen: one tap pins it. */
+/**
+ * Beside the title of a pinned ayah, and of no other: a button that is always there was one more thing for someone
+ * new to wonder about. An ayah is pinned from the menu.
+ */
 @Composable
-fun PinButton(pinned: Boolean, onClick: () -> Unit) {
+fun PinButton(onClick: () -> Unit) {
     val on = tx("Pinned")
-    IconButton(onClick = onClick, modifier = Modifier.semantics { if (pinned) stateDescription = on }.testTag(TAG_PIN)) {
+    IconButton(onClick = onClick, modifier = Modifier.semantics { stateDescription = on }.testTag(TAG_PIN)) {
         Icon(
-            if (pinned) Icons.Filled.PushPin else Icons.Outlined.PushPin,
-            contentDescription = if (pinned) tx("Edit pin") else tx("Pin this ayah"),
-            tint = if (pinned) AccentGreen else TextMuted,
+            Icons.Filled.PushPin,
+            contentDescription = tx("Edit pin"),
+            tint = AccentGreen,
         )
     }
 }

@@ -700,15 +700,24 @@ test('with nothing marked the list opens on All surahs, and Learned says how to 
 });
 
 // Pins (views/pins.js): from the ayah on screen, with a name, moved along, and in the list once there are any.
+/** From the player's three dots, as Tafsir and Share. */
+const pinFromMenu = async (page) => {
+  await page.click('[data-testid=open-actions-menu]');
+  await page.click('[data-testid=pin-ayah]');
+};
 const pinned = (page) => page.evaluate(() => window.__app.store.listPins().map((p) => [p.ayah, p.name]));
 
-test('an ayah is pinned in one tap, named, and the pin moved to the next one in two', async () => {
+test('an ayah is pinned from the menu, named, and the pin moved to the next one', async () => {
   const { page, context, errors } = await playerWith([[112, 1], [112, 2], [112, 3]]);
   const [one, two, three] = await ids(page, [[112, 1], [112, 2], [112, 3]]);
   assert.equal(await page.isVisible('[data-testid=pin-card]'), false);
-  await page.click('[data-testid=pin]');
+  assert.equal(await page.isVisible('[data-testid=pin]'), false, 'nothing about pins until there is one');
+  const rowHeight = () => page.$eval('.controls .now', (el) => el.getBoundingClientRect().height);
+  const height = await rowHeight();
+  await pinFromMenu(page);
   assert.deepEqual(await pinned(page), [[one, '']]);
-  assert.equal(await page.getAttribute('[data-testid=pin]', 'aria-pressed'), 'true');
+  assert.equal(await page.isVisible('[data-testid=pin]'), true);
+  assert.equal(await rowHeight(), height, 'the pin comes without moving anything');
   assert.match(await page.textContent('[data-testid=pin-card]'), /Pinned: Al-Ikhlas · Ayah 1/);
   assert.equal(await page.$('[data-testid=pin-move]'), null, 'no other pin to move here');
   assert.equal(await page.evaluate(() => window.__app.engine.track.ayah), 1, 'the tap did not go on to the next ayah');
@@ -716,7 +725,7 @@ test('an ayah is pinned in one tap, named, and the pin moved to the next one in 
   // The card is about the ayah that was pinned, though the player has gone on.
   await page.evaluate(() => window.__app.engine.next());
   await page.waitForFunction(() => window.__app.engine.track.ayah === 2);
-  assert.equal(await page.getAttribute('[data-testid=pin]', 'aria-pressed'), 'false');
+  assert.equal(await page.isVisible('[data-testid=pin]'), false, 'only on a pinned ayah');
   await page.click('[data-testid=pin-name-it]');
   assert.equal(await page.evaluate(() => document.activeElement.id), 'pin-name');
   assert.equal(await page.getAttribute('[data-testid=pin-name]', 'placeholder'), 'Al-Ikhlas · Ayah 1');
@@ -726,7 +735,7 @@ test('an ayah is pinned in one tap, named, and the pin moved to the next one in 
   assert.deepEqual(await pinned(page), [[one, 'Morning']]);
   assert.equal(await page.isVisible('[data-testid=pin-card]'), false);
 
-  await page.click('[data-testid=pin]');
+  await pinFromMenu(page);
   await page.click('[data-testid=pin-move]:has-text("Morning")');
   assert.deepEqual(await pinned(page), [[two, 'Morning']], 'moved, and no second one left behind');
   assert.match(await page.textContent('[data-testid=pin-card]'), /Morning is here now\./);
@@ -735,12 +744,24 @@ test('an ayah is pinned in one tap, named, and the pin moved to the next one in 
 
   await page.evaluate(() => window.__app.engine.next());
   await page.waitForFunction(() => window.__app.engine.track.ayah === 3);
-  await page.click('[data-testid=pin]');
+  await pinFromMenu(page);
   await page.click('[data-testid=pin-undo]');
   assert.deepEqual(await pinned(page), [[one, 'Morning']], 'taken back');
-  await page.click('[data-testid=pin]');
-  await page.keyboard.press('Tab');
+  await pinFromMenu(page);
   assert.deepEqual(await pinned(page), [[one, 'Morning'], [three, '']]);
+
+  // Pinned, the menu has its form too; removed from the pin, the keyboard is not left nowhere.
+  await page.click('[data-testid=open-actions-menu]');
+  assert.equal((await page.textContent('[data-testid=pin-ayah]')).trim(), 'Edit pin');
+  await page.keyboard.press('Escape');
+  await page.focus('[data-testid=pin]');
+  await page.keyboard.press('Enter');
+  await page.click('.dialog .btn.danger');
+  await page.waitForSelector('.dialog', { state: 'detached' });
+  assert.equal(await page.isVisible('[data-testid=pin]'), false);
+  await page.waitForFunction(() => document.activeElement.matches('[data-testid=expand-controls]'));
+  await page.click('[data-testid=open-actions-menu]');
+  assert.equal((await page.textContent('[data-testid=pin-ayah]')).trim(), 'Pin this ayah');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -761,7 +782,7 @@ test('the pin dialog moves a pin anywhere, refuses no such ayah, and a removed p
   await page.click('.dialog .btn.primary');
   await page.waitForSelector('.dialog', { state: 'detached' });
   assert.deepEqual(await pinned(page), [[far, 'Mine']]);
-  assert.equal(await page.getAttribute('[data-testid=pin]', 'aria-pressed'), 'false');
+  assert.equal(await page.isVisible('[data-testid=pin]'), false);
 
   // From the list, back to the ayah on screen; Escape closes the dialog and leaves the list open.
   await openList(page);
@@ -830,7 +851,7 @@ test('bookmarks from before are pins, and on a surah\'s own page an ayah is pinn
   await context.close();
 });
 
-test('the pin button, its card and its dialog fit the smallest phone in every language', async () => {
+test('the pin, its menu item, its card and its dialog fit the smallest phone in every language', async () => {
   for (const language of ['en', 'ur', 'ar', 'id']) {
     const setup = (c) => c.addInitScript((l) => localStorage.setItem('la.uiLanguage', l), language);
     const { page, context, errors } = await openApp(browser, server, { path: 'player', query: '?test', setup });
@@ -843,8 +864,10 @@ test('the pin button, its card and its dialog fit the smallest phone in every la
       return b.width && !el.closest('.pin-card-more') && (b.left < -1 || b.right > innerWidth + 1);
     }).map((el) => el.className || el.textContent), root);
     const small = (root) => page.$$eval(`${root} button`, (all) => all.map((el) => el.getBoundingClientRect()).filter((b) => b.width && (b.width < 40 || b.height < 40)).length);
+    await page.click('[data-testid=open-actions-menu]');
+    assert.deepEqual([await outside('.player-menu-items'), await small('.player-menu-items')], [[], 0], `${language} menu`);
+    await page.click('[data-testid=pin-ayah]');
     assert.deepEqual([await outside('.controls'), await small('.controls .now')], [[], 0], language);
-    await page.click('[data-testid=pin]');
     assert.deepEqual([await outside('.pin-card'), await small('.pin-card')], [[], 0], `${language} card`);
     await page.click('[data-testid=pin-name-it]');
     assert.deepEqual(await outside('.dialog'), [], `${language} dialog`);

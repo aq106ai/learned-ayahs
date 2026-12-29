@@ -20,20 +20,15 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import com.quran.learnedplayer.ui.player.TafsirSheet
-import androidx.compose.material.icons.automirrored.filled.QueueMusic
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Mic
@@ -53,10 +48,8 @@ import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.TextFields
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Subtitles
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Wallpaper
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -66,11 +59,8 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -92,7 +82,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -105,9 +94,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quran.learnedplayer.data.AyahMapping
 import com.quran.learnedplayer.data.LearnedAyahsStore
-import com.quran.learnedplayer.data.AyahSections
-import com.quran.learnedplayer.data.QuranConstants
-import com.quran.learnedplayer.data.SurahNames
 import com.quran.learnedplayer.player.AyahOverflowMode
 import com.quran.learnedplayer.player.PlaybackMode
 import com.quran.learnedplayer.player.PlayerSettings
@@ -143,7 +129,6 @@ import com.quran.learnedplayer.ui.theme.currentPalette
 const val TAG_EMPTY_BROWSE = "empty_browse_surahs"
 const val TAG_TOGGLE_WORD_BY_WORD = "toggle_word_by_word"
 const val TAG_VIEW_FULL_AYAH = "view_ayah"
-const val TAG_OPEN_SECTIONS = "open_sections"
 const val TAG_AYAH_OVERFLOW_MENU = "menu_ayah_overflow"
 
 fun ayahOverflowModeTag(mode: AyahOverflowMode) = "ayah_overflow_mode_${mode.name}"
@@ -159,10 +144,6 @@ const val TAG_FULLSCREEN_PREVIOUS = "fullscreen_previous"
 const val TAG_PREVIOUS_AYAH = "previous_ayah"
 const val TAG_NEXT_AYAH = "next_ayah"
 const val TAG_OPEN_SURAH_PANEL = "open_surah_panel"
-const val TAG_OPEN_PLAYLIST_PANEL = "open_playlist_panel"
-const val TAG_SURAH_PANEL_SEARCH = "surah_panel_search"
-const val TAG_SURAH_PANEL_LIST = "surah_panel_list"
-const val TAG_MANAGE_AYAHS = "manage_ayahs"
 const val TAG_OPEN_SETTINGS = "open_settings_from_player"
 const val TAG_SHARE = "share_from_player"
 const val TAG_OPEN_TAFSIR = "open_tafsir"
@@ -171,14 +152,13 @@ const val TAG_WORD_MEANINGS_MENU = "menu_word_meanings"
 const val TAG_REPEAT_WORD = "repeat_word_toggle"
 const val TAG_READER_CARD = "reader_card"
 const val TAG_EXPAND_PANEL = "expand_playback_panel"
-fun surahPanelRowTag(surah: Int) = "surah_panel_row_$surah"
 fun revisionDelayTag(seconds: Int) = "revision_delay_$seconds"
 fun playbackModeTag(mode: PlaybackMode) = "playback_mode_${mode.name}"
 fun repeatModeTag(repeat: RepeatMode) = "repeat_mode_${repeat.name}"
 
 /**
- * The whole player: an immersive ayah reader fills the screen, with surah navigation and the
- * playlist as button-triggered side panels and playback controls in an expandable bottom panel.
+ * The whole player: an immersive ayah reader fills the screen, with the surah list as a
+ * button-triggered side panel and playback controls in an expandable bottom panel.
  * There is no separate "Now Playing" screen distinct from the fullscreen reader any more — this
  * *is* both.
  */
@@ -211,7 +191,6 @@ fun PlayerScreen(
     val wordByWord by PlayerSettings.wordViewFlow.collectAsState()
     var panelExpanded by rememberSaveable { mutableStateOf(false) }
     var showSurahPanel by remember { mutableStateOf(false) }
-    var showPlaylistPanel by remember { mutableStateOf(false) }
     var showBackgroundSheet by remember { mutableStateOf(false) }
     var showShare by remember { mutableStateOf(false) }
     var showTafsir by remember { mutableStateOf(false) }
@@ -294,7 +273,6 @@ fun PlayerScreen(
 
                         onToggleTranslation = { PlayerSettings.showAyahTranslation = !showTranslation },
                         onOpenSurahPanel = { showSurahPanel = true },
-                        onOpenPlaylistPanel = { showPlaylistPanel = true },
                         onOpenSettings = onOpenSettings,
                         onOpenBackground = { showBackgroundSheet = true },
                         onShare = if (state.currentTrack != null) ({ showShare = true }) else null,
@@ -427,34 +405,22 @@ fun PlayerScreen(
                 edge = SidePanelEdge.START,
                 onDismiss = { showSurahPanel = false },
             ) {
-                SurahNavPanel(
-                    viewModel = viewModel,
-                    currentSurah = state.currentTrack?.surah,
-                    // Only while revising learned ayahs: Full surah streams every ayah of the
-                    // surah, marked or not, so there is nothing to divide into sections.
-                    onOpenSections = if (state.mode == PlaybackMode.REVISE) {
-                        { showSurahPanel = false; showSections = true }
-                    } else {
-                        null
-                    },
-                    onDismiss = { showSurahPanel = false },
-                    onBrowseSurahs = onBrowseSurahs,
+                val bookmarkedIds by viewModel.bookmarkedIds.collectAsState()
+                val close = { showSurahPanel = false }
+                SurahPanel(
+                    learnedIds = learnedIds,
+                    bookmarkedIds = bookmarkedIds,
+                    current = state.currentTrack,
+                    revising = state.mode == PlaybackMode.REVISE,
+                    onGoToLearned = { close(); viewModel.goToLearned(it) },
+                    onGoTo = { surah, ayah -> close(); viewModel.playSurahFrom(surah, ayah, persistMode = true, startPlayback = false) },
+                    onGoToBookmark = { close(); viewModel.playBookmark(it) },
+                    onToggleBookmark = viewModel::toggleBookmark,
+                    onOpenSections = { close(); showSections = true },
+                    onChoose = { close(); onChoose() },
+                    onMark = onBrowseSurahs,
+                    onDismiss = close,
                 )
-            }
-
-            SidePanel(
-                visible = showPlaylistPanel,
-                edge = SidePanelEdge.END,
-                onDismiss = { showPlaylistPanel = false },
-            ) {
-                if (state.tracks.isNotEmpty()) {
-                    PlaylistScreen(
-                        state = state,
-                        viewModel = viewModel,
-                        onDismiss = { showPlaylistPanel = false },
-                        onPlayRequested = onPlayRequested,
-                    )
-                }
             }
         }
     }
@@ -475,8 +441,7 @@ fun PlayerScreen(
         firstWordOf = { surah, ayah -> viewModel.firstWordOf(surah, ayah) },
         onGoTo = { globalId ->
             showSections = false
-            // The section's first ayah is marked, so it is already in the learned queue.
-            state.tracks.firstOrNull { it.globalId == globalId }?.let { viewModel.selectTrack(it) }
+            viewModel.goToLearned(globalId)
         },
         onDismiss = { showSections = false },
     )
@@ -522,7 +487,6 @@ private fun ReaderHeader(
     onWordViewChange: (Boolean) -> Unit,
     onToggleTranslation: () -> Unit,
     onOpenSurahPanel: () -> Unit,
-    onOpenPlaylistPanel: () -> Unit,
     onOpenSettings: () -> Unit,
     onOpenBackground: () -> Unit,
     onShare: (() -> Unit)?,
@@ -543,7 +507,7 @@ private fun ReaderHeader(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             IconButton(onClick = onOpenSurahPanel, modifier = Modifier.testTag(TAG_OPEN_SURAH_PANEL)) {
-                Icon(Icons.AutoMirrored.Filled.List, contentDescription = tx("Browse surahs"), tint = TextMuted)
+                Icon(Icons.AutoMirrored.Filled.List, contentDescription = tx("Surahs"), tint = TextMuted)
             }
             Text(
                 text = state.fullscreenMeta,
@@ -558,9 +522,6 @@ private fun ReaderHeader(
                 IconToggleButton(checked = reciting, onCheckedChange = { onRecite() }, modifier = Modifier.testTag(TAG_RECITE)) {
                     Icon(Icons.Filled.Mic, contentDescription = tx("Recite & review"), tint = if (reciting) AccentGreen else TextMuted)
                 }
-            }
-            IconButton(onClick = onOpenPlaylistPanel, modifier = Modifier.testTag(TAG_OPEN_PLAYLIST_PANEL)) {
-                Icon(Icons.AutoMirrored.Filled.QueueMusic, contentDescription = tx("Playlist"), tint = TextMuted)
             }
             var menuOpen by remember { mutableStateOf(false) }
             Box {
@@ -1080,120 +1041,4 @@ private fun ModeChip(
             )
         }
     }
-}
-
-/** All 114 surahs, searchable, opened from the header. Picking one jumps within the current
- *  queue if it has learned ayahs, otherwise switches to streaming it in full — the only way to
- *  actually hear a surah with nothing marked in it yet. */
-@Composable
-private fun SurahNavPanel(
-    viewModel: PlayerViewModel,
-    currentSurah: Int?,
-    onOpenSections: (() -> Unit)?,
-    onDismiss: () -> Unit,
-    onBrowseSurahs: () -> Unit,
-) {
-    val learnedIds by viewModel.learnedIds.collectAsState()
-    var query by rememberSaveable { mutableStateOf("") }
-    val countsBySurah = remember(learnedIds) {
-        learnedIds.groupingBy { AyahMapping.globalToSurahAyah(it).first }.eachCount()
-    }
-    val surahs = remember(query) { (1..114).filter { matchesSurahQuery(it, query) } }
-    // One section is the whole learned list in one stretch — there is nothing to pick between.
-    val sectionCount = remember(learnedIds) { AyahSections.of(learnedIds).size }
-
-    fun selectSurah(surah: Int) {
-        if (!viewModel.jumpToSurah(surah)) {
-            viewModel.playSurahFrom(surah, 1, persistMode = true, startPlayback = false)
-        }
-        onDismiss()
-    }
-
-    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = tx("Surahs"),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary,
-                modifier = Modifier.weight(1f),
-            )
-            IconButton(onClick = onDismiss) {
-                Icon(Icons.Filled.Close, contentDescription = tx("Close"), tint = TextMuted)
-            }
-        }
-        if (onOpenSections != null && sectionCount > 1) {
-            OutlinedButton(
-                onClick = onOpenSections,
-                modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag(TAG_OPEN_SECTIONS),
-            ) {
-                Icon(
-                    Icons.AutoMirrored.Filled.FormatListBulleted,
-                    contentDescription = null,
-                    modifier = Modifier.padding(end = 8.dp).size(18.dp),
-                )
-                Text(tx("Revise by Section"))
-            }
-        }
-        OutlinedButton(
-            onClick = onBrowseSurahs,
-            modifier = Modifier.fillMaxWidth().padding(top = 4.dp).testTag(TAG_MANAGE_AYAHS),
-        ) {
-            Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
-            Text(tx("Manage learned ayahs"))
-        }
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(vertical = 8.dp)
-                .testTag(TAG_SURAH_PANEL_SEARCH),
-            singleLine = true,
-            placeholder = { Text(tx("Search surah")) },
-            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, tint = TextMuted) },
-            keyboardOptions = KeyboardOptions.Default,
-        )
-        LazyColumn(
-            modifier = Modifier.fillMaxSize().testTag(TAG_SURAH_PANEL_LIST),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            items(surahs, key = { it }) { surah ->
-                val active = surah == currentSurah
-                val learned = countsBySurah[surah] ?: 0
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { selectSurah(surah) }
-                        .background(if (active) Border else Panel, RoundedCornerShape(8.dp))
-                        .padding(horizontal = 8.dp, vertical = 12.dp)
-                        .testTag(surahPanelRowTag(surah)),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = SurahNames.label(surah),
-                        color = if (active) AccentGreen else TextPrimary,
-                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
-                    )
-                    Text(
-                        // How much of the surah is marked, not a bare count: "5 of 286 learned".
-                        text = if (learned > 0) {
-                            tx("{0} of {1} learned", learned, QuranConstants.VERSE_COUNTS[surah - 1])
-                        } else {
-                            tx("{0} ayahs", QuranConstants.VERSE_COUNTS[surah - 1])
-                        },
-                        color = if (learned > 0) AccentGreen else TextMuted,
-                        style = MaterialTheme.typography.bodySmall,
-                    )
-                }
-            }
-        }
-    }
-}
-
-private fun matchesSurahQuery(surah: Int, query: String): Boolean {
-    if (query.isBlank()) return true
-    val q = query.trim()
-    return surah.toString() == q || SurahNames.name(surah).contains(q, ignoreCase = true) || SurahNames.latin(surah).contains(q, ignoreCase = true)
 }

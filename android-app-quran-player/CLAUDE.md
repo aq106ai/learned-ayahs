@@ -175,7 +175,9 @@ single shared state flow.
   surahs, search, how much is marked), `home/MarkManyScreen` (every way to mark a lot, import included;
   export is in Settings, as a backup), `surah/SurahDetailScreen` (a pure selection screen — mark ayahs learned, no playback
   controls of its own), `settings/SettingsScreen`, `settings/AddByDescriptionScreen`,
-  `PlayerScreen` (the immersive reader — see Navigation below), `PlaylistScreen`, `WordByWordView`.
+  `PlayerScreen` (the immersive reader — see Navigation below), `SurahPanel` (its one list: Learned, All surahs and
+  Bookmarks; the tab an ayah is chosen from is the mode that plays on, and a choice keeps sound or silence as it was),
+  `WordByWordView`.
   `ui/AppNav.kt` is the NavHost.
   `MainActivity.kt` hosts the NavHost and owns the notification permission plus the SAF
   import/export pickers (no storage permission — see below).
@@ -395,7 +397,7 @@ draws every background and a real video for a person to review, into `store/raw/
 
 `AppNav.kt` picks its start destination once, from `PlayerSettings.seenIntro`: **the player is the
 default screen** once onboarding is done; the picker (`Routes.HOME`) is reached deliberately —
-either from the player's empty state ("Browse surahs") or the surah panel's "Manage learned ayahs"
+either from the player's empty state ("Browse surahs") or the surah panel's "Mark what you know"
 button — never as a default. A fresh install still opens on the picker, under the welcome guide,
 so a first-time user has somewhere to mark ayahs before the player has a queue to show. This is
 computed once at first composition (`remember`), not reactively — finishing the guide

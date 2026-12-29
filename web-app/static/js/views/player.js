@@ -106,7 +106,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       store.settings.recite && (store.mistakes.length || store.checks.length)
         ? menuItem(reviewLabel(store.mistakes.length, store.checks.length), 'mic', 'open-mistakes', () => openMistakesPanel()) : null,
       h('hr'),
-      menuItem(pinnedHere() ? tx('Edit pin') : tx('Pin this ayah'), 'pin', 'pin-ayah', () => pinOrEdit(), !engine.track),
+      menuItem(pinnedHere() ? tx('Edit pin') : tx('Pin this ayah'), 'pin', 'pin-this-ayah', () => pinOrEdit(), !engine.track),
       menuItem(tx('Tafsir'), 'book', 'tafsir', () => { if (engine.track) showTafsir(store, engine.track.surah, engine.track.ayah); }, !engine.track),
       menuItem(tx('Share'), 'share', 'share', () => openShareDialog(), !engine.track),
       menuItem(tx('Theme'), 'image', 'open-background', () => openBackgroundDialog()),

@@ -1001,6 +1001,10 @@ div.mark-row .meta {
   padding: 4px;
   border-radius: 12px;
 }
+/* It comes and goes with the ayah, and must not move the row: its buttons are 40px high. */
+.now .pin-btn {
+  margin-block: -2px;
+}
 .pin-btn[hidden] {
   display: none;
 }

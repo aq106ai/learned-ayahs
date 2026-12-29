@@ -1,4 +1,5 @@
-// Settings: reading, gestures, playback, Recite & review, offline, your data.
+// Settings: reading, gestures, playback, Recite & review, offline, your data. What the app is, and its
+// sources, are on a page of their own (views/about.js).
 // Port of ui/settings/SettingsScreen.kt, plus web-only options.
 
 import { confirmDialog, h, icon, toast } from '../lib/dom.js';
@@ -7,7 +8,6 @@ import { buildMaster } from '../core/quran.js';
 import * as quran from '../services/quranData.js';
 import { clearOfflineAudio, countCached, saveForOffline } from '../services/offline.js';
 import { exportFlow, importFlow } from './common.js';
-import { sourcesAndDisclaimer } from './terms.js';
 import { contentChoices } from './contentChoices.js';
 import { uiLanguagePicker } from './uiLanguage.js';
 import { clearDownloaded, downloadedCount } from '../services/content.js';
@@ -15,10 +15,9 @@ import { removeModel } from '../services/recite.js';
 
 import { unmarkEverything } from './markMany.js';
 import { tx } from '../core/i18n.js';
-const VERSION = '1.6.1';
 
 /** `#/settings/export` opens at Export, for the page that offers the Android app. */
-export function settingsView({ store, engine, server, guide, params = [] }) {
+export function settingsView({ store, engine, server, params = [] }) {
   const s = () => store.settings;
 
   function toggle(key, title, description, { onTurnOn } = {}) {
@@ -184,23 +183,11 @@ export function settingsView({ store, engine, server, guide, params = [] }) {
     ),
     card(
       tx('About'),
-      null,
-      h('p', { class: 'small', style: { margin: 0 } }, tx('Learned Ayahs web v{version} · open source (MIT).', { version: VERSION })),
-      h('p', { class: 'small muted' }, tx('Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: KFGQPC Hafs (King Fahd Complex).')),
-      h('div', { class: 'row wrap' }, h('button', { class: 'btn small', type: 'button', 'data-testid': 'show-intro', onClick: () => guide() }, tx('See the welcome guide again')),
-      h('a', { class: 'btn small', href: '#/android', 'data-testid': 'settings-android' }, icon('phone'), tx('Get the Android app'))),
-      h('p', { class: 'small' }, h('a', { href: 'https://github.com/aq106ai/learned-ayahs', target: '_blank', rel: 'noopener' }, tx('Source code and Android app'))),
+      tx('What the app is for, why to revise, its sources and its privacy policy.'),
+      h('div', { class: 'row wrap' },
+        h('a', { class: 'btn small', href: '#/about', 'data-testid': 'settings-about' }, icon('info'), tx('About this app')),
+        h('a', { class: 'btn small', href: '#/android', 'data-testid': 'settings-android' }, icon('phone'), tx('Get the Android app'))),
     ),
-    card(
-      tx('Why revise'),
-      null,
-      h('div', { class: 'stack', 'data-testid': 'hadith' },
-        h('p', { class: 'arabic', lang: 'ar', style: { fontSize: '1.5rem', textAlign: 'center', margin: 0 } },
-          'تَعَاهَدُوا هَذَا الْقُرْآنَ، فَوَالَّذِي نَفْسُ مُحَمَّدٍ بِيَدِهِ لَهُوَ أَشَدُّ تَفَلُّتًا مِنَ الْإِبِلِ فِي عُقُلِهَا'),
-        h('p', { style: { margin: 0 } }, tx('"Keep refreshing your knowledge of the Qur\'an, for by Him in Whose Hand my soul is, it is more liable to escape than camels which are tied."')),
-        h('p', { class: 'small muted', style: { margin: 0 } }, tx('Sahih al-Bukhari 5033 · Sahih Muslim 791'))),
-    ),
-    card(tx('Sources and disclaimer'), null, h('div', { class: 'small' }, sourcesAndDisclaimer())),
   );
 
   refreshOffline();

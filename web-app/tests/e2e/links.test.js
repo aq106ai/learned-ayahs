@@ -122,15 +122,3 @@ test('Recite & review says once how to have the words hidden', async () => {
   await page.click('.dialog .btn:has-text("Not now")');
   assert.equal(await page.locator('.start-tip').count(), 0);
 });
-
-test('pictures', async () => {
-  for (const [name, address] of [['yusuf', '12'], ['mulk-12', '67/12'], ['too-far', '67/99']]) {
-    const context = await browser.newContext({ serviceWorkers: 'block', viewport: { width: 390, height: 780 }, deviceScaleFactor: 2 });
-    const page = await context.newPage();
-    await page.goto(`${server.url}${address}`);
-    await page.waitForSelector(START);
-    await page.waitForTimeout(700);
-    await page.screenshot({ path: `${process.env.SHOTS}/link-${name}.png` });
-    await context.close();
-  }
-});

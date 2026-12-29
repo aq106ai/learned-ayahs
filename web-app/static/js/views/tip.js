@@ -6,7 +6,7 @@ import { h, icon } from '../lib/dom.js';
 import { tx } from '../core/i18n.js';
 
 const TEXT = {
-  // The first time a surah is on with nothing marked: after Skip, or by a link to an ayah.
+  // The first time a surah is on with nothing marked: from the surah list, or by a link to an ayah.
   start: () => tx('Mark the ayahs you know by heart, and this app will help you revise them.'),
   // "Revise Learned Ayahs" with nothing to revise.
   learned: () => tx('Revising plays only the ayahs you have marked, and none are marked yet.'),

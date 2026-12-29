@@ -130,9 +130,10 @@ export const introWasOpen = () => keptOpen() != null;
 /**
  * Opens the guide at `from`, a page of STEP_OF; that page has no Back. `onDone` is told where to go: 'listen',
  * 'recite', 'player', 'sample', 'surahs', or null to stay (core/welcome.js). It is called within the tap,
- * because a browser lets a page make a sound only from one.
+ * because a browser lets a page make a sound only from one. Opened by a tap, and not `atStart`, the browser's own
+ * Back closes it.
  */
-export function showIntro(store, onDone, { from: opened = 'what' } = {}) {
+export function showIntro(store, onDone, { from: opened = 'what', atStart = false } = {}) {
   const app = document.getElementById('app');
   const kept = keptOpen();
   const from = kept?.from in PAGES ? kept.from : opened;
@@ -170,6 +171,7 @@ export function showIntro(store, onDone, { from: opened = 'what' } = {}) {
     wrap.dataset.page = page;
     body.replaceChildren(h('div', { class: 'guide-page' }, shown.parts));
     body.scrollTop = 0;
+    wrap.scrollTop = 0; // on a short screen it is the whole guide that scrolls
     step.setAttribute('aria-label', tx('Step {n} of {total}', { n: STEP_OF[page], total: STEPS }));
     step.replaceChildren(...Array.from({ length: STEPS }, (_, i) => h('span', { class: i < STEP_OF[page] ? 'done' : '' })));
     back.hidden = page === from || !BACK[page];
@@ -181,7 +183,9 @@ export function showIntro(store, onDone, { from: opened = 'what' } = {}) {
   // Each step is an entry in the browser's history, so that a phone's own Back goes one step back too. The
   // address stays the same, so the router hears nothing of it.
   const depth = () => history.state?.guideDepth ?? 0;
-  const entry = (to, deep) => ({ guide: to, guideDepth: deep });
+  /** Whether the page that the guide was opened from has an entry of its own below the guide's. */
+  const over = kept ? Boolean(history.state?.guideOver) : !atStart;
+  const entry = (to, deep) => ({ guide: to, guideDepth: deep, guideOver: over });
   function go(to, { replace = false } = {}) {
     if (!wrap.isConnected) return; // a file chosen in the guide can arrive after it was closed
     if (replace) history.replaceState(entry(to, depth()), '');
@@ -194,7 +198,10 @@ export function showIntro(store, onDone, { from: opened = 'what' } = {}) {
     history.replaceState(entry(to, 0), '');
     draw(to);
   }
-  const onPop = (e) => { if (e.state?.guide in PAGES) draw(e.state.guide); };
+  const onPop = (e) => {
+    if (e.state?.guide in PAGES) draw(e.state.guide);
+    else if (over) finish(null);
+  };
 
   function finish(to) {
     if (!wrap.isConnected) return;
@@ -206,12 +213,18 @@ export function showIntro(store, onDone, { from: opened = 'what' } = {}) {
     changed();
     session((s) => s.removeItem(OPEN_KEY));
     // Staying, its steps are taken out of the history again. Otherwise the page it leads to replaces the last.
-    if (!to && depth() > 0) history.go(-depth());
+    const steps = depth() + (over && history.state?.guide ? 1 : 0);
+    if (!to && steps > 0) history.go(-steps);
     onDone(to);
   }
 
   const off = store.on((what) => { if (what === 'learned' || what === 'all') refresh(); });
-  if (history.state?.guide !== page) history.replaceState(entry(page, 0), '');
+  if (over && !kept) {
+    history.replaceState(null, ''); // it may be left from an earlier guide
+    history.pushState(entry(page, 0), '');
+  } else if (history.state?.guide !== page) {
+    history.replaceState(entry(page, 0), '');
+  }
   window.addEventListener('popstate', onPop);
   draw(page);
   document.body.append(wrap);

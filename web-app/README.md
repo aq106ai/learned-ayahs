@@ -323,7 +323,7 @@ web-app/
 │       ├── lib/              dom helpers; mp4-muxer and webm-muxer (MIT, vendored);
 │       │                     recite/ (Tilawa and ONNX Runtime, prebuilt, loaded on use)
 │       └── views/            player (+ playerBackground), surahs, surah, add, settings,
-│                             recite, video, account, admin, getApp, move,
+│                             recite, video, account, admin, about, getApp, move,
 │                             topCard
 └── tests/
     ├── unit/                 node:test, for core/ (no browser)

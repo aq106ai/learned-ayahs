@@ -77,6 +77,9 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   to take the list along instead. The list goes in the link after the `#`, which no server sees, to `#/bring/…`;
   the new address asks before adding it, never removes anything, and takes it out of the address bar at once.
   Never switch GitHub Pages off: shared videos and images carry its QR code.
+- **About** (`views/about.js`, `#/about`) holds what the app is for, "Why revise", the sources (`views/terms.js`) and the
+  link to `PRIVACY.md`, and nothing of it is in Settings as well. The tab bar of a phone has no room for it: there it is
+  in Settings, as the Android app is. On Android all of this is at the end of Settings.
 - `views/contentChoices.js` is the translation and tafsir picker in Settings (Android:
   `ui/settings/ContentChoices.kt`).
 

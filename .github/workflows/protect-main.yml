@@ -1,0 +1,25 @@
+# The checks that stop a push to main (.githooks, .claude), on Windows too: the owner works there.
+name: Protect main
+
+on:
+  push:
+    paths: [".githooks/**", ".claude/**", ".gitattributes", ".github/workflows/protect-main.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test .githooks/protect-main.test.mjs

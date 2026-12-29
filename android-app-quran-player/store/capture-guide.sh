@@ -15,7 +15,7 @@ adb shell svc power stayon true
 prepare_device
 
 adb shell run-as "$app" rm -rf files/screenshots || true
-instrument GuideShots
+instrument PanelShots
 
 # Replace the previous set, so a shot that failed this time cannot leave an old one behind.
 rm -rf "$out" && mkdir -p "$out"

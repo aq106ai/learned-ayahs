@@ -1,0 +1,48 @@
+name: Listening models
+
+# Keeps our own copy of Recite & review's listening models, as files of a release. Both apps fetch
+# them from there first (ReciteModel.kt, server.py) and Tilawa's release second. The models are
+# Tilawa's, under the MIT License, and never committed. The copy is made once: a release that
+# exists is left alone, and another model gets a release of its own name.
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main, dev]
+    paths:
+      - .github/workflows/recite-models.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: recite-models
+  cancel-in-progress: false
+
+jobs:
+  copy:
+    name: Copy and check the models
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: recite-models-v3
+      SOURCE: https://github.com/yazinsai/tilawa/releases/download/models-v3
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch and check
+        run: |
+          mkdir models && cd models
+          cat > SHA256SUMS <<'SUMS'
+          532f6195f75e4801ce4f99797de891debc5dc6bde27d9cfc4d9a8ab87409533a  tilawa-v3-lite-c16-l256-int8-1.onnx
+          411d8e8b2767953c456bb0fe1daa937b7de8631f8e88e8fbed647c3b09c4f6b0  tilawa-v3-full-c16-l256-int8-1.onnx
+          SUMS
+          for f in $(cut -c67- SHA256SUMS); do curl -fsSL --retry 3 -o "$f" "$SOURCE/$f"; done
+          sha256sum --check --strict SHA256SUMS
+          cp ../web-app/static/js/lib/recite/LICENSES.txt .
+
+      - name: Publish
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "Already there"; exit 0; fi
+          gh release create "$TAG" models/* --target "$GITHUB_SHA" --latest=false \
+            --title "Listening models (Tilawa v3)" \
+            --notes "The models behind Recite & review, unchanged, from [Tilawa](https://github.com/yazinsai/tilawa) (MIT License, in LICENSES.txt). The apps download them from here. This is not a version of the app."

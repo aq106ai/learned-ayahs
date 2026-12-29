@@ -1,0 +1,23 @@
+#!/bin/sh
+# Stops a push that would change main, master, prod or production, deleting included. Those change only
+# through a pull request on GitHub. Git runs this just before any push, whoever or whatever starts it.
+#
+# Turn it on once in each clone, from its top folder (PowerShell or Git Bash):
+#
+#   cp .githooks/pre-push .git/hooks/pre-push
+#
+# A copy, and not core.hooksPath, so that it also works on branches that do not have this file.
+
+stopped=
+while read -r local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/heads/main | refs/heads/master | refs/heads/prod | refs/heads/production)
+      stopped="$stopped ${remote_ref#refs/heads/}" ;;
+  esac
+done
+
+[ -z "$stopped" ] && exit 0
+
+echo "Stopped, nothing was pushed. This would change:$stopped" >&2
+echo "That branch changes only through a pull request. Push your own branch, then open one on GitHub." >&2
+exit 1

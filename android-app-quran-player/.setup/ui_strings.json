@@ -3993,5 +3993,30 @@
   "ur": "یہ ایپ کس لیے ہے، دہرائی کیوں ضروری ہے، اس کے ماخذ اور رازداری کی پالیسی۔",
   "ar": "الغرض من التطبيق، ولماذا نراجع، ومصادره، وسياسة الخصوصية.",
   "id": "Untuk apa aplikasi ini, mengapa muraja'ah, sumber-sumbernya, dan kebijakan privasinya."
+ },
+ "Mark": {
+  "ur": "نشان لگائیں",
+  "ar": "تحديد",
+  "id": "Tandai"
+ },
+ "Surah name or 2:255": {
+  "ur": "سورت کا نام یا 2:255",
+  "ar": "اسم السورة أو 2:255",
+  "id": "Nama surah atau 2:255"
+ },
+ "Ayahs of {surah}": {
+  "ur": "سورت {surah} کی آیات",
+  "ar": "آيات سورة {surah}",
+  "id": "Ayat surah {surah}"
+ },
+ "Search all surahs": {
+  "ur": "تمام سورتوں میں تلاش کریں",
+  "ar": "ابحث في كل السور",
+  "id": "Cari di semua surah"
+ },
+ "No bookmarks yet.": {
+  "ur": "ابھی کوئی بک مارک نہیں۔",
+  "ar": "لا توجد مفضلة بعد.",
+  "id": "Belum ada markah."
  }
 }

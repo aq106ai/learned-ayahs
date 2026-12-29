@@ -1132,7 +1132,7 @@ test('does not listen while the app itself is playing', async () => {
   await page.waitForFunction((n) => window.__stub.samples > n, during);
 });
 
-test('playing something, as from the playlist, ends the reciting', async () => {
+test('playing something ends the reciting', async () => {
   const { page } = await player();
   await listen(page);
   await page.evaluate(() => { const { engine } = window.__app; engine.audio.loop = true; return engine.play(); });

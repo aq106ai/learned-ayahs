@@ -103,5 +103,5 @@ export function surahsView({ store, guide }) {
       renderList();
     }
   });
-  return { el, destroy: off, title: tx('Manage') };
+  return { el, destroy: off, title: tx('Mark') };
 }

@@ -658,6 +658,24 @@ export class PlayerEngine extends EventTarget {
   }
 
   /**
+   * The surah list: to an ayah, in the mode of the tab it was chosen from. What was playing plays on from
+   * there; what was silent stays silent, for someone who came to read or recite.
+   */
+  goTo(globalId, mode) {
+    const autoplay = this.isActive;
+    if (mode !== this.mode) this.queue = []; // the other mode's
+    this.setModeInternal(mode);
+    this.playGlobal(globalId, { autoplay });
+  }
+
+  /** As goTo. One that is not learned needs its full surah, for now only: the saved mode stays. */
+  goToBookmark(globalId) {
+    const saved = this.store.settings.playbackMode;
+    this.playGlobal(globalId, { autoplay: this.isActive });
+    if (this.master.length) this.store.setSetting('playbackMode', saved);
+  }
+
+  /**
    * The surah screen's Revise: its learned ayahs, from the first, in Learned ayahs mode. A surah with none
    * is recited in full, for now only: the saved mode stays, unless nothing at all is learned.
    */
@@ -673,19 +691,6 @@ export class PlayerEngine extends EventTarget {
     const saved = this.store.settings.playbackMode;
     this.playSurahFrom(surah, 1);
     if (this.master.length) this.store.setSetting('playbackMode', saved);
-  }
-
-  jumpToSurah(surah) {
-    this.followOnPlay = false;
-    const wasPlaying = this.isActive;
-    this.surah = surah;
-    if (this.mode === PlaybackMode.FULL_SURAH || this.repeat === RepeatMode.SURAH) {
-      this.queue = QueueBuilder.buildQueue(this.master, this.mode, this.repeat, surah);
-      this.loadIndex(0, { autoplay: wasPlaying });
-    } else {
-      const i = this.queue.findIndex((t) => t.surah === surah);
-      if (i >= 0) this.loadIndex(i, { autoplay: wasPlaying });
-    }
   }
 
   setModeInternal(mode) {

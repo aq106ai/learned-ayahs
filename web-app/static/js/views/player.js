@@ -4,7 +4,6 @@
 import { append, dialog, formatTime, h, icon, toast } from '../lib/dom.js';
 import {
   PlaybackMode,
-  QueueBuilder,
   RepeatMode,
   TOTAL_AYAHS,
   VERSE_COUNTS,
@@ -17,9 +16,10 @@ import { sectionKey, sectionsBySurah } from '../core/ayahSections.js';
 import { contentWords, words as ayahWords, wordsSync } from '../services/quranData.js';
 import { RECITERS, reciterFromKey } from '../core/reciters.js';
 import { REVISION_DELAY_CHOICES } from '../state/store.js';
-import { learnedCountsBySurah, matchSurahs } from './common.js';
+import { learnedCountsBySurah } from './common.js';
 import { onQuranRedrawn, quranText, setQuran } from './quranText.js';
 import { wordReader } from './wordReader.js';
+import { surahPanel } from './surahPanel.js';
 import { startTip } from './tip.js';
 import { playerBackground } from './playerBackground.js';
 import { download } from './video.js';
@@ -123,10 +123,9 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   document.addEventListener('keydown', closeMenus);
   const reciteBtn = h('button', { class: 'btn ghost icon-only', type: 'button', hidden: true, 'aria-label': tx('Recite & review'), title: tx('Recite & review'), 'data-testid': 'recite', onClick: () => (reciting ? reciting.back() : startReciting()) }, icon('mic'));
   const head = h('div', { class: 'player-head' },
-    h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Browse surahs'), title: tx('Browse surahs'), 'data-testid': 'open-surah-panel', onClick: () => openSurahPanel() }, icon('list')),
+    h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Surahs'), title: tx('Surahs'), 'data-testid': 'open-surah-panel', onClick: () => openSurahPanel() }, icon('list')),
     meta,
     reciteBtn,
-    h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Playlist'), title: tx('Playlist'), 'data-testid': 'open-playlist', onClick: () => openPlaylistPanel() }, icon('queue')),
     menuEl,
   );
   const background = playerBackground({ engine, store });
@@ -548,7 +547,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   // -- side panels -------------------------------------------------------------------------
 
   let panel = null;
-  // The playlist keeps itself in step with the engine while it is open; dropped with the panel.
+  // The surah list keeps itself in step with the engine while it is open; dropped with the panel.
   let panelOff = null;
   function closePanel() {
     panelOff?.();
@@ -556,14 +555,18 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     panel?.remove();
     panel = null;
   }
-  function openPanel(side, title, body, extra = null) {
+  function openPanel(side, title, body, { under = null, foot = null } = {}) {
     closePanel();
+    // Beside the menu, not over it. A phone has none (app.css).
+    const menuWidth = document.querySelector('.sidebar')?.offsetWidth ?? 0;
     panel = h('div', {},
       h('div', { class: 'scrim', onClick: closePanel }),
-      h('aside', { class: `panel ${side}`, role: 'dialog', 'aria-label': title },
-        h('div', { class: 'panel-head' }, h('h2', {}, title), extra,
+      h('aside', { class: `panel ${side}`, role: 'dialog', 'aria-label': title, style: `--menu: ${menuWidth}px` },
+        h('div', { class: 'panel-head' }, h('h2', {}, title),
           h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Close'), onClick: closePanel }, icon('x'))),
+        under,
         h('div', { class: 'panel-body' }, body),
+        foot,
       ),
     );
     document.body.append(panel);
@@ -582,8 +585,8 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
    * recited from memory. A row peeks at its first word when the numbers are not prompt enough,
    * and Go to sends the player to the section's first ayah.
    *
-   * It is a screen, not a reading mode: the reader behind it is untouched, and the menu only
-   * offers it while revising learned ayahs, which is the queue these sections describe.
+   * It is a screen, not a reading mode: the reader behind it is untouched. The surah list offers it
+   * in its Learned tab, and Go to revises: the learned ayahs are the queue these sections describe.
    */
   function openSectionsScreen() {
     const bySurah = sectionsBySurah(store.learned);
@@ -636,7 +639,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
         peek,
         h('button', {
           class: 'btn small', type: 'button', 'data-testid': `goto-${key}`,
-          onClick: () => { closePanel(); engine.playGlobal(section.firstGlobalId); },
+          onClick: () => { closePanel(); engine.goTo(section.firstGlobalId, PlaybackMode.REVISE); },
         }, tx('Go to')),
       );
     };
@@ -727,161 +730,10 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   }
 
   function openSurahPanel() {
-    const counts = learnedCountsBySurah(store.learned);
-    // One section is the whole learned list in one stretch — nothing to pick between. And only
-    // while revising learned ayahs: Full surah streams every ayah, marked or not.
-    const sections = [...sectionsBySurah(store.learned).values()].reduce((n, g) => n + g.length, 0);
-    const offerSections = engine.mode === PlaybackMode.REVISE && sections > 1;
-    const list = h('div', {});
-    const render = (q) => list.replaceChildren(...matchSurahs(q).map((s) => {
-      const learned = counts.get(s) ?? 0;
-      return h('button', {
-        class: `list-row${engine.track?.surah === s ? ' current' : ''}`,
-        type: 'button',
-        onClick: () => {
-          closePanel();
-          if (engine.mode !== PlaybackMode.FULL_SURAH && !learned) engine.playSurahFrom(s, 1);
-          else engine.jumpToSurah(s);
-        },
-        // How much of the surah is marked, not a bare count: "5 of 286 learned".
-      }, h('span', {}, `${s} · ${surahName(s)}`), h('span', { class: 'sub' }, learned
-        ? tx('{n} of {total} learned', { n: learned, total: VERSE_COUNTS[s - 1] })
-        : tx('{n} ayahs', { n: VERSE_COUNTS[s - 1] })));
-    }));
-    const search = h('input', { class: 'input', type: 'search', placeholder: tx('Search surah'), onInput: (e) => render(e.target.value) });
-    render('');
-    openPanel('start', tx('Surahs'), h('div', { class: 'stack' },
-      offerSections
-        ? h('button', {
-          class: 'btn', type: 'button', 'data-testid': 'open-sections',
-          onClick: () => { closePanel(); openSectionsScreen(); },
-        }, icon('layers'), tx('Revise by Section'))
-        : null,
-      h('a', { class: 'btn', href: '#/surahs', onClick: closePanel }, icon('edit'), tx('Manage learned ayahs')),
-      search,
-      list,
-    ));
-  }
-
-  /**
-   * The playlist. In Full surah mode the queue is one surah, but the panel lists all 114 so the
-   * surah being recited can be changed from here; a surah's ayahs are built the first time its
-   * group is opened. Other modes list the surahs the queue covers, as before.
-   *
-   * The ayah playing carries `.current` (its surah's group too) and an engine listener moves it,
-   * so the panel can be left open while the queue runs on. It follows the playing ayah down the
-   * list only while that ayah is on screen: someone who has scrolled off to another surah is
-   * reading, not watching, and must not be yanked back.
-   */
-  function openPlaylistPanel() {
-    const fullSurah = engine.mode === PlaybackMode.FULL_SURAH;
-    const queue = engine.queue;
-    const queueSurahs = [...new Set(queue.map((t) => t.surah))];
-    const groups = new Map();
-    const body = h('div', { class: 'stack', 'data-testid': 'playlist' });
-
-    const starBtn = (globalId) => h('button', {
-      class: 'star-btn', type: 'button', 'aria-pressed': String(store.bookmarks.has(globalId)),
-      'aria-label': store.bookmarks.has(globalId) ? tx('Remove bookmark') : tx('Bookmark this ayah'),
-      onClick: (e) => { store.toggleBookmark(globalId); e.currentTarget.setAttribute('aria-pressed', String(store.bookmarks.has(globalId))); },
-    }, icon('star'));
-
-    // -- bookmarks
-    const bookmarks = [...store.bookmarks].sort((a, b) => a - b);
-    if (bookmarks.length) {
-      body.append(h('div', { class: 'section-title', style: { margin: '4px 0 0' } }, tx('Bookmarks')));
-      body.append(...bookmarks.map((id) => {
-        const [s, a] = globalToSurahAyah(id);
-        return h('div', { class: 'row' },
-          h('button', { class: 'list-row', type: 'button', 'data-ayah': String(id), onClick: () => { closePanel(); engine.playGlobal(id); } }, trackTitle(s, a)),
-          h('button', { class: 'star-btn', type: 'button', 'aria-pressed': 'true', 'aria-label': tx('Remove bookmark'), onClick: () => { store.toggleBookmark(id); openPlaylistPanel(); } }, icon('star')),
-        );
-      }));
-    }
-
-    // -- what is playing
-    body.append(h('div', { class: 'muted small' }, fullSurah
-      ? [queue.length === 1 ? tx('1 ayah') : tx('{n} ayahs', { n: queue.length }), engine.modeLabel].join(' · ')
-      : queueSurahs.length === 1 ? `${queue.length === 1 ? tx('1 ayah') : tx('{n} ayahs', { n: queue.length })} · ${engine.modeLabel}`
-      : tx('{surahs} surahs · {n} ayahs · {mode}', { surahs: queueSurahs.length, n: queue.length, mode: engine.modeLabel })));
-
-    // -- the surahs
-    const ayahCount = (s) => (queueSurahs.includes(s) ? queue.filter((t) => t.surah === s).length : VERSE_COUNTS[s - 1]);
-    // A surah the queue does not cover (Full surah lists all 114) is its own full list of ayahs.
-    const tracksFor = (s) => (queueSurahs.includes(s) ? queue.filter((t) => t.surah === s) : QueueBuilder.surahAllAyahs(s));
-    const groupList = h('div', { 'data-testid': 'playlist-surahs' });
-
-    function fillGroup(group) {
-      if (group.dataset.filled) return;
-      group.dataset.filled = '1';
-      group.append(...tracksFor(Number(group.dataset.surah)).map((t) => h('div', { class: 'row' },
-        h('button', {
-          class: 'list-row', type: 'button', 'data-ayah': String(t.globalId),
-          onClick: () => { closePanel(); engine.playGlobal(t.globalId); },
-        }, tx('Ayah {n}', { n: t.ayah })),
-        starBtn(t.globalId),
-      )));
-    }
-
-    function renderGroups(query = '') {
-      groups.clear();
-      groupList.replaceChildren(...(fullSurah ? matchSurahs(query) : queueSurahs).map((s) => {
-        const group = h('details', { class: 'group', 'data-surah': String(s) },
-          h('summary', {}, h('span', {}, surahLabel(s)),
-            h('span', { class: 'sub muted small', style: { marginInlineStart: 'auto' } }, ayahCount(s) === 1 ? tx('1 ayah') : tx('{n} ayahs', { n: ayahCount(s) }))),
-        );
-        group.addEventListener('toggle', () => { if (group.open) fillGroup(group); });
-        groups.set(s, group);
-        return group;
-      }));
-    }
-
-    if (fullSurah) {
-      body.append(h('input', {
-        class: 'input', type: 'search', placeholder: tx('Search surah'), 'data-testid': 'playlist-search',
-        onInput: (e) => { renderGroups(e.target.value); markCurrent(); },
-      }));
-    }
-    renderGroups();
-    body.append(groupList);
-    if (!queue.length) body.append(h('p', { class: 'muted' }, tx('Nothing in the playlist yet.')));
-
-    // -- where we are
-    const onScreen = (el) => {
-      const view = body.closest('.panel-body');
-      if (!el || !view) return false;
-      const box = el.getBoundingClientRect();
-      const viewBox = view.getBoundingClientRect();
-      return box.bottom > viewBox.top && box.top < viewBox.bottom;
-    };
-    function markCurrent({ scroll = false } = {}) {
-      for (const el of body.querySelectorAll('.list-row.current')) {
-        el.classList.remove('current');
-        el.removeAttribute('aria-current');
-      }
-      for (const group of groups.values()) group.classList.remove('current');
-      const t = engine.track;
-      if (!t) return;
-      const group = groups.get(t.surah);
-      if (group) {
-        group.classList.add('current');
-        group.open = true;
-        fillGroup(group);
-      }
-      for (const el of body.querySelectorAll(`.list-row[data-ayah="${t.globalId}"]`)) {
-        el.classList.add('current');
-        el.setAttribute('aria-current', 'true');
-      }
-      if (scroll) (group ?? body).querySelector('.list-row.current')?.scrollIntoView({ block: 'center' });
-    }
-
-    openPanel('end', tx('Playlist'), body);
-    markCurrent({ scroll: true });
-    panelOff = engine.on('track', () => {
-      // A mode change swaps the whole list (Full surah lists every surah): draw it again.
-      if ((engine.mode === PlaybackMode.FULL_SURAH) !== fullSurah) openPlaylistPanel();
-      else markCurrent({ scroll: onScreen(body.querySelector('.list-row.current')) });
-    });
+    const list = surahPanel({ engine, store, close: closePanel, openSections: openSectionsScreen, chooseKnown: () => guide('know') });
+    openPanel('start', tx('Surahs'), list.body, { under: list.tabs, foot: list.foot });
+    list.opened();
+    panelOff = engine.on('track', list.follow);
   }
 
   // -- background and share -----------------------------------------------------------------
@@ -1118,7 +970,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       renderState();
     }),
     engine.on('state', () => {
-      // Something was chosen to play, say in the playlist: that is not reciting any more.
+      // Something was chosen to play, say on a surah's page: that is not reciting any more.
       if (reciting && engine.playing && !engine.audio.paused) reciting.close();
       if (readerKind() !== renderedKind || (renderedKind === 'whole' && engine.introLabel !== renderedIntro)) renderReader();
       renderState();

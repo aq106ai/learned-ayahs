@@ -68,7 +68,7 @@ let arriving = null; // a list brought from the old address, while its question 
 function navItems() {
   const items = [
     { route: 'player', label: tx('Revise'), icon: 'book' },
-    { route: 'surahs', label: tx('Manage'), icon: 'edit' },
+    { route: 'surahs', label: tx('Mark'), icon: 'edit' },
   ];
   items.push({ route: 'settings', label: tx('Settings'), icon: 'settings' });
   if (server.available) {

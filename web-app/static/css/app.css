@@ -1361,7 +1361,7 @@ div.mark-row .meta {
   animation: slide-in 0.18s ease-out;
 }
 .panel.start {
-  left: 0;
+  inset-inline-start: var(--menu, 0); /* the menu's width (player.js openPanel) */
 }
 .panel.end {
   right: 0;
@@ -1381,7 +1381,40 @@ div.mark-row .meta {
   padding: 12px 16px 24px;
   flex: 1;
 }
-@keyframes fade {
+@media (max-width: 860px) {
+  .panel.start {
+    inset-inline-start: 0; /* the menu went while it was open */
+  }
+}
+.panel-foot {
+  display: grid;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border);
+}
+.panel-foot[hidden] {
+  display: none;
+}
+.panel-tabs {
+  display: flex;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--border);
+}
+.panel-tabs button {
+  flex: auto;
+  min-height: 46px;
+  padding: 8px 6px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--accent);
+  color: var(--accent-2);
+}
+
   from {
     opacity: 0;
   }
@@ -1434,9 +1467,79 @@ details.group summary {
 details.group summary::-webkit-details-marker {
   display: none;
 }
-/* The surah being recited, so a collapsed playlist still says where playback is. */
-details.group.current > summary {
+
+/* The surah list (views/surahPanel.js): a surah, the button that unfolds it, and its ayahs' numbers. */
+.surah-line {
+  display: flex;
+  align-items: center;
+}
+.surah-line .list-row {
+  flex: 1;
+  min-width: 0;
+  min-height: 46px;
+}
+.surah-line .list-row span:first-child {
+  overflow-wrap: anywhere;
+}
+.surah-line .sub {
+  flex: none;
+  max-width: 50%;
+  text-align: end;
+}
+.surah-row.current > .surah-line > .list-row {
   color: var(--accent-2);
+  font-weight: 700;
+}
+.surah-more,
+.surah-line .star-btn {
+  flex: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+.surah-more .icon {
+  transition: transform 0.15s;
+}
+.surah-more[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
+}
+.surah-ayahs {
+  padding: 4px 0 14px;
+}
+.ayah-blocks {
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.ayah-blocks .chip {
+  min-height: 40px;
+  padding: 6px 11px;
+}
+.ayah-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+.ayah-cell {
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.ayah-cell:hover {
+  border-color: var(--accent);
+}
+.ayah-cell.learned {
+  background: var(--highlight);
+  color: var(--accent-2);
+  font-weight: 600;
+}
+.ayah-cell.current {
+  outline: 3px solid var(--accent);
+  outline-offset: -1px;
+  font-weight: 700;
 }
 
 .dialog-wrap {

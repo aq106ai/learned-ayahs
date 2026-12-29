@@ -33,7 +33,7 @@ async function playerWith(refs, settings = {}) {
   return { page, context, errors };
 }
 
-// It opens from the surahs panel, beside Manage learned ayahs.
+// It opens from the surah list's Learned tab.
 const openSections = async (page) => {
   await page.click('[data-testid=open-surah-panel]');
   await page.click('[data-testid=open-sections]');
@@ -129,20 +129,22 @@ test('Go to sends the player to the section and closes the screen', async () => 
   await context.close();
 });
 
-test('it is offered only while revising learned ayahs', async () => {
+test('from Full surah it is still in the Learned tab, and Go to revises', async () => {
   const { page, context, errors } = await playerWith(LEARNED);
-  await page.click('[data-testid=open-surah-panel]');
-  await page.waitForSelector('[data-testid=open-sections]');
-  await page.keyboard.press('Escape');
-
   await page.click('[data-testid=open-actions-menu]');
   await page.click('[data-testid=mode-FULL_SURAH]');
   await page.waitForFunction(() => window.__app.engine.mode === 'FULL_SURAH');
 
-  // Full surah streams every ayah of the surah, marked or not: nothing to divide into sections.
+  // Full surah streams every ayah, marked or not: nothing there to divide into sections.
   await page.click('[data-testid=open-surah-panel]');
-  await page.waitForSelector('[data-testid=manage-link], .panel');
+  await page.waitForSelector('[data-testid=panel-surahs]');
   assert.equal(await count(page, '[data-testid=open-sections]'), 0);
+  await page.click('[data-testid=panel-tab-learned]');
+  await page.click('[data-testid=open-sections]');
+  await page.click('details[data-surah="113"] summary');
+  await page.click('[data-testid="goto-113:1-1"]');
+  await page.waitForFunction(() => window.__app.engine.track?.surah === 113);
+  assert.deepEqual(await page.evaluate(() => [window.__app.engine.mode, window.__app.engine.queue.length, window.__app.engine.playing]), ['REVISE', 4, false]);
 
   assert.deepEqual(errors, []);
   await context.close();
@@ -159,10 +161,11 @@ test('one section is nothing to pick between, so it is not offered', async () =>
   await context.close();
 });
 
-test('the surahs panel says how much of each surah is marked', async () => {
+test('the surah list says how much of each surah is marked', async () => {
   const { page, context, errors } = await playerWith(LEARNED);
   await page.click('[data-testid=open-surah-panel]');
-  await page.waitForSelector('.panel-body .list-row');
+  await page.click('[data-testid=panel-tab-all]');
+  await page.waitForFunction(() => document.querySelectorAll('.panel-body .surah-row').length === 114);
   const subtitles = await page.evaluate(() => [...document.querySelectorAll('.panel-body .list-row')]
     .slice(-3).map((el) => el.querySelector('.sub')?.textContent));
   // Al-Ikhlas has 4 ayahs and 3 marked; An-Nas has nothing marked, so it shows its length.

@@ -177,7 +177,7 @@ single shared state flow.
   controls of its own), `settings/SettingsScreen`, `settings/AddByDescriptionScreen`,
   `PlayerScreen` (the immersive reader — see Navigation below), `SurahPanel` (its one list: Learned, All surahs and,
   with a pin, Pinned; the tab an ayah is chosen from is the mode that plays on, and a choice keeps sound or silence as it was),
-  `Pins` (the pin button of the player, the card that follows, a pin's dialog), `WordByWordView`.
+  `Pins` (the pin beside the title of a pinned ayah, which the menu's Pin this ayah puts there, the card that follows, a pin's dialog), `WordByWordView`.
   `ui/AppNav.kt` is the NavHost.
   `MainActivity.kt` hosts the NavHost and owns the notification permission plus the SAF
   import/export pickers (no storage permission — see below).

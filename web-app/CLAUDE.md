@@ -225,8 +225,10 @@ Without a name it shows its ayah and follows it: nothing is ever stored as a nam
   `core/pins.js`, `server.py`, the accounts API and `PinsStore.kt` each make them.
 - The local copy of the pins has a key of its own (`la:v1:pins:…`), because an older page still open writes the profile
   without them; `pins: true` in the profile says that a page which knows them wrote it (`readProfile`).
-- The pin button is in the player's title row, one tap. The card that follows offers the name, Undo, and the other
-  pins to have here instead. The Pinned tab is there only while there is a pin.
+- An ayah is pinned from the player's three dots. The pin in the title row is there only on a pinned ayah, so that
+  someone new has no button to wonder about; it opens the pin's dialog, or the list when two are here. The card that
+  follows a new pin offers the name, Undo, and the other pins to have here instead. The Pinned tab is there only while
+  there is a pin.
 - Android's pins stay on the phone. The shape is the account's already, for the day it has a sign-in.
 
 **Play follows the list** (`engine.js followList`): the first marks bring Learned ayahs mode, the last one

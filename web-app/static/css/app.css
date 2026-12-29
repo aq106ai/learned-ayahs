@@ -1007,10 +1007,12 @@ div.mark-row .meta {
 .pin-btn:hover {
   background: var(--panel-2);
 }
-.pin-btn[aria-pressed='true'] {
+.pin-btn[aria-pressed='true'],
+.pin-btn.on {
   color: var(--accent-2);
 }
-.pin-btn[aria-pressed='true'] .icon {
+.pin-btn[aria-pressed='true'] .icon,
+.pin-btn.on .icon {
   fill: currentColor;
 }
 

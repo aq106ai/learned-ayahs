@@ -13,6 +13,7 @@ test('a surah typed in Arabic script is found from its first letters on', () => 
     const name = surahNameArabic(surah);
     for (let n = 1; n <= name.length; n++) {
       assert.ok(matchSurahs(name.slice(0, n)).includes(surah), `${surah}: ${name.slice(0, n)}`);
+      assert.ok(matchSurahs(`سورة ${name.slice(0, n)}`).includes(surah), `${surah}: with the word surah, ${name.slice(0, n)}`);
     }
   }
   assert.deepEqual(matchSurahs('البقرہ'), [2]);

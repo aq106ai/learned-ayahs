@@ -234,6 +234,7 @@ export class Store extends EventTarget {
     this.saves = 0;
     this.arrival = null; // of a sign-in that this start finished
     this.following = false;
+    this.starting = null; // what is left of a start on a slow connection
     this.ended = false; // the last session here ended without anybody asking for it
     this.syncState = 'local'; // local | synced | saving | offline | error
   }
@@ -267,14 +268,13 @@ export class Store extends EventTarget {
       const user = emailAuth.user();
       if (user && !readLocal(`user:${user.id}`)) {
         this.loadLocal();
-        if (server.reachable) await soon(this.finishSignIn(user));
+        if (server.reachable) await this.startWith(this.finishSignIn(user));
         return;
       }
       this.user = user;
       this.loadLocal();
       if (!this.user) return;
-      // On a slow connection the start goes on with the local copy, and takes the answer in when it comes.
-      if (server.reachable) await soon(this.pull());
+      if (server.reachable) await this.startWith(this.pull());
       else this.setSync('offline');
       return;
     }
@@ -287,7 +287,7 @@ export class Store extends EventTarget {
         if (me.user) {
           this.user = me.user;
           this.loadLocal(); // instant start from the local copy...
-          await soon(this.pull()); // ...then the account's data
+          await this.startWith(this.pull()); // ...then the account's data
           return;
         }
       } catch (err) {
@@ -306,15 +306,32 @@ export class Store extends EventTarget {
   }
 
   /**
+   * On a slow connection the start goes on with this device's copy. `starting` is then the rest of `work`,
+   * and 'late' says that it is done.
+   */
+  async startWith(work) {
+    let waiting = true;
+    this.starting = work.then(() => {
+      this.starting = null;
+      if (!waiting) this.emit('late');
+    });
+    await soon(this.starting);
+    waiting = false;
+  }
+
+  /**
    * The page went away between the code and the account's data: signed in, with nothing taken in yet. Until
    * the server answers this stays the guest's, and the next start tries again. `arrival` is what enter() found.
    */
   async finishSignIn(user) {
+    this.following = true;
     try {
       this.arrival = await this.enter(user);
       this.emit('arrival');
     } catch (err) {
       if (err.status === 401) emailAuth.signOut();
+    } finally {
+      this.following = false;
     }
   }
 
@@ -722,11 +739,12 @@ export class Store extends EventTarget {
   }
 
   async enter(user) {
+    // Fetch the account before switching to it, so the app never shows a half-loaded profile.
+    const data = await api('GET', 'data');
+    // Only now: an ayah may have been marked in the meantime.
     const wasGuest = !this.user;
     const guestLearned = new Set(this.learned);
     const { mistakes, checks } = this;
-    // Fetch the account before switching to it, so the app never shows a half-loaded profile.
-    const data = await api('GET', 'data');
     const accountIsNew = data.revision === 0 && !data.updatedAt;
     this.user = user;
     this.seen = null; // that was another profile's

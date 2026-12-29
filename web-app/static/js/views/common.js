@@ -23,7 +23,7 @@ export function matchSurahs(typed) {
   const all = Array.from({ length: SURAH_COUNT }, (_, i) => i + 1);
   if (!q && /[\u0621-\u06d3]/.test(query)) {
     const name = normaliseArabic(query);
-    const soFar = arabicLetters(query); // "الب" is on its way to "البقرة"
+    const soFar = arabicLetters(query).replace(/^سوره/, ''); // "الب" is on its way to "البقرة"
     return all.filter((s) => normaliseArabic(surahNameArabic(s)).includes(name) || arabicLetters(surahNameArabic(s)).includes(soFar));
   }
   if (!q) return all;

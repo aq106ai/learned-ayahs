@@ -1,5 +1,5 @@
-// The player: an immersive ayah reader with playback controls, the surah navigator and the
-// playlist as side panels. Port of ui/PlayerScreen.kt, ui/PlaylistScreen.kt and ui/AyahTextSection.kt.
+// The player: an immersive ayah reader with playback controls, and the
+// surah list as a side panel. Port of ui/PlayerScreen.kt and ui/AyahTextSection.kt.
 
 import { append, dialog, formatTime, h, icon, toast } from '../lib/dom.js';
 import {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -137,6 +138,9 @@ fun PinCard(notice: PinNotice, pins: List<Pin>, onNotice: (PinNotice?) -> Unit, 
         while (focused || row.isScrollInProgress) delay(1_000)
         leave(null)
     }
+    val undo = @Composable {
+        TextButton(onClick = { onNotice(null); notice.undo() }, modifier = Modifier.testTag(TAG_PIN_UNDO)) { Text(tx("Undo"), color = AccentGreen) }
+    }
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = Panel,
@@ -154,29 +158,47 @@ fun PinCard(notice: PinNotice, pins: List<Pin>, onNotice: (PinNotice?) -> Unit, 
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f).padding(horizontal = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 )
-                TextButton(onClick = { onNotice(null); notice.undo() }, modifier = Modifier.testTag(TAG_PIN_UNDO)) { Text(tx("Undo"), color = AccentGreen) }
+                if (notice.pinned == null) undo()
                 IconButton(onClick = { onNotice(null) }) { Icon(Icons.Filled.Close, contentDescription = tx("Close"), tint = TextMuted) }
             }
             notice.pinned?.let { new ->
                 // Those with a name first: a name is for a pin that stays and moves along.
                 val others = pins.filter { it.ayah != new.ayah }.sortedBy { it.name.isEmpty() }.take(OFFERED)
-                // One row that scrolls: with many pins it must not cover the ayah.
-                Row(
-                    Modifier.horizontalScroll(row).padding(horizontal = 14.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedButton(onClick = { onNotice(null); onName(new) }, modifier = Modifier.testTag(TAG_PIN_NAME_IT)) {
-                        Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
-                        Text(tx("Name this pin"))
+                val buttons = @Composable {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { onNotice(null); onName(new) }, modifier = Modifier.testTag(TAG_PIN_NAME_IT)) {
+                            Icon(Icons.Filled.Edit, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+                            Text(tx("Name this pin"))
+                        }
+                        undo()
                     }
-                    if (others.isNotEmpty()) Text(tx("Or move a pin here:"), color = TextMuted, style = MaterialTheme.typography.bodySmall)
-                    others.forEach { pin ->
-                        val label = tx("Move {0} here", pin.label)
-                        OutlinedButton(
-                            onClick = { onNotice(moveInstead(new, pin.id)) },
-                            modifier = Modifier.semantics { contentDescription = label }.testTag(pinMoveTag(pin.id)),
-                        ) { Text(pin.label, maxLines = 1) }
+                }
+                // One row that scrolls: with many pins it must not cover the ayah.
+                val instead = @Composable { width: Modifier ->
+                    Row(
+                        width.horizontalScroll(row),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(tx("Or move a pin here:"), color = TextMuted, style = MaterialTheme.typography.bodySmall)
+                        others.forEach { pin ->
+                            val label = tx("Move {0} here", pin.label)
+                            OutlinedButton(
+                                onClick = { onNotice(moveInstead(new, pin.id)) },
+                                modifier = Modifier.semantics { contentDescription = label }.testTag(pinMoveTag(pin.id)),
+                            ) { Text(pin.label, maxLines = 1) }
+                        }
+                    }
+                }
+                BoxWithConstraints(Modifier.padding(horizontal = 14.dp)) {
+                    when {
+                        others.isEmpty() -> buttons()
+                        // Beside the buttons on a phone on its side, which has little height, and under them otherwise.
+                        maxWidth >= 480.dp -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            buttons()
+                            instead(Modifier.weight(1f))
+                        }
+                        else -> Column { buttons(); instead(Modifier.fillMaxWidth()) }
                     }
                 }
             }

@@ -60,6 +60,7 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Slider
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -402,7 +403,7 @@ fun PlayerScreen(
 
             SidePanel(
                 visible = showSurahPanel,
-                edge = SidePanelEdge.START,
+                edge = SidePanelEdge.END, // where its button is
                 onDismiss = { showSurahPanel = false },
             ) {
                 val bookmarkedIds by viewModel.bookmarkedIds.collectAsState()
@@ -499,94 +500,91 @@ private fun ReaderHeader(
     onMistakes: () -> Unit = {},
     chrome: Color,
 ) {
-    // The row keeps its order in every language; the menu reads in the app's own direction.
-    val direction = LocalLayoutDirection.current
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        Row(
-            modifier = Modifier.fillMaxWidth().background(chrome).padding(horizontal = 4.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = onOpenSurahPanel, modifier = Modifier.testTag(TAG_OPEN_SURAH_PANEL)) {
-                Icon(Icons.AutoMirrored.Filled.List, contentDescription = tx("Surahs"), tint = TextMuted)
+    // It mirrors in Urdu and Arabic, so the list opens on the side of its button there too.
+    Row(
+        modifier = Modifier.fillMaxWidth().background(chrome).padding(horizontal = 4.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onRecite != null) {
+            IconToggleButton(checked = reciting, onCheckedChange = { onRecite() }, modifier = Modifier.testTag(TAG_RECITE)) {
+                Icon(Icons.Filled.Mic, contentDescription = tx("Recite & review"), tint = if (reciting) AccentGreen else TextMuted)
             }
-            Text(
-                text = state.fullscreenMeta,
-                color = TextMuted,
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            if (onRecite != null) {
-                IconToggleButton(checked = reciting, onCheckedChange = { onRecite() }, modifier = Modifier.testTag(TAG_RECITE)) {
-                    Icon(Icons.Filled.Mic, contentDescription = tx("Recite & review"), tint = if (reciting) AccentGreen else TextMuted)
-                }
+        } else {
+            Spacer(Modifier.size(48.dp)) // the title stays where it was
+        }
+        Text(
+            text = state.fullscreenMeta,
+            color = TextMuted,
+            style = MaterialTheme.typography.titleSmall,
+            modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        IconButton(onClick = onOpenSurahPanel, modifier = Modifier.testTag(TAG_OPEN_SURAH_PANEL)) {
+            Icon(Icons.AutoMirrored.Filled.List, contentDescription = tx("Surahs"), tint = TextMuted)
+        }
+        var menuOpen by remember { mutableStateOf(false) }
+        Box {
+            IconButton(onClick = { menuOpen = true }, enabled = menuEnabled, modifier = Modifier.testTag(TAG_OPEN_ACTIONS_MENU)) {
+                Icon(Icons.Filled.MoreVert, contentDescription = tx("More options"), tint = TextMuted.copy(alpha = if (menuEnabled) 1f else 0.4f))
             }
-            var menuOpen by remember { mutableStateOf(false) }
-            Box {
-                IconButton(onClick = { menuOpen = true }, enabled = menuEnabled, modifier = Modifier.testTag(TAG_OPEN_ACTIONS_MENU)) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = tx("More options"), tint = TextMuted.copy(alpha = if (menuEnabled) 1f else 0.4f))
+            DropdownMenu(
+                expanded = menuOpen,
+                onDismissRequest = { menuOpen = false },
+            ) {
+                val other = if (state.mode == PlaybackMode.FULL_SURAH) PlaybackMode.REVISE else PlaybackMode.FULL_SURAH
+                // Only with the whole Qur'an learned is it the same list either way. A surah learned in
+                // full is not enough: Full Surah is also the way to all the other surahs.
+                if (other == PlaybackMode.REVISE || !allLearned) MenuAction(
+                    label = if (other == PlaybackMode.REVISE) tx("Revise Learned Ayahs") else tx("Full Surah Mode"),
+                    icon = Icons.Filled.Repeat,
+                    tag = playbackModeTag(other),
+                ) { menuOpen = false; onModeChange(other) }
+                MenuAction(
+                    label = if (wordView) tx("View Full Ayah") else tx("Word by Word"),
+                    icon = Icons.Filled.TextFields,
+                    tag = if (wordView) TAG_VIEW_FULL_AYAH else TAG_TOGGLE_WORD_BY_WORD,
+                ) { menuOpen = false; onWordViewChange(!wordView) }
+                // Long ayahs is about what is on screen now, so it sits with the
+                // other view switches rather than in Settings. The word reader pages a
+                // word at a time and never overflows, so it is only offered here.
+                if (!wordView) MenuAction(
+                    label = if (overflowMode == AyahOverflowMode.AUTO_SCROLL) tx("Fit to screen") else tx("Auto scroll"),
+                    icon = Icons.Filled.Height,
+                    tag = TAG_AYAH_OVERFLOW_MENU,
+                ) {
+                    menuOpen = false
+                    onOverflowModeChange(
+                        if (overflowMode == AyahOverflowMode.AUTO_SCROLL) AyahOverflowMode.FIT_TO_SCREEN
+                        else AyahOverflowMode.AUTO_SCROLL,
+                    )
                 }
-                CompositionLocalProvider(LocalLayoutDirection provides direction) {
-                    DropdownMenu(
-                        expanded = menuOpen,
-                        onDismissRequest = { menuOpen = false },
-                    ) {
-                        val other = if (state.mode == PlaybackMode.FULL_SURAH) PlaybackMode.REVISE else PlaybackMode.FULL_SURAH
-                        // Only with the whole Qur'an learned is it the same list either way. A surah learned in
-                        // full is not enough: Full Surah is also the way to all the other surahs.
-                        if (other == PlaybackMode.REVISE || !allLearned) MenuAction(
-                            label = if (other == PlaybackMode.REVISE) tx("Revise Learned Ayahs") else tx("Full Surah Mode"),
-                            icon = Icons.Filled.Repeat,
-                            tag = playbackModeTag(other),
-                        ) { menuOpen = false; onModeChange(other) }
-                        MenuAction(
-                            label = if (wordView) tx("View Full Ayah") else tx("Word by Word"),
-                            icon = Icons.Filled.TextFields,
-                            tag = if (wordView) TAG_VIEW_FULL_AYAH else TAG_TOGGLE_WORD_BY_WORD,
-                        ) { menuOpen = false; onWordViewChange(!wordView) }
-                        // Long ayahs is about what is on screen now, so it sits with the
-                        // other view switches rather than in Settings. The word reader pages a
-                        // word at a time and never overflows, so it is only offered here.
-                        if (!wordView) MenuAction(
-                            label = if (overflowMode == AyahOverflowMode.AUTO_SCROLL) tx("Fit to screen") else tx("Auto scroll"),
-                            icon = Icons.Filled.Height,
-                            tag = TAG_AYAH_OVERFLOW_MENU,
-                        ) {
-                            menuOpen = false
-                            onOverflowModeChange(
-                                if (overflowMode == AyahOverflowMode.AUTO_SCROLL) AyahOverflowMode.FIT_TO_SCREEN
-                                else AyahOverflowMode.AUTO_SCROLL,
-                            )
-                        }
-                        MenuAction(
-                            label = if (showTranslation) tx("Hide Translation") else tx("Show Translation"),
-                            icon = Icons.Filled.Translate,
-                            tag = TAG_AYAH_TRANSLATION_TOGGLE,
-                        ) { menuOpen = false; onToggleTranslation() }
-                        MenuAction(
-                            label = if (showWordMeanings) tx("Hide Word Meanings") else tx("Show Word Meanings"),
-                            icon = Icons.Filled.Subtitles,
-                            tag = TAG_WORD_MEANINGS_MENU,
-                        ) { menuOpen = false; onToggleWordMeanings() }
-                        androidx.compose.material3.HorizontalDivider(color = Border)
-                        MenuAction(tx("Tafsir"), Icons.AutoMirrored.Filled.MenuBook, TAG_OPEN_TAFSIR, enabled = onTafsir != null) {
-                            menuOpen = false; onTafsir?.invoke()
-                        }
-                        if (mistakes > 0 || checks > 0) MenuAction(ReciteTexts.review(mistakes, checks), Icons.AutoMirrored.Filled.PlaylistAddCheck, TAG_MISTAKES_MENU) {
-                            menuOpen = false; onMistakes()
-                        }
-                        MenuAction(tx("Share"), Icons.Filled.Share, TAG_SHARE, enabled = onShare != null) {
-                            menuOpen = false; onShare?.invoke()
-                        }
-                        MenuAction(tx("Theme"), Icons.Filled.Wallpaper, TAG_OPEN_BACKGROUND) {
-                            menuOpen = false; onOpenBackground()
-                        }
-                        MenuAction(tx("Settings"), Icons.Filled.Settings, TAG_OPEN_SETTINGS) {
-                            menuOpen = false; onOpenSettings()
-                        }
-                    }
+                MenuAction(
+                    label = if (showTranslation) tx("Hide Translation") else tx("Show Translation"),
+                    icon = Icons.Filled.Translate,
+                    tag = TAG_AYAH_TRANSLATION_TOGGLE,
+                ) { menuOpen = false; onToggleTranslation() }
+                MenuAction(
+                    label = if (showWordMeanings) tx("Hide Word Meanings") else tx("Show Word Meanings"),
+                    icon = Icons.Filled.Subtitles,
+                    tag = TAG_WORD_MEANINGS_MENU,
+                ) { menuOpen = false; onToggleWordMeanings() }
+                androidx.compose.material3.HorizontalDivider(color = Border)
+                MenuAction(tx("Tafsir"), Icons.AutoMirrored.Filled.MenuBook, TAG_OPEN_TAFSIR, enabled = onTafsir != null) {
+                    menuOpen = false; onTafsir?.invoke()
+                }
+                if (mistakes > 0 || checks > 0) MenuAction(ReciteTexts.review(mistakes, checks), Icons.AutoMirrored.Filled.PlaylistAddCheck, TAG_MISTAKES_MENU) {
+                    menuOpen = false; onMistakes()
+                }
+                MenuAction(tx("Share"), Icons.Filled.Share, TAG_SHARE, enabled = onShare != null) {
+                    menuOpen = false; onShare?.invoke()
+                }
+                MenuAction(tx("Theme"), Icons.Filled.Wallpaper, TAG_OPEN_BACKGROUND) {
+                    menuOpen = false; onOpenBackground()
+                }
+                MenuAction(tx("Settings"), Icons.Filled.Settings, TAG_OPEN_SETTINGS) {
+                    menuOpen = false; onOpenSettings()
                 }
             }
         }

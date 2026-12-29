@@ -37,12 +37,12 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - With nothing marked yet, the player says what to do next in a small card above the ayah, which one tap closes. It comes once the first time a surah is on, and once in **Recite & review**, where it says how to have the words hidden. **Revise Learned Ayahs** now answers with such a card when there is nothing to revise, and the surah goes on; it used to empty the player.
 - The welcome no longer asks for the theme, background, translation or reciter. They are in Settings and the player as before, and the hadith about keeping what you have learned, **Why revise**, is in Settings on Android and on the new **About** page of the web app.
 - The closing card of a shared video links to learnedayahs.com.
-- **One surah list in the player, in place of the surahs panel and the playlist**, which looked nearly the same. One button opens **Surahs**, with three tabs: **Learned**, **All surahs** and **Bookmarks**. What you choose in Learned revises your ayahs, and what you choose in All surahs recites the full surah.
+- **One surah list in the player, in place of the surahs panel and the playlist**, which looked nearly the same. One button, beside the three dots, opens three tabs on that side: **Learned**, **All surahs** and **Bookmarks**. The microphone has moved to the other end of the header. What you choose in Learned revises your ayahs, and what you choose in All surahs recites the full surah.
   - The arrow beside a surah shows its ayah numbers. A long surah such as Al-Baqarah shows fifty at a time and opens at the ayah you are on.
   - The search takes an ayah too, as **2:255** or **Baqarah 255**, and surah names typed in Arabic.
   - Choosing an ayah no longer starts the sound on the web, as on Android: what was playing plays on from there, and what was silent stays silent until **Play**.
   - **Bookmark this ayah** is in the Bookmarks tab, for the ayah on screen. The star beside every ayah of the playlist is gone.
-- On the web the page where you mark what you know is called **Mark** in the menu; it was **Manage**. The list opens beside the menu, not over it.
+- On the web the page where you mark what you know is called **Mark** in the menu; it was **Manage**. The list opens on the other side of the page, clear of the menu.
 
 ### Changed (web)
 - Someone opening the web app for the first time now starts in the **Light** theme. Anyone who used it before at the same address keeps the theme they had. **Take my list with me** does not carry settings, so someone on Dark who moves from the old GitHub address starts the new one in Light. Dark and Match system are still in the Theme sheet.

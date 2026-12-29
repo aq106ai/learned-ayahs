@@ -19,6 +19,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import com.quran.learnedplayer.ui.theme.Panel
 
 enum class SidePanelEdge { START, END }
@@ -40,6 +42,8 @@ fun SidePanel(
     if (visible) {
         BackHandler(onBack = onDismiss)
     }
+    // The left edge is the start of an English screen and the end of an Urdu one.
+    val fromLeft = (edge == SidePanelEdge.START) == (LocalLayoutDirection.current == LayoutDirection.Ltr)
     Box(Modifier.fillMaxSize()) {
         AnimatedVisibility(
             visible = visible,
@@ -60,10 +64,10 @@ fun SidePanel(
         AnimatedVisibility(
             visible = visible,
             enter = slideInHorizontally(tween(220)) { fullWidth ->
-                if (edge == SidePanelEdge.START) -fullWidth else fullWidth
+                if (fromLeft) -fullWidth else fullWidth
             },
             exit = slideOutHorizontally(tween(220)) { fullWidth ->
-                if (edge == SidePanelEdge.START) -fullWidth else fullWidth
+                if (fromLeft) -fullWidth else fullWidth
             },
             modifier = Modifier.align(if (edge == SidePanelEdge.START) Alignment.CenterStart else Alignment.CenterEnd),
         ) {

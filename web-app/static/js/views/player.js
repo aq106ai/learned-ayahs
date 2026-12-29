@@ -123,9 +123,9 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   document.addEventListener('keydown', closeMenus);
   const reciteBtn = h('button', { class: 'btn ghost icon-only', type: 'button', hidden: true, 'aria-label': tx('Recite & review'), title: tx('Recite & review'), 'data-testid': 'recite', onClick: () => (reciting ? reciting.back() : startReciting()) }, icon('mic'));
   const head = h('div', { class: 'player-head' },
-    h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Surahs'), title: tx('Surahs'), 'data-testid': 'open-surah-panel', onClick: () => openSurahPanel() }, icon('list')),
-    meta,
     reciteBtn,
+    meta,
+    h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Surahs'), title: tx('Surahs'), 'data-testid': 'open-surah-panel', onClick: () => openSurahPanel() }, icon('list')),
     menuEl,
   );
   const background = playerBackground({ engine, store });
@@ -555,14 +555,13 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     panel?.remove();
     panel = null;
   }
-  function openPanel(side, title, body, { under = null, foot = null } = {}) {
+  /** `tabs` take the title's place; the title is then only for screen readers. */
+  function openPanel(side, title, body, { tabs = null, under = null, foot = null } = {}) {
     closePanel();
-    // Beside the menu, not over it. A phone has none (app.css).
-    const menuWidth = document.querySelector('.sidebar')?.offsetWidth ?? 0;
     panel = h('div', {},
       h('div', { class: 'scrim', onClick: closePanel }),
-      h('aside', { class: `panel ${side}`, role: 'dialog', 'aria-label': title, style: `--menu: ${menuWidth}px` },
-        h('div', { class: 'panel-head' }, h('h2', {}, title),
+      h('aside', { class: `panel ${side}`, role: 'dialog', 'aria-label': title },
+        h('div', { class: `panel-head${tabs ? ' with-tabs' : ''}` }, tabs ?? h('h2', {}, title),
           h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Close'), onClick: closePanel }, icon('x'))),
         under,
         h('div', { class: 'panel-body' }, body),
@@ -570,7 +569,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       ),
     );
     document.body.append(panel);
-    panel.querySelector('input, button')?.focus();
+    (tabs?.querySelector('[aria-selected=true]') ?? panel.querySelector('input, button'))?.focus();
   }
 
   /** The ayahs a section covers: "Ayahs 255–257", or just the ayah when it is one on its own. */
@@ -731,7 +730,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
 
   function openSurahPanel() {
     const list = surahPanel({ engine, store, close: closePanel, openSections: openSectionsScreen, chooseKnown: () => guide('know') });
-    openPanel('start', tx('Surahs'), list.body, { under: list.top, foot: list.foot });
+    openPanel('end', tx('Surahs'), list.body, { tabs: list.tabs, under: list.find, foot: list.foot });
     list.opened();
     panelOff = engine.on('track', list.follow);
   }

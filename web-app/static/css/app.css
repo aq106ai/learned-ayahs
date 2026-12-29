@@ -1423,7 +1423,7 @@ div.mark-row .meta {
 .panel-tabs button {
   flex: auto;
   min-height: 52px;
-  padding: 8px 4px;
+  padding: 11px 4px 8px; /* level with Close: the line below takes 3px */
   font-size: 0.9rem;
   border: 0;
   border-bottom: 3px solid transparent;

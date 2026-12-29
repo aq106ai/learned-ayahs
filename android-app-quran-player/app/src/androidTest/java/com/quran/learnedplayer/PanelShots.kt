@@ -71,6 +71,9 @@ class PanelShots : PanelPictures("en") {
     @Test fun someMarked() {
         open(some, 67, 12)
         shot("some-learned")
+        androidx.test.espresso.Espresso.pressBack()
+        shot("some-closed")
+        press(TAG_OPEN_SURAH_PANEL)
         press(surahPanelTabTag(SurahPanelTab.ALL))
         shot("some-all")
         press(surahPanelTabTag(SurahPanelTab.BOOKMARKS))
@@ -94,5 +97,14 @@ class PanelShotsUrdu : PanelPictures("ur") {
         shot("baqarah-ur")
         press(surahPanelTabTag(SurahPanelTab.BOOKMARKS))
         shot("bookmarks-ur")
+        androidx.test.espresso.Espresso.pressBack()
+        shot("closed-ur")
+    }
+}
+
+class PanelShotsIndonesian : PanelPictures("id") {
+    @Test fun someMarked() {
+        open(some, 67, 12)
+        shot("some-id")
     }
 }

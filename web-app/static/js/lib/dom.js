@@ -108,7 +108,6 @@ const ICONS = {
     ['polyline', { points: '2 17 12 22 22 17' }],
     ['polyline', { points: '2 12 12 17 22 12' }],
   ],
-  // The playlist, as Android's QueueMusic: three lines and a note.
   more: [['circle', { cx: 12, cy: 5, r: 1 }], ['circle', { cx: 12, cy: 12, r: 1 }], ['circle', { cx: 12, cy: 19, r: 1 }]],
   type: [
     ['polyline', { points: '4 7 4 4 20 4 20 7' }],

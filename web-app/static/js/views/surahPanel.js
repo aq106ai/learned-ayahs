@@ -15,7 +15,7 @@ const BLOCK = 50;
 const blockOf = (ayah) => Math.floor((ayah - 1) / BLOCK);
 
 /**
- * @returns {{top: HTMLElement[], body: HTMLElement, foot: HTMLElement, opened: () => void, follow: () => void}} `opened` is
+ * @returns {{tabs: HTMLElement, find: HTMLElement, body: HTMLElement, foot: HTMLElement, opened: () => void, follow: () => void}} `opened` is
  *   for once it is on the page (it scrolls to the ayah the player is on), `follow` for each new ayah.
  */
 export function surahPanel({ engine, store, close, openSections, chooseKnown }) {
@@ -262,7 +262,8 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
   renderTab();
   return {
     body: pane,
-    top: [tabs, find],
+    tabs,
+    find,
     foot,
     opened: toCurrent,
     follow() {

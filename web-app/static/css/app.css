@@ -1522,7 +1522,7 @@ details.group summary::-webkit-details-marker {
   color: var(--accent-2);
   font-weight: 700;
 }
-.surah-more,
+.surah-line .surah-more,
 .surah-line .star-btn {
   flex: none;
   min-width: 44px;

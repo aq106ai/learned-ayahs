@@ -3974,6 +3974,16 @@
   "ar": "أُزيل التثبيت.",
   "id": "Sematan dihapus."
  },
+ "Add this browser’s pins?": {
+  "ur": "اس براؤزر کے پن شامل کریں؟",
+  "ar": "إضافة المثبتة في هذا المتصفح؟",
+  "id": "Tambahkan sematan dari browser ini?"
+ },
+ "Pinned in this browser before signing in, and not in your account: {n}.": {
+  "ur": "سائن ان سے پہلے اس براؤزر میں لگائے گئے وہ پن جو آپ کے اکاؤنٹ میں نہیں ہیں: {n}۔",
+  "ar": "ما ثُبِّت في هذا المتصفح قبل تسجيل الدخول وليس في حسابك: {n}.",
+  "id": "Disematkan di browser ini sebelum masuk dan belum ada di akun Anda: {n}."
+ },
  "Plus 1 pin.": {
   "ur": "اور 1 پن۔",
   "ar": "ومعها تثبيت واحد.",

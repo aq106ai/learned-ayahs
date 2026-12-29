@@ -61,7 +61,7 @@ object AyahRef {
         if (from == to) "$surah:$from" else "$surah:$from-$to"
 
     /** Arabic and Persian digits, commas and dashes as the grammar's own; invisible marks and vowel signs dropped. */
-    private fun plain(input: String): String = buildString(input.length) {
+    internal fun plain(input: String): String = buildString(input.length) {
         for (c in input) when (c) {
             in '\u200B'..'\u200F', in '\u202A'..'\u202E', in '\u2060'..'\u2069', '\uFEFF', '\u061C', '\u0640',
             in '\u064B'..'\u065F', '\u0670', in '\u06D6'..'\u06ED' -> Unit
@@ -157,14 +157,16 @@ object AyahRef {
 
     /** One spelling for the ways Arabic and Urdu keyboards write a name: "سورۃ البقرہ", "البقرة" and "بقرة" are one key. */
     internal fun normaliseArabic(name: String): String =
+        arabicLetters(name).removePrefix("سوره").replace(Regex("^ال(?=..)"), "")
+
+    /** The same letters, with the words for "surah" and "the" still in front. */
+    internal fun arabicLetters(name: String): String =
         name.replace(Regex("[أإآٱ]"), "ا")
             .replace(Regex("[ىیئ]"), "ي")
             .replace("ؤ", "و")
             .replace("ک", "ك")
             .replace(Regex("[ةہۂۃھۀە]"), "ه")
             .replace(Regex("[ء\\s]"), "")
-            .removePrefix("سوره")
-            .replace(Regex("^ال(?=..)"), "")
 
     /** By every name: the other names some surahs go by, too. */
     private val arabicNames: Map<String, Int> by lazy {

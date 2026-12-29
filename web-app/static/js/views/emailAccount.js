@@ -67,7 +67,7 @@ export function emailSignIn({ done }) {
     const submit = h('button', { class: 'btn primary', type: 'submit', 'data-testid': 'auth-submit' }, tx('Email me a code'));
     box.replaceChildren(
       h('h2', {}, tx('Sign in or create an account')),
-      h('p', { class: 'card-sub' }, tx('Sync your learned ayahs, bookmarks and settings across your devices. Without an account everything stays in this browser.')),
+      h('p', { class: 'card-sub' }, tx('Sync your learned ayahs, pins and settings across your devices. Without an account everything stays in this browser.')),
       h('form', {
         class: 'stack',
         onSubmit: (e) => {
@@ -78,7 +78,7 @@ export function emailSignIn({ done }) {
           });
         },
       }, field(tx('Email'), email), h('p', { class: 'tiny muted', style: { margin: 0 } }, tx('There is no password. We email you a code each time you sign in.')), error, h('div', { class: 'row' }, submit)),
-      h('p', { class: 'small muted', style: { margin: 0 } }, tx('Your account keeps your email, learned ayahs, bookmarks, settings and last place. Your voice and your mistakes are never sent.')));
+      h('p', { class: 'small muted', style: { margin: 0 } }, tx('Your account keeps your email, learned ayahs, pins, settings and last place. Your voice and your mistakes are never sent.')));
   }
 
   function askCode() {
@@ -161,6 +161,6 @@ export function deleteCard({ store }) {
   const button = h('button', { class: 'btn danger', type: 'button', 'data-testid': 'delete-account', onClick: () => remove(button) }, icon('trash'), tx('Delete account'));
   return h('section', { class: 'card stack' },
     h('h2', {}, tx('Delete account')),
-    h('p', { class: 'card-sub' }, tx('Removes your account, its learned ayahs, bookmarks and settings, for good. Export first if you want to keep your list.')),
+    h('p', { class: 'card-sub' }, tx('Removes your account, its learned ayahs, pins and settings, for good. Export first if you want to keep your list.')),
     h('div', {}, button));
 }

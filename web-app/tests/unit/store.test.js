@@ -8,16 +8,21 @@ let server;
 let online;
 let signedOut; // the session has ended on the server
 let user; // who signs in
+let oldServer; // from before the pins
 let storages;
 
 /** As save_data in server.py (tests/test_server.py holds it to the same answers). */
 function put(body) {
   const { changes = {}, ...whole } = body;
-  Object.assign(server, structuredClone(whole));
-  for (const field of ['learned', 'bookmarks']) {
-    const { add = [], remove = [] } = changes[field] ?? {};
-    server[field] = [...new Set([...server[field].filter((id) => !remove.includes(id)), ...add])].sort((a, b) => a - b);
-  }
+  const { bookmarks, ...fields } = structuredClone(whole);
+  Object.assign(server, fields);
+  const { add = [], remove = [] } = changes.learned ?? {};
+  server.learned = [...new Set([...server.learned.filter((id) => !remove.includes(id)), ...add])].sort((a, b) => a - b);
+  let pins = matchBookmarks(server.pins ?? {}, bookmarks ?? server.bookmarks);
+  if (changes.bookmarks) pins = followBookmarks(pins, changes.bookmarks);
+  if (changes.pins && !oldServer) pins = applyPinChanges(pins, changes.pins);
+  server.bookmarks = pinnedAyahs(pins);
+  if (!oldServer) server.pins = pins;
   Object.assign(server.settings, changes.settings);
   server.revision += 1;
   server.updatedAt = 'now';
@@ -33,6 +38,7 @@ globalThis.fetch = async (url, { method, body }) => {
   return { ok: true, status: 200, json: async () => answer };
 };
 
+const { applyPinChanges, followBookmarks, matchBookmarks, pinnedAyahs } = await import('../../static/js/core/pins.js');
 const { Store } = await import('../../static/js/state/store.js');
 
 /** A page on one of the devices; the same device again is that browser restarted. */
@@ -55,12 +61,19 @@ async function device(name) {
   return store;
 }
 
+/** A pin put on an ayah, or every pin taken off it. */
+const toggleBookmark = (store, ayah) => {
+  const here = store.listPins(ayah);
+  if (here.length) here.forEach((pin) => store.removePin(pin.id));
+  else store.addPin(ayah);
+};
 const ids = (set) => [...set].sort((a, b) => a - b);
 
 beforeEach(() => {
   server = { ...structuredClone(account), learned: [1, 2, 3], bookmarks: [7], revision: 1, updatedAt: 'then' };
   online = true;
   signedOut = false;
+  oldServer = false;
   user = { id: 1, displayName: 'A' };
   storages = {};
 });
@@ -70,18 +83,18 @@ test('marks and unmarks made on two devices at once all survive', async () => {
   const b = await device('b');
   a.toggleLearned(10);
   a.toggleLearned(1);
-  a.toggleBookmark(8);
+  toggleBookmark(a, 8);
   a.setSetting('theme', 'LIGHT');
   b.toggleLearned(20);
   b.toggleLearned(2);
-  b.toggleBookmark(7);
+  toggleBookmark(b, 7);
   b.setSetting('wordView', true);
   await a.flush();
   await b.flush();
   await a.pull();
   for (const s of [a, b]) {
     assert.deepEqual(ids(s.learned), [3, 10, 20]);
-    assert.deepEqual(ids(s.bookmarks), [8]);
+    assert.deepEqual(pinnedAyahs(s.pins), [8]);
     assert.equal(s.settings.theme, 'LIGHT');
     assert.equal(s.settings.wordView, true);
     assert.equal(s.dirty.size, 0);
@@ -219,11 +232,11 @@ for (const asleep of [false, true]) {
     const older = await browser.open({ asleep });
     const newer = await browser.open();
     browser.act(newer, (s) => s.addLearned([1, 2, 3, 4, 5, 6, 7]));
-    browser.act(newer, (s) => s.toggleBookmark(9));
+    browser.act(newer, (s) => toggleBookmark(s, 9));
     browser.act(older, (s) => s.setLastGlobalId(50)); // it only moved to its next ayah
     for (const s of [older, await browser.open()]) {
       assert.deepEqual(ids(s.learned), [1, 2, 3, 4, 5, 6, 7]);
-      assert.deepEqual(ids(s.bookmarks), [9]);
+      assert.deepEqual(pinnedAyahs(s.pins), [9]);
     }
   });
 
@@ -232,17 +245,17 @@ for (const asleep of [false, true]) {
     const a = await browser.open({ asleep });
     const b = await browser.open({ asleep });
     browser.act(a, (s) => s.toggleLearned(1));
-    browser.act(a, (s) => s.toggleBookmark(7));
+    browser.act(a, (s) => toggleBookmark(s, 7));
     browser.act(b, (s) => s.toggleLearned(20));
     browser.act(b, (s) => s.removeLearned([2]));
-    browser.act(b, (s) => s.toggleBookmark(9));
+    browser.act(b, (s) => toggleBookmark(s, 9));
     browser.act(b, (s) => s.setSetting('theme', 'DARK'));
     browser.act(a, (s) => s.toggleLearned(10));
     browser.act(a, (s) => s.setSetting('tapToAdvance', false));
     browser.act(b, (s) => s.setLastGlobalId(50));
     const again = await browser.open();
     assert.deepEqual(ids(again.learned), [3, 10, 20]);
-    assert.deepEqual(ids(again.bookmarks), [8, 9]);
+    assert.deepEqual(pinnedAyahs(again.pins), [8, 9]);
     assert.equal(again.settings.theme, 'DARK');
     assert.equal(again.settings.tapToAdvance, false);
   });
@@ -252,10 +265,10 @@ for (const asleep of [false, true]) {
     const older = await browser.open({ asleep });
     const newer = await browser.open();
     browser.act(newer, (s) => s.setLearnedIds([]));
-    browser.act(newer, (s) => s.toggleBookmark(7));
+    browser.act(newer, (s) => toggleBookmark(s, 7));
     browser.act(older, (s) => s.setLastGlobalId(50));
     const again = await browser.open();
-    assert.deepEqual([ids(again.learned), ids(again.bookmarks)], [[], []]);
+    assert.deepEqual([ids(again.learned), pinnedAyahs(again.pins)], [[], []]);
   });
 }
 
@@ -286,7 +299,7 @@ test('someone who comes back with a list saved before the tabs worked together c
     [(s) => s.toggleLearned(2), [1, 3, 4], [7, 8]],
     [(s) => s.removeLearned([1, 2]), [3, 4], [7, 8]],
     [(s) => s.setLearnedIds([]), [], [7, 8]],
-    [(s) => s.toggleBookmark(7), [1, 2, 3, 4], [8]],
+    [(s) => toggleBookmark(s, 7), [1, 2, 3, 4], [8]],
   ];
   for (const full of [false, true]) {
     for (const [change, learned, bookmarks] of cases) {
@@ -296,11 +309,11 @@ test('someone who comes back with a list saved before the tabs worked together c
       if (full) globalThis.localStorage.setItem = () => { throw new Error('QuotaExceededError'); };
       browser.act(tab, change);
       browser.act(tab, (s) => s.setLastGlobalId(50));
-      assert.deepEqual([ids(tab.learned), ids(tab.bookmarks)], [learned, bookmarks], `${change}, storage full: ${full}`);
+      assert.deepEqual([ids(tab.learned), pinnedAyahs(tab.pins)], [learned, bookmarks], `${change}, storage full: ${full}`);
       globalThis.localStorage.setItem = setItem;
       browser.act(tab, (s) => s.setLastGlobalId(51));
       const again = await browser.open();
-      assert.deepEqual([ids(again.learned), ids(again.bookmarks), again.settings.theme], [learned, bookmarks, 'DARK']);
+      assert.deepEqual([ids(again.learned), pinnedAyahs(again.pins), again.settings.theme], [learned, bookmarks, 'DARK']);
     }
   }
 });
@@ -362,7 +375,7 @@ test('what was marked offline outlives a session that ended meanwhile, and goes 
   online = false;
   a.toggleLearned(10);
   a.toggleLearned(1);
-  a.toggleBookmark(8);
+  toggleBookmark(a, 8);
   a.noteMistake({ id: 3, word: 0, kind: 'missed' });
   await a.flush();
   online = true;
@@ -466,7 +479,7 @@ test('the next person to make an account on this browser is asked about the list
   server = structuredClone(account);
   user = { id: 2, displayName: 'B' };
   result = await page.signIn('b', 'b');
-  assert.deepEqual([ids(page.learned), ids(page.bookmarks), server.learned, server.bookmarks], [[], [], [], []]);
+  assert.deepEqual([ids(page.learned), pinnedAyahs(page.pins), server.learned, server.bookmarks], [[], [], [], []]);
   assert.deepEqual([result.accountIsNew, ids(result.guestLearned)], [false, [5, 6]], 'so the page asks');
   assert.deepEqual(first.learned, [5, 6]);
 });
@@ -487,4 +500,106 @@ test('moving through the Qur\'an saves now and then, not at every ayah; a mark s
   const before = saves;
   t.mock.timers.tick(600);
   assert.equal(saves, before + 1);
+});
+
+// -- pins ------------------------------------------------------------------------------------
+
+test('names and moves of pins from two devices meet in the account', async () => {
+  const a = await device('a');
+  const b = await device('b');
+  const [{ id }] = a.listPins(); // the old bookmark, the same pin on both
+  a.editPin(id, { name: 'Morning' });
+  b.editPin(id, { ayah: 50 });
+  const own = b.addPin(50, 'With Ali'); // a second one on that ayah
+  await a.flush();
+  await b.flush();
+  await a.pull();
+  for (const s of [a, b]) {
+    assert.deepEqual([s.pins[id].ayah, s.pins[id].name, s.pins[own].name], [50, 'Morning', 'With Ali']);
+    assert.equal(s.dirty.size, 0);
+  }
+  assert.deepEqual(server.bookmarks, [50]);
+  a.removePin(id);
+  b.editPin(id, { name: 'Too late' });
+  await a.flush();
+  await b.flush();
+  assert.deepEqual(Object.keys(b.pins), [own]);
+});
+
+test('a device whose app knows only bookmarks keeps the names, and its own changes count', async () => {
+  const a = await device('a');
+  a.editPin('b7', { name: 'Morning', ayah: 60 });
+  a.addPin(61, 'Evening');
+  await a.flush();
+  assert.deepEqual(server.bookmarks, [60, 61]);
+  put({ changes: { bookmarks: { add: [7], remove: [61] } } });
+  await a.pull();
+  assert.deepEqual(a.listPins().map((p) => [p.ayah, p.name]), [[7, ''], [60, 'Morning']]);
+});
+
+test('a server from before the pins takes nothing away, and gets them once it knows them', async () => {
+  oldServer = true;
+  const a = await device('a');
+  a.addPin(9, 'Morning');
+  await a.flush();
+  await a.pull();
+  assert.deepEqual(a.listPins().map((p) => [p.ayah, p.name]), [[7, ''], [9, 'Morning']]);
+  oldServer = false;
+  await a.flush();
+  assert.deepEqual(server.bookmarks, [7, 9]);
+  assert.equal(a.dirty.size, 0);
+});
+
+test('a session that ended by itself keeps the pins of that time for the next sign-in', async () => {
+  const a = await device('a');
+  const id = a.addPin(9, 'Morning');
+  signedOut = true;
+  await a.flush();
+  assert.deepEqual([a.user, a.pins], [null, {}]);
+  signedOut = false;
+  await a.signIn('a', 'b');
+  assert.deepEqual(a.pins[id].name, 'Morning');
+  assert.equal(server.pins[id].name, 'Morning');
+});
+
+test('a tab hears of a new name given in another', async () => {
+  const browser = oneBrowser({ bookmarks: [7] });
+  const a = await browser.open();
+  const b = await browser.open();
+  browser.act(a, (s) => s.editPin('b7', { name: 'Morning' }));
+  assert.equal(b.pins.b7.name, 'Morning');
+  assert.deepEqual(b.heard, ['all']);
+});
+
+test('a page from before the pins, still open, loses no name and still adds and removes', async () => {
+  const browser = oneBrowser({ bookmarks: [7, 8] });
+  const tab = await browser.open();
+  browser.act(tab, (s) => s.editPin('b7', { name: 'Morning', ayah: 20 }));
+  const oldPage = (change) => {
+    const { pins, ...copy } = JSON.parse(browser.data.get(GUEST));
+    change?.(copy);
+    browser.act(null, () => globalThis.localStorage.setItem(GUEST, JSON.stringify(copy)));
+  };
+  const names = (s) => s.listPins().map((p) => [p.ayah, p.name]);
+  oldPage(); // it only moved to its next ayah
+  for (const s of [tab, await browser.open()]) assert.deepEqual(names(s), [[8, ''], [20, 'Morning']]);
+  oldPage((copy) => { copy.bookmarks = [20, 30]; });
+  for (const s of [tab, await browser.open()]) assert.deepEqual(names(s), [[20, 'Morning'], [30, '']]);
+  browser.act(tab, (s) => s.removePin('b7'));
+  oldPage((copy) => { delete copy.v; copy.bookmarks = []; }); // older still: it writes a list of its own, and removes nothing by it
+  for (const s of [tab, await browser.open()]) assert.deepEqual(names(s), [[30, '']]);
+});
+
+test('undo puts pins back as they were, and an import adds only what is not there', async () => {
+  const browser = oneBrowser({ bookmarks: [7] });
+  const s = await browser.open();
+  browser.act(s, () => {
+    s.editPin('b7', { name: 'Morning' });
+    const were = { b7: s.pins.b7 };
+    s.removePin('b7');
+    s.restorePins(were);
+    s.addPins([{ ayah: 7, name: 'Morning' }, { ayah: 7, name: '' }, { ayah: 7, name: 'Evening' }, { ayah: 9, name: '' }, { ayah: 0, name: 'x' }]);
+    s.addPins([{ ayah: 9 }, { ayah: 7, name: 'Evening' }]);
+  });
+  assert.deepEqual(s.listPins().map((p) => [p.ayah, p.name]), [[7, 'Morning'], [7, 'Evening'], [9, '']]);
 });

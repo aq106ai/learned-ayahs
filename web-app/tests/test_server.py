@@ -9,6 +9,7 @@ import hashlib
 import json
 import os
 import re
+import sqlite3
 import sys
 import tempfile
 import threading
@@ -266,6 +267,46 @@ class ServerTest(unittest.TestCase):
             self.assertEqual(put(bad)[0], 400, bad)
         self.assertEqual(put({"changes": {"settings": {"x": "y" * 40000}}})[0], 413)
         self.assertEqual(put({"changes": {"learned": {"add": list(range(1, 6237))}}})[0], 200, "the whole Qur'an")
+
+    def test_pins_and_the_bookmarks_they_came_from(self):
+        c = self.new_user("pinner")
+        put = lambda body: c.json("PUT", "/api/data", body)
+        # An app from before the pins saves bookmarks: they are pins without a name.
+        body = put({"bookmarks": [7, 262]})[1]
+        plain = lambda ayah: {"ayah": ayah, "name": "", "made": 0}
+        self.assertEqual(body["pins"], {"b7": plain(7), "b262": plain(262)})
+        # One device names a pin while the other moves it, and a third pin is put where that one is now.
+        put({"changes": {"pins": {"set": {"b7": {"name": "Morning"}}, "remove": ["b262"]}}})
+        body = put({"changes": {"pins": {"set": {"b7": {"ayah": 9}, "pabc": {"ayah": 9, "name": "صبح", "made": 5}}}}})[1]
+        self.assertEqual(body["pins"], {"b7": {"ayah": 9, "name": "Morning", "made": 0}, "pabc": {"ayah": 9, "name": "صبح", "made": 5}})
+        self.assertEqual(body["bookmarks"], [9])
+        # That old app again: its own change counts, and the names stay.
+        body = put({"changes": {"bookmarks": {"add": [7], "remove": []}}})[1]
+        self.assertEqual((body["bookmarks"], body["pins"]["b7"]["name"], body["pins"]["b7-2"]), ([7, 9], "Morning", plain(7)))
+        body = put({"changes": {"bookmarks": {"add": [], "remove": [9]}}})[1]
+        self.assertEqual(body["pins"], {"b7-2": plain(7)})
+        # Removed is removed, whatever another device changes about it later.
+        self.assertEqual(put({"changes": {"pins": {"set": {"b7": {"ayah": 3}}}}})[1]["pins"], {"b7-2": plain(7)})
+        self.assertEqual(put({"progress": {"lastGlobalId": 1}})[1]["pins"], {"b7-2": plain(7)})
+        for bad in ([], {"set": []}, {"set": {"x1": plain(1)}}, {"set": {"p1": 1}}, {"set": {"p1": {**plain(1), "ayah": 6237}}}, {"remove": "p1"},
+                    {"remove": [1]}, {"set": {"p1": {**plain(1), "name": "x" * 41}}}, {"set": {"p1": {**plain(1), "made": True}}}):
+            self.assertEqual(put({"changes": {"pins": bad}})[:1], (400,), bad)
+        self.assertEqual(put({"bookmarks": list(range(1, 6237))})[0], 200, "the whole Qur'an")
+
+    def test_an_account_from_before_the_pins_opens_with_its_bookmarks_as_pins(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "old.db"
+            db = sqlite3.connect(path)
+            db.executescript(server.SCHEMA.replace("    pins       TEXT NOT NULL DEFAULT '{}',\n", ""))
+            db.execute("INSERT INTO users(id, username, password_hash, created_at) VALUES (1, 'a', 'x', 'then')")
+            db.execute("INSERT INTO user_data(user_id, bookmarks, updated_at) VALUES (1, '[7]', 'then')")
+            db.commit()
+            db.close()
+            for _ in range(2):
+                app = server.App.__new__(server.App)
+                app.store = server.Store(path)
+                self.assertEqual(app.load_data(1)["pins"], {"b7": {"ayah": 7, "name": "", "made": 0}})
+                app.store.close_current_thread()
 
     def test_users_cannot_see_each_others_data(self):
         a = self.new_user("alice")

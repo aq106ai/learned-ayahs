@@ -106,6 +106,9 @@ CSRF_HEADER = "X-Requested-With"
 CSRF_VALUE = "learned-ayahs"
 MAX_BODY = 2 * 1024 * 1024
 MAX_SETTINGS_BYTES = 32 * 1024
+MAX_PINS_BYTES = 300 * 1024
+MAX_PIN_NAME = 40
+PIN_ID = re.compile(r"[bp][0-9a-z-]{1,23}")
 
 
 # --------------------------------------------------------------------------------------------
@@ -218,6 +221,7 @@ CREATE TABLE IF NOT EXISTS user_data (
     user_id    INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
     learned    TEXT NOT NULL DEFAULT '[]',
     bookmarks  TEXT NOT NULL DEFAULT '[]',
+    pins       TEXT NOT NULL DEFAULT '{}',
     settings   TEXT NOT NULL DEFAULT '{}',
     progress   TEXT NOT NULL DEFAULT '{}',
     revision   INTEGER NOT NULL DEFAULT 0,
@@ -240,6 +244,8 @@ class Store:
         self.write_lock = threading.Lock()
         with self.write_lock:
             self.conn.executescript(SCHEMA)
+            if "pins" not in {row["name"] for row in self.conn.execute("PRAGMA table_info(user_data)")}:
+                self.conn.execute("ALTER TABLE user_data ADD COLUMN pins TEXT NOT NULL DEFAULT '{}'")  # made before them
             self.conn.commit()
 
     @property
@@ -359,6 +365,54 @@ def validate_object(value: Any, key: str, limit: Optional[int] = MAX_SETTINGS_BY
     if limit is not None and len(json.dumps(value)) > limit:
         raise ApiError(413, "too_large", f"'{key}' is too large.")
     return value
+
+
+# Pins, as static/js/core/pins.js has them: {id: {"ayah": 262, "name": "Morning", "made": 1767040000000}}.
+
+
+def validate_pin_changes(value: Any) -> Tuple[Dict[str, dict], List[str]]:
+    """What changed: (set, remove). Of a new pin all is sent, of another only what is different."""
+    changes = validate_object(value, "pins", limit=MAX_PINS_BYTES)
+    changed, remove = validate_object(changes.get("set", {}), "pins", limit=None), changes.get("remove", [])
+    if not isinstance(remove, list) or not all(isinstance(i, str) and PIN_ID.fullmatch(i) for i in [*changed, *remove]):
+        raise ApiError(400, "invalid_pins", "'pins' contains an invalid id.")
+    out = {}
+    for pin_id, fields in changed.items():
+        fields = {k: v for k, v in validate_object(fields, "pins", limit=None).items() if k in ("ayah", "name", "made")}
+        numbers = {k: v for k, v in fields.items() if k != "name"}
+        name = fields.get("name", "")
+        if (any(not isinstance(v, int) or isinstance(v, bool) or not 0 <= v < 2**53 for v in numbers.values())
+                or not 1 <= fields.get("ayah", 1) <= TOTAL_AYAHS or not isinstance(name, str) or len(name) > MAX_PIN_NAME):
+            raise ApiError(400, "invalid_pins", "'pins' contains an invalid pin.")
+        out[pin_id] = fields
+    return out, remove
+
+
+def pinned_ayahs(pins: dict) -> List[int]:
+    return sorted({pin["ayah"] for pin in pins.values()})
+
+
+def match_bookmarks(pins: dict, bookmarks: List[int]) -> dict:
+    """The pins once the list of a page that knows only bookmarks is what it says."""
+    there = set(bookmarks)
+    out = {pin_id: pin for pin_id, pin in pins.items() if pin["ayah"] in there}
+    for ayah in sorted(there - set(pinned_ayahs(out))):
+        pin_id, n = f"b{ayah}", 1
+        while pin_id in out:  # the pin of that name has been moved elsewhere
+            n += 1
+            pin_id = f"b{ayah}-{n}"
+        out[pin_id] = {"ayah": ayah, "name": "", "made": 0}
+    return out
+
+
+def apply_pin_changes(pins: dict, changed: Dict[str, dict], remove: List[str]) -> dict:
+    out = {pin_id: pin for pin_id, pin in pins.items() if pin_id not in remove}
+    for pin_id, fields in changed.items():
+        pin = {"name": "", **out.get(pin_id, {}), **fields}
+        # A change to a pin that was removed elsewhere has no "made", and is dropped: removed is removed.
+        if "ayah" in pin and "made" in pin:
+            out[pin_id] = pin
+    return validate_object(out, "pins", limit=MAX_PINS_BYTES)
 
 
 def public_user(row: sqlite3.Row) -> dict:
@@ -618,10 +672,12 @@ class App:
     def load_data(self, user_id: int) -> dict:
         row = self.store.one("SELECT * FROM user_data WHERE user_id = ?", (user_id,))
         if row is None:
-            return {"learned": [], "bookmarks": [], "settings": {}, "progress": {}, "revision": 0, "updatedAt": None}
+            return {"learned": [], "bookmarks": [], "pins": {}, "settings": {}, "progress": {}, "revision": 0, "updatedAt": None}
+        bookmarks = json.loads(row["bookmarks"])
         return {
             "learned": json.loads(row["learned"]),
-            "bookmarks": json.loads(row["bookmarks"]),
+            "bookmarks": bookmarks,
+            "pins": match_bookmarks(json.loads(row["pins"]), bookmarks),
             "settings": json.loads(row["settings"]),
             "progress": json.loads(row["progress"]),
             "revision": row["revision"],
@@ -632,7 +688,9 @@ class App:
         """
         A field sent whole replaces what is saved, as first clients did. ``changes`` says only what
         changed: {"learned": {"add": [], "remove": []}, "bookmarks": {...}, "settings": {key: value}},
-        so that two devices saving to one account both keep their changes.
+        so that two devices saving to one account both keep their changes. Pins are only ever sent that way:
+        {"pins": {"set": {id: {what changed of it}}, "remove": [id]}}. Bookmarks are the pins' ayahs, for pages
+        that know no pins, and what these do to them is done to the pins.
         """
         whole: Dict[str, Any] = {}
         for key in ("learned", "bookmarks"):
@@ -648,7 +706,8 @@ class App:
                 change = validate_object(changes[key], key, limit=None)
                 lists[key] = (set(validate_ids(change.get("add", []), key)), set(validate_ids(change.get("remove", []), key)))
         settings = validate_object(changes["settings"], "settings") if "settings" in changes else None
-        if not whole and not lists and settings is None:
+        pins = validate_pin_changes(changes["pins"]) if "pins" in changes else None
+        if not whole and not lists and settings is None and pins is None:
             raise ApiError(400, "empty_update", "Nothing to save.")
 
         def tx(c):
@@ -665,6 +724,12 @@ class App:
             if settings is not None:
                 saved = updates["settings"] if "settings" in updates else json.loads(row["settings"])
                 updates["settings"] = validate_object({**saved, **settings}, "settings")
+            if pins is not None or "bookmarks" in updates:
+                now = match_bookmarks(json.loads(row["pins"]), json.loads(row["bookmarks"]))
+                if "bookmarks" in updates:
+                    now = match_bookmarks(now, updates["bookmarks"])
+                updates["pins"] = apply_pin_changes(now, *pins) if pins is not None else now
+                updates["bookmarks"] = pinned_ayahs(updates["pins"])
             assignments = ", ".join(f"{k} = ?" for k in updates)
             c.execute(
                 f"UPDATE user_data SET {assignments}, revision = revision + 1, updated_at = ? WHERE user_id = ?",

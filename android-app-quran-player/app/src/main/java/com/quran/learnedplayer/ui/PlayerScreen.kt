@@ -95,6 +95,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quran.learnedplayer.data.AyahMapping
 import com.quran.learnedplayer.data.LearnedAyahsStore
+import com.quran.learnedplayer.data.PinsStore
 import com.quran.learnedplayer.player.AyahOverflowMode
 import com.quran.learnedplayer.player.PlaybackMode
 import com.quran.learnedplayer.player.PlayerSettings
@@ -192,6 +193,11 @@ fun PlayerScreen(
     val wordByWord by PlayerSettings.wordViewFlow.collectAsState()
     var panelExpanded by rememberSaveable { mutableStateOf(false) }
     var showSurahPanel by remember { mutableStateOf(false) }
+    val pins by PinsStore.pins.collectAsState()
+    var panelOnPins by remember { mutableStateOf(false) }
+    var pinNotice by remember { mutableStateOf<PinNotice?>(null) }
+    var editingPin by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(reciting != null) { if (reciting != null) pinNotice = null }
     var showBackgroundSheet by remember { mutableStateOf(false) }
     var showShare by remember { mutableStateOf(false) }
     var showTafsir by remember { mutableStateOf(false) }
@@ -273,7 +279,7 @@ fun PlayerScreen(
                         onWordViewChange = { viewModel.setWordView(it) },
 
                         onToggleTranslation = { PlayerSettings.showAyahTranslation = !showTranslation },
-                        onOpenSurahPanel = { showSurahPanel = true },
+                        onOpenSurahPanel = { pinNotice = null; panelOnPins = false; showSurahPanel = true },
                         onOpenSettings = onOpenSettings,
                         onOpenBackground = { showBackgroundSheet = true },
                         onShare = if (state.currentTrack != null) ({ showShare = true }) else null,
@@ -363,6 +369,16 @@ fun PlayerScreen(
                     }
                 }
 
+                // Takes no room of its own either: over the foot of the ayah, by the button that brings it.
+                pinNotice?.takeIf { !showSurahPanel }?.let { notice ->
+                    Box(
+                        Modifier.zIndex(1f).fillMaxWidth().height(0.dp).wrapContentHeight(Alignment.Bottom, unbounded = true),
+                        contentAlignment = Alignment.BottomCenter,
+                    ) {
+                        PinCard(notice, pins, onNotice = { pinNotice = it }, onName = { editingPin = it.id })
+                    }
+                }
+
                 // The recite panel takes the controls' place, so nothing below invites a tap that plays.
                 reciting?.let { ui ->
                     RecitePanel(
@@ -396,6 +412,18 @@ fun PlayerScreen(
                         onPlayRequested = onPlayRequested,
                         expanded = panelExpanded,
                         onToggleExpanded = { panelExpanded = !panelExpanded },
+                        pinned = state.currentTrack?.let { now -> pins.any { it.ayah == now.globalId } } == true,
+                        onPin = {
+                            state.currentTrack?.globalId?.let { ayah ->
+                                val here = PinsStore.at(ayah)
+                                pinNotice = null
+                                when {
+                                    here.isEmpty() -> pinNotice = pinAyah(ayah)
+                                    here.size == 1 -> editingPin = here.first().id
+                                    else -> { panelOnPins = true; showSurahPanel = true }
+                                }
+                            }
+                        },
                         chrome = chrome,
                     )
                 }
@@ -406,24 +434,33 @@ fun PlayerScreen(
                 edge = SidePanelEdge.END, // where its button is
                 onDismiss = { showSurahPanel = false },
             ) {
-                val bookmarkedIds by viewModel.bookmarkedIds.collectAsState()
                 val close = { showSurahPanel = false }
                 SurahPanel(
                     learnedIds = learnedIds,
-                    bookmarkedIds = bookmarkedIds,
+                    pins = pins,
                     current = state.currentTrack,
                     revising = state.mode == PlaybackMode.REVISE,
                     onGoToLearned = { close(); viewModel.goToLearned(it) },
                     onGoTo = { surah, ayah -> close(); viewModel.playSurahFrom(surah, ayah, persistMode = true, startPlayback = false) },
-                    onGoToBookmark = { close(); viewModel.playBookmark(it) },
-                    onToggleBookmark = viewModel::toggleBookmark,
+                    onGoToPin = { close(); viewModel.goToPin(it) },
+                    onPinNow = { state.currentTrack?.let { PinsStore.add(it.globalId) } },
+                    onEditPin = { editingPin = it.id },
+                    openOnPins = panelOnPins,
                     onOpenSections = { close(); showSections = true },
                     onChoose = { close(); onChoose() },
                     onMark = onBrowseSurahs,
                     onDismiss = close,
                 )
             }
+            // A pin removed in the list: its Undo lies over the list.
+            pinNotice?.takeIf { showSurahPanel }?.let { notice ->
+                PinCard(notice, pins, onNotice = { pinNotice = it }, onName = { editingPin = it.id }, modifier = Modifier.align(Alignment.BottomCenter))
+            }
         }
+    }
+
+    editingPin?.let(PinsStore::find)?.let { pin ->
+        EditPinDialog(pin, now = state.currentTrack?.globalId, onDismiss = { editingPin = null }, onRemoved = { pinNotice = it })
     }
 
     SidePanel(
@@ -674,6 +711,8 @@ private fun BottomPlaybackPanel(
     onPlayRequested: (() -> Unit) -> Unit,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
+    pinned: Boolean,
+    onPin: () -> Unit,
     chrome: Color,
 ) {
     Column(modifier = Modifier.fillMaxWidth().background(chrome)) {
@@ -682,7 +721,8 @@ private fun BottomPlaybackPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onToggleExpanded)
-                .padding(horizontal = 16.dp, vertical = 10.dp)
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 16.dp, vertical = 4.dp)
                 .testTag(TAG_EXPAND_PANEL),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -706,6 +746,7 @@ private fun BottomPlaybackPanel(
                     maxLines = 1,
                 )
             }
+            if (state.currentTrack != null) PinButton(pinned, onPin)
             Icon(
                 imageVector = if (expanded) Icons.Filled.ExpandMore else Icons.Filled.ExpandLess,
                 contentDescription = if (expanded) tx("Collapse controls") else tx("Expand controls"),

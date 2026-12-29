@@ -91,9 +91,9 @@ class PlaybackModeTest {
     private fun pause() { PlayerStateHolder.pause(); settle() }
 
     @Test
-    fun `an unlearned bookmark played in Learned mode does not change the saved mode`() {
+    fun `an unlearned pin played in Learned mode does not change the saved mode`() {
         open(id(113, 4))
-        model.playBookmark(id(112, 2))
+        model.goToPin(id(112, 2))
         settle()
         assertEquals(PlaybackMode.FULL_SURAH, state.mode)
         play()
@@ -316,7 +316,7 @@ class PlaybackModeTest {
     @Test
     fun `marking while a surah opened once is paused stays on its ayah`() {
         open(id(113, 4))
-        model.playBookmark(id(112, 2))
+        model.goToPin(id(112, 2))
         settle()
         model.addLearned(listOf(id(114, 1)))
         settle()

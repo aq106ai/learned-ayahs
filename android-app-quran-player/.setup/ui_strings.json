@@ -349,16 +349,6 @@
   "ar": "البسملة",
   "id": "Basmalah"
  },
- "Bookmark this ayah": {
-  "ur": "اس آیت کو بک مارک کریں",
-  "ar": "أضف هذه الآية إلى المفضلة",
-  "id": "Markahi ayat ini"
- },
- "Bookmarks": {
-  "ur": "بک مارکس",
-  "ar": "المفضلة",
-  "id": "Markah"
- },
  "Both": {
   "ur": "دونوں",
   "ar": "كلاهما",
@@ -1329,11 +1319,6 @@
   "ar": "إزالة",
   "id": "Hapus"
  },
- "Remove bookmark": {
-  "ur": "بک مارک ہٹائیں",
-  "ar": "إزالة من المفضلة",
-  "id": "Hapus markah"
- },
  "Remove downloaded translations": {
   "ur": "ڈاؤن لوڈ شدہ ترجمے ہٹائیں",
   "ar": "إزالة الترجمات المنزَّلة",
@@ -1353,11 +1338,6 @@
   "ur": "آف لائن آڈیو ہٹائیں؟",
   "ar": "إزالة الصوت المحفوظ؟",
   "id": "Hapus audio offline?"
- },
- "Removes your account and its learned ayahs, bookmarks and settings from this server. Export first if you want to keep your list.": {
-  "ur": "آپ کا اکاؤنٹ اور اس کی یاد کی ہوئی آیات، بک مارکس اور سیٹنگز اس سرور سے ہٹا دیتا ہے۔ اگر فہرست رکھنی ہے تو پہلے ایکسپورٹ کر لیں۔",
-  "ar": "يحذف حسابك وآياته المحفوظة ومفضلته وإعداداته من هذا الخادم. صدِّر أولًا إن أردت الاحتفاظ بقائمتك.",
-  "id": "Menghapus akun Anda beserta ayat hafalan, markah, dan pengaturannya dari server ini. Ekspor dahulu jika Anda ingin menyimpan daftarnya."
  },
  "Repeat": {
   "ur": "دہرائیں",
@@ -1708,11 +1688,6 @@
   "ur": "سوائپ سے آگے پیچھے",
   "ar": "التنقل بالسحب",
   "id": "Usap untuk berpindah"
- },
- "Sync your learned ayahs, bookmarks and settings across your devices. Without an account everything stays in this browser.": {
-  "ur": "اپنی یاد کی ہوئی آیات، بک مارکس اور سیٹنگز اپنی ڈیوائسز کے درمیان ہم آہنگ رکھیں۔ اکاؤنٹ کے بغیر سب کچھ اسی براؤزر میں رہتا ہے۔",
-  "ar": "زامن آياتك المحفوظة ومفضلتك وإعداداتك بين أجهزتك. دون حساب يبقى كل شيء في هذا المتصفح.",
-  "id": "Sinkronkan ayat hafalan, markah, dan pengaturan Anda di semua perangkat. Tanpa akun, semuanya tetap di browser ini."
  },
  "Tafsir": {
   "ur": "تفسیر",
@@ -2138,11 +2113,6 @@
   "ur": "آپ کی یاد کی ہوئی آیات",
   "ar": "آياتك المحفوظة",
   "id": "Ayat hafalan Anda"
- },
- "Your learned ayahs, bookmarks and settings are saved in this browser. Accounts — to sync between devices and share a server with family or a class — are available when the app is run with its server (python3 server.py).": {
-  "ur": "آپ کی یاد کی ہوئی آیات، بک مارکس اور سیٹنگز اسی براؤزر میں محفوظ ہیں۔ اکاؤنٹس — ڈیوائسز کے درمیان ہم آہنگی اور خاندان یا جماعت کے ساتھ ایک سرور کے لیے — تب دستیاب ہیں جب ایپ اپنے سرور (python3 server.py) کے ساتھ چلائی جائے۔",
-  "ar": "آياتك المحفوظة ومفضلتك وإعداداتك محفوظة في هذا المتصفح. والحسابات — للمزامنة بين الأجهزة ومشاركة خادم مع العائلة أو الصف — متاحة عند تشغيل التطبيق مع خادمه (python3 server.py).",
-  "id": "Ayat hafalan, markah, dan pengaturan Anda disimpan di browser ini. Akun — untuk sinkron antarperangkat dan berbagi server dengan keluarga atau kelas — tersedia saat aplikasi dijalankan dengan servernya (python3 server.py)."
  },
  "Your video is ready ({0} MB).": {
   "ur": "آپ کی ویڈیو تیار ہے ({0} MB)۔",
@@ -3224,16 +3194,6 @@
   "ar": "أُعيد تعيين كلمة المرور، وسُجِّل الخروج من أجهزة المستخدم.",
   "id": "Kata sandi diatur ulang; perangkat mereka dikeluarkan."
  },
- "Plus 1 bookmark.": {
-  "ur": "اور 1 بک مارک۔",
-  "ar": "وآية واحدة في المفضلة.",
-  "id": "Ditambah 1 markah."
- },
- "Plus {n} bookmarks.": {
-  "ur": "اور {n} بک مارکس۔",
-  "ar": "وفي المفضلة: {n}.",
-  "id": "Ditambah {n} markah."
- },
  "Registration closed.": {
   "ur": "رجسٹریشن بند کر دی گئی۔",
   "ar": "أُغلق التسجيل.",
@@ -3529,11 +3489,6 @@
   "ar": "انتقل Learned Ayahs إلى عنوان جديد",
   "id": "Learned Ayahs telah pindah alamat"
  },
- "Our new address is {address}. Your learned ayahs and bookmarks can come with you.": {
-  "ur": "ہمارا نیا پتہ {address} ہے۔ آپ کی یاد کی ہوئی آیات اور بک مارکس آپ کے ساتھ جا سکتے ہیں۔",
-  "ar": "عنواننا الجديد هو {address}. يمكنك أن تأخذ معك آياتك المحفوظة ومفضلتك.",
-  "id": "Alamat baru kami adalah {address}. Ayat hafalan dan markah Anda dapat ikut dibawa."
- },
  "Our new address is {address}.": {
   "ur": "ہمارا نیا پتہ {address} ہے۔",
   "ar": "عنواننا الجديد هو {address}.",
@@ -3593,11 +3548,6 @@
   "ur": "کوئی پاس ورڈ نہیں۔ ہر بار سائن اِن کرنے پر ہم آپ کو ایک کوڈ ای میل کرتے ہیں۔",
   "ar": "لا توجد كلمة مرور. نرسل إليك رمزًا بالبريد في كل مرة تسجّل فيها الدخول.",
   "id": "Tidak ada kata sandi. Kami mengirim kode lewat email setiap kali Anda masuk."
- },
- "Your account keeps your email, learned ayahs, bookmarks, settings and last place. Your voice and your mistakes are never sent.": {
-  "ur": "آپ کے اکاؤنٹ میں آپ کی ای میل، یاد کی ہوئی آیات، بک مارکس، سیٹنگز اور آخری مقام محفوظ رہتے ہیں۔ آپ کی آواز اور غلطیاں کبھی نہیں بھیجی جاتیں۔",
-  "ar": "يحفظ حسابك بريدك الإلكتروني وآياتك المحفوظة ومفضلتك وإعداداتك وآخر موضع وصلت إليه. لا يُرسل صوتك ولا أخطاؤك أبدًا.",
-  "id": "Akun Anda menyimpan email, ayat hafalan, markah, pengaturan, dan posisi terakhir Anda. Suara dan kesalahan Anda tidak pernah dikirim."
  },
  "Enter your code": {
   "ur": "اپنا کوڈ درج کریں",
@@ -3668,11 +3618,6 @@
   "ur": "اپنا اکاؤنٹ حذف کرنے کے لیے وہ کوڈ درج کریں جو ہم نے {email} پر بھیجا ہے۔",
   "ar": "لحذف حسابك، أدخل الرمز الذي أرسلناه إلى {email}.",
   "id": "Untuk menghapus akun, masukkan kode yang kami kirim ke {email}."
- },
- "Removes your account, its learned ayahs, bookmarks and settings, for good. Export first if you want to keep your list.": {
-  "ur": "آپ کا اکاؤنٹ، اس کی یاد کی ہوئی آیات، بک مارکس اور سیٹنگز ہمیشہ کے لیے حذف ہو جاتے ہیں۔ اگر فہرست رکھنا چاہتے ہیں تو پہلے ایکسپورٹ کریں۔",
-  "ar": "يحذف حسابك وآياته المحفوظة ومفضلته وإعداداته نهائيًا. صدّر قائمتك أولًا إن أردت الاحتفاظ بها.",
-  "id": "Menghapus akun Anda beserta ayat hafalan, markah, dan pengaturannya secara permanen. Ekspor dulu jika ingin menyimpan daftar Anda."
  },
  "Synced to your account": {
   "ur": "آپ کے اکاؤنٹ سے ہم آہنگ",
@@ -3929,14 +3874,119 @@
   "ar": "ابحث في كل السور",
   "id": "Cari di semua surah"
  },
- "No bookmarks yet.": {
-  "ur": "ابھی کوئی بک مارک نہیں۔",
-  "ar": "لا توجد مفضلة بعد.",
-  "id": "Belum ada markah."
- },
  "Ayahs of {0}": {
   "ur": "سورت {0} کی آیات",
   "ar": "آيات سورة {0}",
   "id": "Ayat surah {0}"
+ },
+ "Removes your account and its learned ayahs, pins and settings from this server. Export first if you want to keep your list.": {
+  "ur": "آپ کا اکاؤنٹ اور اس کی یاد کی ہوئی آیات، پن اور سیٹنگز اس سرور سے ہٹا دیتا ہے۔ اگر فہرست رکھنی ہے تو پہلے ایکسپورٹ کر لیں۔",
+  "ar": "يحذف حسابك وآياته المحفوظة ومثبتاته وإعداداته من هذا الخادم. صدِّر أولًا إن أردت الاحتفاظ بقائمتك.",
+  "id": "Menghapus akun Anda beserta ayat hafalan, sematan, dan pengaturannya dari server ini. Ekspor dahulu jika Anda ingin menyimpan daftarnya."
+ },
+ "Sync your learned ayahs, pins and settings across your devices. Without an account everything stays in this browser.": {
+  "ur": "اپنی یاد کی ہوئی آیات، پن اور سیٹنگز اپنی ڈیوائسز کے درمیان ہم آہنگ رکھیں۔ اکاؤنٹ کے بغیر سب کچھ اسی براؤزر میں رہتا ہے۔",
+  "ar": "زامن آياتك المحفوظة ومثبتاتك وإعداداتك بين أجهزتك. دون حساب يبقى كل شيء في هذا المتصفح.",
+  "id": "Sinkronkan ayat hafalan, sematan, dan pengaturan Anda di semua perangkat. Tanpa akun, semuanya tetap di browser ini."
+ },
+ "Your learned ayahs, pins and settings are saved in this browser. Accounts — to sync between devices and share a server with family or a class — are available when the app is run with its server (python3 server.py).": {
+  "ur": "آپ کی یاد کی ہوئی آیات، پن اور سیٹنگز اسی براؤزر میں محفوظ ہیں۔ اکاؤنٹس — ڈیوائسز کے درمیان ہم آہنگی اور خاندان یا جماعت کے ساتھ ایک سرور کے لیے — تب دستیاب ہیں جب ایپ اپنے سرور (python3 server.py) کے ساتھ چلائی جائے۔",
+  "ar": "آياتك المحفوظة ومثبتاتك وإعداداتك محفوظة في هذا المتصفح. والحسابات — للمزامنة بين الأجهزة ومشاركة خادم مع العائلة أو الصف — متاحة عند تشغيل التطبيق مع خادمه (python3 server.py).",
+  "id": "Ayat hafalan, sematan, dan pengaturan Anda disimpan di browser ini. Akun — untuk sinkron antarperangkat dan berbagi server dengan keluarga atau kelas — tersedia saat aplikasi dijalankan dengan servernya (python3 server.py)."
+ },
+ "Our new address is {address}. Your learned ayahs and pins can come with you.": {
+  "ur": "ہمارا نیا پتہ {address} ہے۔ آپ کی یاد کی ہوئی آیات اور پن آپ کے ساتھ جا سکتے ہیں۔",
+  "ar": "عنواننا الجديد هو {address}. يمكنك أن تأخذ معك آياتك المحفوظة ومثبتاتك.",
+  "id": "Alamat baru kami adalah {address}. Ayat hafalan dan sematan Anda dapat ikut dibawa."
+ },
+ "Your account keeps your email, learned ayahs, pins, settings and last place. Your voice and your mistakes are never sent.": {
+  "ur": "آپ کے اکاؤنٹ میں آپ کی ای میل، یاد کی ہوئی آیات، پن، سیٹنگز اور آخری مقام محفوظ رہتے ہیں۔ آپ کی آواز اور غلطیاں کبھی نہیں بھیجی جاتیں۔",
+  "ar": "يحفظ حسابك بريدك الإلكتروني وآياتك المحفوظة ومثبتاتك وإعداداتك وآخر موضع وصلت إليه. لا يُرسل صوتك ولا أخطاؤك أبدًا.",
+  "id": "Akun Anda menyimpan email, ayat hafalan, sematan, pengaturan, dan posisi terakhir Anda. Suara dan kesalahan Anda tidak pernah dikirim."
+ },
+ "Removes your account, its learned ayahs, pins and settings, for good. Export first if you want to keep your list.": {
+  "ur": "آپ کا اکاؤنٹ، اس کی یاد کی ہوئی آیات، پن اور سیٹنگز ہمیشہ کے لیے حذف ہو جاتے ہیں۔ اگر فہرست رکھنا چاہتے ہیں تو پہلے ایکسپورٹ کریں۔",
+  "ar": "يحذف حسابك وآياته المحفوظة ومثبتاته وإعداداته نهائيًا. صدّر قائمتك أولًا إن أردت الاحتفاظ بها.",
+  "id": "Menghapus akun Anda beserta ayat hafalan, sematan, dan pengaturannya secara permanen. Ekspor dulu jika ingin menyimpan daftar Anda."
+ },
+ "Pin this ayah": {
+  "ur": "اس آیت کو پن کریں",
+  "ar": "ثبِّت هذه الآية",
+  "id": "Sematkan ayat ini"
+ },
+ "Pinned": {
+  "ur": "پن شدہ",
+  "ar": "المثبتة",
+  "id": "Disematkan"
+ },
+ "Pinned: {0}": {
+  "ur": "پن ہو گئی: {0}",
+  "ar": "تم التثبيت: {0}",
+  "id": "Disematkan: {0}"
+ },
+ "Name this pin": {
+  "ur": "اس پن کو نام دیں",
+  "ar": "أضف اسمًا",
+  "id": "Beri nama"
+ },
+ "Or move a pin here:": {
+  "ur": "یا کوئی پن یہاں لائیں:",
+  "ar": "أو انقل تثبيتًا إلى هنا:",
+  "id": "Atau pindahkan sematan ke sini:"
+ },
+ "Move {0} here": {
+  "ur": "{0} کو یہاں لائیں",
+  "ar": "انقل {0} إلى هنا",
+  "id": "Pindahkan {0} ke sini"
+ },
+ "{0} is here now.": {
+  "ur": "{0} اب یہاں ہے۔",
+  "ar": "{0} هنا الآن.",
+  "id": "{0} sekarang di sini."
+ },
+ "Edit pin": {
+  "ur": "پن میں ترمیم",
+  "ar": "تعديل التثبيت",
+  "id": "Ubah sematan"
+ },
+ "Edit {0}": {
+  "ur": "{0} میں ترمیم کریں",
+  "ar": "تعديل {0}",
+  "id": "Ubah {0}"
+ },
+ "Save": {
+  "ur": "محفوظ کریں",
+  "ar": "حفظ",
+  "id": "Simpan"
+ },
+ "Move to the ayah on screen": {
+  "ur": "اسکرین والی آیت پر لائیں",
+  "ar": "انقل إلى الآية المعروضة",
+  "id": "Pindahkan ke ayat di layar"
+ },
+ "Remove pin": {
+  "ur": "پن ہٹائیں",
+  "ar": "إزالة التثبيت",
+  "id": "Hapus sematan"
+ },
+ "Pin removed.": {
+  "ur": "پن ہٹا دیا گیا۔",
+  "ar": "أُزيل التثبيت.",
+  "id": "Sematan dihapus."
+ },
+ "Plus 1 pin.": {
+  "ur": "اور 1 پن۔",
+  "ar": "ومعها تثبيت واحد.",
+  "id": "Ditambah 1 sematan."
+ },
+ "Plus {0} pins.": {
+  "ur": "اور {0} پن۔",
+  "ar": "ومعها من المثبتة: {0}.",
+  "id": "Ditambah {0} sematan."
+ },
+ "This surah has {0} ayahs.": {
+  "ur": "اس سورت میں {0} آیات ہیں۔",
+  "ar": "عدد آيات هذه السورة: {0}.",
+  "id": "Surah ini memiliki {0} ayat."
  }
 }

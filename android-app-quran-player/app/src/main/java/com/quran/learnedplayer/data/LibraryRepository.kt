@@ -63,14 +63,18 @@ class LibraryRepository(context: Context) {
             error(cannotRead())
         }
 
-    /** Learned ayah ids from an exported [uri] in this app's own sync format. */
-    suspend fun readExportedIds(uri: Uri): Result<Set<Int>> = withContext(Dispatchers.IO) {
+    /** What a file in this app's own format holds: learned ayahs, and pins as ayah and name. */
+    data class Exported(val ids: Set<Int>, val pins: List<Pair<Int, String>>)
+
+    suspend fun readExported(uri: Uri): Result<Exported> = withContext(Dispatchers.IO) {
         runCatching {
-            val result = LearnedAyahsExport.parse(readDocument(uri))
-            if (result.ids.isEmpty()) {
+            val text = readDocument(uri)
+            val pins = LearnedAyahsExport.parsePins(text)
+            val ids = LearnedAyahsExport.parse(text).ids
+            if (ids.isEmpty() && pins.isEmpty()) {
                 error(tx("No ayahs found in that file. Is it a Learned Ayahs export?"))
             }
-            result.ids
+            Exported(ids, pins)
         }
     }
 

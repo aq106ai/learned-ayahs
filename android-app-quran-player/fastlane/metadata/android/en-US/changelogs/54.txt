@@ -1,4 +1,5 @@
-New: one list with Learned, All surahs and Bookmarks. It opens at the ayah you are on, and typing 2:255 takes you straight there.
+New: pin the ayah you are on with one tap, name the pin, and move it along as you go. Your bookmarks are pins now.
+New: one list with Learned, All surahs and Pinned. Type 2:255 to go straight there.
 New: a shorter welcome, in three steps.
 The first Play starts at once, and Settings can remove saved recitations.
 Fixed: ayahs saved for offline stay with their own reciter.

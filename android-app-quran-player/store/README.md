@@ -89,7 +89,7 @@ photos and the listening model over HTTPS.
 - **Do you provide a way for users to request that their data be deleted?** Nothing is kept
   off the phone. Uninstalling, or clearing the app's data, deletes everything.
 - Everything else (location, contacts, identifiers, app activity, crash logs, and so on) is
-  **not collected**. The learned list, bookmarks, settings and crash reports stay on the phone,
+  **not collected**. The learned list, pins, settings and crash reports stay on the phone,
   and Android backup data is not accessible to the developer.
 
 ### Foreground service permissions (Android 14+)

@@ -68,7 +68,7 @@ class LibraryRepositoryLocalTest {
                 override fun read(): Int = throw IOException("simulated read failure")
             },
         )
-        val result = repository.readExportedIds(bogus)
+        val result = repository.readExported(bogus)
         assertTrue(result.isFailure)
         val message = result.exceptionOrNull()?.message.orEmpty()
         assertTrue("expected an actionable message, got: $message", "Pick it again" in message)
@@ -82,7 +82,7 @@ class LibraryRepositoryLocalTest {
             uri,
             """{"format":"learned-ayahs","ayahs":[]}""".byteInputStream(),
         )
-        val result = repository.readExportedIds(uri)
+        val result = repository.readExported(uri)
         assertTrue(result.isFailure)
         assertTrue("No ayahs found" in result.exceptionOrNull()?.message.orEmpty())
     }
@@ -95,6 +95,6 @@ class LibraryRepositoryLocalTest {
             uri,
             LearnedAyahsExport.export(ids).byteInputStream(),
         )
-        assertEquals(ids, repository.readExportedIds(uri).getOrNull())
+        assertEquals(ids, repository.readExported(uri).getOrNull()?.ids)
     }
 }

@@ -669,7 +669,7 @@ export class PlayerEngine extends EventTarget {
   }
 
   /** As goTo. One that is not learned needs its full surah, for now only: the saved mode stays. */
-  goToBookmark(globalId) {
+  goToPin(globalId) {
     const saved = this.store.settings.playbackMode;
     this.playGlobal(globalId, { autoplay: this.isActive });
     if (this.master.length) this.store.setSetting('playbackMode', saved);

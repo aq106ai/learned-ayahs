@@ -36,7 +36,7 @@ export function accountView({ store, server, go }) {
     return h('section', { class: 'card stack' },
       h('h2', {}, tx('This browser only')),
       h('p', { class: 'muted', style: { margin: 0 } },
-        tx('Your learned ayahs, bookmarks and settings are saved in this browser. Accounts — to sync between devices and share a server with family or a class — are available when the app is run with its server (python3 server.py).')),
+        tx('Your learned ayahs, pins and settings are saved in this browser. Accounts — to sync between devices and share a server with family or a class — are available when the app is run with its server (python3 server.py).')),
       h('p', { class: 'small muted', style: { margin: 0 } }, tx('To move your list to another device, use Export and Import in Settings.')),
     );
   }
@@ -97,7 +97,7 @@ export function accountView({ store, server, go }) {
         : h('p', { class: 'small muted', style: { margin: 0 } }, tx('Registration is closed on this server. Ask its administrator for an account.'));
       box.replaceChildren(
         h('h2', {}, mode === 'signin' ? tx('Sign in') : tx('Create an account')),
-        h('p', { class: 'card-sub' }, tx('Sync your learned ayahs, bookmarks and settings across your devices. Without an account everything stays in this browser.')),
+        h('p', { class: 'card-sub' }, tx('Sync your learned ayahs, pins and settings across your devices. Without an account everything stays in this browser.')),
         form,
         switcher,
       );
@@ -168,7 +168,7 @@ export function accountView({ store, server, go }) {
 
     const danger = h('section', { class: 'card stack' },
       h('h2', {}, tx('Delete account')),
-      h('p', { class: 'card-sub' }, tx('Removes your account and its learned ayahs, bookmarks and settings from this server. Export first if you want to keep your list.')),
+      h('p', { class: 'card-sub' }, tx('Removes your account and its learned ayahs, pins and settings from this server. Export first if you want to keep your list.')),
       h('div', {}, h('button', {
         class: 'btn danger', type: 'button',
         onClick: async () => {

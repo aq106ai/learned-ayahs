@@ -1,4 +1,4 @@
-// App state: who is signed in, their learned ayahs, bookmarks, settings and progress.
+// App state: who is signed in, their learned ayahs, pins, settings and progress.
 //
 // Local-first, like the Android app: a guest keeps everything in this browser. When server.py is
 // present and the user signs in, their account becomes the source of truth and every change is
@@ -16,10 +16,15 @@
 // A session can end by itself, with changes the account has not got yet. They wait on this device
 // (`unsaved:…`) for the next sign-in to that account.
 //
+// Pins (core/pins.js) took the place of bookmarks. A page from before them may still be open: it writes the
+// local copy without the pins it does not know, so these have a copy of their own (`pins:…`), and the `pins`
+// mark in the other one says that it was written by a page that knows them.
+//
 // The learned list is the user's and only the user's: nothing is ever marked on their behalf.
 
 import { api, ApiError } from '../services/api.js';
 import { emailAuth } from '../services/emailAuth.js';
+import { applyPinChanges, bothPinChanges, cleanName, cleanPins, followBookmarks, listPins, matchBookmarks, newPinId, pinChanges, pinnedAyahs } from '../core/pins.js';
 import { isValidGlobalId } from '../core/quran.js';
 
 export const DEFAULT_SETTINGS = Object.freeze({
@@ -70,6 +75,8 @@ export const REVISION_DELAY_CHOICES = [0, 3, 5, 10];
 const STORAGE_PREFIX = 'la:v1:';
 /** The account that the guest's list of this browser went into when it was made. */
 const GUEST_IN = 'guest-in';
+/** Before a profile's key: its pins. */
+const PINS = 'pins:';
 const SAVE_DELAY_MS = 600;
 const RETRY_DELAY_MS = 15000;
 /** The place moves on with every ayah: two saves a minute will do, and leaving the page saves it too (main.js). */
@@ -103,22 +110,22 @@ function sanitizeSettings(raw) {
 }
 
 /** The account's data as last seen; an account nothing was ever saved to has none, not even settings. */
-const NOTHING_SAVED = { learned: [], bookmarks: [], settings: {}, progress: {} };
+const NOTHING_SAVED = { learned: [], pins: {}, settings: {}, progress: {} };
 
-function snapshot({ learned, bookmarks, settings, progress }) {
-  return { learned: [...learned], bookmarks: [...bookmarks], settings: { ...settings }, progress: { ...progress } };
+function snapshot({ learned, pins, settings, progress }) {
+  return { learned: [...learned], pins: { ...pins }, settings: { ...settings }, progress: { ...progress } };
 }
 
 /** What turns `before` into `after`, as PUT /api/data takes it; an empty object when nothing does. */
 function changesBetween(before, after) {
   const changes = {};
-  for (const field of ['learned', 'bookmarks']) {
-    const had = new Set(before[field]);
-    const has = new Set(after[field]);
-    const add = [...has].filter((id) => !had.has(id)).sort((a, b) => a - b);
-    const remove = [...had].filter((id) => !has.has(id)).sort((a, b) => a - b);
-    if (add.length || remove.length) changes[field] = { add, remove };
-  }
+  const had = new Set(before.learned);
+  const has = new Set(after.learned);
+  const add = [...has].filter((id) => !had.has(id)).sort((a, b) => a - b);
+  const remove = [...had].filter((id) => !has.has(id)).sort((a, b) => a - b);
+  if (add.length || remove.length) changes.learned = { add, remove };
+  const pins = pinChanges(before.pins, after.pins);
+  if (pins) changes.pins = pins;
   const settings = Object.entries(after.settings).filter(([key, value]) => before.settings[key] !== value);
   if (settings.length) changes.settings = Object.fromEntries(settings);
   if (after.progress.lastGlobalId !== (before.progress.lastGlobalId ?? 0)) changes.progress = after.progress;
@@ -129,7 +136,8 @@ function changesBetween(before, after) {
 function bothChanges(first, then) {
   const out = { ...first, ...then };
   if (first.settings && then.settings) out.settings = { ...first.settings, ...then.settings };
-  for (const field of ['learned', 'bookmarks']) {
+  if (first.pins && then.pins) out.pins = bothPinChanges(first.pins, then.pins);
+  for (const field of ['learned', 'bookmarks']) { // bookmarks: kept by a page from before the pins
     if (!first[field] || !then[field]) continue;
     const after = (list, undone, more) => [...new Set([...list.filter((id) => !undone.includes(id)), ...more])];
     out[field] = {
@@ -141,15 +149,16 @@ function bothChanges(first, then) {
 }
 
 function withChanges(data, changes) {
-  const ids = (field) => {
-    const out = sanitizeIds(data[field]);
-    changes[field]?.remove.forEach((id) => out.delete(id));
-    changes[field]?.add.forEach((id) => out.add(id));
-    return out;
-  };
+  const learned = sanitizeIds(data.learned);
+  changes.learned?.remove.forEach((id) => learned.delete(id));
+  changes.learned?.add.forEach((id) => learned.add(id));
+  // A server from before the pins answers with bookmarks alone.
+  let pins = data.pins ? cleanPins(data.pins) : matchBookmarks({}, sanitizeIds(data.bookmarks));
+  if (changes.bookmarks) pins = followBookmarks(pins, changes.bookmarks);
+  if (changes.pins) pins = applyPinChanges(pins, changes.pins);
   return {
-    learned: ids('learned'),
-    bookmarks: ids('bookmarks'),
+    learned,
+    pins,
     settings: sanitizeSettings({ ...data.settings, ...changes.settings }),
     progress: { lastGlobalId: 0, ...data.progress, ...changes.progress },
   };
@@ -184,13 +193,35 @@ function writeLocal(key, value) {
   }
 }
 
+/** A profile's local copy, with its pins put back; null when there is none. */
+function readProfile(key) {
+  const saved = readLocal(key);
+  if (!saved) return null;
+  const kept = readLocal(PINS + key);
+  const pins = cleanPins(kept?.pins);
+  const base = saved.base && { ...saved.base, pins: matchBookmarks(cleanPins(kept?.base), sanitizeIds(saved.base.bookmarks)) };
+  if (saved.pins === true) return { ...saved, pins, ...(base ? { base } : {}) };
+  // Written by a page that knows bookmarks only: what it did to them is done to the pins. One from before
+  // [TABS_MERGED] writes its whole old list, and has removed nothing by it.
+  const bookmarks = sanitizeIds(saved.bookmarks);
+  const now = saved.v === TABS_MERGED ? matchBookmarks(pins, bookmarks) : followBookmarks(pins, { add: [...bookmarks] });
+  return { ...saved, pins: now, ...(base ? { base } : {}) };
+}
+
+/** Whether it was written. The bookmarks are for a page that knows no pins. */
+function writeProfileCopy(key, { pins, base, ...data }) {
+  const old = ({ pins: its, ...rest }) => ({ ...rest, bookmarks: pinnedAyahs(its) });
+  return writeLocal(PINS + key, { pins, ...(base ? { base: base.pins } : {}) })
+    && writeLocal(key, { v: TABS_MERGED, ...old({ ...data, pins }), ...(base ? { base: old(base) } : {}), pins: true });
+}
+
 export class Store extends EventTarget {
   constructor() {
     super();
     this.server = { available: false, registrationOpen: false };
     this.user = null;
     this.learned = new Set();
-    this.bookmarks = new Set();
+    this.pins = {}; // by id (core/pins.js); never changed in place
     this.settings = { ...DEFAULT_SETTINGS };
     this.progress = { lastGlobalId: 0 };
     this.mistakes = []; // newest first; on this device only, never part of an account's data
@@ -279,9 +310,9 @@ export class Store extends EventTarget {
   }
 
   loadLocal() {
-    const saved = readLocal(this.profileKey);
+    const saved = readProfile(this.profileKey);
     this.learned = sanitizeIds(saved?.learned);
-    this.bookmarks = sanitizeIds(saved?.bookmarks);
+    this.pins = saved?.pins ?? {};
     this.settings = sanitizeSettings(saved?.settings);
     this.progress = { lastGlobalId: 0, ...(saved?.progress ?? {}) };
     this.base = saved?.base ? snapshot({ ...NOTHING_SAVED, ...saved.base }) : snapshot(this);
@@ -301,18 +332,18 @@ export class Store extends EventTarget {
   /** Writes the local copy as it is here: only right after [takeInSaved], or for a profile new to this tab. */
   writeProfile() {
     const data = snapshot(this);
-    const written = writeLocal(this.profileKey, { v: TABS_MERGED, ...data, ...(this.user ? { base: this.base, revision: this.revision } : {}) });
+    const written = writeProfileCopy(this.profileKey, { ...data, ...(this.user ? { base: this.base, revision: this.revision } : {}) });
     // Storage that is full keeps the older copy: what it lacks is still a change made here.
     if (written) this.seen = { key: this.profileKey, data };
   }
 
   /**
    * Takes in what other tabs saved since this one last looked, with the changes made here since then on
-   * top. True when that changed the list, the bookmarks or a setting here.
+   * top. True when that changed the list, the pins or a setting here.
    */
   takeInSaved() {
     if (this.seen?.key !== this.profileKey) return false; // just signed in: what is here is to be written
-    const saved = readLocal(this.profileKey);
+    const saved = readProfile(this.profileKey);
     if (!saved) return false;
     const before = snapshot(this);
     // A page that was open before tabs did this writes its whole old copy. What is missing from that was
@@ -326,16 +357,17 @@ export class Store extends EventTarget {
     }
     this.seen = { key: this.profileKey, data: snapshot(withChanges(saved, {})), old };
     const others = changesBetween(before, this);
-    return Boolean(others.learned || others.bookmarks || others.settings);
+    return Boolean(others.learned || others.pins || others.settings);
   }
 
   /** Another tab wrote `key`, or this one is back on screen and may have missed it. */
   catchUp(key = STORAGE_PREFIX + this.profileKey) {
-    if (key !== STORAGE_PREFIX + this.profileKey) return;
+    // Only the pins' copy changes when one is renamed.
+    if (![this.profileKey, PINS + this.profileKey].some((mine) => key === STORAGE_PREFIX + mine)) return;
     const saved = readLocal(this.profileKey);
     if (!saved) return; // signed out there, or the browser's data cleared: not to be written back
     const others = this.takeInSaved();
-    if (saved.v !== TABS_MERGED) this.writeProfile(); // put back what an old page left out
+    if (saved.v !== TABS_MERGED || saved.pins !== true) this.writeProfile(); // put back what an old page left out
     if (others) this.emit('all');
   }
 
@@ -427,10 +459,11 @@ export class Store extends EventTarget {
       this.saves++;
       if (this.user !== user) return;
       this.takeInSaved();
-      this.applyRemote(data, sent, revision);
+      // A server from before the pins has not taken them: they are still to be saved.
+      this.applyRemote(data, data.pins ? sent : { ...sent, pins: this.base.pins }, revision);
       // Another device's changes came back with ours.
       const others = changesBetween(sent, this);
-      if (others.learned || others.bookmarks || others.settings) this.emit('all');
+      if (others.learned || others.pins || others.settings) this.emit('all');
       const left = this.dirty;
       left.delete('progress'); // it waits its turn
       this.setSync(left.size ? 'saving' : 'synced');
@@ -479,17 +512,70 @@ export class Store extends EventTarget {
     this.touch('learned');
   }
 
-  // -- bookmarks ---------------------------------------------------------------------------
+  // -- pins (core/pins.js) -----------------------------------------------------------------
 
-  toggleBookmark(id) {
-    if (this.bookmarks.has(id)) this.bookmarks.delete(id);
-    else if (isValidGlobalId(id)) this.bookmarks.add(id);
-    this.touch('bookmarks');
+  setPins(pins) {
+    this.pins = pins;
+    this.touch('pins');
   }
 
-  addBookmarks(ids) {
-    for (const id of ids) if (isValidGlobalId(id)) this.bookmarks.add(id);
-    this.touch('bookmarks');
+  isPinned(ayah) {
+    return Object.values(this.pins).some((pin) => pin.ayah === ayah);
+  }
+
+  /** The pins on an ayah, or all of them, in the order they are listed. */
+  listPins(ayah = null) {
+    return listPins(this.pins).filter((pin) => ayah === null || pin.ayah === ayah);
+  }
+
+  /** A new pin; its id, or null for no such ayah. */
+  addPin(ayah, name = '') {
+    if (!isValidGlobalId(ayah)) return null;
+    const id = newPinId();
+    this.setPins({ ...this.pins, [id]: { ayah, name: cleanName(name), made: Date.now() } });
+    return id;
+  }
+
+  /** Gives a pin another name, another ayah, or both. */
+  editPin(id, { name = this.pins[id]?.name, ayah = this.pins[id]?.ayah }) {
+    const pin = this.pins[id];
+    if (!pin || !isValidGlobalId(ayah)) return; // removed meanwhile, on another device
+    this.setPins({ ...this.pins, [id]: { ...pin, name: cleanName(name), ayah } });
+  }
+
+  removePin(id) {
+    const { [id]: gone, ...rest } = this.pins;
+    if (gone) this.setPins(rest);
+  }
+
+  /** Puts back what Undo is for: pins as they were, by id; null for one that was not there. */
+  restorePins(were) {
+    const pins = { ...this.pins };
+    for (const [id, pin] of Object.entries(were)) {
+      if (pin) pins[id] = pin;
+      else delete pins[id];
+    }
+    this.setPins(pins);
+  }
+
+  /** Of `list` ([{ayah, name}], from a file or a link), those that are not here already. */
+  newPins(list) {
+    const all = Object.values(this.pins);
+    const fresh = [];
+    for (const { ayah, name } of list) {
+      const pin = { ayah, name: cleanName(name) };
+      const here = all.filter((other) => other.ayah === ayah);
+      if (!isValidGlobalId(ayah) || (pin.name ? here.some((other) => other.name === pin.name) : here.length)) continue;
+      all.push(pin);
+      fresh.push(pin);
+    }
+    return fresh;
+  }
+
+  /** Adds them; never moves or removes one. */
+  addPins(list) {
+    const fresh = this.newPins(list).map((pin) => [newPinId(), { ...pin, made: Date.now() }]);
+    if (fresh.length) this.setPins({ ...this.pins, ...Object.fromEntries(fresh) });
   }
 
   // -- Recite & review: words to look at again ---------------------------------------------
@@ -606,7 +692,7 @@ export class Store extends EventTarget {
     this.seen = null; // that was another profile's
     this.revision = 0;
     // What the account has not got yet: from a session that ended by itself, or another tab signed in to it.
-    const local = readLocal(this.profileKey);
+    const local = readProfile(this.profileKey);
     const unsaved = bothChanges(readLocal(this.unsavedKey) ?? {}, local?.base ? changesBetween(snapshot({ ...NOTHING_SAVED, ...local.base }), withChanges(local, {})) : {});
     this.loadMistakes();
     if (!emailAuth.active) this.rememberSession(user); // the tokens remember it
@@ -615,12 +701,12 @@ export class Store extends EventTarget {
     const startedFrom = readLocal(GUEST_IN);
     const startsHere = accountIsNew && wasGuest && (startedFrom === null || startedFrom === user.id);
     if (accountIsNew) {
-      // A new account starts from what this browser had as a guest: its ayahs, bookmarks and
+      // A new account starts from what this browser had as a guest: its ayahs, pins and
       // settings (so, for one, the welcome is not shown again).
-      if (startsHere && (this.learned.size || this.bookmarks.size)) writeLocal(GUEST_IN, user.id);
+      if (startsHere && (this.learned.size || Object.keys(this.pins).length)) writeLocal(GUEST_IN, user.id);
       if (!startsHere) {
         this.learned = new Set();
-        this.bookmarks = new Set();
+        this.pins = {};
       }
       this.base = snapshot(NOTHING_SAVED);
     } else {
@@ -666,6 +752,7 @@ export class Store extends EventTarget {
       removeLocal(this.checksKey);
     }
     removeLocal(this.profileKey);
+    removeLocal(PINS + this.profileKey);
     this.rememberSession(null);
     emailAuth.signOut();
     this.user = null;

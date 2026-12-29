@@ -1,7 +1,7 @@
 package com.quran.learnedplayer
 
 import androidx.test.platform.app.InstrumentationRegistry
-import com.quran.learnedplayer.data.BookmarksStore
+import com.quran.learnedplayer.data.PinsStore
 import com.quran.learnedplayer.data.LearnedAyahsStore
 import com.quran.learnedplayer.data.PlaylistStore
 import com.quran.learnedplayer.data.Reciter
@@ -61,8 +61,8 @@ internal object AppReset {
         PlayerSettings.seenReciteTip = true
         PlayerSettings.lastGlobalId = 0
         LearnedAyahsStore.addAll(seed)
-        BookmarksStore.init(context)
-        BookmarksStore.clear()
+        PinsStore.init(context)
+        PinsStore.clear()
         PlaylistStore.latest = null
         PlayerStateHolder.resetState()
         stopPlaybackService(context)

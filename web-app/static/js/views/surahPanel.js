@@ -1,4 +1,4 @@
-// The player's one list: the ayahs you have learned, all 114 surahs, and your bookmarks, a tab each.
+// The player's one list: the ayahs you have learned, all 114 surahs, and your pins once there are any, a tab each.
 // Which tab an ayah is chosen from is also what plays on from it: your learned ayahs, or the full surah.
 
 import { h, icon } from '../lib/dom.js';
@@ -7,6 +7,7 @@ import { parseRefs } from '../core/ayahRef.js';
 import { learnedSections } from '../core/ayahSections.js';
 import { PlaybackMode, VERSE_COUNTS, globalToSurahAyah, surahAyahToGlobal, surahLabel, surahName, trackTitle } from '../core/quran.js';
 import { matchSurahs } from './common.js';
+import { editPin, pinLabel, placeOf } from './pins.js';
 
 /** Al-Baqarah's 286 numbers at once are a long way to scroll on a phone: past LONG they come BLOCK at a time. */
 const LONG = 60;
@@ -15,10 +16,10 @@ const BLOCK = 50;
 const blockOf = (ayah) => Math.floor((ayah - 1) / BLOCK);
 
 /**
- * @returns {{tabs: HTMLElement, find: HTMLElement, body: HTMLElement, foot: HTMLElement, opened: () => void, follow: () => void}} `opened` is
+ * @returns {{tabs: HTMLElement, find: HTMLElement, body: HTMLElement, foot: HTMLElement, opened: () => void, follow: () => void, pinsChanged: () => void}} `opened` is
  *   for once it is on the page (it scrolls to the ayah the player is on), `follow` for each new ayah.
  */
-export function surahPanel({ engine, store, close, openSections, chooseKnown }) {
+export function surahPanel({ engine, store, close, openSections, chooseKnown, onPinned = false }) {
   /** learned: the ayahs marked in each surah, in order. */
   const learned = new Map();
   for (const id of [...store.learned].sort((a, b) => a - b)) {
@@ -27,12 +28,8 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
     learned.get(surah).push(ayah);
   }
 
-  const TABS = [
-    { id: 'learned', label: tx('Learned') },
-    { id: 'all', label: tx('All surahs') },
-    { id: 'bookmarks', label: tx('Bookmarks') },
-  ];
-  let tab = engine.mode === PlaybackMode.REVISE && learned.size ? 'learned' : 'all';
+  const shownTabs = () => ['learned', 'all', ...(store.listPins().length ? ['pinned'] : [])];
+  let tab = onPinned ? 'pinned' : engine.mode === PlaybackMode.REVISE && learned.size ? 'learned' : 'all';
   let query = '';
 
   const go = (globalId) => {
@@ -167,40 +164,56 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
     return [list];
   }
 
-  function bookmarksTab() {
+  function pinnedTab() {
     const now = engine.track;
-    const on = now && store.bookmarks.has(now.globalId);
     return [
-      now ? h('button', {
-        class: 'btn', type: 'button', 'data-testid': 'bookmark-now', 'aria-pressed': String(Boolean(on)),
-        onClick: () => { store.toggleBookmark(now.globalId); renderTab(); pane.querySelector('[data-testid=bookmark-now]')?.focus(); },
-      }, icon('star', { filled: on }), on ? tx('Remove bookmark') : tx('Bookmark this ayah')) : null,
-      store.bookmarks.size
-        ? h('div', {}, ...[...store.bookmarks].sort((a, b) => a - b).map((id) => h('div', { class: 'surah-line' },
-          h('button', { class: 'list-row', type: 'button', 'data-ayah': String(id), onClick: () => { close(); engine.goToBookmark(id); } }, trackTitle(...globalToSurahAyah(id))),
-          h('button', { class: 'star-btn', type: 'button', 'aria-pressed': 'true', 'aria-label': tx('Remove bookmark'), onClick: () => { store.toggleBookmark(id); renderTab(); } }, icon('star')))))
-        : h('p', { class: 'muted', 'data-testid': 'no-bookmarks' }, tx('No bookmarks yet.')),
+      now && !store.isPinned(now.globalId) ? h('button', {
+        class: 'btn', type: 'button', 'data-testid': 'pin-now',
+        onClick: () => { const id = store.addPin(now.globalId); focusPin(id); },
+      }, icon('pin'), tx('Pin this ayah')) : null,
+      h('div', {}, ...store.listPins().map((pin) => h('div', { class: 'surah-line pin-line' },
+        h('button', { class: 'list-row', type: 'button', 'data-ayah': String(pin.ayah), 'data-pin': pin.id, onClick: () => { close(); engine.goToPin(pin.ayah); } },
+          h('span', { class: 'pin-text' },
+            pin.name ? h('strong', { dir: 'auto' }, pin.name) : null,
+            h('span', { class: pin.name ? 'small muted' : '' }, placeOf(pin.ayah)))),
+        h('button', {
+          class: 'btn ghost icon-only', type: 'button', 'data-edit': pin.id, 'aria-label': tx('Edit {0}', { 0: pinLabel(pin) }), title: tx('Edit pin'),
+          onClick: () => editPin(store, pin.id, engine.track?.globalId).then(() => focusPin(pin.id)),
+        }, icon('edit'))))),
     ].filter(Boolean);
   }
 
+  /** The list is drawn anew with every change, so the one just used is given the focus back. */
+  function focusPin(id) {
+    (pane.querySelector(`[data-edit="${id}"]`) ?? pane.querySelector('[data-edit]') ?? tabs.querySelector('[aria-selected=true]'))?.focus();
+  }
+
   const pane = h('div', { class: 'stack', role: 'tabpanel', id: 'surah-panel-pane' });
-  const tabs = h('div', { class: 'panel-tabs', role: 'tablist', 'aria-label': tx('Surahs') }, ...TABS.map(({ id, label }) => h('button', {
+  const tabs = h('div', { class: 'panel-tabs', role: 'tablist', 'aria-label': tx('Surahs') }, ...[
+    { id: 'learned', label: tx('Learned') },
+    { id: 'all', label: tx('All surahs') },
+    { id: 'pinned', label: [icon('pin'), tx('Pinned')] },
+  ].map(({ id, label }) => h('button', {
     type: 'button', role: 'tab', id: `panel-tab-${id}`, 'data-testid': `panel-tab-${id}`, 'aria-controls': 'surah-panel-pane', onClick: () => choose(id),
   }, label)));
   tabs.addEventListener('keydown', (e) => {
     const rtl = document.documentElement.dir === 'rtl';
-    const at = TABS.findIndex((t) => t.id === tab);
-    const to = { ArrowRight: at + (rtl ? -1 : 1), ArrowLeft: at + (rtl ? 1 : -1), Home: 0, End: TABS.length - 1 }[e.key];
+    const shown = shownTabs();
+    const at = shown.indexOf(tab);
+    const to = { ArrowRight: at + (rtl ? -1 : 1), ArrowLeft: at + (rtl ? 1 : -1), Home: 0, End: shown.length - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
-    choose(TABS[(to + TABS.length) % TABS.length].id);
+    choose(shown[(to + shown.length) % shown.length]);
     tabs.querySelector('[aria-selected=true]').focus();
   });
   const foot = h('div', { class: 'panel-foot' },
     h('a', { class: 'btn', href: '#/surahs', 'data-testid': 'panel-mark', onClick: close }, icon('edit'), tx('Mark what you know')));
 
   function renderTab() {
+    const shown = shownTabs();
+    if (!shown.includes(tab)) tab = learned.size ? 'learned' : 'all'; // the last pin is gone
     for (const el of tabs.children) {
+      el.hidden = !shown.includes(el.id.replace('panel-tab-', ''));
       const on = el.id === `panel-tab-${tab}`;
       el.setAttribute('aria-selected', String(on));
       el.tabIndex = on ? 0 : -1;
@@ -208,10 +221,10 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
     pane.setAttribute('aria-labelledby', `panel-tab-${tab}`);
     const empty = tab === 'learned' && !learned.size;
     foot.hidden = empty; // that tab has the button already
-    find.hidden = empty || tab === 'bookmarks';
+    find.hidden = empty || tab === 'pinned';
     find.replaceChildren(...[search, tab === 'learned' ? sections : null].filter(Boolean));
-    pane.replaceChildren(...(tab === 'bookmarks' ? bookmarksTab() : tab === 'learned' ? learnedTab() : [list]));
-    if (tab === 'bookmarks') markCurrent();
+    pane.replaceChildren(...(tab === 'pinned' ? pinnedTab() : tab === 'learned' ? learnedTab() : [list]));
+    if (tab === 'pinned') markCurrent();
     else renderList();
   }
 
@@ -244,7 +257,7 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
     const now = engine.track;
     const view = pane.closest('.panel-body');
     if (view) view.scrollTop = 0;
-    if (!now || tab === 'bookmarks' || query.trim()) return;
+    if (!now || tab === 'pinned' || query.trim()) return;
     rows.get(now.surah)?.open(now.ayah);
     if (view) center(cell() ?? rows.get(now.surah)?.el);
   }
@@ -266,6 +279,15 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
     find,
     foot,
     opened: toCurrent,
+    /** A pin was added, changed or removed, here or on another device. */
+    pinsChanged() {
+      const was = tab;
+      const focused = pane.contains(document.activeElement);
+      if (tab === 'pinned') renderTab();
+      else for (const el of tabs.children) el.hidden = !shownTabs().includes(el.id.replace('panel-tab-', ''));
+      if (tab !== was) toCurrent();
+      if (focused && !pane.contains(document.activeElement)) tabs.querySelector('[aria-selected=true]').focus();
+    },
     follow() {
       // Followed only while the ayah is on screen: someone who has scrolled off to another surah
       // is looking for something, and must not be pulled back.
@@ -273,7 +295,11 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
       const view = pane.closest('.panel-body')?.getBoundingClientRect();
       const box = was?.getBoundingClientRect();
       const watching = Boolean(box && view && box.bottom > view.top && box.top < view.bottom);
-      if (tab === 'bookmarks') renderTab(); // "Bookmark this ayah" is about the new one
+      if (tab === 'pinned') { // "Pin this ayah" is about the new one
+        const focused = pane.contains(document.activeElement) ? document.activeElement : null;
+        renderTab();
+        if (focused) (focused.dataset.pin ? pane.querySelector(`[data-pin="${focused.dataset.pin}"]`)?.focus() : focusPin(focused.dataset.edit));
+      }
       else if (watching) {
         rows.get(engine.track?.surah)?.open(engine.track.ayah);
         markCurrent();

@@ -15,7 +15,7 @@ const BLOCK = 50;
 const blockOf = (ayah) => Math.floor((ayah - 1) / BLOCK);
 
 /**
- * @returns {{body: HTMLElement, foot: HTMLElement, opened: () => void, follow: () => void}} `opened` is
+ * @returns {{top: HTMLElement[], body: HTMLElement, foot: HTMLElement, opened: () => void, follow: () => void}} `opened` is
  *   for once it is on the page (it scrolls to the ayah the player is on), `follow` for each new ayah.
  */
 export function surahPanel({ engine, store, close, openSections, chooseKnown }) {
@@ -104,6 +104,7 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
         shown = ayahGrid(surah, ayahs, ayah);
         holder.replaceChildren(shown.el);
       }
+      markCurrent();
     };
     const more = h('button', {
       class: 'btn ghost icon-only surah-more', type: 'button', 'aria-expanded': 'false',
@@ -126,8 +127,15 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
   const list = h('div', { 'data-testid': 'panel-surahs' });
   const search = h('input', {
     class: 'input', type: 'search', placeholder: tx('Surah name or 2:255'), 'aria-label': tx('Search surah'), 'data-testid': 'panel-search',
-    onInput: (e) => { query = e.target.value; renderList(); },
+    onInput: (e) => { query = e.target.value; renderList(); pane.closest('.panel-body').scrollTop = 0; },
   });
+
+  // One section is the whole learned list in one stretch: nothing to pick between.
+  const sections = learnedSections(store.learned).length > 1
+    ? h('button', { class: 'btn', type: 'button', 'data-testid': 'open-sections', title: tx('Revise by Section'), 'aria-label': tx('Revise by Section'), onClick: () => { close(); openSections(); } }, tx('Sections'))
+    : null;
+  /** Above the list, which opens far down it. */
+  const find = h('div', { class: 'panel-find' });
 
   function renderList() {
     rows.clear();
@@ -155,13 +163,7 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
         h('button', { class: 'btn primary', type: 'button', 'data-testid': 'panel-choose', onClick: () => { close(); chooseKnown(); } }, tx('Choose what you know')),
       ];
     }
-    return [
-      // One section is the whole learned list in one stretch: nothing to pick between.
-      learnedSections(store.learned).length > 1
-        ? h('button', { class: 'btn', type: 'button', 'data-testid': 'open-sections', onClick: () => { close(); openSections(); } }, icon('layers'), tx('Revise by Section'))
-        : null,
-      search, list,
-    ].filter(Boolean);
+    return [list];
   }
 
   function bookmarksTab() {
@@ -203,8 +205,11 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
       el.tabIndex = on ? 0 : -1;
     }
     pane.setAttribute('aria-labelledby', `panel-tab-${tab}`);
-    foot.hidden = tab === 'learned' && !learned.size; // that tab has the button already
-    pane.replaceChildren(...(tab === 'bookmarks' ? bookmarksTab() : tab === 'learned' ? learnedTab() : [search, list]));
+    const empty = tab === 'learned' && !learned.size;
+    foot.hidden = empty; // that tab has the button already
+    find.hidden = empty || tab === 'bookmarks';
+    find.replaceChildren(...[search, tab === 'learned' ? sections : null].filter(Boolean));
+    pane.replaceChildren(...(tab === 'bookmarks' ? bookmarksTab() : tab === 'learned' ? learnedTab() : [list]));
     if (tab === 'bookmarks') markCurrent();
     else renderList();
   }
@@ -256,7 +261,7 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
   renderTab();
   return {
     body: pane,
-    tabs,
+    top: [tabs, find],
     foot,
     opened: toCurrent,
     follow() {

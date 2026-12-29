@@ -1391,8 +1391,22 @@ div.mark-row .meta {
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--border);
 }
-.panel-foot[hidden] {
+.panel-find {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 2px;
+}
+.panel-find .input {
+  flex: 1;
+  min-width: 0;
+}
+.panel-foot[hidden],
+.panel-find[hidden] {
   display: none;
+}
+.panel-foot .btn {
+  min-width: 0;
+  white-space: normal;
 }
 .panel-tabs {
   display: flex;
@@ -1402,7 +1416,8 @@ div.mark-row .meta {
 .panel-tabs button {
   flex: auto;
   min-height: 46px;
-  padding: 8px 6px;
+  padding: 8px 4px;
+  font-size: 0.9rem;
   border: 0;
   border-bottom: 3px solid transparent;
   background: transparent;
@@ -1478,13 +1493,18 @@ details.group summary::-webkit-details-marker {
   min-width: 0;
   min-height: 46px;
 }
+/* Short of room, the count goes onto two lines before the name does. */
 .surah-line .list-row span:first-child {
   overflow-wrap: anywhere;
 }
 .surah-line .sub {
-  flex: none;
-  max-width: 50%;
+  flex-shrink: 4;
+  min-width: 4.5em;
+  font-weight: 400;
   text-align: end;
+}
+.panel [role='tabpanel'] > p {
+  margin: 0;
 }
 .surah-row.current > .surah-line > .list-row {
   color: var(--accent-2);

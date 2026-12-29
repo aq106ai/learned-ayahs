@@ -19,13 +19,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
@@ -64,6 +64,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.quran.learnedplayer.data.AyahMapping
 import com.quran.learnedplayer.data.AyahRef
@@ -273,86 +275,97 @@ private fun Surahs(
     var unfolded by remember(learnedOnly) { mutableStateOf(current?.let { mapOf(it.surah to it.ayah) }.orEmpty()) }
     val list = rememberLazyListState()
 
-    BoxWithConstraints {
-        val columns = ((maxWidth - 24.dp + CELL_GAP) / (CELL + CELL_GAP)).toInt().coerceAtLeast(1)
-        val entries = remember(surahs, unfolded, columns, learnedOnly, learned) { surahPanelEntries(surahs, ::ayahsOf, unfolded, columns) }
-        val above = (if (offerSections) 1 else 0) + 1 + (if (typed != null) 1 else 0)
-        FollowCurrent(list, current, entries, above, learnedOnly) { unfolded = unfolded + (it.surah to it.ayah) }
-
-        LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag(TAG_SURAH_PANEL_LIST), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+    Column {
+        // Above the list, which opens far down it.
+        Row(
+            Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = onQuery,
+                modifier = Modifier.weight(1f).testTag(TAG_SURAH_PANEL_SEARCH),
+                singleLine = true,
+                placeholder = { Text(tx("Surah name or 2:255"), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                leadingIcon = { Icon(Icons.Filled.Search, contentDescription = tx("Search surah"), tint = TextMuted) },
+            )
             if (offerSections) {
-                item(key = "sections") {
-                    OutlinedButton(onClick = onOpenSections, modifier = Modifier.fillMaxWidth().testTag(TAG_OPEN_SECTIONS)) {
-                        Icon(Icons.AutoMirrored.Filled.FormatListBulleted, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
-                        Text(tx("Revise by Section"), textAlign = TextAlign.Center)
+                val label = tx("Revise by Section")
+                OutlinedButton(
+                    onClick = onOpenSections,
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    modifier = Modifier.semantics { contentDescription = label }.testTag(TAG_OPEN_SECTIONS),
+                ) { Text(tx("Sections"), maxLines = 1) }
+            }
+        }
+        BoxWithConstraints(Modifier.weight(1f)) {
+            val nameWidth = (maxWidth - 24.dp - 48.dp - 24.dp) * 0.7f
+            val columns = ((maxWidth - 24.dp + CELL_GAP) / (CELL + CELL_GAP)).toInt().coerceAtLeast(1)
+            val entries = remember(surahs, unfolded, columns, learnedOnly, learned) { surahPanelEntries(surahs, ::ayahsOf, unfolded, columns) }
+            val above = if (typed != null) 1 else 0
+            LaunchedEffect(query) { if (query.isNotEmpty()) list.scrollToItem(0) }
+            FollowCurrent(list, current, entries, above, learnedOnly) { unfolded = unfolded + (it.surah to it.ayah) }
+
+            LazyColumn(state = list, modifier = Modifier.fillMaxSize().testTag(TAG_SURAH_PANEL_LIST), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
+                if (typed != null) {
+                    item(key = "typed") {
+                        val (surah, ayah) = AyahMapping.globalToSurahAyah(typed)
+                        Text(
+                            text = SurahNames.trackTitle(surah, ayah),
+                            color = AccentGreen,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.fillMaxWidth().clickable { onGoTo(surah, ayah) }.padding(horizontal = 8.dp, vertical = 14.dp).testTag(TAG_SURAH_PANEL_AYAH),
+                        )
                     }
                 }
-            }
-            item(key = "search") {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = onQuery,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp).testTag(TAG_SURAH_PANEL_SEARCH),
-                    singleLine = true,
-                    placeholder = { Text(tx("Surah name or 2:255"), maxLines = 1) },
-                    leadingIcon = { Icon(Icons.Filled.Search, contentDescription = tx("Search surah"), tint = TextMuted) },
-                )
-            }
-            if (typed != null) {
-                item(key = "typed") {
-                    val (surah, ayah) = AyahMapping.globalToSurahAyah(typed)
-                    Text(
-                        text = SurahNames.trackTitle(surah, ayah),
-                        color = AccentGreen,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.fillMaxWidth().clickable { onGoTo(surah, ayah) }.padding(horizontal = 8.dp, vertical = 14.dp).testTag(TAG_SURAH_PANEL_AYAH),
-                    )
-                }
-            }
-            if (surahs.isEmpty() && typed == null) {
-                item(key = "none") {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(tx("No surah matches that search."), color = TextMuted)
-                        // It may only be one that is not marked.
-                        if (learnedOnly) OutlinedButton(onClick = onSearchAll) { Text(tx("Search all surahs")) }
+                if (surahs.isEmpty() && typed == null) {
+                    item(key = "none") {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text(tx("No surah matches that search."), color = TextMuted)
+                            // It may only be one that is not marked.
+                            if (learnedOnly) OutlinedButton(onClick = onSearchAll) { Text(tx("Search all surahs")) }
+                        }
                     }
                 }
-            }
-            items(
-                entries,
-                key = {
-                    when (it) {
-                        is SurahPanelEntry.Head -> "s${it.surah}"
-                        is SurahPanelEntry.Blocks -> "b${it.surah}"
-                        is SurahPanelEntry.Ayahs -> "a${it.surah}:${it.ayahs.first()}"
+                items(
+                    entries,
+                    key = {
+                        when (it) {
+                            is SurahPanelEntry.Head -> "s${it.surah}"
+                            is SurahPanelEntry.Blocks -> "b${it.surah}"
+                            is SurahPanelEntry.Ayahs -> "a${it.surah}:${it.ayahs.first()}"
+                        }
+                    },
+                    contentType = { it::class },
+                ) { entry ->
+                    when (entry) {
+                        is SurahPanelEntry.Head -> SurahRow(
+                            surah = entry.surah,
+                            learned = learned[entry.surah]?.size ?: 0,
+                            active = entry.surah == current?.surah,
+                            open = entry.surah in unfolded,
+                            nameWidth = nameWidth,
+                            onClick = { onGoTo(entry.surah, ayahsOf(entry.surah).first()) },
+                            onUnfold = {
+                                val surah = entry.surah
+                                unfolded = if (surah in unfolded) {
+                                    unfolded - surah
+                                } else {
+                                    unfolded + (surah to (current?.takeIf { it.surah == surah }?.ayah ?: 1))
+                                }
+                            },
+                        )
+                        is SurahPanelEntry.Blocks -> BlockRow(entry) { unfolded = unfolded + (entry.surah to it) }
+                        is SurahPanelEntry.Ayahs -> AyahCells(
+                            entry = entry,
+                            columns = columns,
+                            currentId = current?.globalId,
+                            learnedIds = learnedIds,
+                            sayLearned = !learnedOnly,
+                            onClick = { onGoTo(entry.surah, it) },
+                        )
                     }
-                },
-                contentType = { it::class },
-            ) { entry ->
-                when (entry) {
-                    is SurahPanelEntry.Head -> SurahRow(
-                        surah = entry.surah,
-                        learned = learned[entry.surah]?.size ?: 0,
-                        active = entry.surah == current?.surah,
-                        open = entry.surah in unfolded,
-                        onClick = { onGoTo(entry.surah, ayahsOf(entry.surah).first()) },
-                        onUnfold = {
-                            val surah = entry.surah
-                            unfolded = if (surah in unfolded) {
-                                unfolded - surah
-                            } else {
-                                unfolded + (surah to (current?.takeIf { it.surah == surah }?.ayah ?: 1))
-                            }
-                        },
-                    )
-                    is SurahPanelEntry.Blocks -> BlockRow(entry) { unfolded = unfolded + (entry.surah to it) }
-                    is SurahPanelEntry.Ayahs -> AyahCells(
-                        entry = entry,
-                        columns = columns,
-                        currentId = current?.globalId,
-                        learnedIds = if (learnedOnly) emptySet() else learnedIds,
-                        onClick = { onGoTo(entry.surah, it) },
-                    )
                 }
             }
         }
@@ -401,7 +414,7 @@ private fun FollowCurrent(
 }
 
 @Composable
-private fun SurahRow(surah: Int, learned: Int, active: Boolean, open: Boolean, onClick: () -> Unit, onUnfold: () -> Unit) {
+private fun SurahRow(surah: Int, learned: Int, active: Boolean, open: Boolean, nameWidth: Dp, onClick: () -> Unit, onUnfold: () -> Unit) {
     val total = QuranConstants.VERSE_COUNTS[surah - 1]
     Row(verticalAlignment = Alignment.CenterVertically) {
         Row(
@@ -419,7 +432,7 @@ private fun SurahRow(surah: Int, learned: Int, active: Boolean, open: Boolean, o
                 text = SurahNames.label(surah),
                 color = if (active) AccentGreen else TextPrimary,
                 fontWeight = if (active) FontWeight.Bold else FontWeight.Normal,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.widthIn(max = nameWidth),
             )
             Text(
                 // How much of the surah is marked, not a bare count: "5 of 286 learned".
@@ -427,7 +440,7 @@ private fun SurahRow(surah: Int, learned: Int, active: Boolean, open: Boolean, o
                 color = TextMuted,
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.End,
-                modifier = Modifier.weight(0.7f, fill = false),
+                modifier = Modifier.weight(1f),
             )
         }
         IconButton(
@@ -481,14 +494,14 @@ private fun BlockRow(entry: SurahPanelEntry.Blocks, onPick: (Int) -> Unit) {
 }
 
 @Composable
-private fun AyahCells(entry: SurahPanelEntry.Ayahs, columns: Int, currentId: Int?, learnedIds: Set<Int>, onClick: (Int) -> Unit) {
+private fun AyahCells(entry: SurahPanelEntry.Ayahs, columns: Int, currentId: Int?, learnedIds: Set<Int>, sayLearned: Boolean, onClick: (Int) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(bottom = CELL_GAP), horizontalArrangement = Arrangement.spacedBy(CELL_GAP)) {
         entry.ayahs.forEach { ayah ->
             val id = AyahMapping.surahAyahToGlobal(entry.surah, ayah)
             val now = id == currentId
             val known = id in learnedIds
             val name = tx("Ayah {0}", ayah)
-            val label = if (known) "$name, ${tx("Learned")}" else name
+            val label = if (known && sayLearned) "$name, ${tx("Learned")}" else name
             Box(
                 Modifier
                     .weight(1f)

@@ -1391,7 +1391,17 @@ div.mark-row .meta {
   padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
   border-top: 1px solid var(--border);
 }
-.panel-foot[hidden] {
+.panel-find {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px 2px;
+}
+.panel-find .input {
+  flex: 1;
+  min-width: 0;
+}
+.panel-foot[hidden],
+.panel-find[hidden] {
   display: none;
 }
 .panel-foot .btn {

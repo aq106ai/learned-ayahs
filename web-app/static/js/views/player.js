@@ -731,7 +731,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
 
   function openSurahPanel() {
     const list = surahPanel({ engine, store, close: closePanel, openSections: openSectionsScreen, chooseKnown: () => guide('know') });
-    openPanel('start', tx('Surahs'), list.body, { under: list.tabs, foot: list.foot });
+    openPanel('start', tx('Surahs'), list.body, { under: list.top, foot: list.foot });
     list.opened();
     panelOff = engine.on('track', list.follow);
   }

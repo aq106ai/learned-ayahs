@@ -908,7 +908,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             takeInNewMarks()
             val master = PlaylistStore.latest?.tracks.orEmpty()
             val track = master.firstOrNull { it.globalId == globalId } ?: return@launch
-            if (uiState.value.mode == PlaybackMode.REVISE) {
+            if (uiState.value.mode == PlaybackMode.REVISE && PlayerStateHolder.isServiceReady()) {
                 PlayerSettings.playbackMode = PlaybackMode.REVISE
                 selectTrack(track)
             } else {

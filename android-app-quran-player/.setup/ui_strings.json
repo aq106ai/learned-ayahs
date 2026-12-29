@@ -1349,11 +1349,6 @@
   "ar": "جاهز — اضغط تشغيل",
   "id": "Siap — tekan Putar"
  },
- "Recitation: everyayah.com · Word audio, text and meanings: Quran.com · Word timings: QUL by Tarteel · Arabic: KFGQPC Hafs (King Fahd Complex).": {
-  "ur": "تلاوت: everyayah.com · الفاظ کی آواز، متن اور معانی: Quran.com · الفاظ کے اوقات: ترتیل کی QUL · عربی: KFGQPC Hafs (King Fahd Complex)۔",
-  "ar": "التلاوة: everyayah.com · صوت الكلمات والنص والمعاني: Quran.com · توقيتات الكلمات: QUL من ترتيل · الخط العربي: KFGQPC Hafs (King Fahd Complex).",
-  "id": "Bacaan: everyayah.com · Audio kata, teks, dan arti: Quran.com · Waktu kata: QUL oleh Tarteel · Arab: KFGQPC Hafs (King Fahd Complex)."
- },
  "Recitation: {0} (everyayah.com)\nArabic: KFGQPC Hafs (King Fahd Complex)": {
   "ur": "تلاوت: {0} (everyayah.com)\nعربی: KFGQPC Hafs (King Fahd Complex)",
   "ar": "التلاوة: {0} (everyayah.com)\nالخط العربي: KFGQPC Hafs (King Fahd Complex)",
@@ -3978,5 +3973,25 @@
   "ur": "{surah} میں {n} آیات ہیں۔ یہ پہلی آیت ہے۔",
   "ar": "عدد آيات {surah}: {n}. هذه هي الآية الأولى.",
   "id": "{surah} memiliki {n} ayat. Ini ayat pertamanya."
+ },
+ "About this app": {
+  "ur": "اس ایپ کے بارے میں",
+  "ar": "عن هذا التطبيق",
+  "id": "Tentang aplikasi ini"
+ },
+ "Privacy policy": {
+  "ur": "رازداری کی پالیسی",
+  "ar": "سياسة الخصوصية",
+  "id": "Kebijakan privasi"
+ },
+ "Privacy and source code": {
+  "ur": "رازداری اور سورس کوڈ",
+  "ar": "الخصوصية والشيفرة المصدرية",
+  "id": "Privasi dan kode sumber"
+ },
+ "What the app is for, why to revise, its sources and its privacy policy.": {
+  "ur": "یہ ایپ کس لیے ہے، دہرائی کیوں ضروری ہے، اس کے ماخذ اور رازداری کی پالیسی۔",
+  "ar": "الغرض من التطبيق، ولماذا نراجع، ومصادره، وسياسة الخصوصية.",
+  "id": "Untuk apa aplikasi ini, mengapa muraja'ah, sumber-sumbernya, dan kebijakan privasinya."
  }
 }

@@ -34,7 +34,7 @@ class StartTipTest : BaseAppTest() {
         PlayerSettings.seenReciteTip = false
     }
 
-    /** A surah in the player, as Skip leaves it. Before that the player's own page says what to do. */
+    /** A surah in the player, as one opened from the surah list. Before that the player's own page says what to do. */
     private fun surahOn() {
         awaitTag(TAG_EMPTY_BROWSE)
         gone()

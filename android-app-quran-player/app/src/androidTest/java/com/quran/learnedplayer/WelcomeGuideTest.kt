@@ -37,10 +37,13 @@ import com.quran.learnedplayer.ui.home.TAG_MARK_WHOLE_QURAN_CONFIRM
 import com.quran.learnedplayer.ui.home.TAG_SURAH_LIST
 import com.quran.learnedplayer.ui.home.guideChoiceTag
 import com.quran.learnedplayer.ui.home.guidePageTag
+import com.quran.learnedplayer.ui.home.surahRowTag
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_APPLY
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_FIELD
 import com.quran.learnedplayer.ui.startTipTag
+import com.quran.learnedplayer.ui.surah.TAG_BACK_TO_MAIN
+import com.quran.learnedplayer.ui.surah.ayahRowTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -135,17 +138,26 @@ class WelcomeGuideTest : BaseAppTest() {
     }
 
     @Test
-    fun skip_plays_al_fatihah_marks_nothing_and_leaves_the_question_in_the_player() {
+    fun skip_opens_the_surah_list_with_nothing_playing_and_nothing_marked() {
         at(GuidePage.WHAT)
         composeRule.onNodeWithTag(TAG_GUIDE_SKIP).assertTextEquals("Skip")
         press(TAG_GUIDE_SKIP)
-        composeRule.waitUntil(20_000) { listening() }
+        awaitTag(TAG_SURAH_LIST)
         assertGuideOver()
-        awaitTag(startTipTag(StartTip.START))
-        assertEquals(1, PlayerStateHolder.uiState.value.currentTrack?.globalId)
+        composeRule.onNodeWithTag(TAG_SURAH_LIST).assertIsDisplayed()
+        assertFalse(listening())
         assertEquals(emptySet<Int>(), learned)
 
-        // From there the guide opens at the question, and the sample waits.
+        // The player's first tip still comes with the first surah that is on.
+        press(surahRowTag(1))
+        awaitTag(ayahRowTag(1))
+        press(ayahRowTag(1))
+        composeRule.waitUntil(20_000) { listening() }
+        assertFalse(PlayerSettings.seenStartTip)
+        press(TAG_BACK_TO_MAIN)
+        awaitTag(startTipTag(StartTip.START))
+
+        // From there the guide opens at the question, and what is playing waits.
         press(TAG_CHOOSE_KNOWN)
         at(GuidePage.KNOW)
         composeRule.waitUntil(10_000) { !listening() }

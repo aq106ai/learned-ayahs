@@ -191,9 +191,9 @@ class PlaybackModeTest {
     }
 
     @Test
-    fun `the guide's Listen plays the learned ayahs, after the sample it was skipped to`() {
+    fun `the guide's Listen plays the learned ayahs, after a surah heard with nothing marked`() {
         open()
-        model.playSurahFrom(1, 1, persistMode = false) // the sample, with nothing marked
+        model.playSurahFrom(1, 1, persistMode = false)
         settle()
         assertTrue(PlayerStateHolder.isListening())
         assertEquals(id(1, 1), state.currentTrack!!.globalId)

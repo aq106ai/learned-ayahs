@@ -102,8 +102,8 @@ test('it waits for the welcome, and gives way to playing and reciting', async ()
   assert.equal(await count(page), 0);
   await page.click('[data-testid=intro-skip]');
   await page.waitForSelector(CARD);
-  // The guide opened again from Settings.
-  await page.evaluate(() => { location.hash = '#/settings'; });
+  // The guide opened again from About.
+  await page.evaluate(() => { location.hash = '#/about'; });
   await page.click('[data-testid=show-intro]');
   await page.waitForSelector('[data-testid=intro]');
   assert.equal(await count(page), 0);

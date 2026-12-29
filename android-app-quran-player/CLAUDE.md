@@ -205,13 +205,14 @@ left the older six-page dialog before they had marked anything, and one tap outs
 3. **Listen or Recite.** The microphone and the download are named here and still asked for by Recite & review itself.
 
 Keep it at three steps. The theme, background, translation, tafsir, mushaf style and sources are in Settings or the
-player, and the hadith on revising is in Settings ("Why revise"). Keep the wording free of any test of how much
+player. The hadith on revising ("Why revise") and the sources are in Settings here and on the web's About page
+(`views/about.js`). Keep the wording free of any test of how much
 someone knows.
 
 **The rules are in `WelcomeRules.kt`** (web `core/welcome.js`; change both, with their tests). A tap outside does
 nothing and Back goes one step back; on Android, Back on the first page of a first run leaves the app and the guide is
-there the next time. `skipEnd`: Skip recites Al-Fatihah as a sample with nothing marked (`GuideEnd.SAMPLE`), or opens
-the player quietly when something is. Whoever marked is not shown the surah list, by Back neither: the player replaces
+there the next time. `skipEnd`: Skip opens the surah list with nothing marked, or the player when something is, and plays
+nothing either way (the owner's choice: Al-Fatihah once played as a sample). Whoever marked is not shown the surah list, by Back neither: the player replaces
 it. Typing the ayahs is a screen of its own, so `AppNav` keeps the guide's page and `typingInGuide`; on the web it is a
 page of the guide. The guide is drawn over the app, not in a dialog, so its pages are tested on the JVM
 (`WelcomeGuidePagesTest`); where they lead is `WelcomeGuideTest`, on a device.
@@ -398,8 +399,8 @@ either from the player's empty state ("Browse surahs") or the surah panel's "Man
 button — never as a default. A fresh install still opens on the picker, under the welcome guide,
 so a first-time user has somewhere to mark ayahs before the player has a queue to show. This is
 computed once at first composition (`remember`), not reactively — finishing the guide
-with "Mark surahs and ayahs myself" does not yank the user off the picker; it only changes what the *next*
-cold start opens on. Every other way through the guide ends in the player. Because of this, `PlayerScreen`'s Close button is conditional: it only renders when
+with Skip and nothing marked, or with "Mark surahs and ayahs myself", does not yank the user off the picker; it only
+changes what the *next* cold start opens on. Every other way through the guide ends in the player. Because of this, `PlayerScreen`'s Close button is conditional: it only renders when
 `AppNav` can supply a real `onBack` (i.e. the player was pushed onto an existing stack), since as
 the root screen there's nothing to pop back to.
 

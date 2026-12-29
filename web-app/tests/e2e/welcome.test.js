@@ -105,18 +105,26 @@ test('Recite opens Recite & review, which asks before it downloads anything or o
   await playing(page);
 });
 
-test('Skip plays Al-Fatihah without marking it, and the player says what to do next', async () => {
+test('Skip opens the surah list with nothing playing and nothing marked, and the player says what to do next', async () => {
   const page = await firstRun();
   await page.click(SKIP);
-  await page.waitForFunction(() => location.hash === '#/player' && !document.querySelector('[data-testid=intro]'));
-  await playing(page);
+  await page.waitForFunction(() => location.hash === '#/surahs' && !document.querySelector('[data-testid=intro]'));
+  await page.waitForTimeout(300); // a sound would begin a moment later
   assert.deepEqual(await page.evaluate(() => {
     const { engine, store } = window.__app;
-    return [engine.track.globalId, engine.mode, store.learned.size, store.settings.seenIntro, store.settings.playbackMode];
-  }), [1, 'FULL_SURAH', 0, true, 'REVISE']);
+    return [engine.isActive, store.learned.size, store.settings.seenIntro, store.settings.playbackMode, document.getElementById('mini-player').hidden];
+  }), [false, 0, true, 'REVISE', true]);
+  assert.equal(await page.isVisible('[data-testid=choose-known]'), true);
+  assert.equal(await page.locator('.start-tip').count(), 0);
+  // A surah heard from the list: the player's first tip comes with it.
+  await page.click('[data-testid=surah-1]');
+  await page.click('[data-testid=revise-surah]');
+  await page.waitForFunction(() => location.hash === '#/player');
+  await playing(page);
+  assert.equal(await count(page), 0);
   await page.click('[data-testid=tip-start] [data-testid=tip-choose]');
   await at(page, 'know');
-  assert.equal(await page.evaluate(() => window.__app.engine.isActive), false, 'the sample waits meanwhile');
+  assert.equal(await page.evaluate(() => window.__app.engine.isActive), false, 'the surah waits meanwhile');
   await page.click(know('juz30'));
   await page.click(NEXT);
   await page.click('[data-testid=start-listen]');
@@ -274,11 +282,11 @@ test('marking by oneself leads to the surah list', async () => {
   assert.equal(await page.evaluate(() => window.__app.store.settings.seenIntro), true);
 });
 
-test('opened again from Settings it can be closed where it was, and never takes away an older mark', async () => {
+test('opened again from About it can be closed where it was, and never takes away an older mark', async () => {
   const setup = await openApp(browser, server, { query: '?test' });
   const learned = await ids(setup.page, [[112, 1], [112, 2]]);
   await setup.context.close();
-  open = await openApp(browser, server, { path: 'settings', query: '?test', learned });
+  open = await openApp(browser, server, { path: 'about', query: '?test', learned });
   const { page } = open;
   await page.click('[data-testid=show-intro]');
   await at(page, 'what');
@@ -286,7 +294,7 @@ test('opened again from Settings it can be closed where it was, and never takes 
   await toStart(page);
   await page.click(SKIP);
   await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
-  assert.equal(await page.evaluate(() => location.hash), '#/settings');
+  assert.equal(await page.evaluate(() => location.hash), '#/about');
   assert.equal(await page.evaluate(() => document.activeElement.dataset.testid), 'show-intro');
   assert.equal(await page.evaluate(() => window.__app.engine.isActive), false);
 
@@ -395,10 +403,12 @@ test('the surah list and the player with nothing marked fit a small phone', asyn
     const context = await browser.newContext({ serviceWorkers: 'block', locale, viewport: { width, height: 700 } });
     const { page } = await openApp(browser, server, { seenIntro: false, query: '?test', context });
     await page.click(SKIP);
+    await page.waitForSelector('[data-testid=choose-known]');
+    await page.evaluate(() => { location.hash = '#/player'; });
     await page.waitForSelector('[data-testid=tip-start]');
     const fits = () => page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.equal(await fits(), 0, `${locale}, the player`);
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/player-sample-${locale}.png` });
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/player-empty-list-${locale}.png` });
     // Its text says more in the other two tips.
     await page.click('[data-testid=open-actions-menu]');
     await page.click('[data-testid=mode-REVISE]');

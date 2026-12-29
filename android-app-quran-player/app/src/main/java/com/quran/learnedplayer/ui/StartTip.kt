@@ -34,7 +34,7 @@ internal fun startTipTag(tip: StartTip) = "tip_${tip.name}"
 
 /** What someone who has marked nothing yet is told in the player. The web's is views/tip.js; change both. */
 internal enum class StartTip {
-    /** The first time a surah is on: after Skip, say. */
+    /** The first time a surah is on: one opened from the surah list, say. */
     START,
 
     /** "Revise Learned Ayahs" with nothing to revise. */

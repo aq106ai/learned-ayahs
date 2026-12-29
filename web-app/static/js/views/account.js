@@ -5,6 +5,7 @@
 import { confirmDialog, dialog, h, icon, toast } from '../lib/dom.js';
 import { api } from '../services/api.js';
 import { emailAuth } from '../services/emailAuth.js';
+import { plusPins } from './common.js';
 import { deleteCard, emailSignIn } from './emailAccount.js';
 
 import { tx } from '../core/i18n.js';
@@ -25,14 +26,27 @@ function field(label, input) {
 /** Offers what was marked in this browser before signing in and is not in the account. */
 export async function offerGuestList(store, result) {
   const fresh = result.accountIsNew ? [] : [...result.guestLearned].filter((id) => !store.learned.has(id));
-  if (!fresh.length) return;
+  const pins = result.accountIsNew ? [] : store.newPins(result.guestPins);
+  if (!fresh.length) {
+    if (!pins.length) return;
+    const add = await dialog({
+      title: tx('Add this browser’s pins?'),
+      content: h('p', { class: 'muted' }, tx('Pinned in this browser before signing in, and not in your account: {n}.', { n: pins.length })),
+      actions: [{ label: tx('Keep account as is'), value: false }, { label: tx('Add'), value: true, primary: true }],
+    });
+    if (add) store.addPins(pins);
+    return;
+  }
   const count = result.guestLearned.size;
   const merge = await dialog({
     title: tx('Add this browser’s ayahs?'),
-    content: h('p', { class: 'muted' }, count === 1 ? tx('Before signing in you had marked 1 ayah in this browser, which is not in your account. Add it to your account?') : tx('Before signing in you had marked {count} ayahs in this browser; {fresh} of them are not in your account. Add them to your account?', { count, fresh: fresh.length })),
+    content: h('div', { class: 'stack' }, h('p', { class: 'muted' }, count === 1 ? tx('Before signing in you had marked 1 ayah in this browser, which is not in your account. Add it to your account?') : tx('Before signing in you had marked {count} ayahs in this browser; {fresh} of them are not in your account. Add them to your account?', { count, fresh: fresh.length })),
+    pins.length ? h('p', { class: 'muted' }, plusPins(pins.length)) : null),
     actions: [{ label: tx('Keep account as is'), value: false }, { label: fresh.length === 1 ? tx('Add 1 ayah') : tx('Add {n} ayahs', { n: fresh.length }), value: true, primary: true }],
   });
-  if (merge) store.mergeLearned(fresh);
+  if (!merge) return;
+  store.mergeLearned(fresh);
+  store.addPins(pins);
 }
 
 export function accountView({ store, server, go }) {

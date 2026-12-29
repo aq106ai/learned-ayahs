@@ -550,8 +550,10 @@ test('an ayah marked while that start is still waiting is offered too', async ()
   page.loadLocal();
   const finishing = page.finishSignIn(emailAuth.user());
   page.toggleLearned(77);
+  page.addPin(5, 'Morning');
   await finishing;
   assert.deepEqual(ids(page.arrival.guestLearned), [5, 77]);
+  assert.deepEqual(page.arrival.guestPins, [{ ayah: 5, name: 'Morning' }], 'and pins');
 });
 
 test('a second tab follows when somebody signs in in the first', async () => {

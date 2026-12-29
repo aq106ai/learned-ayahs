@@ -744,6 +744,7 @@ export class Store extends EventTarget {
     // Only now: an ayah may have been marked in the meantime.
     const wasGuest = !this.user;
     const guestLearned = new Set(this.learned);
+    const guestPins = this.listPins().map(({ ayah, name }) => ({ ayah, name }));
     const { mistakes, checks } = this;
     const accountIsNew = data.revision === 0 && !data.updatedAt;
     this.user = user;
@@ -780,7 +781,7 @@ export class Store extends EventTarget {
     this.emit('all');
     if (!this.dirty.size) this.setSync('synced');
     this.emit('session');
-    return { guestLearned: wasGuest ? guestLearned : new Set(), accountIsNew: startsHere };
+    return { guestLearned: wasGuest ? guestLearned : new Set(), guestPins: wasGuest ? guestPins : [], accountIsNew: startsHere };
   }
 
   async signOut() {

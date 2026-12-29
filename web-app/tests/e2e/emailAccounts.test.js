@@ -148,6 +148,22 @@ test('a new account keeps what the browser had, and brings it to another device'
   }
 });
 
+test('pins made before signing in to an older account are offered on their own too', async () => {
+  aws.users.set(EMAIL, { sub: 's', data: { ...empty(), learned: [50], settings: { seenIntro: true }, revision: 3, updatedAt: 'then' } });
+  const { page, context, errors } = await open();
+  await store(page, (s) => s.addPin(300, 'Mine'));
+  await page.evaluate(() => { location.hash = '#/account'; });
+  await page.fill('[data-testid=email]', EMAIL);
+  await page.click('[data-testid=auth-submit]');
+  await page.fill('[data-testid=code]', aws.code);
+  await page.click('[data-testid=auth-submit]');
+  await page.click('.dialog button:text-is("Add")');
+  await page.waitForSelector('.player');
+  assert.deepEqual(await store(page, (s) => s.listPins().map((pin) => [pin.ayah, pin.name])), [[300, 'Mine']]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
 test('an older account asks before adding this browser’s ayahs', async () => {
   aws.users.set(EMAIL, { sub: 's', data: { ...empty(), learned: [50], settings: { seenIntro: true }, revision: 3, updatedAt: 'then' } });
   const { page, context, errors } = await open({ learned: [1, 2] });

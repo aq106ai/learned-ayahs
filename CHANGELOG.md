@@ -32,7 +32,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - **The first Play starts at once.** It used to save up to three audio files first, and on a slow connection it seemed to do nothing. The sound is now streamed straight away, the Play button shows a ring while it loads, and the files are saved for offline use after that.
 
 ### Added (both apps)
-- **Pins, in place of bookmarks.** The pin beside the ayah's name in the player pins the ayah you are on with one tap. Give the pin a name, or leave it and it shows its ayah. When you get further, pin the new ayah and choose the pin that should come along: it moves there. You can have as many as you like, two on one ayah too.
+- **Pins, in place of bookmarks.** **Pin this ayah**, in the player's three dots, pins the ayah you are on, and a pin then shows beside its name; tap it to change it. Give the pin a name, or leave it and it shows its ayah. When you get further, pin the new ayah and choose the pin that should come along: it moves there. You can have as many as you like, two on one ayah too.
   - The **Pinned** tab of the surah list has them all, and is there only when you have pinned something. The pencil beside a pin changes its name, moves it to any ayah or removes it, and a removed pin can be put back with **Undo**.
   - **Your bookmarks are pins now.** None is lost, and files exported before still bring theirs.
   - With an account on the web, pins, their names and their moves follow you between browsers. On Android they stay on the phone; **Export** and **Import** now carry them between the two.

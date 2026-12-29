@@ -14,7 +14,9 @@ import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_NEXT
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
 import com.quran.learnedplayer.ui.SurahPanelTab
+import com.quran.learnedplayer.ui.TAG_OPEN_ACTIONS_MENU
 import com.quran.learnedplayer.ui.TAG_PIN
+import com.quran.learnedplayer.ui.TAG_PIN_AYAH_MENU
 import com.quran.learnedplayer.ui.TAG_PIN_CARD
 import com.quran.learnedplayer.ui.TAG_PIN_NAME
 import com.quran.learnedplayer.ui.TAG_PIN_NAME_IT
@@ -32,7 +34,7 @@ import org.junit.runner.RunWith
 
 /**
  * Phase 4: the player is the default screen once onboarding is done, remembers the last ayah
- * across launches, the surah list goes to any ayah, and an ayah is pinned with one tap.
+ * across launches, the surah list goes to any ayah, and an ayah is pinned from the menu.
  */
 @RunWith(AndroidJUnit4::class)
 class PlayerDefaultScreenTest : BaseAppTest() {
@@ -88,8 +90,10 @@ class PlayerDefaultScreenTest : BaseAppTest() {
                 .fetchSemanticsNodes().isNotEmpty()
         }
 
-        composeRule.onNodeWithTag(TAG_PIN).performClick()
+        composeRule.onNodeWithTag(TAG_PIN).assertDoesNotExist()
+        pinFromMenu()
         awaitTag(TAG_PIN_CARD)
+        composeRule.onNodeWithTag(TAG_PIN).assertExists()
         composeRule.onNodeWithTag(TAG_PIN_NAME_IT).performClick()
         awaitTag(TAG_PIN_NAME)
         composeRule.onNodeWithTag(TAG_PIN_NAME).performTextInput("Morning")
@@ -100,14 +104,28 @@ class PlayerDefaultScreenTest : BaseAppTest() {
 
         composeRule.onNodeWithTag(TAG_FULLSCREEN_NEXT).performClick()
         composeRule.waitUntil(20_000) { PlayerStateHolder.uiState.value.currentTrack?.globalId == third + 1 }
-        composeRule.onNodeWithTag(TAG_PIN).performClick()
+        composeRule.waitForIdle()
+        composeRule.onNodeWithTag(TAG_PIN).assertDoesNotExist()
+        pinFromMenu()
         awaitTag(pinMoveTag(pin.id))
         composeRule.onNodeWithTag(pinMoveTag(pin.id)).performClick()
         composeRule.waitForIdle()
         assertEquals(listOf(pin.copy(ayah = third + 1)), PinsStore.pins.value)
 
+        // On a pinned ayah the pin itself opens its form.
+        composeRule.onNodeWithTag(TAG_PIN).performClick()
+        awaitTag(TAG_PIN_SAVE)
+        composeRule.onNodeWithTag(TAG_PIN_SAVE).performClick()
+
         openTab(SurahPanelTab.PINNED)
         awaitTag(pinRowTag(third + 1))
+    }
+
+    private fun pinFromMenu() {
+        composeRule.onNodeWithTag(TAG_OPEN_ACTIONS_MENU).performClick()
+        awaitTag(TAG_PIN_AYAH_MENU)
+        composeRule.onNodeWithTag(TAG_PIN_AYAH_MENU).performClick()
+        composeRule.waitForIdle()
     }
 
     private fun openTab(tab: SurahPanelTab) {

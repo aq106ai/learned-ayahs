@@ -106,6 +106,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       store.settings.recite && (store.mistakes.length || store.checks.length)
         ? menuItem(reviewLabel(store.mistakes.length, store.checks.length), 'mic', 'open-mistakes', () => openMistakesPanel()) : null,
       h('hr'),
+      menuItem(pinnedHere() ? tx('Edit pin') : tx('Pin this ayah'), 'pin', 'pin-this-ayah', () => pinOrEdit(), !engine.track),
       menuItem(tx('Tafsir'), 'book', 'tafsir', () => { if (engine.track) showTafsir(store, engine.track.surah, engine.track.ayah); }, !engine.track),
       menuItem(tx('Share'), 'share', 'share', () => openShareDialog(), !engine.track),
       menuItem(tx('Theme'), 'image', 'open-background', () => openBackgroundDialog()),
@@ -301,27 +302,28 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
 
   const nowTitle = h('div', { class: 'title', 'data-testid': 'now-playing' });
   const nowMode = h('span', { class: 'badge', 'data-testid': 'mode-label' });
-  // On the ayah itself, one tap: pinned at once, and the card says what else can be done with it.
+  // Pinned from the menu, at once, and the card says what else can be done with it. The pin beside the title is
+  // there only on a pinned ayah: a button that is always there was one more thing for someone new to wonder about.
   const pins = pinCard({ store, edit: (id) => editPin(store, id, engine.track?.globalId) });
+  function pinnedHere() {
+    return Boolean(engine.track && store.isPinned(engine.track.globalId));
+  }
+  function pinOrEdit() {
+    const { globalId } = engine.track;
+    const here = store.listPins(globalId);
+    pins.close();
+    if (here.length > 1) openSurahPanel({ onPinned: true });
+    else if (here.length) editPin(store, here[0].id, globalId);
+    else pins.pinned(store.addPin(globalId));
+  }
   const pinBtn = h('button', {
-    class: 'pin-btn', type: 'button', hidden: true, 'data-testid': 'pin',
-    onClick: () => {
-      const { globalId } = engine.track;
-      const here = store.listPins(globalId);
-      pins.close();
-      if (here.length > 1) openSurahPanel({ onPinned: true });
-      else if (here.length) editPin(store, here[0].id, globalId);
-      else pins.pinned(store.addPin(globalId));
-    },
-  });
+    class: 'pin-btn on', type: 'button', hidden: true, 'aria-label': tx('Edit pin'), title: tx('Edit pin'), 'data-testid': 'pin',
+    onClick: pinOrEdit,
+  }, icon('pin'));
   function renderPin() {
-    const t = engine.track;
-    const on = Boolean(t && store.isPinned(t.globalId));
-    pinBtn.hidden = !t;
-    pinBtn.setAttribute('aria-pressed', String(on));
-    pinBtn.title = on ? tx('Edit pin') : tx('Pin this ayah');
-    pinBtn.setAttribute('aria-label', pinBtn.title);
-    if (!pinBtn.firstChild) pinBtn.append(icon('pin'));
+    const focused = document.activeElement === pinBtn;
+    pinBtn.hidden = !pinnedHere();
+    if (focused && pinBtn.hidden) moreBtn.focus();
   }
   const playBtn = h('button', { class: 'round play', type: 'button', 'data-testid': 'play', onClick: () => engine.toggle() });
   const prevBtn = h('button', { class: 'round', type: 'button', 'data-testid': 'prev', onClick: () => engine.prev() });
@@ -1005,7 +1007,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     }),
     engine.on('tick', renderTick),
     store.on((what) => { if (what === 'mistakes') renderMenu(); }),
-    store.on((what) => { if (what === 'pins' || what === 'all') renderPin(); }),
+    store.on((what) => { if (what === 'pins' || what === 'all') { renderMenu(); renderPin(); } }),
     store.on(() => { if (store.learned.size) tip.close(); }),
     store.on((what) => { if (what === 'settings' || what === 'all') {
       applyBackground();

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Surah list: design A, built</title>
+<meta name="claude:search" content="Real pictures of the new surah list in Learned Ayahs, on the web and on Android: one panel with Learned, All surahs and Bookmarks tabs, on a laptop, a phone and a small phone, light and dark, in English and Urdu, with Al-Baqarah open. It says what a tap does and shows the two panels it replaces.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a1710);--ink:light-dark(#13281b,#e6f4eb);--soft:light-dark(#4e6b5b,#9dbfaa);--field:light-dark(#e1f0e7,#12301f);--deep:light-dark(#0e5a33,#0d3a23);--accent:light-dark(#0e7c43,#45d483);--line:light-dark(#c9e0d2,#24503a);--hot:light-dark(#a3420c,#ffb27d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(30px,4.5vw,64px);padding-inline:max(5vw,18px)}
+.in{max-width:1180px;margin-inline:auto}
+.field{background:var(--field)}
+.top{background:var(--deep);color:#fff}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 14px;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(25px,3.4vw,36px);line-height:1.1;margin:0 0 10px;font-weight:700;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:18px;margin:0 0 4px;line-height:1.3}
+p{margin:0 0 12px;max-width:66ch}
+.top p{font-size:18px;color:#e2f3e9;max-width:58ch;margin:0}
+.pics{display:grid;gap:22px 18px;margin-top:24px;align-items:start}
+.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.phones{grid-template-columns:repeat(4,minmax(0,1fr))}
+figure{margin:0}
+figure button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:none;cursor:zoom-in}
+.phones figure button{border-radius:18px}
+figure button:focus-visible,dialog button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+img{display:block;width:100%;height:auto}
+figcaption{font-size:15px;line-height:1.4;color:var(--soft);margin-top:8px}
+figcaption b{color:var(--ink);font-weight:600}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 18px;align-items:start}
+.letter{font-size:clamp(52px,8vw,92px);line-height:.85;font-weight:700;color:var(--accent);grid-row:span 2}
+.pick{display:inline-block;background:var(--accent);color:var(--bg);font-weight:600;font-size:14px;border-radius:99px;padding:3px 12px;margin-bottom:8px}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 26px;margin:20px 0 0;padding-top:16px;border-top:2px solid var(--line)}
+dt{font-weight:600;font-size:15px;color:var(--soft)}dd{margin:2px 0 0}
+.cost dd{color:var(--hot)}
+.jobs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
+.jobs p{margin:0;font-size:15.5px;color:var(--soft)}
+dialog{border:0;padding:0;background:none;max-width:96vw;max-height:96vh;overflow:auto;border-radius:12px}
+dialog::backdrop{background:rgba(3,16,9,.86)}
+dialog button{border:0;padding:0;background:none;cursor:zoom-out;display:block}
+dialog img{width:auto;max-width:96vw;max-height:94vh}
+@media(max-width:700px){.two{grid-template-columns:minmax(0,1fr)}.phones{grid-template-columns:repeat(2,minmax(0,1fr))}dl,.jobs{grid-template-columns:minmax(0,1fr)}.jobs{gap:12px}}
+.points{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 40px;margin:0;padding:0;border:0}
+.points dt{color:var(--ink);font-size:18px}.points dd{color:var(--soft)}
+.taps{list-style:none;padding:0;margin:20px 0 0;border-top:2px solid var(--line);max-width:860px}
+.taps li{display:grid;grid-template-columns:200px minmax(0,1fr);gap:4px 24px;padding:14px 0;border-bottom:1px solid var(--line)}
+.taps b{font-weight:600}
+@media(max-width:700px){.points,.taps li{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="band top"><div class="in">
+<h1>One surah list, with three tabs</h1>
+<p>It is built for the website and Android, and it is in dev for you to try. The heading is gone, and the list opens on the right.</p>
+</div></header>
+
+<section class="band field"><div class="in">
+<h2>Left beside right</h2>
+<p>I went with the right, as you thought. The menu and the list no longer stand side by side, and on a laptop the microphone and Play stay in sight. Taking out the heading makes room for one more surah.</p>
+<div class="pics two" id="side"></div>
+<div class="pics phones" id="sidePh"></div>
+<dl><div><dt>The microphone</dt><dd>It moved to the left, where the list button was. The list button is now beside the three dots.</dd></div>
+<div><dt>Urdu and Arabic</dt><dd>Everything mirrors, so the list opens on the left there. On Android the top bar mirrors now too.</dd></div>
+<div class="cost"><dt>What it costs</dt><dd>Arabic starts on the right, so the open list covers the first words of the ayah instead of the last ones.</dd></div></dl>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Your four points</h2>
+<dl class="points">
+<div><dt>The heading</dt><dd>There is none. The three tabs are the top row, and screen readers still hear “Surahs”.</dd></div>
+<div><dt>The first tab</dt><dd>It says “Learned”, as you said. The app already uses that word in all four languages.</dd></div>
+<div><dt>Al-Baqarah on a small screen</dt><dd>It shows 50 ayah numbers at a time and opens at the ayah you are on. You can also type 2:255 in the search box, which stays on top.</dd></div>
+<div><dt>Android</dt><dd>It has the same three tabs, built for the phone. Its pictures are further down.</dd></div>
+</dl>
+</div></section>
+
+<section class="band field"><div class="in">
+<h2>Built: the website on a laptop</h2>
+<p>The list stays clear of the menu. The page where you mark ayahs is called Mark in the menu now, instead of Manage.</p>
+<div class="pics two" id="lap"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>Built: the website on a phone</h2>
+<div class="pics phones" id="ph"></div>
+<h3 style="margin-top:36px">The smallest phones, 320 wide</h3>
+<div class="pics phones" id="sm"></div>
+</div></section>
+
+<section class="band field"><div class="in">
+<h2>Built: Android</h2>
+<p>“Bookmark this ayah” is in the Bookmarks tab now. The old playlist was the only place on Android to add a bookmark.</p>
+<div class="pics phones" id="and"></div>
+<h3 style="margin-top:36px">A small Android phone</h3>
+<div class="pics phones" id="andSm"></div>
+</div></section>
+
+<section class="band"><div class="in">
+<h2>What a tap on an ayah does</h2>
+<ul class="taps">
+<li><b>While something plays</b><span>It goes to that ayah and plays on from there.</span></li>
+<li><b>While it is paused</b><span>It goes to that ayah and stays silent. Play starts it. On the website a tap used to start the sound.</span></li>
+<li><b>While you recite</b><span>That recitation ends, the microphone goes off, and the ayah is there, silent.</span></li>
+<li><b>In Learned</b><span>What plays on is your learned ayahs.</span></li>
+<li><b>In All surahs</b><span>What plays on is the full surah.</span></li>
+</ul>
+</div></section>
+
+<section class="band field"><div class="in">
+<h2>Before: the two panels it replaces</h2>
+<p>Both listed the same surahs, and a tap did something different in each.</p>
+<div class="pics two" id="old"></div>
+<div class="pics phones" id="oldAnd"></div>
+</div></section>
+<dialog id="big"><button aria-label="Close the picture"><img alt=""></button></dialog>
+<script>
+{
+const put=(id,list)=>document.getElementById(id).innerHTML=list.map(([f,b,t])=>`<figure><button><img src="img/${f}.webp" width="${SIZE[f][0]}" height="${SIZE[f][1]}" alt="${b}. ${t}" ${id==='side'?'':'loading="lazy"'}></button><figcaption><b>${b}.</b> ${t}</figcaption></figure>`).join('');
+const SIZE={"left-laptop": [1600, 1000], "right-laptop": [1600, 1000], "left-laptop-collapsed": [1600, 1000], "right-laptop-collapsed": [1600, 1000], "left-phone": [780, 1688], "right-phone": [780, 1688], "al-phone-some-learned": [720, 1515], "a-phone-some-learned": [720, 1515], "left-phone-closed": [780, 1688], "right-phone-closed": [780, 1688], "a-phone-some-closed": [720, 1515], "a-phone-closed-ur": [720, 1515], "built-some-laptop": [1600, 1000], "built-nothing-laptop": [1600, 1000], "built-baqarah-dark-laptop": [1600, 1000], "built-baqarah-ur-laptop": [1600, 1000], "built-some-phone": [780, 1688], "built-baqarah-phone": [780, 1688], "built-baqarah-dark-phone": [780, 1688], "built-baqarah-ur-phone": [780, 1688], "built-nothing-phone": [780, 1688], "built-nothing-learned-phone": [780, 1688], "built-bookmarks-phone": [780, 1688], "built-search-phone": [780, 1688], "built-some-small": [640, 1136], "built-baqarah-small": [640, 1136], "built-baqarah-ur-small": [640, 1136], "built-nothing-small": [640, 1136], "a-phone-some-id": [720, 1515], "a-phone-baqarah-learned": [720, 1515], "a-phone-baqarah-dark": [720, 1515], "a-phone-baqarah-ur": [720, 1515], "a-phone-nothing-all": [720, 1515], "a-phone-nothing-learned": [720, 1515], "a-phone-some-bookmarks": [720, 1515], "a-phone-some-all": [720, 1515], "a-small-some-learned": [720, 1212], "a-small-baqarah-learned": [720, 1212], "a-small-baqarah-ur": [720, 1212], "a-small-nothing-all": [720, 1212], "today-left-nothing-laptop": [1600, 1000], "today-right-nothing-laptop": [1600, 1000], "and-left-some": [720, 1515], "and-right-some": [720, 1515]};
+put('side',[['left-laptop','Left, menu open','As it was'],['right-laptop','Right, menu open','As it is in dev'],['left-laptop-collapsed','Left, menu collapsed','As it was'],['right-laptop-collapsed','Right, menu collapsed','As it is in dev']]);
+put('sidePh',[['left-phone','Left on a phone','As it was'],['right-phone','Right on a phone','As it is in dev'],['al-phone-some-learned','Left on Android','As it was'],['a-phone-some-learned','Right on Android','As it is in dev'],['left-phone-closed','The top bar before','List, title, microphone'],['right-phone-closed','The top bar now','Microphone, title, list'],['a-phone-some-closed','The top bar on Android','The same order'],['a-phone-closed-ur','Android in Urdu','The top bar mirrors']]);
+put('lap',[['built-some-laptop','110 ayahs marked','It opens on Learned, at the ayah you are on'],['built-nothing-laptop','Nothing marked','A newcomer lands on All surahs'],['built-baqarah-dark-laptop','Al-Baqarah in dark','222 ayahs marked, and learned ayahs are tinted'],['built-baqarah-ur-laptop','Urdu','The menu and the list change sides']]);
+put('ph',[['built-some-phone','Learned','110 ayahs marked'],['built-baqarah-phone','Al-Baqarah','222 ayahs marked, at ayah 142'],['built-baqarah-dark-phone','Dark','All surahs'],['built-baqarah-ur-phone','Urdu','Learned'],['built-nothing-phone','Nothing marked','All surahs'],['built-nothing-learned-phone','Nothing marked','Learned says how to begin'],['built-bookmarks-phone','Bookmarks','The first button is for the ayah on screen'],['built-search-phone','Search','Typing 2:255 finds that ayah']]);
+put('sm',[['built-some-small','Learned','110 ayahs marked'],['built-baqarah-small','Al-Baqarah','Its name stays on top while you scroll'],['built-baqarah-ur-small','Urdu','Learned'],['built-nothing-small','Nothing marked','All surahs']]);
+put('and',[['a-phone-some-id','Indonesian','Learned'],['a-phone-baqarah-learned','Al-Baqarah','222 ayahs marked, at ayah 142'],['a-phone-baqarah-dark','Dark','All surahs'],['a-phone-baqarah-ur','Urdu','Learned'],['a-phone-nothing-all','Nothing marked','All surahs'],['a-phone-nothing-learned','Nothing marked','Learned says how to begin'],['a-phone-some-bookmarks','Bookmarks','The first button is for the ayah on screen'],['a-phone-some-all','All surahs','Some marked']]);
+put('andSm',[['a-small-some-learned','Learned','Some marked'],['a-small-baqarah-learned','Al-Baqarah','222 ayahs marked'],['a-small-baqarah-ur','Urdu','Learned'],['a-small-nothing-all','Nothing marked','All surahs']]);
+put('old',[['today-left-nothing-laptop','The left panel','All 114 surahs, over the menu'],['today-right-nothing-laptop','The right panel','The same 114 surahs again']]);
+put('oldAnd',[['and-left-some','Android, left panel','Some marked'],['and-right-some','Android, right panel','Some marked']]);
+const d=document.getElementById('big'),im=d.querySelector('img');
+document.addEventListener('click',e=>{const b=e.target.closest('figure button');if(b){im.src=b.firstChild.src;im.alt=b.firstChild.alt;d.showModal()}else if(d.open)d.close()});
+}
+</script></body></html>

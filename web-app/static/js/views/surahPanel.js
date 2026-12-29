@@ -97,6 +97,7 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
     let shown = null;
     const unfold = (open, ayah = ayahs[0]) => {
       holder.hidden = !open;
+      el.classList.toggle('unfolded', open);
       more.setAttribute('aria-expanded', String(open));
       if (!open) return;
       if (shown) shown.reach(ayah);

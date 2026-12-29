@@ -41,21 +41,26 @@ async function go({ size, lang = 'en', theme = 'LIGHT', path = 'player', shots }
 
 const flow = async ({ page, shot, names, pins, at }) => {
   await shot('1-player');
-  await page.click('[data-testid=pin]');
+  await page.click('[data-testid=open-actions-menu]');
+  await shot('1b-menu');
+  await page.click('[data-testid=pin-ayah]');
   await shot('2-pinned');
   await page.click('[data-testid=pin-name-it]');
   await page.fill('[data-testid=pin-name]', names[0]);
   await shot('3-name');
   await page.click('.dialog .btn.primary');
+  await shot('3b-after');
   await at(67, 20);
-  await page.click('[data-testid=pin]');
+  await page.click('[data-testid=open-actions-menu]');
+  await page.click('[data-testid=pin-ayah]');
   await shot('4-card-one');
   await page.click('[data-testid=pin-move]');
   await shot('5-moved');
   await page.evaluate(() => window.__app.store.setPins({}));
   await pins(names);
   await at(67, 12);
-  await page.click('[data-testid=pin]');
+  await page.click('[data-testid=open-actions-menu]');
+  await page.click('[data-testid=pin-ayah]');
   await shot('6-card-many');
   await page.click('[data-testid=open-surah-panel]');
   await page.click('[data-testid=panel-tab-pinned]');

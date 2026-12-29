@@ -53,8 +53,8 @@ object SurahNames {
     fun matches(surah: Int, query: String): Boolean {
         val q = query.trim()
         if (q.isEmpty() || surah.toString() == q || latin(surah).contains(q, ignoreCase = true)) return true
-        val arabic = AyahRef.normaliseArabic(q)
-        return arabic.any { it in '\u0621'..'\u06d3' } && AyahRef.normaliseArabic(arabic(surah)).contains(arabic)
+        val typed = AyahRef.normaliseArabic(q)
+        return typed.any { it in '\u0621'..'\u06d3' } && AyahRef.normaliseArabic(arabic(surah)).contains(typed)
     }
 
     fun label(surah: Int): String = "$surah · ${name(surah)}"

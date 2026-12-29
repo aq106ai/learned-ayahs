@@ -104,6 +104,7 @@ export function surahPanel({ engine, store, close, openSections, chooseKnown }) 
         shown = ayahGrid(surah, ayahs, ayah);
         holder.replaceChildren(shown.el);
       }
+      markCurrent();
     };
     const more = h('button', {
       class: 'btn ghost icon-only surah-more', type: 'button', 'aria-expanded': 'false',

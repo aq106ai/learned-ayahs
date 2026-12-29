@@ -718,6 +718,29 @@ test('the ayah on screen can be bookmarked, and a bookmark that is not learned l
   await context.close();
 });
 
+test('the surah list fits the smallest phone in every language', async () => {
+  for (const language of ['en', 'ur', 'ar', 'id']) {
+    const setup = (c) => c.addInitScript((l) => localStorage.setItem('la.uiLanguage', l), language);
+    const { page, context, errors } = await openApp(browser, server, { path: 'player', query: '?test', setup });
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.evaluate((l) => window.__app.store.setLearnedIds(l), await ids(page, [[2, 1], [2, 2], [112, 1]]));
+    await openList(page);
+    for (const tab of ['learned', 'all', 'bookmarks']) {
+      await page.click(`[data-testid=panel-tab-${tab}]`);
+      const out = await page.evaluate(() => {
+        const box = document.querySelector('.panel').getBoundingClientRect();
+        return [...document.querySelectorAll('.panel *')].filter((el) => {
+          const b = el.getBoundingClientRect();
+          return b.width && (b.left < box.left - 1 || b.right > box.right + 1);
+        }).map((el) => el.className || el.textContent);
+      });
+      assert.deepEqual(out, [], `${language} ${tab}`);
+    }
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+});
+
 test('the list opens beside the menu, on the side the language reads from', async () => {
   const { page, context, errors } = await playerWith([[112, 1]]);
   const gap = () => page.evaluate(() => {

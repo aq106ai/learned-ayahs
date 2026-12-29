@@ -16,6 +16,11 @@ prepare_device
 
 adb shell run-as "$app" rm -rf files/screenshots || true
 instrument PanelShots
+instrument PanelShotsUrdu
+adb shell wm size 720x1280 && adb shell wm density 360
+sleep 5
+instrument PanelShots
+instrument PanelShotsUrdu
 
 # Replace the previous set, so a shot that failed this time cannot leave an old one behind.
 rm -rf "$out" && mkdir -p "$out"

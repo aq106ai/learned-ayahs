@@ -12,10 +12,12 @@ import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_NEXT
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
-import com.quran.learnedplayer.ui.TAG_OPEN_PLAYLIST_PANEL
-import com.quran.learnedplayer.ui.TAG_PLAYLIST_BOOKMARKS
+import com.quran.learnedplayer.ui.SurahPanelTab
+import com.quran.learnedplayer.ui.TAG_BOOKMARK_NOW
+import com.quran.learnedplayer.ui.TAG_OPEN_SURAH_PANEL
 import com.quran.learnedplayer.ui.bookmarkRowTag
-import com.quran.learnedplayer.ui.bookmarkToggleTag
+import com.quran.learnedplayer.ui.surahPanelAyahTag
+import com.quran.learnedplayer.ui.surahPanelTabTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
@@ -24,7 +26,7 @@ import org.junit.runner.RunWith
 
 /**
  * Phase 4: the player is the default screen once onboarding is done, remembers the last ayah
- * across launches, and the playlist panel supports bookmarking any ayah for quick access.
+ * across launches, and the surah list goes to any ayah and holds the bookmarks.
  */
 @RunWith(AndroidJUnit4::class)
 class PlayerDefaultScreenTest : BaseAppTest() {
@@ -69,24 +71,28 @@ class PlayerDefaultScreenTest : BaseAppTest() {
     }
 
     @Test
-    fun bookmarking_an_ayah_from_the_playlist_lets_you_jump_back_to_it() {
+    fun an_ayah_chosen_in_the_surah_list_is_gone_to_and_can_be_bookmarked() {
         awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
-        composeRule.onNodeWithTag(TAG_OPEN_PLAYLIST_PANEL).performClick()
-
-        val bookmarkedGlobalId = AyahMapping.surahAyahToGlobal(112, 3)
-        awaitTag(bookmarkToggleTag(bookmarkedGlobalId))
-        composeRule.onNodeWithTag(bookmarkToggleTag(bookmarkedGlobalId)).performClick()
-        composeRule.waitForIdle()
-        assertTrue(BookmarksStore.isBookmarked(bookmarkedGlobalId))
-
-        awaitTag(TAG_PLAYLIST_BOOKMARKS)
-        composeRule.onNodeWithTag(bookmarkRowTag(bookmarkedGlobalId)).performClick()
-        composeRule.waitForIdle()
-
+        val third = AyahMapping.surahAyahToGlobal(112, 3)
+        openTab(SurahPanelTab.LEARNED)
+        awaitTag(surahPanelAyahTag(third))
+        composeRule.onNodeWithTag(surahPanelAyahTag(third)).performClick()
         composeRule.waitUntil(20_000) {
             composeRule.onAllNodesWithText("Ayah 3", substring = true)
                 .fetchSemanticsNodes().isNotEmpty()
         }
+
+        openTab(SurahPanelTab.BOOKMARKS)
+        awaitTag(TAG_BOOKMARK_NOW)
+        composeRule.onNodeWithTag(TAG_BOOKMARK_NOW).performClick()
+        awaitTag(bookmarkRowTag(third))
+        assertTrue(BookmarksStore.isBookmarked(third))
+    }
+
+    private fun openTab(tab: SurahPanelTab) {
+        composeRule.onNodeWithTag(TAG_OPEN_SURAH_PANEL).performClick()
+        awaitTag(surahPanelTabTag(tab))
+        composeRule.onNodeWithTag(surahPanelTabTag(tab)).performClick()
     }
 
     /**
@@ -105,8 +111,8 @@ class PlayerDefaultScreenTest : BaseAppTest() {
         BookmarksStore.toggle(unlearned)
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(TAG_OPEN_PLAYLIST_PANEL).performClick()
-        awaitTag(TAG_PLAYLIST_BOOKMARKS)
+        openTab(SurahPanelTab.BOOKMARKS)
+        awaitTag(bookmarkRowTag(unlearned))
         composeRule.onNodeWithTag(bookmarkRowTag(unlearned)).performClick()
         composeRule.waitForIdle()
 

@@ -56,7 +56,7 @@ The table compares the web app with the Android app.
 | Translations (124), word meanings in 5 languages, tafsir, mushaf style | ✓ | ✓ |
 | App in English, Urdu, Arabic (both right to left) or Indonesian | ✓ | ✓ |
 | Word-by-word reader and overlay, word clips or cut from the ayah | ✓ | ✓ |
-| Surah navigator and playlist panels | ✓ | ✓ |
+| Surah list with Learned, All surahs and Bookmarks tabs | ✓ | ✓ |
 | Swipe / tap to navigate, auto-scroll or fit long ayahs | ✓ | ✓ |
 | Lock screen, headset and car controls | ✓ (MediaSession) | ✓ (Media Session API) |
 | Keep the screen on while revising | ✓ | ✓ (Wake Lock) |
@@ -140,7 +140,7 @@ Both apps read and write the same small JSON file:
 ```
 
 - **Android to web:** in the Android app open **Settings → Export**. Then in the web app open
-  **Settings → Import** (or **Manage → Mark many ayahs at once → Import**) and choose the file.
+  **Settings → Import** (or **Mark → Mark many ayahs at once → Import**) and choose the file.
 - **Web to Android:** in the web app open **Settings → Export**. In the Android app open **Settings → Import**.
 
 Importing only **adds** ayahs and never removes any. The web export also includes your

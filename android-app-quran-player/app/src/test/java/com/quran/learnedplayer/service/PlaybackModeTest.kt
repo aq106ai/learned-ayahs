@@ -178,6 +178,27 @@ class PlaybackModeTest {
     }
 
     @Test
+    fun `an ayah chosen in the surah list plays on only if something was playing`() {
+        open(id(110, 1), id(113, 2), id(113, 4))
+        model.goToLearned(id(113, 4))
+        settle()
+        assertEquals(id(113, 4), state.currentTrack!!.globalId)
+        assertFalse("it was silent", PlayerStateHolder.isListening())
+        // From All surahs: the full surah, still silent, and that is the saved mode now.
+        model.playSurahFrom(2, 255, persistMode = true, startPlayback = false)
+        settle()
+        assertEquals(listOf(id(2, 255), 286, PlaybackMode.FULL_SURAH), listOf(state.currentTrack!!.globalId, state.tracks.size, PlayerSettings.playbackMode))
+        assertFalse(PlayerStateHolder.isListening())
+        // And back from Learned while it is being recited.
+        play()
+        model.goToLearned(id(113, 2))
+        settle()
+        assertEquals(listOf(id(113, 2), PlaybackMode.REVISE, PlaybackMode.REVISE), listOf(state.currentTrack!!.globalId, state.mode, PlayerSettings.playbackMode))
+        assertEquals(3, state.tracks.size)
+        assertTrue("it was playing", PlayerStateHolder.isListening())
+    }
+
+    @Test
     fun `Start revising in the guide leaves Full surah for the learned ayahs`() {
         open(id(112, 1))
         model.setMode(PlaybackMode.FULL_SURAH)

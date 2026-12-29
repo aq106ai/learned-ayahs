@@ -16,7 +16,7 @@ export function h(tag, props = {}, ...children) {
     if (value == null || value === false) continue;
     if (key === 'class') el.className = value;
     else if (key === 'dataset') Object.assign(el.dataset, value);
-    else if (key === 'style') Object.assign(el.style, value);
+    else if (key === 'style' && typeof value === 'object') Object.assign(el.style, value);
     else if (key.startsWith('on') && typeof value === 'function') el.addEventListener(key.slice(2).toLowerCase(), value);
     else if (key === 'value') el.value = value;
     else if (key === 'checked') el.checked = Boolean(value);
@@ -109,13 +109,6 @@ const ICONS = {
     ['polyline', { points: '2 12 12 17 22 12' }],
   ],
   // The playlist, as Android's QueueMusic: three lines and a note.
-  queue: [
-    ['line', { x1: 3, y1: 6, x2: 14, y2: 6 }],
-    ['line', { x1: 3, y1: 12, x2: 14, y2: 12 }],
-    ['line', { x1: 3, y1: 18, x2: 9, y2: 18 }],
-    ['circle', { cx: 16.5, cy: 17.5, r: 2.5 }],
-    ['path', { d: 'M19 17.5V5l3 1.5' }],
-  ],
   more: [['circle', { cx: 12, cy: 5, r: 1 }], ['circle', { cx: 12, cy: 12, r: 1 }], ['circle', { cx: 12, cy: 19, r: 1 }]],
   type: [
     ['polyline', { points: '4 7 4 4 20 4 20 7' }],

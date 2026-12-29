@@ -391,9 +391,9 @@ test("a player background's colours stay on every page, and Plain clears them", 
   const inPlayer = await panel();
   await page.click('[data-testid=nav-surahs]');
   // A hash link only queues `hashchange`; reading straight after the click raced the router on
-  // slow CI runners. Wait until the Manage view has replaced the player.
-  await page.waitForFunction(() => document.title.startsWith('Manage'));
-  assert.equal(await panel(), inPlayer, 'Manage keeps the scene colours');
+  // slow CI runners. Wait until the Mark page has replaced the player.
+  await page.waitForFunction(() => document.title.startsWith('Mark'));
+  assert.equal(await panel(), inPlayer, 'the Mark page keeps the scene colours');
   assert.equal(await page.locator('#app').evaluate((el) => el.classList.contains('scene')), false, 'the picture itself is only in the player');
   await page.evaluate(() => window.__app.store.setSetting('theme', 'DARK'));
   assert.notEqual(await panel(), inPlayer, 'Dark recolours the scene palette on other pages too');
@@ -574,36 +574,165 @@ test('Repeat: Ayah and Repeat: Word stop where an overlong file\'s ayah ends', a
   await context.close();
 });
 
-// The playlist panel: the surahs the queue covers, where playback is (the mark follows the engine
-// while the panel stays open), and in Full surah mode every surah, to change the one being recited.
-test('the playlist marks the ayah playing, and lists all 114 surahs in Full surah mode', async () => {
+// The surah list (views/surahPanel.js): Learned, All surahs and Bookmarks. The tab an ayah is chosen from is
+// what plays on from it; choosing never starts the sound, and never stops it either.
+const openList = async (page) => {
+  await page.click('[data-testid=open-surah-panel]');
+  await page.waitForSelector('.panel [role=tablist]');
+};
+const tabOn = (page) => page.$eval('.panel [role=tab][aria-selected=true]', (el) => el.dataset.testid.replace('panel-tab-', ''));
+const listed = (page) => page.$$eval('[data-testid=panel-surahs] .surah-row', (rows) => rows.map((r) => Number(r.dataset.surah)));
+const numbers = (page, surah) => page.$$eval(`.surah-row[data-surah="${surah}"] .ayah-cell`, (cells) => cells.map((c) => Number(c.textContent)));
+const currentCell = (page) => page.evaluate(() => {
+  const cell = document.querySelector('.panel .ayah-cell.current');
+  if (!cell) return null;
+  const box = cell.getBoundingClientRect();
+  const view = document.querySelector('.panel-body').getBoundingClientRect();
+  return { surah: Number(cell.closest('.surah-row').dataset.surah), ayah: Number(cell.textContent), seen: box.top >= view.top && box.bottom <= view.bottom };
+});
+
+test('the surah list opens on Learned, follows the ayah playing, and All surahs has all 114', async () => {
   const { page, context, errors } = await playerWith([[112, 1], [112, 2], [112, 3], [1, 1]]);
-  await page.click('[data-testid=open-playlist]');
-  await page.waitForSelector('[data-testid=playlist]');
-  const surahs = () => page.$$eval('[data-testid=playlist-surahs] details.group', (gs) => gs.map((g) => g.dataset.surah));
-  const current = () => page.$eval('[data-testid=playlist]', (b) => ({
-    row: b.querySelector('.list-row.current')?.textContent.trim() ?? null,
-    surah: b.querySelector('details.group.current')?.dataset.surah ?? null,
-  }));
-  assert.deepEqual(await surahs(), ['1', '112'], 'revision lists the surahs of the queue');
-  assert.deepEqual(await current(), { row: 'Ayah 1', surah: '1' });
-  // The panel can be left open while the queue runs on: the mark moves with it, surah and all.
+  await openList(page);
+  assert.equal(await tabOn(page), 'learned');
+  assert.deepEqual(await listed(page), [1, 112]);
+  assert.deepEqual(await currentCell(page), { surah: 1, ayah: 1, seen: true });
+  // Left open while the queue runs on, the mark moves with it, surah and all.
   await page.evaluate(() => window.__app.engine.next());
   await page.waitForFunction(() => window.__app.engine.track.surah === 112);
-  assert.deepEqual(await current(), { row: 'Ayah 1', surah: '112' });
-  // Full surah: all 114, searchable, and picking an ayah of another surah loads that surah.
-  await page.evaluate(() => window.__app.engine.setMode('FULL_SURAH'));
-  await page.waitForFunction(() => document.querySelectorAll('[data-testid=playlist-surahs] details.group').length === 114);
-  assert.deepEqual(await current(), { row: 'Ayah 1', surah: '112' });
-  await page.fill('[data-testid=playlist-search]', 'falaq');
-  assert.deepEqual(await surahs(), ['113']);
-  await page.click('[data-testid=playlist-surahs] details.group summary');
+  assert.deepEqual(await currentCell(page), { surah: 112, ayah: 1, seen: true });
+  assert.deepEqual(await numbers(page, 112), [1, 2, 3], 'the learned ones only');
+
+  await page.click('[data-testid=panel-tab-all]');
+  assert.equal((await listed(page)).length, 114);
+  assert.deepEqual(await numbers(page, 112), [1, 2, 3, 4]);
+  assert.deepEqual(await page.$$eval('.surah-row[data-surah="112"] .ayah-cell.learned', (c) => c.map((x) => x.getAttribute('aria-label'))), ['Ayah 1, Learned', 'Ayah 2, Learned', 'Ayah 3, Learned']);
+  assert.deepEqual(await currentCell(page), { surah: 112, ayah: 1, seen: true });
+  // Looking has changed nothing.
+  assert.equal((await state(page)).mode, 'REVISE');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the tab chooses what plays on, and a choice neither starts nor stops the sound', async () => {
+  const { page, context, errors } = await playerWith([[112, 1], [112, 2], [112, 3], [1, 1]]);
+  await openList(page);
+  await page.click('[data-testid=panel-tab-all]');
+  await page.fill('[data-testid=panel-search]', 'falaq');
+  assert.deepEqual(await listed(page), [113]);
+  await page.click('[data-testid=ayahs-113]');
   const [id] = await ids(page, [[113, 2]]);
-  await page.click(`[data-testid=playlist-surahs] .list-row[data-ayah="${id}"]`);
-  await page.waitForFunction(() => window.__app.engine.track.surah === 113 && window.__app.engine.track.ayah === 2);
-  const s = await state(page);
-  assert.deepEqual([s.mode, s.queue], ['FULL_SURAH', 5], 'the whole of Al-Falaq is queued');
+  await page.click(`.ayah-cell[data-ayah="${id}"]`);
+  await page.waitForFunction(() => window.__app.engine.track.surah === 113);
+  let s = await state(page);
+  assert.deepEqual([s.ref, s.mode, s.queue, s.playing], ['113:2', 'FULL_SURAH', 5, false], 'the whole of Al-Falaq, and silent');
+  assert.equal(await page.evaluate(() => document.querySelector('.panel')), null, 'the list has closed');
+
+  await page.evaluate(() => { const { engine } = window.__app; engine.audio.loop = true; return engine.play(); });
+  await page.waitForFunction(() => window.__app.engine.playing);
+  await openList(page);
+  assert.equal(await tabOn(page), 'all', 'it opens on what is being recited');
+  await page.click('[data-testid=panel-tab-learned]');
+  await page.click('.surah-row[data-surah="112"] .list-row');
+  await page.waitForFunction(() => window.__app.engine.track.surah === 112);
+  s = await state(page);
+  assert.deepEqual([s.ref, s.mode, s.queue], ['112:1', 'REVISE', 4]);
+  assert.equal(await page.evaluate(() => window.__app.engine.isActive || Boolean(window.__app.engine.intro)), true, 'still playing');
   await page.evaluate(() => window.__app.engine.pause());
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('a long surah shows its numbers fifty at a time, from the ayah being played, and 2:255 can be typed', async () => {
+  const learned = [...Array.from({ length: 120 }, (_, i) => [2, i + 1]), [2, 255], [112, 1]];
+  const { page, context, errors } = await playerWith(learned);
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.evaluate(() => window.__app.engine.goTo(window.__app.engine.queue.find((t) => t.ayah === 255).globalId, 'REVISE'));
+  await openList(page);
+  assert.deepEqual(await currentCell(page), { surah: 2, ayah: 255, seen: true });
+  const blocks = () => page.$$eval('.surah-row[data-surah="2"] .chip', (c) => c.map((x) => x.textContent));
+  assert.deepEqual(await blocks(), ['1–50', '51–100', '101–150', '251–286'], 'only the stretches with something learned');
+  assert.deepEqual(await numbers(page, 2), [255]);
+
+  await page.click('[data-testid=panel-tab-all]');
+  assert.deepEqual(await blocks(), ['1–50', '51–100', '101–150', '151–200', '201–250', '251–286']);
+  assert.deepEqual(await currentCell(page), { surah: 2, ayah: 255, seen: true });
+  assert.equal((await numbers(page, 2)).length, 36);
+  await page.click('.surah-row[data-surah="2"] .chip[data-block="1"]');
+  assert.deepEqual((await numbers(page, 2)).filter((n) => n % 50 < 2), [51, 100]);
+  const fits = await page.evaluate(() => {
+    const body = document.querySelector('.panel-body');
+    const small = [...document.querySelectorAll('.panel .ayah-cell, .panel [role=tab], .panel .surah-more')].filter((el) => { const b = el.getBoundingClientRect(); return b.width && (b.width < 44 || b.height < 44); });
+    return { sideways: body.scrollWidth > body.clientWidth, small: small.length };
+  });
+  assert.deepEqual(fits, { sideways: false, small: 0 });
+
+  await page.fill('[data-testid=panel-search]', '2:256');
+  assert.match(await page.textContent('[data-testid=panel-ayah]'), /Al-Baqarah · Ayah 256/);
+  // Not learned, so Learned says so and offers the other tab with the same words.
+  await page.click('[data-testid=panel-tab-learned]');
+  assert.equal(await page.$('[data-testid=panel-ayah]'), null);
+  await page.click('[data-testid=search-all]');
+  await page.click('[data-testid=panel-ayah]');
+  await page.waitForFunction(() => window.__app.engine.track.ayah === 256);
+  assert.equal((await state(page)).mode, 'FULL_SURAH');
+  // By an Arabic name, whatever the app's language.
+  await openList(page);
+  await page.fill('[data-testid=panel-search]', 'الفلق');
+  assert.deepEqual(await listed(page), [113]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('with nothing marked the list opens on All surahs, and Learned says how to begin', async () => {
+  const { page, context, errors } = await openApp(browser, server, { path: 'player', query: '?test' });
+  await openList(page);
+  assert.equal(await tabOn(page), 'all');
+  assert.equal((await listed(page)).length, 114);
+  await page.keyboard.press('Tab'); // from Close to the tabs, and along them by arrow
+  await page.keyboard.press('ArrowLeft');
+  assert.equal(await tabOn(page), 'learned');
+  await page.waitForSelector('[data-testid=panel-empty]');
+  assert.equal(await page.isVisible('[data-testid=panel-mark]'), false, 'one button to begin with, not two');
+  await page.click('[data-testid=panel-choose]');
+  await page.waitForSelector('.welcome');
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the ayah on screen can be bookmarked, and a bookmark that is not learned leaves the saved mode', async () => {
+  const { page, context, errors } = await playerWith([[112, 1], [112, 2]]);
+  const [far, here] = await ids(page, [[2, 255], [112, 1]]);
+  await page.evaluate((id) => window.__app.store.toggleBookmark(id), far);
+  await openList(page);
+  await page.click('[data-testid=panel-tab-bookmarks]');
+  await page.click('[data-testid=bookmark-now]');
+  assert.deepEqual(await page.$$eval('.panel .list-row[data-ayah]', (r) => r.map((x) => Number(x.dataset.ayah))), [far, here]);
+  assert.equal(await page.getAttribute('[data-testid=bookmark-now]', 'aria-pressed'), 'true');
+  await page.click('[data-testid=bookmark-now]');
+  assert.equal(await page.evaluate((id) => window.__app.store.bookmarks.has(id), here), false);
+  await page.click(`.panel .list-row[data-ayah="${far}"]`);
+  await page.waitForFunction(() => window.__app.engine.track.ayah === 255);
+  assert.deepEqual([(await state(page)).mode, await page.evaluate(() => window.__app.store.settings.playbackMode)], ['FULL_SURAH', 'REVISE']);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the list opens beside the menu, on the side the language reads from', async () => {
+  const { page, context, errors } = await playerWith([[112, 1]]);
+  const gap = () => page.evaluate(() => {
+    const menu = document.querySelector('.sidebar').getBoundingClientRect();
+    const list = document.querySelector('.panel').getBoundingClientRect();
+    return Math.round(document.documentElement.dir === 'rtl' ? menu.left - list.right : list.left - menu.right);
+  });
+  await openList(page);
+  assert.equal(await gap(), 0);
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => localStorage.setItem('la.uiLanguage', 'ur'));
+  await page.reload();
+  await page.waitForFunction(() => document.documentElement.dir === 'rtl');
+  await openList(page);
+  assert.equal(await gap(), 0);
   assert.deepEqual(errors, []);
   await context.close();
 });

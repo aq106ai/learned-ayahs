@@ -156,7 +156,7 @@ object AyahRef {
             .removePrefix("az")
 
     /** One spelling for the ways Arabic and Urdu keyboards write a name: "سورۃ البقرہ", "البقرة" and "بقرة" are one key. */
-    private fun normaliseArabic(name: String): String =
+    internal fun normaliseArabic(name: String): String =
         name.replace(Regex("[أإآٱ]"), "ا")
             .replace(Regex("[ىیئ]"), "ي")
             .replace("ؤ", "و")

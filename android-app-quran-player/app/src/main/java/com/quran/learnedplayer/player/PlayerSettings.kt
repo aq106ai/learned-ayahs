@@ -562,14 +562,6 @@ data class PlayerUiState(
             return SurahNames.trackTitle(track.surah, track.ayah)
         }
 
-    /**
-     * True when the queue is scoped to a single surah — either streaming it whole, or
-     * looping just its learned ayahs — so the UI should show the surah name rather than a
-     * position within the whole learned list.
-     */
-    val isSingleSurahQueue: Boolean
-        get() = mode == PlaybackMode.FULL_SURAH || repeatMode == RepeatMode.SURAH
-
     val modeLabel: String
         get() = playbackModeLabel(mode, repeatMode)
 }

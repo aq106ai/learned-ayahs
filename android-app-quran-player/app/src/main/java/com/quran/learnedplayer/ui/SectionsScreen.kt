@@ -61,9 +61,8 @@ private const val PEEK_WORD_SIZE = 22f
  * from memory. A row peeks at its first word when the numbers are not prompt enough, and Go to
  * sends the player to the section's first ayah.
  *
- * It changes nothing about playback or the reader behind it — the queue stays per ayah. The
- * player only offers it in [com.quran.learnedplayer.player.PlaybackMode.REVISE], the mode whose
- * queue these sections describe.
+ * It changes nothing about the reader behind it — the queue stays per ayah. The surah list offers it
+ * in its Learned tab, and Go to revises: the learned ayahs are the queue these sections describe.
  *
  * Web port: the sections screen in `web-app/static/js/views/player.js`.
  */
@@ -269,3 +268,7 @@ private fun SectionRow(
         }
     }
 }
+
+/** "3 sections", but "1 section" — worded this way wherever sections are counted. */
+private fun sectionCountLabel(count: Int): String =
+    if (count == 1) tx("1 section") else tx("{0} sections", count)

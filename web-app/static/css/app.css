@@ -2297,6 +2297,9 @@ details.group.current > summary {
 .guide-does > div {
   min-width: 0;
 }
+.guide-does p {
+  margin: 0;
+}
 .guide-way {
   display: flex;
   align-items: center;

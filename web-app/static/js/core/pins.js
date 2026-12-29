@@ -11,7 +11,7 @@
 // pins (`followBookmarks`). A pin made from a bookmark is called after its ayah ("b255"), so that every page and
 // server makes the same one of it.
 //
-// server.py and the accounts API do the same as this file; Android's is data/Pins.kt.
+// server.py and the accounts API do the same as this file; Android's is data/PinsStore.kt.
 
 import { isValidGlobalId } from './quran.js';
 

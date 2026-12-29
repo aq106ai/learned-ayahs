@@ -132,7 +132,7 @@ class SurahPanelTest {
     fun the_pins_have_a_tab_while_there_are_any() {
         open(setOf(id(112, 1)), track(112, 1))
         compose.onNodeWithTag(surahPanelTabTag(SurahPanelTab.PINNED)).assertDoesNotExist()
-        pins = listOf(Pin("p9", id(2, 255), "Where I stopped with my son before Fajr"))
+        pins = listOf(Pin("p9", id(2, 255), "Where I stopped with my class before Fajr"))
         tap(surahPanelTabTag(SurahPanelTab.PINNED))
         compose.onNodeWithText("Al-Baqarah · Ayah 255").assertIsDisplayed()
         tap(TAG_PIN_NOW)

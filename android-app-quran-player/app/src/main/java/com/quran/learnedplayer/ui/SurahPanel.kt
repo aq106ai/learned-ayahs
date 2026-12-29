@@ -224,9 +224,12 @@ fun SurahPanel(
 /** As wide as their words, spread over the row; with large text they scroll rather than break a word. */
 @Composable
 private fun Tabs(selected: SurahPanelTab, shown: List<SurahPanelTab>, modifier: Modifier, onSelect: (SurahPanelTab) -> Unit) {
+    // On the smallest phones they do not all fit in every language: the one chosen is shown whole.
+    val scroll = rememberScrollState()
+    LaunchedEffect(selected, scroll.maxValue) { scroll.animateScrollTo(if (selected == shown.last()) scroll.maxValue else 0) }
     BoxWithConstraints(modifier) {
         Row(
-            Modifier.horizontalScroll(rememberScrollState()).widthIn(min = maxWidth).selectableGroup(),
+            Modifier.horizontalScroll(scroll).widthIn(min = maxWidth).selectableGroup(),
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
             shown.forEach { tab ->

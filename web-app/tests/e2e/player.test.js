@@ -837,7 +837,7 @@ test('the pin button, its card and its dialog fit the smallest phone in every la
     await page.setViewportSize({ width: 320, height: 568 });
     const [one, long] = await ids(page, [[112, 1], [2, 255]]);
     await page.evaluate((l) => window.__app.store.setLearnedIds(l), [one]);
-    await page.evaluate((id) => { const { store } = window.__app; store.addPin(id, 'Where I stopped with my son before Fajr'); store.addPin(id + 1); }, long);
+    await page.evaluate((id) => { const { store } = window.__app; store.addPin(id, 'Where I stopped with my class before Fajr'); store.addPin(id + 1); }, long);
     const outside = (root) => page.evaluate((sel) => [...document.querySelectorAll(`${sel}, ${sel} *`)].filter((el) => {
       const b = el.getBoundingClientRect();
       return b.width && !el.closest('.pin-card-more') && (b.left < -1 || b.right > innerWidth + 1);
@@ -860,7 +860,7 @@ test('the surah list fits the smallest phone in every language', async () => {
     const { page, context, errors } = await openApp(browser, server, { path: 'player', query: '?test', setup });
     await page.setViewportSize({ width: 320, height: 568 });
     await page.evaluate((l) => window.__app.store.setLearnedIds(l), await ids(page, [[2, 1], [2, 2], [112, 1]]));
-    await page.evaluate((id) => { const { store } = window.__app; store.addPin(id, 'Where I stopped with my son before Fajr'); store.addPin(id); }, (await ids(page, [[2, 255]]))[0]);
+    await page.evaluate((id) => { const { store } = window.__app; store.addPin(id, 'Where I stopped with my class before Fajr'); store.addPin(id); }, (await ids(page, [[2, 255]]))[0]);
     await openList(page);
     for (const tab of ['learned', 'all', 'pinned']) {
       await page.click(`[data-testid=panel-tab-${tab}]`);

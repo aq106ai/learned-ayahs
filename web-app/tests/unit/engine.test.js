@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PlaybackMode } from '../../static/js/core/quran.js';
 
+globalThis.Audio = class extends EventTarget { dataset = {}; paused = true; ended = false; };
+globalThis.requestAnimationFrame ??= () => 0;
 const { PlayerEngine } = await import('../../static/js/player/engine.js');
 
 function choose({ playing = false, wantPlay = false, paused = true, ended = false }) {
@@ -22,6 +24,7 @@ test('an ayah chosen while the first sound is still loading is played, as when i
 });
 
 test('with nothing playing it stays quiet', () => {
+  assert.equal(new PlayerEngine({ on() {} }, { proxy: false }).playingOrAboutTo, false, 'as it is made');
   assert.equal(choose({}), false);
   assert.equal(choose({ wantPlay: true, paused: false, ended: true }), false);
 });

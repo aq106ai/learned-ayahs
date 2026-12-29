@@ -80,6 +80,7 @@ export class PlayerEngine extends EventTarget {
     this.mode = PlaybackMode.REVISE;
     this.repeat = RepeatMode.OFF;
     this.playing = false;
+    this.wantPlay = false; // sound was asked for, and nothing has stopped it since
     this.intro = null; // 'AUDHU' | 'BISMILLAH'
     this.sessionOpened = false;
     this.followOnPlay = false; // see followList

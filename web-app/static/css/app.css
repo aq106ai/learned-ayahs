@@ -1532,14 +1532,14 @@ details.group summary::-webkit-details-marker {
   flex: none;
   max-width: 70%;
 }
-.surah-line .pin-text {
+.surah-line.pin-line .list-row .pin-text {
   display: grid;
   gap: 1px;
   max-width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.surah-line .pin-text span {
+.surah-line.pin-line .list-row .pin-text span {
   max-width: 100%;
 }
 .pin-line .btn {
@@ -1699,6 +1699,8 @@ details.group summary::-webkit-details-marker {
   }
   .now-text .badge {
     align-self: flex-start;
+    padding: 0;
+    background: none;
   }
 }
 
@@ -2154,8 +2156,6 @@ details.group summary::-webkit-details-marker {
 .recite-legend li {
   border-bottom: 4px var(--line) var(--mark);
 }
-/* A recitation is over and there are mistakes to review: over the top of the ayah, which keeps its
-   room. Not over the bar above it, whose microphone may be about to be pressed, nor the results. */
 /* Over the foot of the ayah, so that nothing moves when it comes and goes (views/pins.js). */
 .pin-host {
   position: relative;
@@ -2194,20 +2194,30 @@ details.group summary::-webkit-details-marker {
   flex: none;
   min-height: 40px;
 }
-/* One row that scrolls: with many pins it must not cover the ayah. */
+/* The other pins go beside the buttons where there is room and under them on a phone, in one row that
+   scrolls: with many pins the card must not cover the ayah. */
 .pin-card-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 2px 8px 4px;
+}
+.pin-card-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 2px 8px 4px;
+}
+.pin-card-row > * {
+  flex: none;
+}
+.pin-card-others {
+  flex: 1 1 280px;
+  min-width: 0;
   overflow-x: auto;
   overscroll-behavior: contain;
 }
-.pin-card-more > * {
-  flex: none;
-}
-.pin-card-more .btn,
-.pin-card-more .chip {
+.pin-card-row .btn,
+.pin-card-row .chip {
   min-height: 40px;
 }
 .pin-place {
@@ -2226,7 +2236,18 @@ details.group summary::-webkit-details-marker {
 .pin-problem:empty {
   display: none;
 }
+/* The three do not fit beside each other on a phone: removing it stands apart, over the other two. */
+@media (max-width: 480px) {
+  .pin-form ~ .actions .btn {
+    flex: 1;
+  }
+  .pin-form ~ .actions .btn.danger {
+    flex-basis: 100%;
+  }
+}
 
+/* A recitation is over and there are mistakes to review: over the top of the ayah, which keeps its
+   room. Not over the bar above it, whose microphone may be about to be pressed, nor the results. */
 .review-host {
   position: relative;
   z-index: 5;

@@ -119,7 +119,9 @@ export function pinCard({ store, edit }) {
   }
   const button = (testid, cls, onClick, ...content) => h('button', { class: cls, type: 'button', 'data-testid': testid, onClick }, ...content);
 
-  function show(text, undo, ...more) {
+  /** `more` gets the Undo button to put beside its own; without it, Undo stands beside the text. */
+  function show(text, undo, more) {
+    const takeBack = button('pin-undo', 'btn ghost small', () => { close(); undo(); }, tx('Undo'));
     host.hidden = false;
     host.replaceChildren(h('div', {
       class: 'pin-card', 'data-testid': 'pin-card',
@@ -128,9 +130,9 @@ export function pinCard({ store, edit }) {
       h('div', { class: 'pin-card-head' },
         icon('pin', { filled: true }),
         h('strong', { dir: 'auto' }, text),
-        button('pin-undo', 'btn ghost small', () => { close(); undo(); }, tx('Undo')),
+        more ? null : takeBack,
         h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Close'), title: tx('Close'), onClick: close }, icon('x'))),
-      ...more));
+      more?.(takeBack)));
     leaveLater();
   }
 
@@ -148,15 +150,15 @@ export function pinCard({ store, edit }) {
       show(pin.name ? tx('{0} is here now.', { 0: pin.name }) : tx('Pinned: {0}', { 0: placeOf(ayah) }), () => store.restorePins(were));
     };
     show(tx('Pinned: {0}', { 0: placeOf(ayah) }), () => store.removePin(id),
-      h('div', { class: 'pin-card-more' },
-        button('pin-name-it', 'btn small', () => { close(); edit(id); }, icon('edit'), tx('Name this pin')),
-        ...(offered.length ? [
+      (takeBack) => h('div', { class: 'pin-card-more' },
+        h('div', { class: 'pin-card-row' },
+          button('pin-name-it', 'btn small', () => { close(); edit(id); }, icon('edit'), tx('Name this pin')), takeBack),
+        offered.length ? h('div', { class: 'pin-card-row pin-card-others' },
           h('span', { class: 'small muted' }, tx('Or move a pin here:')),
           ...offered.map((pin) => h('button', {
             class: 'chip', type: 'button', dir: 'auto', 'data-testid': 'pin-move', 'data-pin': pin.id,
             'aria-label': tx('Move {0} here', { 0: pinLabel(pin) }), onClick: () => instead(pin),
-          }, pinLabel(pin))),
-        ] : [])));
+          }, pinLabel(pin)))) : null));
   }
 
   return { el: host, pinned, close };

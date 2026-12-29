@@ -689,8 +689,7 @@ test('with nothing marked the list opens on All surahs, and Learned says how to 
   await openList(page);
   assert.equal(await tabOn(page), 'all');
   assert.equal((await listed(page)).length, 114);
-  await page.keyboard.press('Tab'); // from Close to the tabs, and along them by arrow
-  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft'); // the open tab has the focus
   assert.equal(await tabOn(page), 'learned');
   await page.waitForSelector('[data-testid=panel-empty]');
   assert.equal(await page.isVisible('[data-testid=panel-mark]'), false, 'one button to begin with, not two');
@@ -741,21 +740,27 @@ test('the surah list fits the smallest phone in every language', async () => {
   }
 });
 
-test('the list opens beside the menu, on the side the language reads from', async () => {
+test('the list opens at the end of the page, under its button, in either direction', async () => {
   const { page, context, errors } = await playerWith([[112, 1]]);
-  const gap = () => page.evaluate(() => {
-    const menu = document.querySelector('.sidebar').getBoundingClientRect();
-    const list = document.querySelector('.panel').getBoundingClientRect();
-    return Math.round(document.documentElement.dir === 'rtl' ? menu.left - list.right : list.left - menu.right);
+  const places = () => page.evaluate(() => {
+    const rtl = document.documentElement.dir === 'rtl';
+    const box = (s) => { const b = document.querySelector(s).getBoundingClientRect(); return rtl ? { start: innerWidth - b.right, end: innerWidth - b.left } : { start: b.left, end: b.right }; };
+    const [mic, button, list, menu] = ['[data-testid=recite]', '[data-testid=open-surah-panel]', '.panel', '.sidebar'].map(box);
+    return { edge: Math.round(innerWidth - list.end), overItsButton: list.start < button.start, micFirst: mic.end < button.start, clearOfMenu: list.start > menu.end };
   });
+  const right = { edge: 0, overItsButton: true, micFirst: true, clearOfMenu: true };
   await openList(page);
-  assert.equal(await gap(), 0);
-  await page.keyboard.press('Escape');
+  assert.deepEqual(await places(), right);
+  // The tabs are the top row: the name is for screen readers only.
+  assert.equal(await page.getAttribute('.panel', 'aria-label'), 'Surahs');
+  assert.equal(await page.$('.panel h2'), null);
+  await page.click('.panel-head button[aria-label=Close]');
+  assert.equal(await page.$('.panel'), null);
   await page.evaluate(() => localStorage.setItem('la.uiLanguage', 'ur'));
   await page.reload();
   await page.waitForFunction(() => document.documentElement.dir === 'rtl');
   await openList(page);
-  assert.equal(await gap(), 0);
+  assert.deepEqual(await places(), right);
   assert.deepEqual(errors, []);
   await context.close();
 });

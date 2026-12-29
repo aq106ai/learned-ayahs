@@ -5,6 +5,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -25,6 +26,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -40,9 +44,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -55,11 +56,15 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.paneTitle
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
@@ -165,18 +170,13 @@ fun SurahPanel(
     var tab by rememberSaveable { mutableStateOf(if (revising && learnedIds.isNotEmpty()) SurahPanelTab.LEARNED else SurahPanelTab.ALL) }
     var query by rememberSaveable { mutableStateOf("") }
 
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = tx("Surahs"),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = TextPrimary,
-                modifier = Modifier.weight(1f),
-            )
+    val name = tx("Surahs")
+    Column(Modifier.fillMaxSize().semantics { paneTitle = name }) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Tabs(tab, Modifier.weight(1f)) { tab = it }
             IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = tx("Close"), tint = TextMuted) }
         }
-        Tabs(tab) { tab = it }
+        HorizontalDivider(color = Border)
         Box(Modifier.weight(1f)) {
             when {
                 tab == SurahPanelTab.BOOKMARKS -> Bookmarks(bookmarkedIds, current, onGoToBookmark, onToggleBookmark)
@@ -216,35 +216,40 @@ fun SurahPanel(
     }
 }
 
+/** As wide as their words, spread over the row; with large text they scroll rather than break a word. */
 @Composable
-private fun Tabs(selected: SurahPanelTab, onSelect: (SurahPanelTab) -> Unit) {
-    val tabs = @Composable {
-        SurahPanelTab.entries.forEach { tab ->
-            Tab(
-                selected = tab == selected,
-                onClick = { onSelect(tab) },
-                selectedContentColor = AccentGreen,
-                unselectedContentColor = TextMuted,
-                modifier = Modifier.heightIn(min = 48.dp).testTag(surahPanelTabTag(tab)),
-            ) {
-                Text(
-                    text = when (tab) {
-                        SurahPanelTab.LEARNED -> tx("Learned")
-                        SurahPanelTab.ALL -> tx("All surahs")
-                        SurahPanelTab.BOOKMARKS -> tx("Bookmarks")
-                    },
-                    style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
-                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
-                )
+private fun Tabs(selected: SurahPanelTab, modifier: Modifier, onSelect: (SurahPanelTab) -> Unit) {
+    BoxWithConstraints(modifier) {
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()).widthIn(min = maxWidth).selectableGroup(),
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            SurahPanelTab.entries.forEach { tab ->
+                val on = tab == selected
+                val line = AccentGreen
+                Box(
+                    Modifier
+                        .selectable(selected = on, role = Role.Tab) { onSelect(tab) }
+                        .testTag(surahPanelTabTag(tab))
+                        .drawBehind { if (on) drawRect(line, Offset(0f, size.height - 3.dp.toPx()), Size(size.width, 3.dp.toPx())) }
+                        .heightIn(min = 52.dp)
+                        .padding(horizontal = 5.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = when (tab) {
+                            SurahPanelTab.LEARNED -> tx("Learned")
+                            SurahPanelTab.ALL -> tx("All surahs")
+                            SurahPanelTab.BOOKMARKS -> tx("Bookmarks")
+                        },
+                        color = if (on) AccentGreen else TextMuted,
+                        style = MaterialTheme.typography.titleSmall,
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                }
             }
         }
-    }
-    // Side by side while they fit; with large text they scroll rather than break a word.
-    if (LocalDensity.current.fontScale > 1.1f) {
-        ScrollableTabRow(selected.ordinal, containerColor = Panel, contentColor = AccentGreen, edgePadding = 8.dp, tabs = tabs)
-    } else {
-        TabRow(selected.ordinal, containerColor = Panel, contentColor = AccentGreen, tabs = tabs)
     }
 }
 

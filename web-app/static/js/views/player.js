@@ -20,6 +20,7 @@ import { learnedCountsBySurah } from './common.js';
 import { onQuranRedrawn, quranText, setQuran } from './quranText.js';
 import { wordReader } from './wordReader.js';
 import { surahPanel } from './surahPanel.js';
+import { editPin, pinCard } from './pins.js';
 import { startTip } from './tip.js';
 import { playerBackground } from './playerBackground.js';
 import { download } from './video.js';
@@ -300,6 +301,28 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
 
   const nowTitle = h('div', { class: 'title', 'data-testid': 'now-playing' });
   const nowMode = h('span', { class: 'badge', 'data-testid': 'mode-label' });
+  // On the ayah itself, one tap: pinned at once, and the card says what else can be done with it.
+  const pins = pinCard({ store, edit: (id) => editPin(store, id, engine.track?.globalId) });
+  const pinBtn = h('button', {
+    class: 'pin-btn', type: 'button', hidden: true, 'data-testid': 'pin',
+    onClick: () => {
+      const { globalId } = engine.track;
+      const here = store.listPins(globalId);
+      pins.close();
+      if (here.length > 1) openSurahPanel({ onPinned: true });
+      else if (here.length) editPin(store, here[0].id, globalId);
+      else pins.pinned(store.addPin(globalId));
+    },
+  });
+  function renderPin() {
+    const t = engine.track;
+    const on = Boolean(t && store.isPinned(t.globalId));
+    pinBtn.hidden = !t;
+    pinBtn.setAttribute('aria-pressed', String(on));
+    pinBtn.title = on ? tx('Edit pin') : tx('Pin this ayah');
+    pinBtn.setAttribute('aria-label', pinBtn.title);
+    if (!pinBtn.firstChild) pinBtn.append(icon('pin'));
+  }
   const playBtn = h('button', { class: 'round play', type: 'button', 'data-testid': 'play', onClick: () => engine.toggle() });
   const prevBtn = h('button', { class: 'round', type: 'button', 'data-testid': 'prev', onClick: () => engine.prev() });
   const nextBtn = h('button', { class: 'round', type: 'button', 'data-testid': 'next', onClick: () => engine.next() });
@@ -352,7 +375,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     { class: 'controls' },
     reciteHost,
     errorRow,
-    h('div', { class: 'now' }, nowTitle, nowMode, moreBtn),
+    h('div', { class: 'now' }, h('div', { class: 'now-text' }, nowTitle, nowMode), pinBtn, moreBtn),
     h('div', { class: 'transport' }, prevAyahBtn, prevBtn, playBtn, nextBtn, nextAyahBtn),
     seekRow,
     more,
@@ -409,6 +432,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
 
   function renderState() {
     renderMenu();
+    renderPin();
     const t = engine.track;
     reciteBtn.hidden = !store.settings.recite || !t || !offersAyah(t.surah, t.ayah);
     const active = engine.isActive;
@@ -451,6 +475,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     const t = engine.track;
     if (!t || reciting || !store.settings.recite || !offersAyah(t.surah, t.ayah)) return;
     closePanel();
+    pins.close();
     engine.pause();
     reciting = recite({
       engine,
@@ -728,11 +753,14 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     panelOff = () => { clips.stop(); reciting?.refresh(); };
   }
 
-  function openSurahPanel() {
-    const list = surahPanel({ engine, store, close: closePanel, openSections: openSectionsScreen, chooseKnown: () => guide('know') });
+  function openSurahPanel({ onPinned = false } = {}) {
+    pins.close();
+    const list = surahPanel({ onPinned, engine, store, close: closePanel, openSections: openSectionsScreen, chooseKnown: () => guide('know') });
     openPanel('end', tx('Surahs'), list.body, { tabs: list.tabs, under: list.find, foot: list.foot });
     list.opened();
-    panelOff = engine.on('track', list.follow);
+    const offTrack = engine.on('track', list.follow);
+    const offPins = store.on((what) => { if (what === 'pins' || what === 'all') list.pinsChanged(); });
+    panelOff = () => { offTrack(); offPins(); };
   }
 
   // -- background and share -----------------------------------------------------------------
@@ -910,6 +938,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   };
   const onKey = (e) => {
     if (e.target.closest('.player-menu[open]')) return;
+    if (e.key === 'Escape' && e.target.closest('.dialog-wrap')) return; // it closes that, and not the panel below
     if (e.key === 'Escape' && panel) {
       closePanel();
       return;
@@ -938,7 +967,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
 
   // -- wiring ------------------------------------------------------------------------------
 
-  const el = h('div', { class: 'player' }, background.el, head, tip.el, reviewHost, readerEl, controls);
+  const el = h('div', { class: 'player' }, background.el, head, tip.el, reviewHost, readerEl, pins.el, controls);
   // The scene on screen colours the whole app, dark or light as the theme says (sceneColours.js).
   // Here it only decides how see-through the bars and the card are.
   function markLightScene() {
@@ -976,6 +1005,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     }),
     engine.on('tick', renderTick),
     store.on((what) => { if (what === 'mistakes') renderMenu(); }),
+    store.on((what) => { if (what === 'pins' || what === 'all') renderPin(); }),
     store.on(() => { if (store.learned.size) tip.close(); }),
     store.on((what) => { if (what === 'settings' || what === 'all') {
       applyBackground();
@@ -1012,6 +1042,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       document.removeEventListener('click', closeMenus);
       document.removeEventListener('keydown', closeMenus);
       disposed = true;
+      pins.close();
       reciting?.close();
       closeListener(reciteShared);
       cancelAnimationFrame(fitFrame);

@@ -212,10 +212,22 @@ them directly. A new audio host goes in both `core/reciters.js` and `AUDIO_SITES
 ## The account's data
 
 `state/store.js` keeps `base`, the account's data as this browser last saw it, and sends the server only
-what differs from it (`PUT /api/data` `changes`: ayahs and bookmarks added and removed, settings set).
+what differs from it (`PUT /api/data` `changes`: ayahs added and removed, pins set and removed, settings set).
 **Never send a whole list again**: it undoes what another device did since. What comes back, from a save
 or a `pull()`, becomes the new `base` with the changes not yet saved put on top. `server.py` still takes
 whole fields, for older pages. One save runs at a time.
+
+**Pins** (`core/pins.js`, on screen `views/pins.js`; Android `data/PinsStore.kt`, `ui/Pins.kt`) took the place of
+bookmarks. A pin has an id of its own, so a rename and a move from two devices both hold, and two can be on one ayah.
+Without a name it shows its ayah and follows it: nothing is ever stored as a name that the user did not type.
+- Bookmarks stay, only as the list of the pins' ayahs, for pages and files from before: `followBookmarks` does to the
+  pins what such a page did to them. **A pin made from a bookmark must get the same id everywhere** (`b255`):
+  `core/pins.js`, `server.py`, the accounts API and `PinsStore.kt` each make them.
+- The local copy of the pins has a key of its own (`la:v1:pins:…`), because an older page still open writes the profile
+  without them; `pins: true` in the profile says that a page which knows them wrote it (`readProfile`).
+- The pin button is in the player's title row, one tap. The card that follows offers the name, Undo, and the other
+  pins to have here instead. The Pinned tab is there only while there is a pin.
+- Android's pins stay on the phone. The shape is the account's already, for the day it has a sign-in.
 
 **Play follows the list** (`engine.js followList`): the first marks bring Learned ayahs mode, the last one
 gone brings Full Surah. A surah being listened to plays on, and `followOnPlay` makes the change when Play is

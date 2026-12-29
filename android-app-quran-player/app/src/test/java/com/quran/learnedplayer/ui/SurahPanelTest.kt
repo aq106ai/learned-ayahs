@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import com.quran.learnedplayer.data.AyahMapping
 import com.quran.learnedplayer.data.AyahTrack
+import com.quran.learnedplayer.data.Pin
 import com.quran.learnedplayer.data.SurahNames
 import com.quran.learnedplayer.ui.home.TAG_CHOOSE_KNOWN
 import org.junit.Assert.assertEquals
@@ -37,7 +38,7 @@ class SurahPanelTest {
         AyahTrack(0, id(surah, ayah), surah, ayah, AyahMapping.ayahFilename(surah, ayah), AyahMapping.remoteUrl(surah, ayah))
 
     private var current by mutableStateOf<AyahTrack?>(null)
-    private var bookmarks by mutableStateOf(emptySet<Int>())
+    private var pins by mutableStateOf(emptyList<Pin>())
     private val asked = mutableListOf<String>()
 
     private fun open(learned: Set<Int>, at: AyahTrack?, revising: Boolean = true) {
@@ -46,13 +47,14 @@ class SurahPanelTest {
             Box(Modifier.width(275.dp)) {
                 SurahPanel(
                     learnedIds = learned,
-                    bookmarkedIds = bookmarks,
+                    pins = pins,
                     current = current,
                     revising = revising,
                     onGoToLearned = { asked += "learned $it" },
                     onGoTo = { surah, ayah -> asked += "all $surah:$ayah" },
-                    onGoToBookmark = { asked += "bookmark $it" },
-                    onToggleBookmark = { bookmarks = if (it in bookmarks) bookmarks - it else bookmarks + it },
+                    onGoToPin = { asked += "pin $it" },
+                    onPinNow = { pins = pins + Pin("p1", current!!.globalId) },
+                    onEditPin = { asked += "edit ${it.label}" },
                     onOpenSections = { asked += "sections" },
                     onChoose = { asked += "choose" },
                     onMark = { asked += "mark" },
@@ -127,14 +129,20 @@ class SurahPanelTest {
     }
 
     @Test
-    fun the_ayah_on_screen_is_bookmarked_and_gone_back_to() {
+    fun the_pins_have_a_tab_while_there_are_any() {
         open(setOf(id(112, 1)), track(112, 1))
-        tap(surahPanelTabTag(SurahPanelTab.BOOKMARKS))
-        compose.onNodeWithText("No bookmarks yet.").assertIsDisplayed()
-        tap(TAG_BOOKMARK_NOW)
-        assertEquals(setOf(id(112, 1)), bookmarks)
-        tap(bookmarkRowTag(id(112, 1)))
-        assertEquals(listOf("bookmark ${id(112, 1)}"), asked)
+        compose.onNodeWithTag(surahPanelTabTag(SurahPanelTab.PINNED)).assertDoesNotExist()
+        pins = listOf(Pin("p9", id(2, 255), "Where I stopped with my son before Fajr"))
+        tap(surahPanelTabTag(SurahPanelTab.PINNED))
+        compose.onNodeWithText("Al-Baqarah · Ayah 255").assertIsDisplayed()
+        tap(TAG_PIN_NOW)
+        compose.onNodeWithTag(TAG_PIN_NOW).assertDoesNotExist()
+        tap(pinRowTag(id(112, 1)))
+        tap(pinEditTag(id(112, 1)))
+        assertEquals(listOf("pin ${id(112, 1)}", "edit Al-Ikhlas · Ayah 1"), asked)
+        pins = emptyList()
+        compose.onNodeWithTag(surahPanelTabTag(SurahPanelTab.LEARNED)).assertIsSelected()
+        compose.onNodeWithTag(surahPanelTabTag(SurahPanelTab.PINNED)).assertDoesNotExist()
     }
 
     @Test

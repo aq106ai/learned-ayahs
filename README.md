@@ -64,7 +64,7 @@ Android app listed above:
 It adds:
 
 - **Accounts and user management.** Run `server.py` and the first account becomes the
-  administrator. Each user's learned ayahs, bookmarks and settings sync across their devices.
+  administrator. Each user's learned ayahs, pins and settings sync across their devices.
   Administrators create, disable, promote, reset and delete users, and open or close sign-ups.
   It suits a family, a class or a masjid sharing one server.
 - **The Android app's backup file, both ways.** Export on the phone and import on the web, or

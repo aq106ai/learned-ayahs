@@ -164,8 +164,8 @@ single shared state flow.
   rest of the persisted settings (revision delay, ayah reciter, word reciter, seek-inside-ayah,
   gestures, …). Also defines `PlayerUiState`.
 - **`data/`** — domain + IO: `LibraryRepository` (builds the snapshot, reads/writes picked files),
-  `LearnedAyahsStore` (the user's marks), `BookmarksStore` (pinned ayahs for quick access — same
-  shape as `LearnedAyahsStore`, independent of it), `AyahRef` + `LearnedAyahsExport` (reference
+  `LearnedAyahsStore` (the user's marks), `PinsStore` (pins with a name, independent of
+  it; `web-app/CLAUDE.md` has the rules of both apps), `AyahRef` + `LearnedAyahsExport` (reference
   grammar and sync format), `AudioDownloader` (ayah MP3 cache under `filesDir/audio/<reciter folder>/`),
   `WordAudioDownloader` (word MP3 cache under `filesDir/audio/wbw/<folder>/`),
   `QueueBuilder`/`AyahMapping`/`QuranConstants` (queue construction + global-ayah-id math),
@@ -175,9 +175,9 @@ single shared state flow.
   surahs, search, how much is marked), `home/MarkManyScreen` (every way to mark a lot, import included;
   export is in Settings, as a backup), `surah/SurahDetailScreen` (a pure selection screen — mark ayahs learned, no playback
   controls of its own), `settings/SettingsScreen`, `settings/AddByDescriptionScreen`,
-  `PlayerScreen` (the immersive reader — see Navigation below), `SurahPanel` (its one list: Learned, All surahs and
-  Bookmarks; the tab an ayah is chosen from is the mode that plays on, and a choice keeps sound or silence as it was),
-  `WordByWordView`.
+  `PlayerScreen` (the immersive reader — see Navigation below), `SurahPanel` (its one list: Learned, All surahs and,
+  with a pin, Pinned; the tab an ayah is chosen from is the mode that plays on, and a choice keeps sound or silence as it was),
+  `Pins` (the pin button of the player, the card that follows, a pin's dialog), `WordByWordView`.
   `ui/AppNav.kt` is the NavHost.
   `MainActivity.kt` hosts the NavHost and owns the notification permission plus the SAF
   import/export pickers (no storage permission — see below).

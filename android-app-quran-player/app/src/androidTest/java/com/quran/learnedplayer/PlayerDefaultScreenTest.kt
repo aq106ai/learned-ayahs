@@ -6,16 +6,21 @@ import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.quran.learnedplayer.data.AyahMapping
-import com.quran.learnedplayer.data.BookmarksStore
+import com.quran.learnedplayer.data.PinsStore
 import com.quran.learnedplayer.player.PlaybackMode
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_NEXT
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
 import com.quran.learnedplayer.ui.SurahPanelTab
-import com.quran.learnedplayer.ui.TAG_BOOKMARK_NOW
+import com.quran.learnedplayer.ui.TAG_PIN
+import com.quran.learnedplayer.ui.TAG_PIN_CARD
+import com.quran.learnedplayer.ui.TAG_PIN_NAME
+import com.quran.learnedplayer.ui.TAG_PIN_NAME_IT
+import com.quran.learnedplayer.ui.TAG_PIN_SAVE
 import com.quran.learnedplayer.ui.TAG_OPEN_SURAH_PANEL
-import com.quran.learnedplayer.ui.bookmarkRowTag
+import com.quran.learnedplayer.ui.pinMoveTag
+import com.quran.learnedplayer.ui.pinRowTag
 import com.quran.learnedplayer.ui.surahPanelAyahTag
 import com.quran.learnedplayer.ui.surahPanelTabTag
 import org.junit.Assert.assertEquals
@@ -26,7 +31,7 @@ import org.junit.runner.RunWith
 
 /**
  * Phase 4: the player is the default screen once onboarding is done, remembers the last ayah
- * across launches, and the surah list goes to any ayah and holds the bookmarks.
+ * across launches, the surah list goes to any ayah, and an ayah is pinned with one tap.
  */
 @RunWith(AndroidJUnit4::class)
 class PlayerDefaultScreenTest : BaseAppTest() {
@@ -71,7 +76,7 @@ class PlayerDefaultScreenTest : BaseAppTest() {
     }
 
     @Test
-    fun an_ayah_chosen_in_the_surah_list_is_gone_to_and_can_be_bookmarked() {
+    fun an_ayah_is_pinned_named_and_the_pin_moved_along() {
         awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
         val third = AyahMapping.surahAyahToGlobal(112, 3)
         openTab(SurahPanelTab.LEARNED)
@@ -82,11 +87,26 @@ class PlayerDefaultScreenTest : BaseAppTest() {
                 .fetchSemanticsNodes().isNotEmpty()
         }
 
-        openTab(SurahPanelTab.BOOKMARKS)
-        awaitTag(TAG_BOOKMARK_NOW)
-        composeRule.onNodeWithTag(TAG_BOOKMARK_NOW).performClick()
-        awaitTag(bookmarkRowTag(third))
-        assertTrue(BookmarksStore.isBookmarked(third))
+        composeRule.onNodeWithTag(TAG_PIN).performClick()
+        awaitTag(TAG_PIN_CARD)
+        composeRule.onNodeWithTag(TAG_PIN_NAME_IT).performClick()
+        awaitTag(TAG_PIN_NAME)
+        composeRule.onNodeWithTag(TAG_PIN_NAME).performTextInput("Morning")
+        composeRule.onNodeWithTag(TAG_PIN_SAVE).performClick()
+        composeRule.waitForIdle()
+        val pin = PinsStore.pins.value.single()
+        assertEquals(third to "Morning", pin.ayah to pin.name)
+
+        composeRule.onNodeWithTag(TAG_FULLSCREEN_NEXT).performClick()
+        composeRule.waitUntil(20_000) { PlayerStateHolder.uiState.value.currentTrack?.globalId == third + 1 }
+        composeRule.onNodeWithTag(TAG_PIN).performClick()
+        awaitTag(pinMoveTag(pin.id))
+        composeRule.onNodeWithTag(pinMoveTag(pin.id)).performClick()
+        composeRule.waitForIdle()
+        assertEquals(listOf(pin.copy(ayah = third + 1)), PinsStore.pins.value)
+
+        openTab(SurahPanelTab.PINNED)
+        awaitTag(pinRowTag(third + 1))
     }
 
     private fun openTab(tab: SurahPanelTab) {
@@ -96,28 +116,28 @@ class PlayerDefaultScreenTest : BaseAppTest() {
     }
 
     /**
-     * Jumping to a bookmark must not rewrite the mode the user chose. An *unlearned* bookmark is
+     * Jumping to a pin must not rewrite the mode the user chose. One that is not learned is
      * the case that bites: it can only be reached by streaming its surah, and the jump used to
      * persist FULL_SURAH — so one tap silently and permanently moved the user off learned-ayahs
      * mode. The session may borrow full-surah to show it; the saved preference may not change.
      */
     @Test
-    fun jumping_to_an_unlearned_bookmark_keeps_the_chosen_playback_mode() {
+    fun jumping_to_an_unlearned_pin_keeps_the_chosen_playback_mode() {
         PlayerSettings.playbackMode = PlaybackMode.REVISE
         awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
 
         // 2:255 is deliberately outside the seeded learned list (surah 112).
         val unlearned = AyahMapping.surahAyahToGlobal(2, 255)
-        BookmarksStore.toggle(unlearned)
+        PinsStore.add(unlearned)
         composeRule.waitForIdle()
 
-        openTab(SurahPanelTab.BOOKMARKS)
-        awaitTag(bookmarkRowTag(unlearned))
-        composeRule.onNodeWithTag(bookmarkRowTag(unlearned)).performClick()
+        openTab(SurahPanelTab.PINNED)
+        awaitTag(pinRowTag(unlearned))
+        composeRule.onNodeWithTag(pinRowTag(unlearned)).performClick()
         composeRule.waitForIdle()
 
         assertEquals(
-            "a bookmark jump must not overwrite the saved playback mode",
+            "going to a pin must not overwrite the saved playback mode",
             PlaybackMode.REVISE,
             PlayerSettings.playbackMode,
         )

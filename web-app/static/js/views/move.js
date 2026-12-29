@@ -4,6 +4,7 @@
 import { dialog, h, icon, toast } from '../lib/dom.js';
 import { moveUrl, readBrought } from '../core/move.js';
 import { WEB_APP_URL } from '../video/plan.js';
+import { plusPins } from './common.js';
 import { topCard } from './topCard.js';
 
 import { tx } from '../core/i18n.js';
@@ -12,7 +13,7 @@ import { tx } from '../core/i18n.js';
 export function moveOffer({ store, ...rest }) {
   let closed = false;
   let show = () => {};
-  store.on((what) => { if (['learned', 'bookmarks', 'all'].includes(what)) show(); });
+  store.on((what) => { if (['learned', 'pins', 'all'].includes(what)) show(); });
   return topCard({
     ...rest,
     may: ({ route, welcome, reciting, playing }) => !closed && route !== 'video' && !welcome && !reciting && !playing,
@@ -20,13 +21,13 @@ export function moveOffer({ store, ...rest }) {
       const text = h('p', { class: 'small muted' });
       const link = h('a', { class: 'btn small primary', 'data-testid': 'move-go' });
       show = () => {
-        const some = store.learned.size || store.bookmarks.size;
+        const some = store.learned.size || store.listPins().length;
         const address = new URL(WEB_APP_URL).host;
         text.textContent = some
-          ? tx('Our new address is {address}. Your learned ayahs and bookmarks can come with you.', { address })
+          ? tx('Our new address is {address}. Your learned ayahs and pins can come with you.', { address })
           : tx('Our new address is {address}.', { address });
         link.textContent = some ? tx('Take my list with me') : tx('Open the new address');
-        link.href = moveUrl(store);
+        link.href = moveUrl({ learned: store.learned, pins: store.listPins() });
       };
       show();
       return h('div', { class: 'get-app-card move', 'data-testid': 'move-card' },
@@ -39,11 +40,11 @@ export function moveOffer({ store, ...rest }) {
 
 /** A list came with the link: shows what it is and asks. Adds, never removes. True once it is here. */
 export async function bringList(store, params) {
-  const { learned, bookmarks } = readBrought(params);
-  if (!learned.size && !bookmarks.size) return false;
+  const { learned, pins } = readBrought(params);
+  if (!learned.size && !pins.length) return false;
   const fresh = [...learned].filter((id) => !store.learned.has(id)).length;
-  const marks = [...bookmarks].filter((id) => !store.bookmarks.has(id)).length;
-  if (fresh || marks) {
+  const newPins = store.newPins(pins);
+  if (fresh || newPins.length) {
     const n = learned.size;
     const ok = await dialog({
       title: tx('Bring your list here?'),
@@ -52,7 +53,7 @@ export async function bringList(store, params) {
         n ? h('p', { class: 'muted' }, n !== 1
           ? tx('{n} ayahs, {fresh} of them not marked yet.', { n, fresh })
           : fresh ? tx('1 ayah, not marked yet.') : tx('1 ayah, already marked.')) : null,
-        bookmarks.size ? h('p', { class: 'muted' }, bookmarks.size === 1 ? tx('Plus 1 bookmark.') : tx('Plus {n} bookmarks.', { n: bookmarks.size })) : null,
+        pins.length ? h('p', { class: 'muted' }, plusPins(pins.length)) : null,
         h('p', { class: 'tiny muted' }, tx('Importing adds to what you have already marked; nothing is removed.'))),
       actions: [
         { label: tx('Cancel'), value: false },
@@ -61,7 +62,7 @@ export async function bringList(store, params) {
     });
     if (!ok) return false;
     if (fresh) store.addLearned(learned);
-    if (marks) store.addBookmarks(bookmarks);
+    store.addPins(pins);
   }
   store.setSetting('seenIntro', true); // the old address has shown the welcome already
   toast(tx('Your list is here.'));

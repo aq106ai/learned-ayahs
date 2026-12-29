@@ -69,7 +69,7 @@ const ICONS = {
   ],
   info: [['circle', { cx: 12, cy: 12, r: 10 }], ['line', { x1: 12, y1: 16, x2: 12, y2: 12 }], ['line', { x1: 12, y1: 8, x2: 12.01, y2: 8 }]],
   search: [['circle', { cx: 11, cy: 11, r: 8 }], ['line', { x1: 21, y1: 21, x2: 16.65, y2: 16.65 }]],
-  star: [['polygon', { points: '12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2' }]],
+  pin: [['path', { d: 'M9 3v7l-3.5 4v2h13v-2L15 10V3z' }], ['line', { x1: 7.5, y1: 3, x2: 16.5, y2: 3 }], ['line', { x1: 12, y1: 16, x2: 12, y2: 22 }]],
   check: [['polyline', { points: '20 6 9 17 4 12' }]],
   mic: [
     ['path', { d: 'M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z' }],
@@ -195,12 +195,18 @@ export function icon(name, { filled = false, label } = {}) {
   return svg;
 }
 
-export function toast(message, { error = false, timeout = 3500 } = {}) {
+/** `action`: {label, onClick}, a button that stays longer, and while it has the keyboard's focus. */
+export function toast(message, { error = false, action = null, timeout = action ? 10000 : 3500 } = {}) {
   const host = document.getElementById('toasts');
   if (!host) return;
-  const el = h('div', { class: `toast${error ? ' error' : ''}` }, message);
+  const el = h('div', { class: `toast${error ? ' error' : ''}` }, h('span', {}, message),
+    action ? h('button', { class: 'btn ghost small', type: 'button', 'data-testid': 'toast-action', onClick: () => { el.remove(); action.onClick(); } }, action.label) : null);
   host.append(el);
-  setTimeout(() => el.remove(), timeout);
+  const leave = () => {
+    if (action && el.contains(document.activeElement)) setTimeout(leave, 1000);
+    else el.remove();
+  };
+  setTimeout(leave, timeout);
 }
 
 /**

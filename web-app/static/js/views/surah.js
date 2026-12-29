@@ -1,10 +1,11 @@
-// One surah: mark ayahs learned (the circle), bookmark them (the star), or listen from any ayah.
+// One surah: mark ayahs learned (the circle), pin them (the pin), or listen from any ayah.
 // Port of ui/surah/SurahDetailScreen.kt.
 
 import { h, icon } from '../lib/dom.js';
 import { VERSE_COUNTS, surahAyahToGlobal, surahName } from '../core/quran.js';
 import * as quran from '../services/quranData.js';
 import { ensureMeanings } from '../services/content.js';
+import { editPin } from './pins.js';
 import { quranText } from './quranText.js';
 
 import { tx } from '../core/i18n.js';
@@ -35,12 +36,16 @@ export function surahView({ store, engine, go, params }) {
       'data-testid': `learn-${ayah}`,
       onClick: () => store.toggleLearned(id),
     }, icon('check'));
-    const star = h('button', {
-      class: 'star-btn',
+    const pin = h('button', {
+      class: 'pin-btn',
       type: 'button',
-      'data-testid': `bookmark-${ayah}`,
-      onClick: () => store.toggleBookmark(id),
-    }, icon('star'));
+      'data-testid': `pin-${ayah}`,
+      onClick: () => {
+        const [own] = store.listPins(id);
+        if (own) editPin(store, own.id);
+        else store.addPin(id);
+      },
+    }, icon('pin'));
     const listen = h('button', {
       class: 'btn ghost small',
       type: 'button',
@@ -62,23 +67,25 @@ export function surahView({ store, engine, go, params }) {
         quranText('div', { class: 'arabic', lang: 'ar' }, words.map((w) => w.text).join(' ')),
         meaning,
       ),
-      h('div', { class: 'actions' }, learnedBtn, star, listen),
+      h('div', { class: 'actions' }, learnedBtn, pin, listen),
     );
-    rows.set(id, { row, learnedBtn, star, ayah, meaning });
+    rows.set(id, { row, learnedBtn, pin, ayah, meaning });
     return row;
   }
 
   function refresh() {
     let learned = 0;
+    const pinned = new Set(store.listPins().map((pin) => pin.ayah));
     for (const [id, r] of rows) {
       const isLearned = store.learned.has(id);
       if (isLearned) learned++;
       r.row.classList.toggle('learned', isLearned);
       r.learnedBtn.setAttribute('aria-pressed', String(isLearned));
       r.learnedBtn.setAttribute('aria-label', isLearned ? tx('Marked learned') : tx('Mark learned'));
-      const marked = store.bookmarks.has(id);
-      r.star.setAttribute('aria-pressed', String(marked));
-      r.star.setAttribute('aria-label', marked ? tx('Remove bookmark') : tx('Bookmark this ayah'));
+      const marked = pinned.has(id);
+      r.pin.setAttribute('aria-pressed', String(marked));
+      r.pin.setAttribute('aria-label', marked ? tx('Edit pin') : tx('Pin this ayah'));
+      r.pin.title = r.pin.getAttribute('aria-label');
     }
     if (!rows.size) learned = ids.filter((id) => store.learned.has(id)).length;
     summary.textContent = tx('{n} ayahs · {learned} learned', { n: total, learned });
@@ -136,7 +143,7 @@ export function surahView({ store, engine, go, params }) {
   refresh();
   load();
   const off = store.on((what) => {
-    if (['learned', 'bookmarks', 'all'].includes(what)) refresh();
+    if (['learned', 'pins', 'all'].includes(what)) refresh();
   });
   return { el, destroy: off, title: surahName(surah) };
 }

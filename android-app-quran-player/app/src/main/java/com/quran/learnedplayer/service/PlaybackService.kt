@@ -1121,7 +1121,7 @@ class PlaybackService : MediaSessionService() {
             player?.seekTo(index, 0L)
             PlayerStateHolder.updateIndex(index)
         } else {
-            // Outside this queue, a session in the ayah's own surah, as a bookmark opens.
+            // Outside this queue, a session in the ayah's own surah, as a pin opens.
             loadForMode(
                 if (index >= 0) mode else PlaybackMode.FULL_SURAH, repeatMode, surahOfGlobal(globalId), globalId,
             )
@@ -1722,7 +1722,7 @@ class PlaybackService : MediaSessionService() {
         const val EXTRA_REPEAT = "extra_repeat"
 
         /** False for a queue load that borrows a mode for one jump (see
-         *  `PlayerViewModel.playBookmark`) — the session switches, the saved choice doesn't. */
+         *  `PlayerViewModel.goToPin`) — the session switches, the saved choice doesn't. */
         const val EXTRA_PERSIST_MODE = "extra_persist_mode"
 
         /** The queue changed around the ayah on screen: go on within it (see [loadForMode]). */

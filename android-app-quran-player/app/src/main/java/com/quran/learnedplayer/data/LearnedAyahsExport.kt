@@ -18,13 +18,16 @@ import java.util.TimeZone
  * References rather than raw ids so the file stays readable, hand-editable, and writable by an
  * LLM. Parsing is deliberately lenient — anything [AyahRef] understands is accepted, including a
  * bare list of ids or refs — because these files are meant to be typed and pasted by people.
+ *
+ * Pins come with it as `"pins": [{ "ayah": "2:255", "name": "Morning" }]`, and their ayahs once more as `"bookmarks"`,
+ * which is all that a web app from before the pins knows of them, and all that its files have.
  */
 object LearnedAyahsExport {
 
     const val FORMAT = "learned-ayahs"
     const val VERSION = 1
 
-    fun export(ids: Set<Int>, now: Date = Date()): String {
+    fun export(ids: Set<Int>, now: Date = Date(), pins: List<Pin> = emptyList()): String {
         val stamp = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
             .apply { timeZone = TimeZone.getTimeZone("UTC") }
             .format(now)
@@ -34,6 +37,14 @@ object LearnedAyahsExport {
             put("exportedAt", stamp)
             put("count", ids.size)
             put("ayahs", JSONArray(AyahRef.format(ids)))
+            if (pins.isNotEmpty()) {
+                put("bookmarks", JSONArray(AyahRef.format(pins.map { it.ayah }.toSet())))
+                val named = pins.map { pin ->
+                    val (surah, ayah) = AyahMapping.globalToSurahAyah(pin.ayah)
+                    JSONObject().put("ayah", "$surah:$ayah").apply { if (pin.name.isNotEmpty()) put("name", pin.name) }
+                }
+                put("pins", JSONArray(named))
+            }
         }.toString(2)
     }
 
@@ -55,6 +66,19 @@ object LearnedAyahsExport {
         // Otherwise treat the whole thing as free text — covers a pasted LLM reply or a
         // hand-typed list, and AyahRef already strips JSON punctuation.
         return AyahRef.parse(text)
+    }
+
+    /** The pins of a file, ayah and name, and one for each bookmark that has none. */
+    fun parsePins(text: String): List<Pair<Int, String>> {
+        val json = runCatching { JSONObject(text) }.getOrNull() ?: return emptyList()
+        val named = json.optJSONArray("pins") ?: JSONArray()
+        val pins = (0 until named.length()).mapNotNull { i ->
+            val pin = named.optJSONObject(i) ?: return@mapNotNull null
+            val ayah = fromArray(JSONArray(listOf(pin.opt("ayah")))).ids.singleOrNull() ?: return@mapNotNull null
+            ayah to Pin.cleanName(pin.opt("name") as? String ?: "")
+        }
+        val bookmarks = json.optJSONArray("bookmarks")?.let { fromArray(it).ids }.orEmpty()
+        return pins + (bookmarks - pins.map { it.first }.toSet()).map { it to "" }
     }
 
     private fun fromArray(array: JSONArray): AyahRefResult {

@@ -49,6 +49,19 @@ class LearnedAyahsExportTest {
     }
 
     @Test
+    fun pins_come_with_it_and_a_web_file_from_before_them_brings_its_bookmarks() {
+        val pins = listOf(Pin("p1", g(2, 255), "Morning, \"mine\""), Pin("p2", g(18, 10)))
+        val text = LearnedAyahsExport.export(sample, pins = pins)
+        assertEquals(sample, LearnedAyahsExport.parse(text).ids)
+        assertEquals(pins.map { it.ayah to it.name }, LearnedAyahsExport.parsePins(text))
+        assertEquals("""["2:255","18:10"]""", JSONObject(text).getJSONArray("bookmarks").toString())
+        val web = """{"ayahs": ["1"], "bookmarks": ["2:255", "9:1-2"], "pins": [{"ayah": "9:1", "name": "صبح"}, {"ayah": "9:1-2"}, 5, {"name": "x"}]}"""
+        assertEquals(listOf(g(9, 1) to "صبح", g(2, 255) to "", g(9, 2) to ""), LearnedAyahsExport.parsePins(web))
+        assertTrue(LearnedAyahsExport.parsePins("2:255").isEmpty())
+        assertTrue(LearnedAyahsExport.parsePins(LearnedAyahsExport.export(sample)).isEmpty())
+    }
+
+    @Test
     fun accepts_a_bare_array_of_ids() {
         assertEquals(setOf(1, 2, 3), LearnedAyahsExport.parse("[1, 2, 3]").ids)
     }

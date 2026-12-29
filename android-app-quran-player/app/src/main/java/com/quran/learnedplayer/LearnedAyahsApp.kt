@@ -2,11 +2,11 @@ package com.quran.learnedplayer
 
 import android.app.Application
 import android.os.Build
-import com.quran.learnedplayer.data.BookmarksStore
 import com.quran.learnedplayer.data.ContentRepository
 import com.quran.learnedplayer.ui.i18n.UiStrings
 import com.quran.learnedplayer.ui.i18n.localesOf
 import com.quran.learnedplayer.data.LearnedAyahsStore
+import com.quran.learnedplayer.data.PinsStore
 import com.quran.learnedplayer.data.QuranDataRepository
 import com.quran.learnedplayer.player.PlayerSettings
 import java.io.File
@@ -18,7 +18,7 @@ class LearnedAyahsApp : Application() {
         super.onCreate()
         PlayerSettings.init(this)
         LearnedAyahsStore.init(this)
-        BookmarksStore.init(this)
+        PinsStore.init(this)
         ContentRepository.init(this)
         // The interface language, before anything builds text.
         UiStrings.use(this, UiStrings.resolve(PlayerSettings.uiLanguage, localesOf(resources.configuration)))

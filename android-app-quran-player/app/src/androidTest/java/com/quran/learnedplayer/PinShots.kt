@@ -78,8 +78,8 @@ abstract class PinPictures(private val language: String, private val first: Stri
     }
 }
 
-class PinShotsEnglish : PinPictures("en", "Morning", "With my son")
-class PinShotsDark : PinPictures("en", "Morning", "With my son", dark = true)
-class PinShotsUrdu : PinPictures("ur", "صبح کا سبق", "بیٹے کے ساتھ")
-class PinShotsArabic : PinPictures("ar", "ورد الصباح", "مع ابني")
-class PinShotsIndonesian : PinPictures("id", "Pagi", "Bersama anak")
+class PinShotsEnglish : PinPictures("en", "Morning", "Evening")
+class PinShotsDark : PinPictures("en", "Morning", "Evening", dark = true)
+class PinShotsUrdu : PinPictures("ur", "صبح کا سبق", "شام کا سبق")
+class PinShotsArabic : PinPictures("ar", "ورد الصباح", "ورد المساء")
+class PinShotsIndonesian : PinPictures("id", "Pagi", "Sore")

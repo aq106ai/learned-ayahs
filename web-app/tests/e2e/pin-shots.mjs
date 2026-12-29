@@ -6,7 +6,7 @@ const server = await startServer();
 const browser = await launchBrowser();
 const SIZES = { small: [320, 568, 2], phone: [390, 844, 2], laptop: [1280, 800, 1.5], side: [740, 360, 2] };
 const learned = [[1, 1, 7], [2, 255, 257], [18, 1, 10], [36, 1, 12], [67, 1, 30], [112, 1, 4]];
-const NAMES = { en: ['Morning', 'With my son'], ur: ['صبح کا سبق', 'بیٹے کے ساتھ'], ar: ['ورد الصباح', 'مع ابني'], id: ['Pagi', 'Bersama anak'] };
+const NAMES = { en: ['Morning', 'Evening'], ur: ['صبح کا سبق', 'شام کا سبق'], ar: ['ورد الصباح', 'ورد المساء'], id: ['Pagi', 'Sore'] };
 
 async function go({ size, lang = 'en', theme = 'LIGHT', path = 'player', shots }) {
   const [width, height, scale] = SIZES[size];

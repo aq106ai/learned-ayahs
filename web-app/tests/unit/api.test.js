@@ -90,3 +90,12 @@ test('the page opens in the saved theme of whoever is on this device, signed in 
   stored.set('la:v1:guest', dark);
   assert.equal(opens(), 'dark');
 });
+
+test('someone signed in starts from their own copy when the server is slow to answer', async () => {
+  signedIn();
+  answer = () => new Promise(() => {}); // never
+  const before = Date.now();
+  const { available, accounts } = await probeServer();
+  assert.ok(Date.now() - before < 3000);
+  assert.deepEqual([available, accounts.kind], [true, 'email']);
+});

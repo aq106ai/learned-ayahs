@@ -265,8 +265,7 @@ export class PlayerEngine extends EventTarget {
       return;
     }
     if (what === 'learned') this.store.setSetting('playbackMode', PlaybackMode.REVISE);
-    // Playing, or about to: the sound asked for may still be on its way.
-    if (this.isActive || (this.wantPlay && !this.audio.paused && !this.audio.ended)) {
+    if (this.playingOrAboutTo) {
       this.followOnPlay = true;
       return;
     }
@@ -550,6 +549,11 @@ export class PlayerEngine extends EventTarget {
     this.emit('state');
   }
 
+  /** The sound asked for may still be on its way. */
+  get playingOrAboutTo() {
+    return this.isActive || (this.wantPlay && !this.audio.paused && !this.audio.ended);
+  }
+
   get isActive() {
     return this.playing || this.gapPending;
   }
@@ -662,7 +666,7 @@ export class PlayerEngine extends EventTarget {
    * there; what was silent stays silent, for someone who came to read or recite.
    */
   goTo(globalId, mode) {
-    const autoplay = this.isActive;
+    const autoplay = this.playingOrAboutTo;
     if (mode !== this.mode) this.queue = []; // the other mode's
     this.setModeInternal(mode);
     this.playGlobal(globalId, { autoplay });

@@ -2297,6 +2297,13 @@ details.group.current > summary {
 .guide-does > div {
   min-width: 0;
 }
+.guide-does p {
+  margin: 0;
+}
+/* An address among the sources is one long word, wider than a phone in large text. */
+.about {
+  overflow-wrap: anywhere;
+}
 .guide-way {
   display: flex;
   align-items: center;

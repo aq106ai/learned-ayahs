@@ -1,5 +1,5 @@
 // Sources and disclaimer (port of ui/common/SourcesAndDisclaimer.kt; keep the two in step).
-// Always in Settings; nobody is asked to agree to it before using the app (the licences need the sources
+// Always on the About page; nobody is asked to agree to it before using the app (the licences need the sources
 // credited, not accepted).
 
 import { h } from '../lib/dom.js';
@@ -30,7 +30,7 @@ const POINTS = [
   tx('The app is provided free and "as is", without warranty of any kind. To the extent the law allows, its developers are not responsible for the content of these sources or for any loss arising from using the app.'),
 ];
 
-/** The sources and the disclaimer, for Settings. */
+/** The sources and the disclaimer, for the About page. */
 export function sourcesAndDisclaimer() {
   return h('div', { class: 'stack', 'data-testid': 'sources' },
     h('p', { style: { margin: 0 } }, INTRO),

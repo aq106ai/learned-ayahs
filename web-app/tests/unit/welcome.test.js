@@ -56,8 +56,8 @@ test('what was marked before the guide was opened is never taken away', () => {
   assert.equal(tap(known, 'fatiha'), 7);
 });
 
-test('Skip plays a sample with nothing marked, opens the player with something, and stays in a guide opened again', () => {
-  assert.equal(skipEnd({ firstRun: true, learned: new Set() }), 'sample');
+test('Skip opens the surah list with nothing marked, the player with something, and stays in a guide opened again', () => {
+  assert.equal(skipEnd({ firstRun: true, learned: new Set() }), 'surahs');
   assert.equal(skipEnd({ firstRun: true, learned: new Set([3]) }), 'player');
   assert.equal(skipEnd({ firstRun: false, learned: new Set() }), null);
   assert.equal(skipEnd({ firstRun: false, learned: new Set([3]) }), null);

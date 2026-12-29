@@ -50,8 +50,8 @@ class WelcomeRulesTest {
     }
 
     @Test
-    fun skip_plays_a_sample_unless_there_is_something_to_revise() {
-        assertEquals(GuideEnd.SAMPLE, skipEnd(firstRun = true, learned = none))
+    fun skip_opens_the_surah_list_unless_there_is_something_to_revise() {
+        assertEquals(GuideEnd.SURAHS, skipEnd(firstRun = true, learned = none))
         assertEquals(GuideEnd.PLAYER, skipEnd(firstRun = true, learned = setOf(1)))
         assertEquals(GuideEnd.STAY, skipEnd(firstRun = false, learned = none))
         assertEquals(GuideEnd.STAY, skipEnd(firstRun = false, learned = setOf(1)))

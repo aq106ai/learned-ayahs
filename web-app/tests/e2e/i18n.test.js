@@ -56,6 +56,23 @@ test('an Indonesian browser gets the app in Indonesian, left to right', async ()
   await context.close();
 });
 
+test('About fits the smallest phone, in any language, large text too', async () => {
+  for (const locale of ['en-GB', 'ur-PK', 'ar-EG', 'id-ID']) {
+    const context = await browser.newContext({ serviceWorkers: 'block', locale, viewport: { width: 320, height: 568 } });
+    const { page, errors } = await openApp(browser, server, { path: 'about', query: '?test', context });
+    await page.waitForSelector('[data-testid=sources]');
+    await page.addStyleTag({ content: 'body { font-family: Verdana, "DejaVu Sans", sans-serif !important; }' });
+    for (const size of ['100%', '200%']) {
+      await page.evaluate((s) => { document.documentElement.style.fontSize = s; }, size);
+      assert.equal((await layout(page)).overflow, 0, `${locale} ${size}`);
+      const out = await page.$$eval('.about *', (els) => els.filter((e) => e.offsetWidth && (e.getBoundingClientRect().right > innerWidth + 1 || e.getBoundingClientRect().left < -1)).map((e) => e.textContent.slice(0, 40)));
+      assert.deepEqual(out, [], `${locale} ${size}`);
+    }
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
+});
+
 test('Settings does not scroll sideways on the smallest phone, in any language', async () => {
   for (const locale of ['en-GB', 'ur-PK', 'ar-EG', 'id-ID']) {
     const context = await browser.newContext({ serviceWorkers: 'block', locale, viewport: { width: 320, height: 568 } });
@@ -79,7 +96,7 @@ test('labels made outside the views are translated too', async () => {
   const context = await browser.newContext({ serviceWorkers: 'block', locale: 'id-ID', viewport: { width: 390, height: 844 } });
   const { page, errors } = await openApp(browser, server, { path: 'settings', query: '?test', context });
   await page.click('[data-testid=intro-skip]'); // the page behind the welcome takes no typing
-  await page.waitForFunction(() => location.hash === '#/player');
+  await page.waitForFunction(() => location.hash === '#/surahs');
   await page.evaluate(() => { location.hash = '#/settings'; });
   await page.waitForSelector('[data-testid=content-translation]');
   assert.ok(await page.getByLabel('Bahasa terjemahan').count());

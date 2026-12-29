@@ -21,7 +21,7 @@ after(async () => {
 
 const learnedIds = (page) => page.evaluate(() => [...window.__app.store.learned].sort((a, b) => a - b));
 
-test('first run asks for no agreement; the sources, and why to revise, are in Settings', async () => {
+test('first run asks for no agreement; the sources, and why to revise, are in About and nowhere else', async () => {
   const { page, context, errors } = await openApp(browser, server, { seenIntro: false, query: '?test' });
   await page.waitForSelector('[data-testid=intro]');
   assert.equal(await page.locator('[data-testid=terms]').count(), 0);
@@ -29,7 +29,9 @@ test('first run asks for no agreement; the sources, and why to revise, are in Se
   assert.equal(await page.getAttribute('html', 'data-theme'), 'light');
   await page.click('[data-testid=intro-skip]');
   await page.waitForSelector('[data-testid=intro]', { state: 'detached' });
-  await page.goto(`${server.url}?test#/settings`);
+  await page.click('#nav [data-testid=nav-about]');
+  await page.waitForSelector('[data-testid=about-page]');
+  assert.equal(await page.getAttribute('#nav [data-testid=nav-about]', 'aria-current'), 'page');
   const sources = await page.textContent('[data-testid=sources]');
   assert.match(sources, /EveryAyah/);
   assert.match(sources, /Tanzil/);
@@ -37,6 +39,16 @@ test('first run asks for no agreement; the sources, and why to revise, are in Se
   assert.match(sources, /Recite & review \(MIT License\): Tilawa/);
   assert.match(sources, /ONNX Runtime/);
   assert.match(await page.textContent('[data-testid=hadith]'), /Keep refreshing your knowledge.*Sahih al-Bukhari 5033/);
+  assert.equal(await page.getAttribute('[data-testid=about-privacy]', 'href'), 'https://github.com/aq106ai/learned-ayahs/blob/main/PRIVACY.md');
+  // On a phone the tab bar has no item for it; Settings has, and keeps nothing of it.
+  await page.setViewportSize({ width: 390, height: 844 });
+  assert.equal(await page.locator('#tabbar [data-testid=nav-about]').count(), 0);
+  assert.equal(await page.getAttribute('#tabbar [data-testid=nav-settings]', 'aria-current'), 'page');
+  await page.click('#tabbar [data-testid=nav-settings]');
+  await page.waitForSelector('[data-testid=settings-about]');
+  assert.equal(await page.locator('[data-testid=sources], [data-testid=hadith], [data-testid=show-intro]').count(), 0);
+  await page.click('[data-testid=settings-about]');
+  await page.waitForSelector('[data-testid=about-page]');
   assert.deepEqual(errors, []);
   await context.close();
 });

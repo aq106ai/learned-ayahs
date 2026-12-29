@@ -20,6 +20,7 @@ import { settingsView } from './views/settings.js';
 import { accountView } from './views/account.js';
 import { adminView } from './views/admin.js';
 import { videoView } from './views/video.js';
+import { aboutView } from './views/about.js';
 import { getAppOffer, getAppView } from './views/getApp.js';
 import { bringList, moveOffer } from './views/move.js';
 import { introIsOpen, introWasOpen, showIntro } from './views/intro.js';
@@ -38,6 +39,7 @@ const ROUTES = {
   admin: adminView,
   video: videoView,
   android: getAppView,
+  about: aboutView,
 };
 
 // Views that live under a navigation item without having one of their own.
@@ -74,6 +76,7 @@ function navItems() {
     if (store.user?.role === 'admin') items.push({ route: 'admin', label: tx('Users'), icon: 'users' });
   }
   items.push({ route: 'android', label: tx('Get the Android app'), icon: 'phone' });
+  items.push({ route: 'about', label: tx('About'), icon: 'info' });
   return items;
 }
 
@@ -88,8 +91,9 @@ function renderNav() {
     }, icon(item.icon), h('span', {}, item.label));
   const items = navItems();
   nav.replaceChildren(...items.map((item) => link(item, active)));
-  // A phone's tab bar has no room for the Android app: there it is in Settings.
-  tabbar.replaceChildren(...items.filter((item) => item.route !== 'android').map((item) => link(item, active === 'android' ? 'settings' : active)));
+  // A phone's tab bar has no room for the Android app and About: there they are in Settings.
+  const inSettings = ['android', 'about'];
+  tabbar.replaceChildren(...items.filter((item) => !inSettings.includes(item.route)).map((item) => link(item, inSettings.includes(active) ? 'settings' : active)));
 
   const learned = store.learned.size === 1 ? tx('1 learned ayah') : tx('{n} learned ayahs', { n: store.learned.size });
   sidebarFoot.replaceChildren(
@@ -184,7 +188,6 @@ function afterGuide(to, opener) {
   }
   if (['listen', 'recite', 'player'].includes(to)) engine.setMode(PlaybackMode.REVISE); // whatever mode was on
   if (to === 'listen') engine.play();
-  if (to === 'sample') engine.playGlobal(1); // Al-Fatihah: nothing is marked, and the saved mode stays
   // In place of the guide's last step in the history, so that Back does not lead through it again.
   history.replaceState(null, '', to === 'surahs' ? '#/surahs' : '#/player');
   route();

@@ -7,11 +7,12 @@
 // LLM. Parsing is deliberately lenient: anything the reference grammar understands is accepted,
 // including a bare list of ids or refs.
 //
-// The web app may add a "bookmarks" array (same reference grammar). The Android app reads only
-// "ayahs", so files written here import there unchanged, and Android files import here.
+// Pins come with it in "pins": [{ "ayah": "2:255", "name": "Morning" }], and their ayahs once more in "bookmarks"
+// (same reference grammar), which is all that an app from before the pins knows of them, and all that its files have.
 
-import { TOTAL_AYAHS, isValidGlobalId } from './quran.js';
+import { TOTAL_AYAHS, globalToSurahAyah, isValidGlobalId } from './quran.js';
 import { formatRefs, parseRefs } from './ayahRef.js';
+import { cleanName, pinnedAyahs } from './pins.js';
 
 export const FORMAT = 'learned-ayahs';
 export const VERSION = 1;
@@ -20,9 +21,9 @@ const utcStamp = (now) => now.toISOString().replace(/\.\d{3}Z$/, 'Z');
 
 /**
  * @param {Iterable<number>} ids learned global ids
- * @param {{now?: Date, bookmarks?: Iterable<number>}} [options]
+ * @param {{now?: Date, pins?: Array<{ayah: number, name: string}>}} [options]
  */
-export function exportLearned(ids, { now = new Date(), bookmarks } = {}) {
+export function exportLearned(ids, { now = new Date(), pins = [] } = {}) {
   const set = new Set(ids);
   const doc = {
     format: FORMAT,
@@ -31,9 +32,9 @@ export function exportLearned(ids, { now = new Date(), bookmarks } = {}) {
     count: set.size,
     ayahs: formatRefs(set),
   };
-  if (bookmarks) {
-    const marks = new Set(bookmarks);
-    if (marks.size) doc.bookmarks = formatRefs(marks);
+  if (pins.length) {
+    doc.bookmarks = formatRefs(new Set(pinnedAyahs(pins)));
+    doc.pins = pins.map(({ ayah, name }) => ({ ayah: globalToSurahAyah(ayah).join(':'), ...(name ? { name } : {}) }));
   }
   return JSON.stringify(doc, null, 2);
 }
@@ -72,6 +73,18 @@ function tryJson(text) {
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
+/** The pins of a file, and one for each bookmark that has none: a file from before the pins has only these. */
+function parsePins(doc) {
+  const pins = [];
+  for (const pin of Array.isArray(doc.pins) ? doc.pins : []) {
+    const ids = [...fromArray([pin?.ayah]).ids];
+    if (ids.length === 1) pins.push({ ayah: ids[0], name: cleanName(typeof pin.name === 'string' ? pin.name : '') });
+  }
+  const named = new Set(pinnedAyahs(pins));
+  const bookmarks = Array.isArray(doc.bookmarks) ? [...fromArray(doc.bookmarks).ids] : [];
+  return [...pins, ...bookmarks.filter((ayah) => !named.has(ayah)).map((ayah) => ({ ayah, name: '' }))];
+}
+
 /** Same contract as the Android parser: learned ids plus the tokens it could not read. */
 export function parseLearned(text) {
   const json = tryJson(text);
@@ -109,19 +122,18 @@ function parseQuranLibrary(doc) {
  * export, a quran_library export, a bare array, and finally free text.
  *
  * @returns {{kind: string, learned: {ids: Set<number>, unparsed: string[]},
- *            bookmarks: Set<number>|null}}
+ *            pins: Array<{ayah: number, name: string}>}}
  */
 export function parseImport(text) {
   const json = tryJson(text);
   if (json.ok && isPlainObject(json.value)) {
     const doc = json.value;
     if (Array.isArray(doc.folders) && Array.isArray(doc.items)) {
-      return { kind: 'quran-library', learned: parseQuranLibrary(doc), bookmarks: null };
+      return { kind: 'quran-library', learned: parseQuranLibrary(doc), pins: [] };
     }
-    const bookmarks = Array.isArray(doc.bookmarks) ? fromArray(doc.bookmarks).ids : null;
-    return { kind: doc.format === FORMAT ? FORMAT : 'json', learned: parseLearned(text), bookmarks };
+    return { kind: doc.format === FORMAT ? FORMAT : 'json', learned: parseLearned(text), pins: parsePins(doc) };
   }
-  return { kind: json.ok ? 'list' : 'text', learned: parseLearned(text), bookmarks: null };
+  return { kind: json.ok ? 'list' : 'text', learned: parseLearned(text), pins: [] };
 }
 
 /** The prompt the "Add by description" screen copies; mirrors the Android wording. */

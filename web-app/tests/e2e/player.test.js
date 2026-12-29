@@ -574,7 +574,7 @@ test('Repeat: Ayah and Repeat: Word stop where an overlong file\'s ayah ends', a
   await context.close();
 });
 
-// The surah list (views/surahPanel.js): Learned, All surahs and Bookmarks. The tab an ayah is chosen from is
+// The surah list (views/surahPanel.js): Learned, All surahs and, with a pin, Pinned. The tab an ayah is chosen from is
 // what plays on from it; choosing never starts the sound, and never stops it either.
 const openList = async (page) => {
   await page.click('[data-testid=open-surah-panel]');
@@ -699,22 +699,159 @@ test('with nothing marked the list opens on All surahs, and Learned says how to 
   await context.close();
 });
 
-test('the ayah on screen can be bookmarked, and a bookmark that is not learned leaves the saved mode', async () => {
+// Pins (views/pins.js): from the ayah on screen, with a name, moved along, and in the list once there are any.
+const pinned = (page) => page.evaluate(() => window.__app.store.listPins().map((p) => [p.ayah, p.name]));
+
+test('an ayah is pinned in one tap, named, and the pin moved to the next one in two', async () => {
+  const { page, context, errors } = await playerWith([[112, 1], [112, 2], [112, 3]]);
+  const [one, two, three] = await ids(page, [[112, 1], [112, 2], [112, 3]]);
+  assert.equal(await page.isVisible('[data-testid=pin-card]'), false);
+  await page.click('[data-testid=pin]');
+  assert.deepEqual(await pinned(page), [[one, '']]);
+  assert.equal(await page.getAttribute('[data-testid=pin]', 'aria-pressed'), 'true');
+  assert.match(await page.textContent('[data-testid=pin-card]'), /Pinned: Al-Ikhlas · Ayah 1/);
+  assert.equal(await page.$('[data-testid=pin-move]'), null, 'no other pin to move here');
+  assert.equal(await page.evaluate(() => window.__app.engine.track.ayah), 1, 'the tap did not go on to the next ayah');
+
+  // The card is about the ayah that was pinned, though the player has gone on.
+  await page.evaluate(() => window.__app.engine.next());
+  await page.waitForFunction(() => window.__app.engine.track.ayah === 2);
+  assert.equal(await page.getAttribute('[data-testid=pin]', 'aria-pressed'), 'false');
+  await page.click('[data-testid=pin-name-it]');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'pin-name');
+  assert.equal(await page.getAttribute('[data-testid=pin-name]', 'placeholder'), 'Al-Ikhlas · Ayah 1');
+  await page.keyboard.type('Morning');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.dialog', { state: 'detached' });
+  assert.deepEqual(await pinned(page), [[one, 'Morning']]);
+  assert.equal(await page.isVisible('[data-testid=pin-card]'), false);
+
+  await page.click('[data-testid=pin]');
+  await page.click('[data-testid=pin-move]:has-text("Morning")');
+  assert.deepEqual(await pinned(page), [[two, 'Morning']], 'moved, and no second one left behind');
+  assert.match(await page.textContent('[data-testid=pin-card]'), /Morning is here now\./);
+  await page.click('[data-testid=pin-undo]');
+  assert.deepEqual(await pinned(page), [[one, 'Morning']]);
+
+  await page.evaluate(() => window.__app.engine.next());
+  await page.waitForFunction(() => window.__app.engine.track.ayah === 3);
+  await page.click('[data-testid=pin]');
+  await page.click('[data-testid=pin-undo]');
+  assert.deepEqual(await pinned(page), [[one, 'Morning']], 'taken back');
+  await page.click('[data-testid=pin]');
+  await page.keyboard.press('Tab');
+  assert.deepEqual(await pinned(page), [[one, 'Morning'], [three, '']]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the pin dialog moves a pin anywhere, refuses no such ayah, and a removed pin can be put back', async () => {
+  const { page, context, errors } = await playerWith([[112, 1], [112, 2]]);
+  const [here, far] = await ids(page, [[112, 1], [2, 286]]);
+  await page.evaluate((id) => window.__app.store.addPin(id, 'Mine'), here);
+  await page.click('[data-testid=pin]'); // pinned already: the dialog
+  assert.equal(await page.isVisible('[data-testid=pin-here]'), false, 'it is on the ayah on screen');
+  await page.selectOption('[data-testid=pin-surah]', '2');
+  assert.equal(await page.inputValue('[data-testid=pin-ayah]'), '1');
+  await page.fill('[data-testid=pin-ayah]', '287');
+  await page.click('.dialog .btn.primary');
+  assert.match(await page.textContent('#pin-problem'), /This surah has 286 ayahs\./);
+  await page.fill('[data-testid=pin-ayah]', '286');
+  assert.equal(await page.textContent('#pin-problem'), '');
+  await page.click('.dialog .btn.primary');
+  await page.waitForSelector('.dialog', { state: 'detached' });
+  assert.deepEqual(await pinned(page), [[far, 'Mine']]);
+  assert.equal(await page.getAttribute('[data-testid=pin]', 'aria-pressed'), 'false');
+
+  // From the list, back to the ayah on screen; Escape closes the dialog and leaves the list open.
+  await openList(page);
+  await page.click('[data-testid=panel-tab-pinned]');
+  await page.click('.panel [data-edit]');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.dialog', { state: 'detached' });
+  assert.ok(await page.$('.panel'));
+  await page.click('.panel [data-edit]');
+  await page.click('[data-testid=pin-here]');
+  await page.click('.dialog .btn.primary');
+  await page.waitForSelector('.dialog', { state: 'detached' });
+  assert.deepEqual(await pinned(page), [[here, 'Mine']]);
+  await page.waitForFunction(() => document.activeElement.matches('.panel [data-edit]'));
+  await page.click('.panel [data-edit]');
+  await page.click('.dialog .btn.danger');
+  await page.waitForSelector('.dialog', { state: 'detached' });
+  assert.deepEqual(await pinned(page), []);
+  assert.equal(await tabOn(page), 'learned', 'the last pin is gone, and its tab with it');
+  assert.equal(await page.isVisible('[data-testid=panel-tab-pinned]'), false);
+  await page.click('[data-testid=toast-action]');
+  assert.deepEqual(await pinned(page), [[here, 'Mine']]);
+  assert.equal(await page.isVisible('[data-testid=panel-tab-pinned]'), true);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the Pinned tab lists every pin, two on one ayah too, and going to one leaves the saved mode', async () => {
   const { page, context, errors } = await playerWith([[112, 1], [112, 2]]);
   const [far, here] = await ids(page, [[2, 255], [112, 1]]);
-  await page.evaluate((id) => window.__app.store.toggleBookmark(id), far);
-  await openList(page);
-  await page.click('[data-testid=panel-tab-bookmarks]');
-  await page.click('[data-testid=bookmark-now]');
-  assert.deepEqual(await page.$$eval('.panel .list-row[data-ayah]', (r) => r.map((x) => Number(x.dataset.ayah))), [far, here]);
-  assert.equal(await page.getAttribute('[data-testid=bookmark-now]', 'aria-pressed'), 'true');
-  await page.click('[data-testid=bookmark-now]');
-  assert.equal(await page.evaluate((id) => window.__app.store.bookmarks.has(id), here), false);
+  await page.evaluate(async ([a, b]) => {
+    const { store } = window.__app;
+    for (const pin of [[a], [b, 'First'], [b, 'Second']]) { store.addPin(...pin); await new Promise((r) => { setTimeout(r, 5); }); }
+  }, [far, here]);
+  await page.click('[data-testid=pin]'); // two are here: the list, to choose from
+  assert.equal(await tabOn(page), 'pinned');
+  const rows = () => page.$$eval('.panel .list-row[data-pin]', (r) => r.map((x) => [...x.querySelectorAll('.pin-text > *')].map((y) => y.textContent).join(' / ')));
+  assert.deepEqual(await rows(), ['Al-Baqarah · Ayah 255', 'First / Al-Ikhlas · Ayah 1', 'Second / Al-Ikhlas · Ayah 1']);
+  assert.equal(await page.$('[data-testid=pin-now]'), null, 'the ayah on screen is pinned');
+  assert.equal(await page.getAttribute('.panel [data-edit]', 'aria-label'), 'Edit Al-Baqarah · Ayah 255');
+  // A pin that comes from another device while the list is open.
+  await page.evaluate((id) => window.__app.store.addPin(id, 'Third'), far);
+  assert.equal((await rows()).length, 4);
   await page.click(`.panel .list-row[data-ayah="${far}"]`);
   await page.waitForFunction(() => window.__app.engine.track.ayah === 255);
   assert.deepEqual([(await state(page)).mode, await page.evaluate(() => window.__app.store.settings.playbackMode)], ['FULL_SURAH', 'REVISE']);
   assert.deepEqual(errors, []);
   await context.close();
+});
+
+test('bookmarks from before are pins, and on a surah\'s own page an ayah is pinned too', async () => {
+  const setup = (c) => c.addInitScript(() => { if (!localStorage.getItem('la:v1:pins:guest')) localStorage.setItem('la:v1:guest', JSON.stringify({ v: 2, learned: [6222], bookmarks: [262, 6223], settings: { seenIntro: true }, progress: {} })); });
+  const { page, context, errors } = await openApp(browser, server, { path: 'surah/112', query: '?test', setup });
+  assert.deepEqual(await pinned(page), [[262, ''], [6223, '']]);
+  await page.waitForSelector('[data-testid=pin-2]');
+  assert.deepEqual(await page.$$eval('.pin-btn', (b) => b.map((x) => x.getAttribute('aria-pressed'))), ['false', 'true', 'false', 'false']);
+  await page.click('[data-testid=pin-4]');
+  await page.click('[data-testid=pin-2]');
+  await page.fill('[data-testid=pin-name]', 'صبح کا سبق');
+  await page.click('.dialog .btn.primary');
+  await page.waitForSelector('.dialog', { state: 'detached' });
+  await page.reload();
+  await page.waitForSelector('[data-testid=pin-2]');
+  assert.deepEqual(await pinned(page), [[262, ''], [6223, 'صبح کا سبق'], [6225, '']]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('the pin button, its card and its dialog fit the smallest phone in every language', async () => {
+  for (const language of ['en', 'ur', 'ar', 'id']) {
+    const setup = (c) => c.addInitScript((l) => localStorage.setItem('la.uiLanguage', l), language);
+    const { page, context, errors } = await openApp(browser, server, { path: 'player', query: '?test', setup });
+    await page.setViewportSize({ width: 320, height: 568 });
+    const [one, long] = await ids(page, [[112, 1], [2, 255]]);
+    await page.evaluate((l) => window.__app.store.setLearnedIds(l), [one]);
+    await page.evaluate((id) => { const { store } = window.__app; store.addPin(id, 'Where I stopped with my class before Fajr'); store.addPin(id + 1); }, long);
+    const outside = (root) => page.evaluate((sel) => [...document.querySelectorAll(`${sel}, ${sel} *`)].filter((el) => {
+      const b = el.getBoundingClientRect();
+      return b.width && !el.closest('.pin-card-more') && (b.left < -1 || b.right > innerWidth + 1);
+    }).map((el) => el.className || el.textContent), root);
+    const small = (root) => page.$$eval(`${root} button`, (all) => all.map((el) => el.getBoundingClientRect()).filter((b) => b.width && (b.width < 40 || b.height < 40)).length);
+    assert.deepEqual([await outside('.controls'), await small('.controls .now')], [[], 0], language);
+    await page.click('[data-testid=pin]');
+    assert.deepEqual([await outside('.pin-card'), await small('.pin-card')], [[], 0], `${language} card`);
+    await page.click('[data-testid=pin-name-it]');
+    assert.deepEqual(await outside('.dialog'), [], `${language} dialog`);
+    assert.equal(await page.evaluate(() => { const d = document.querySelector('.dialog'); return d.scrollWidth > d.clientWidth; }), false, language);
+    assert.deepEqual(errors, []);
+    await context.close();
+  }
 });
 
 test('the surah list fits the smallest phone in every language', async () => {
@@ -723,8 +860,9 @@ test('the surah list fits the smallest phone in every language', async () => {
     const { page, context, errors } = await openApp(browser, server, { path: 'player', query: '?test', setup });
     await page.setViewportSize({ width: 320, height: 568 });
     await page.evaluate((l) => window.__app.store.setLearnedIds(l), await ids(page, [[2, 1], [2, 2], [112, 1]]));
+    await page.evaluate((id) => { const { store } = window.__app; store.addPin(id, 'Where I stopped with my class before Fajr'); store.addPin(id); }, (await ids(page, [[2, 255]]))[0]);
     await openList(page);
-    for (const tab of ['learned', 'all', 'bookmarks']) {
+    for (const tab of ['learned', 'all', 'pinned']) {
       await page.click(`[data-testid=panel-tab-${tab}]`);
       const out = await page.evaluate(() => {
         const box = document.querySelector('.panel').getBoundingClientRect();

@@ -54,15 +54,20 @@ test('suggested filename is json', () => {
   assert.match(suggestedFileName(), /^LearnedAyahs-\d{4}-\d{2}-\d{2}\.json$/);
 });
 
-test('bookmarks ride along without disturbing the fields the Android app reads', () => {
-  const text = exportLearned(sample, { bookmarks: [g(2, 255), g(18, 10)] });
+test('pins ride along without disturbing the fields the Android app reads', () => {
+  const text = exportLearned(sample, { pins: [{ ayah: g(2, 255), name: 'Morning' }, { ayah: g(18, 10), name: '' }] });
   const json = JSON.parse(text);
   // The Android parser reads "ayahs" (or "learnedAyahs") and nothing else.
   assert.deepEqual(Object.keys(json).slice(0, 5), ['format', 'version', 'exportedAt', 'count', 'ayahs']);
   assert.deepEqual(parseLearned(text).ids, sample);
   const imported = parseImport(text);
   assert.equal(imported.kind, 'learned-ayahs');
-  assert.deepEqual(imported.bookmarks, new Set([g(2, 255), g(18, 10)]));
+  assert.deepEqual(imported.pins, [{ ayah: g(2, 255), name: 'Morning' }, { ayah: g(18, 10), name: '' }]);
+  // An app from before the pins reads their ayahs, and its own files have nothing else.
+  assert.deepEqual(json.bookmarks, ['2:255', '18:10']);
+  const { pins, ...older } = json;
+  assert.deepEqual(parseImport(JSON.stringify(older)).pins, [{ ayah: g(2, 255), name: '' }, { ayah: g(18, 10), name: '' }]);
+  assert.deepEqual(parseImport(JSON.stringify({ ayahs: [], pins: [{ ayah: '2:1-3' }, null, { ayah: '3:4', name: 7 }] })).pins, [{ ayah: g(3, 4), name: '' }]);
 });
 
 test('an Android export imports as-is', () => {
@@ -81,7 +86,7 @@ test('an Android export imports as-is', () => {
   const r = parseImport(android);
   assert.equal(r.kind, 'learned-ayahs');
   assert.deepEqual(r.learned.ids, sample);
-  assert.equal(r.bookmarks, null);
+  assert.deepEqual(r.pins, []);
 });
 
 test('the original desktop player’s quran_library export is understood', () => {

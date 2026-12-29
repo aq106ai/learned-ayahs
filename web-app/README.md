@@ -45,7 +45,8 @@ The table compares the web app with the Android app.
 
 | | Android | Web |
 |---|---|---|
-| Mark ayahs per surah, whole surahs, bookmarks | ✓ | ✓ |
+| Mark ayahs per surah, whole surahs | ✓ | ✓ |
+| Pin an ayah from the player, name the pin, move it to another ayah | ✓ | ✓ |
 | Type the ayahs you know (`2:255, 36:1-83, Al-Mulk, 78-114`) + AI prompt | ✓ | ✓ |
 | Export / import the learned list | ✓ | ✓ (**same file format, both ways**) |
 | Import a Qur'an-app library export (`quran_library*.json`) | | ✓ |
@@ -56,7 +57,7 @@ The table compares the web app with the Android app.
 | Translations (124), word meanings in 5 languages, tafsir, mushaf style | ✓ | ✓ |
 | App in English, Urdu, Arabic (both right to left) or Indonesian | ✓ | ✓ |
 | Word-by-word reader and overlay, word clips or cut from the ayah | ✓ | ✓ |
-| Surah list with Learned, All surahs and Bookmarks tabs | ✓ | ✓ |
+| Surah list with Learned, All surahs and Pinned tabs | ✓ | ✓ |
 | Swipe / tap to navigate, auto-scroll or fit long ayahs | ✓ | ✓ |
 | Lock screen, headset and car controls | ✓ (MediaSession) | ✓ (Media Session API) |
 | Keep the screen on while revising | ✓ | ✓ (Wake Lock) |
@@ -122,7 +123,7 @@ Browsers check the files against the pinned SHA-256 wherever they come from.
   - reset passwords (which also signs that user out everywhere);
   - delete accounts;
   - open or close self-registration.
-- **Every user's learned ayahs, bookmarks, settings and last position** are saved to their
+- **Every user's learned ayahs, pins, settings and last position** are saved to their
   account and follow them between devices. A local copy keeps the app working offline. Changes
   made offline are saved when the server is reachable again.
 - **Signing in on a browser you used as a guest** offers to add that browser's ayahs to your
@@ -143,8 +144,8 @@ Both apps read and write the same small JSON file:
   **Settings → Import** (or **Mark → Mark many ayahs at once → Import**) and choose the file.
 - **Web to Android:** in the web app open **Settings → Export**. In the Android app open **Settings → Import**.
 
-Importing only **adds** ayahs and never removes any. The web export also includes your
-`bookmarks`. The Android app ignores that extra field.
+Importing only **adds** ayahs and never removes any. The file has your
+pins too, and importing it again adds none twice.
 
 ---
 
@@ -274,7 +275,7 @@ All endpoints are JSON under `/api/`. Requests that change data need the header
 | `PATCH /api/account` | `{displayName}` |
 | `POST /api/account/password` | `{currentPassword, newPassword}` |
 | `DELETE /api/account` | `{password}` |
-| `GET /api/data` · `PUT /api/data` | `{learned, bookmarks, settings, progress}`; `PUT` takes any subset, or `changes`: `{learned: {add, remove}, bookmarks: {add, remove}, settings: {…}}`, applied to what is there now, and answers with the result |
+| `GET /api/data` · `PUT /api/data` | `{learned, bookmarks, pins, settings, progress}`; `PUT` takes any subset but `pins`, or `changes`: `{learned: {add, remove}, pins: {set: {id: {ayah, name, made}}, remove: [id]}, settings: {…}}`, applied to what is there now, and answers with the result. `bookmarks` are the ayahs of the pins, for pages from before them |
 | `GET /api/admin/users` · `POST /api/admin/users` | list / create `{username, password, role}` |
 | `PATCH /api/admin/users/{id}` · `DELETE /api/admin/users/{id}` | `{role, disabled, displayName, password}` |
 | `GET /api/admin/settings` · `PATCH /api/admin/settings` | `{registrationOpen}` |

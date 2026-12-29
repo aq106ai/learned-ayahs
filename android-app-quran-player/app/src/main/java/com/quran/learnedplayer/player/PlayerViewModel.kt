@@ -10,11 +10,11 @@ import androidx.lifecycle.viewModelScope
 import com.quran.learnedplayer.data.AyahMapping
 import com.quran.learnedplayer.data.AyahTrack
 import com.quran.learnedplayer.data.AyahWord
-import com.quran.learnedplayer.data.BookmarksStore
 import com.quran.learnedplayer.data.ContentRepository
 import com.quran.learnedplayer.data.LearnedAyahsStore
 import com.quran.learnedplayer.data.LearnedAyahsExport
 import com.quran.learnedplayer.data.LibraryRepository
+import com.quran.learnedplayer.data.PinsStore
 import com.quran.learnedplayer.data.PlaylistSnapshot
 import com.quran.learnedplayer.data.PlaylistStore
 import com.quran.learnedplayer.data.QuranConstants
@@ -68,11 +68,6 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     /** Ayahs the user has marked learned in-app (global ids), for the browse/mark UI. */
     val learnedIds: StateFlow<Set<Int>> = LearnedAyahsStore.learnedIds
-
-    /** Ayahs pinned for quick access from the playlist panel — independent of the learned list. */
-    val bookmarkedIds: StateFlow<Set<Int>> = BookmarksStore.bookmarkedIds
-
-    fun toggleBookmark(globalId: Int) = BookmarksStore.toggle(globalId)
 
     val reciter: StateFlow<Reciter> = PlayerSettings.reciterFlow
 
@@ -316,7 +311,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             val snapshot = repository.buildLocalSnapshot(LearnedAyahsStore.learnedIds.value)
             PlaylistStore.latest = snapshot
             val modeChanged = followList(before, snapshot)
-            // A surah opened once, a bookmark say, is not in the list and stays as it is.
+            // A surah opened once, for a pin say, is not in the list and stays as it is.
             val mode = PlayerStateHolder.uiState.value.mode
             val openedOnce = mode == PlaybackMode.FULL_SURAH && PlayerSettings.playbackMode == PlaybackMode.REVISE
             if (!PlayerStateHolder.isServiceReady()) {
@@ -364,11 +359,13 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     /** Merges a previously exported selection (this app's own sync format) into the current one. */
     fun importExportedFile(uri: Uri) {
         viewModelScope.launch {
-            repository.readExportedIds(uri)
-                .onSuccess { ids ->
+            repository.readExported(uri)
+                .onSuccess { (ids, pins) ->
                     val fresh = ids.count { it !in LearnedAyahsStore.learnedIds.value }
                     addLearned(ids) // as marking them does, so that a surah being listened to plays on
-                    say(if (fresh == 1) tx("Added 1 ayah.") else tx("Added {0} ayahs.", fresh))
+                    PinsStore.addAll(pins)
+                    val added = if (fresh == 1) tx("Added 1 ayah.") else tx("Added {0} ayahs.", fresh)
+                    say(if (pins.isEmpty()) added else "$added ${if (pins.size == 1) tx("Plus 1 pin.") else tx("Plus {0} pins.", pins.size)}")
                     _imported.trySend(Unit)
                 }
                 .onFailure { error -> say(error.message ?: tx("Couldn't import that file")) }
@@ -378,7 +375,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     /** Writes the current selection to [uri] chosen from the SAF create-document picker. */
     fun exportTo(uri: Uri) {
         viewModelScope.launch {
-            val payload = LearnedAyahsExport.export(LearnedAyahsStore.learnedIds.value)
+            val payload = LearnedAyahsExport.export(LearnedAyahsStore.learnedIds.value, pins = PinsStore.pins.value)
             repository.writeExport(uri, payload)
                 .onSuccess { say(LearnedAyahsStore.learnedIds.value.size.let { if (it == 1) tx("Exported 1 ayah.") else tx("Exported {0} ayahs", it) }) }
                 .onFailure { error -> say(error.message ?: tx("Couldn't export")) }
@@ -818,7 +815,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     /**
      * [persistMode] is false for jumps the user didn't frame as "switch to full surah" — a
-     * bookmark tap, say. The session still streams the surah (there's no other way to reach an
+     * tap on a pin, say. The session still streams the surah (there's no other way to reach an
      * ayah outside the learned queue), but the *saved* mode is left alone, so the next thing
      * that rebuilds the queue — and the next app start — returns to the mode they actually chose.
      */
@@ -918,11 +915,11 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     /**
-     * Jumps to a bookmarked ayah without starting playback. A learned bookmark moves
+     * Jumps to a pinned ayah without starting playback. A learned one moves
      * inside the current queue; one that isn't learned borrows full-surah for the
      * session but does not persist that mode.
      */
-    fun playBookmark(globalId: Int) {
+    fun goToPin(globalId: Int) {
         val master = PlaylistStore.latest?.tracks ?: return
         val track = master.firstOrNull { it.globalId == globalId }
         if (track != null) {

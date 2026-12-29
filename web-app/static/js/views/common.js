@@ -31,7 +31,7 @@ export function matchSurahs(typed) {
 }
 
 export function exportFlow(store) {
-  downloadText(suggestedFileName(), exportLearned(store.learned, { bookmarks: store.bookmarks }));
+  downloadText(suggestedFileName(), exportLearned(store.learned, { pins: store.listPins() }));
   toast(store.learned.size === 1 ? tx('Exported 1 ayah.') : tx('Exported {n} ayahs.', { n: store.learned.size }));
 }
 
@@ -42,7 +42,7 @@ export async function importFlow(store) {
   if (!file) return false;
   const parsed = parseImport(file.text);
   const ids = parsed.learned.ids;
-  if (!ids.size && !parsed.bookmarks?.size) {
+  if (!ids.size && !parsed.pins.length) {
     toast(tx("No ayahs found in that file. Is it a Learned Ayahs export?"), { error: true });
     return false;
   }
@@ -63,7 +63,7 @@ export async function importFlow(store) {
     h('p', { class: 'muted' }, ids.size !== 1
       ? tx('{n} ayahs, {fresh} of them not marked yet.', { n: ids.size, fresh })
       : fresh ? tx('1 ayah, not marked yet.') : tx('1 ayah, already marked.')),
-    parsed.bookmarks?.size ? h('p', { class: 'muted' }, parsed.bookmarks.size === 1 ? tx('Plus 1 bookmark.') : tx('Plus {n} bookmarks.', { n: parsed.bookmarks.size })) : null,
+    parsed.pins.length ? h('p', { class: 'muted' }, plusPins(parsed.pins.length)) : null,
     ignored.length ? h('p', { class: 'notice' }, tx('Ignored: {0}', { 0: `${ignored.slice(0, 12).join(', ')}${ignored.length > 12 ? '…' : ''}` })) : null,
     h('p', { class: 'tiny muted' }, tx('Importing adds to what you have already marked; nothing is removed.')),
   );
@@ -77,10 +77,12 @@ export async function importFlow(store) {
   });
   if (!ok) return false;
   const added = store.addLearned(ids);
-  if (parsed.bookmarks?.size) store.addBookmarks(parsed.bookmarks);
+  store.addPins(parsed.pins);
   toast(addedText(added));
   return ids.size > 0;
 }
+
+export const plusPins = (n) => (n === 1 ? tx('Plus 1 pin.') : tx('Plus {0} pins.', { 0: n }));
 
 export const addedText = (n) => (n === 1 ? tx('Added 1 ayah.') : tx('Added {n} ayahs.', { n }));
 

@@ -36,8 +36,7 @@ import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -78,6 +77,7 @@ import com.quran.learnedplayer.data.AyahMapping
 import com.quran.learnedplayer.data.AyahRef
 import com.quran.learnedplayer.data.AyahSections
 import com.quran.learnedplayer.data.AyahTrack
+import com.quran.learnedplayer.data.Pin
 import com.quran.learnedplayer.data.QuranConstants
 import com.quran.learnedplayer.data.SurahNames
 import com.quran.learnedplayer.ui.home.ChooseButton
@@ -89,20 +89,21 @@ import com.quran.learnedplayer.ui.theme.Panel
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
 
-enum class SurahPanelTab { LEARNED, ALL, BOOKMARKS }
+enum class SurahPanelTab { LEARNED, ALL, PINNED }
 
 const val TAG_SURAH_PANEL_SEARCH = "surah_panel_search"
 const val TAG_SURAH_PANEL_LIST = "surah_panel_list"
 const val TAG_SURAH_PANEL_AYAH = "surah_panel_ayah"
 const val TAG_OPEN_SECTIONS = "open_sections"
 const val TAG_MANAGE_AYAHS = "manage_ayahs"
-const val TAG_BOOKMARK_NOW = "bookmark_now"
+const val TAG_PIN_NOW = "pin_now"
 fun surahPanelTabTag(tab: SurahPanelTab) = "surah_panel_tab_${tab.name}"
 fun surahPanelRowTag(surah: Int) = "surah_panel_row_$surah"
 fun surahPanelUnfoldTag(surah: Int) = "surah_panel_unfold_$surah"
 fun surahPanelAyahTag(globalId: Int) = "surah_panel_ayah_$globalId"
 fun surahPanelBlockTag(from: Int) = "surah_panel_block_$from"
-fun bookmarkRowTag(globalId: Int) = "bookmark_$globalId"
+fun pinRowTag(globalId: Int) = "pin_$globalId"
+fun pinEditTag(globalId: Int) = "pin_edit_$globalId"
 
 /** Al-Baqarah's 286 numbers at once are a long way to scroll on a phone: past this many they come [AYAH_BLOCK] at a time. */
 private const val LONG_SURAH = 60
@@ -148,39 +149,43 @@ fun surahPanelEntries(
 }
 
 /**
- * The player's one list: the ayahs you have learned, all 114 surahs, and your bookmarks, a tab each. Which
- * tab an ayah is chosen from is also what plays on from it: the learned ayahs, or the full surah.
+ * The player's one list: the ayahs you have learned, all 114 surahs, and your pins once there are any, a tab each.
+ * Which tab an ayah is chosen from is also what plays on from it: the learned ayahs, or the full surah.
  *
  * Web port: `web-app/static/js/views/surahPanel.js`.
  */
 @Composable
 fun SurahPanel(
     learnedIds: Set<Int>,
-    bookmarkedIds: Set<Int>,
+    pins: List<Pin>,
     current: AyahTrack?,
     revising: Boolean,
     onGoToLearned: (globalId: Int) -> Unit,
     onGoTo: (surah: Int, ayah: Int) -> Unit,
-    onGoToBookmark: (globalId: Int) -> Unit,
-    onToggleBookmark: (globalId: Int) -> Unit,
+    onGoToPin: (globalId: Int) -> Unit,
+    onPinNow: () -> Unit,
+    onEditPin: (Pin) -> Unit,
     onOpenSections: () -> Unit,
     onChoose: () -> Unit,
     onMark: () -> Unit,
     onDismiss: () -> Unit,
+    openOnPins: Boolean = false,
 ) {
-    var tab by rememberSaveable { mutableStateOf(if (revising && learnedIds.isNotEmpty()) SurahPanelTab.LEARNED else SurahPanelTab.ALL) }
+    var chosen by rememberSaveable { mutableStateOf(if (openOnPins) SurahPanelTab.PINNED else if (revising && learnedIds.isNotEmpty()) SurahPanelTab.LEARNED else SurahPanelTab.ALL) }
     var query by rememberSaveable { mutableStateOf("") }
+    // Once the last pin is gone, so is its tab.
+    val tab = if (chosen == SurahPanelTab.PINNED && pins.isEmpty()) (if (learnedIds.isNotEmpty()) SurahPanelTab.LEARNED else SurahPanelTab.ALL) else chosen
 
     val name = tx("Surahs")
     Column(Modifier.fillMaxSize().semantics { paneTitle = name }) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Tabs(tab, Modifier.weight(1f)) { tab = it }
+            Tabs(tab, SurahPanelTab.entries.filter { it != SurahPanelTab.PINNED || pins.isNotEmpty() }, Modifier.weight(1f)) { chosen = it }
             IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, contentDescription = tx("Close"), tint = TextMuted) }
         }
         HorizontalDivider(color = Border)
         Box(Modifier.weight(1f)) {
             when {
-                tab == SurahPanelTab.BOOKMARKS -> Bookmarks(bookmarkedIds, current, onGoToBookmark, onToggleBookmark)
+                tab == SurahPanelTab.PINNED -> Pinned(pins, current, onGoToPin, onPinNow, onEditPin)
                 tab == SurahPanelTab.LEARNED && learnedIds.isEmpty() -> Column(
                     Modifier.padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -195,7 +200,7 @@ fun SurahPanel(
                     current = current,
                     query = query,
                     onQuery = { query = it },
-                    onSearchAll = { tab = SurahPanelTab.ALL },
+                    onSearchAll = { chosen = SurahPanelTab.ALL },
                     onOpenSections = onOpenSections,
                     onGoTo = { surah, ayah ->
                         if (tab == SurahPanelTab.LEARNED) onGoToLearned(AyahMapping.surahAyahToGlobal(surah, ayah)) else onGoTo(surah, ayah)
@@ -219,29 +224,35 @@ fun SurahPanel(
 
 /** As wide as their words, spread over the row; with large text they scroll rather than break a word. */
 @Composable
-private fun Tabs(selected: SurahPanelTab, modifier: Modifier, onSelect: (SurahPanelTab) -> Unit) {
+private fun Tabs(selected: SurahPanelTab, shown: List<SurahPanelTab>, modifier: Modifier, onSelect: (SurahPanelTab) -> Unit) {
+    // On the smallest phones they do not all fit in every language: the one chosen is shown whole.
+    val scroll = rememberScrollState()
+    LaunchedEffect(selected, scroll.maxValue) { scroll.animateScrollTo(if (selected == shown.last()) scroll.maxValue else 0) }
     BoxWithConstraints(modifier) {
         Row(
-            Modifier.horizontalScroll(rememberScrollState()).widthIn(min = maxWidth).selectableGroup(),
+            Modifier.horizontalScroll(scroll).widthIn(min = maxWidth).selectableGroup(),
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
-            SurahPanelTab.entries.forEach { tab ->
+            shown.forEach { tab ->
                 val on = tab == selected
                 val line = AccentGreen
-                Box(
+                Row(
                     Modifier
                         .selectable(selected = on, role = Role.Tab) { onSelect(tab) }
                         .testTag(surahPanelTabTag(tab))
                         .drawBehind { if (on) drawRect(line, Offset(0f, size.height - 3.dp.toPx()), Size(size.width, 3.dp.toPx())) }
                         .heightIn(min = 52.dp)
                         .padding(horizontal = 5.dp),
-                    contentAlignment = Alignment.Center,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    if (tab == SurahPanelTab.PINNED) {
+                        Icon(Icons.Outlined.PushPin, contentDescription = null, tint = if (on) AccentGreen else TextMuted, modifier = Modifier.padding(end = 3.dp).size(15.dp))
+                    }
                     Text(
                         text = when (tab) {
                             SurahPanelTab.LEARNED -> tx("Learned")
                             SurahPanelTab.ALL -> tx("All surahs")
-                            SurahPanelTab.BOOKMARKS -> tx("Bookmarks")
+                            SurahPanelTab.PINNED -> tx("Pinned")
                         },
                         color = if (on) AccentGreen else TextMuted,
                         style = MaterialTheme.typography.titleSmall,
@@ -541,37 +552,40 @@ private fun AyahCells(entry: SurahPanelEntry.Ayahs, columns: Int, currentId: Int
 }
 
 @Composable
-private fun Bookmarks(bookmarkedIds: Set<Int>, current: AyahTrack?, onGoTo: (Int) -> Unit, onToggle: (Int) -> Unit) {
+private fun Pinned(pins: List<Pin>, current: AyahTrack?, onGoTo: (Int) -> Unit, onPinNow: () -> Unit, onEdit: (Pin) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)) {
-        if (current != null) {
+        if (current != null && pins.none { it.ayah == current.globalId }) {
             item(key = "now") {
-                val on = current.globalId in bookmarkedIds
-                OutlinedButton(onClick = { onToggle(current.globalId) }, modifier = Modifier.fillMaxWidth().testTag(TAG_BOOKMARK_NOW)) {
-                    Icon(if (on) Icons.Filled.Star else Icons.Filled.StarBorder, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
-                    Text(if (on) tx("Remove bookmark") else tx("Bookmark this ayah"), textAlign = TextAlign.Center)
+                OutlinedButton(onClick = onPinNow, modifier = Modifier.fillMaxWidth().testTag(TAG_PIN_NOW)) {
+                    Icon(Icons.Outlined.PushPin, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+                    Text(tx("Pin this ayah"), textAlign = TextAlign.Center)
                 }
             }
         }
-        if (bookmarkedIds.isEmpty()) {
-            item(key = "none") { Text(tx("No bookmarks yet."), color = TextMuted, modifier = Modifier.padding(8.dp)) }
-        }
-        items(bookmarkedIds.sorted(), key = { it }) { id ->
-            val (surah, ayah) = AyahMapping.globalToSurahAyah(id)
-            val now = id == current?.globalId
+        items(pins, key = { it.id }) { pin ->
+            val now = pin.ayah == current?.globalId
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = SurahNames.trackTitle(surah, ayah),
-                    color = if (now) AccentGreen else TextPrimary,
-                    fontWeight = if (now) FontWeight.Bold else FontWeight.Normal,
-                    modifier = Modifier
+                Column(
+                    Modifier
                         .weight(1f)
                         .clip(RoundedCornerShape(8.dp))
-                        .clickable { onGoTo(id) }
-                        .padding(horizontal = 8.dp, vertical = 14.dp)
-                        .testTag(bookmarkRowTag(id)),
-                )
-                IconButton(onClick = { onToggle(id) }) {
-                    Icon(Icons.Filled.Star, contentDescription = tx("Remove bookmark"), tint = AccentGreen)
+                        .clickable { onGoTo(pin.ayah) }
+                        .heightIn(min = 48.dp)
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                        .testTag(pinRowTag(pin.ayah)),
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    val color = if (now) AccentGreen else TextPrimary
+                    if (pin.name.isNotEmpty()) Text(pin.name, color = color, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        pin.place,
+                        color = if (pin.name.isEmpty()) color else TextMuted,
+                        fontWeight = if (now && pin.name.isEmpty()) FontWeight.Bold else FontWeight.Normal,
+                        style = if (pin.name.isEmpty()) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.bodySmall,
+                    )
+                }
+                IconButton(onClick = { onEdit(pin) }, modifier = Modifier.testTag(pinEditTag(pin.ayah))) {
+                    Icon(Icons.Filled.Edit, contentDescription = tx("Edit {0}", pin.label), tint = TextMuted)
                 }
             }
         }

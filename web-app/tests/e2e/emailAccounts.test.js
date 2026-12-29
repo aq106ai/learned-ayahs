@@ -1,6 +1,7 @@
 // Accounts by an emailed code, as on AWS: the page comes from server.py, and api/ and Amazon Cognito are
 // answered here by a stand-in that keeps to the same contract (services/emailAuth.js).
 
+import { applyPinChanges, pinnedAyahs } from '../../static/js/core/pins.js';
 import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { launchBrowser, openApp, startServer } from './harness.js';
@@ -22,7 +23,7 @@ after(async () => {
 });
 
 const b64 = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
-const empty = () => ({ learned: [], bookmarks: [], settings: {}, progress: {}, revision: 0, updatedAt: null });
+const empty = () => ({ learned: [], bookmarks: [], pins: {}, settings: {}, progress: {}, revision: 0, updatedAt: null });
 
 class Aws {
   users = new Map(); // email -> { sub, data }
@@ -73,10 +74,10 @@ class Aws {
     if (method === 'PUT') {
       const { changes = {}, ...whole } = body;
       Object.assign(user.data, whole);
-      for (const field of ['learned', 'bookmarks']) {
-        const { add = [], remove = [] } = changes[field] ?? {};
-        user.data[field] = [...new Set([...user.data[field].filter((id) => !remove.includes(id)), ...add])].sort((a, b) => a - b);
-      }
+      const { add = [], remove = [] } = changes.learned ?? {};
+      user.data.learned = [...new Set([...user.data.learned.filter((id) => !remove.includes(id)), ...add])].sort((a, b) => a - b);
+      if (changes.pins) user.data.pins = applyPinChanges(user.data.pins, changes.pins);
+      user.data.bookmarks = pinnedAyahs(user.data.pins);
       Object.assign(user.data.settings, changes.settings);
       user.data.revision += 1;
       user.data.updatedAt = 'now';

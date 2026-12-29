@@ -179,7 +179,7 @@ app/src/main/java/com/quran/learnedplayer/
 ├── MainActivity.kt, LearnedAyahsApp.kt
 ├── service/     PlaybackService (Media3 session + ExoPlayer), PlayerStateHolder (shared state)
 ├── player/      PlayerViewModel, PlayerSettings
-├── data/        Learned list & bookmarks, reference parser, export format, Qur'an data,
+├── data/        Learned list & pins, reference parser, export format, Qur'an data,
 │                reciters, downloads
 └── ui/          Compose screens: home (surah list), surah detail, player, playlist,
                  word-by-word, settings, theme

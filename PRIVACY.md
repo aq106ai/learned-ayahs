@@ -16,14 +16,14 @@ make one there, it keeps your email address and your list, as described under
 
 ## What stays on your phone
 
-- **Your learned ayahs, bookmarks and settings** are stored on your phone only.
+- **Your learned ayahs, your pins with the names you give them, and your settings** are stored on your phone only.
 - **Downloaded recitation audio, translations, word meanings and tafsir** are stored in the app's private storage.
 - **Your mistakes to review and words to check**, from Recite & review: which word, what was wrong or not
   clear, and how often. These lists are left out of Android's backups and of exports.
 - **Crash reports.** If the app crashes, it saves a description of the error on your phone and
   shows it to you the next time it opens. It is only sent anywhere if you choose to copy or share
   it yourself.
-- **Backups.** If Android backup is turned on, your learned ayahs, bookmarks and settings are
+- **Backups.** If Android backup is turned on, your learned ayahs, pins and settings are
   included in your phone's own backup to your Google account, which Google handles under its
   policies. The developer has no access to it. Downloaded audio is left out of cloud backups.
 - **Export and import.** When you export your list, it is saved to a file you choose. When you
@@ -38,7 +38,8 @@ Without an account, the web app keeps everything in your browser. If you ask for
 so that your list follows you between devices, these are kept on our server:
 
 - **Your email address**, to send you a code each time you sign in. There is no password, and we send no other email.
-- **Your learned ayahs, bookmarks, app settings and the last ayah you were on**, with the time they were last saved.
+- **Your learned ayahs, your pins with the names you give them, app settings and the last ayah you were on**, with the
+  time they were last saved.
 
 Your voice, your mistakes to review and your words to check are never part of an account. We do not sell or share
 this information, or use it for anything but keeping your list. It is held by Amazon Web Services in the United

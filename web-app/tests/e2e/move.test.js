@@ -79,7 +79,7 @@ test('the list goes along: offered at the old address, asked about at the new, a
   await page.click('[data-testid=move-go]');
   await page.waitForSelector('[data-testid=bring]');
   assert.equal(await page.evaluate(() => location.origin + location.pathname), NEW);
-  assert.match(await page.textContent('[data-testid=bring]'), /9 ayahs, 9 of them not marked yet\..*Plus 1 bookmark\./s);
+  assert.match(await page.textContent('[data-testid=bring]'), /9 ayahs, 9 of them not marked yet\..*Plus 1 pin\./s);
   assert.equal(await page.locator('.dialog').count(), 1, 'the welcome is not over or under it');
   assert.doesNotMatch(page.url(), /bring/, 'out of the address bar');
   await page.click(YES);

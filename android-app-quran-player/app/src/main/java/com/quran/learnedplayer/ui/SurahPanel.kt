@@ -1,6 +1,7 @@
 package com.quran.learnedplayer.ui
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -247,6 +248,7 @@ private fun Tabs(selected: SurahPanelTab, onSelect: (SurahPanelTab) -> Unit) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun Surahs(
     learnedOnly: Boolean,
@@ -328,43 +330,40 @@ private fun Surahs(
                         }
                     }
                 }
-                items(
-                    entries,
-                    key = {
-                        when (it) {
-                            is SurahPanelEntry.Head -> "s${it.surah}"
-                            is SurahPanelEntry.Blocks -> "b${it.surah}"
-                            is SurahPanelEntry.Ayahs -> "a${it.surah}:${it.ayahs.first()}"
-                        }
-                    },
-                    contentType = { it::class },
-                ) { entry ->
+                entries.forEach { entry ->
+                    val surah = entry.surah
                     when (entry) {
-                        is SurahPanelEntry.Head -> SurahRow(
-                            surah = entry.surah,
-                            learned = learned[entry.surah]?.size ?: 0,
-                            active = entry.surah == current?.surah,
-                            open = entry.surah in unfolded,
-                            nameWidth = nameWidth,
-                            onClick = { onGoTo(entry.surah, ayahsOf(entry.surah).first()) },
-                            onUnfold = {
-                                val surah = entry.surah
-                                unfolded = if (surah in unfolded) {
-                                    unfolded - surah
-                                } else {
-                                    unfolded + (surah to (current?.takeIf { it.surah == surah }?.ayah ?: 1))
-                                }
-                            },
-                        )
-                        is SurahPanelEntry.Blocks -> BlockRow(entry) { unfolded = unfolded + (entry.surah to it) }
-                        is SurahPanelEntry.Ayahs -> AyahCells(
-                            entry = entry,
-                            columns = columns,
-                            currentId = current?.globalId,
-                            learnedIds = learnedIds,
-                            sayLearned = !learnedOnly,
-                            onClick = { onGoTo(entry.surah, it) },
-                        )
+                        // Far down a long surah it still says which one it is.
+                        is SurahPanelEntry.Head -> stickyHeader(key = "s$surah", contentType = "surah") {
+                            SurahRow(
+                                surah = surah,
+                                learned = learned[surah]?.size ?: 0,
+                                active = surah == current?.surah,
+                                open = surah in unfolded,
+                                nameWidth = nameWidth,
+                                onClick = { onGoTo(surah, ayahsOf(surah).first()) },
+                                onUnfold = {
+                                    unfolded = if (surah in unfolded) {
+                                        unfolded - surah
+                                    } else {
+                                        unfolded + (surah to (current?.takeIf { it.surah == surah }?.ayah ?: 1))
+                                    }
+                                },
+                            )
+                        }
+                        is SurahPanelEntry.Blocks -> item(key = "b$surah", contentType = "blocks") {
+                            BlockRow(entry) { unfolded = unfolded + (surah to it) }
+                        }
+                        is SurahPanelEntry.Ayahs -> item(key = "a$surah:${entry.ayahs.first()}", contentType = "ayahs") {
+                            AyahCells(
+                                entry = entry,
+                                columns = columns,
+                                currentId = current?.globalId,
+                                learnedIds = learnedIds,
+                                sayLearned = !learnedOnly,
+                                onClick = { onGoTo(surah, it) },
+                            )
+                        }
                     }
                 }
             }
@@ -416,7 +415,7 @@ private fun FollowCurrent(
 @Composable
 private fun SurahRow(surah: Int, learned: Int, active: Boolean, open: Boolean, nameWidth: Dp, onClick: () -> Unit, onUnfold: () -> Unit) {
     val total = QuranConstants.VERSE_COUNTS[surah - 1]
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.background(Panel), verticalAlignment = Alignment.CenterVertically) {
         Row(
             Modifier
                 .weight(1f)

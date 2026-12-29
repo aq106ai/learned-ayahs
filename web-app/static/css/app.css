@@ -1399,6 +1399,10 @@ div.mark-row .meta {
 .panel-find .input {
   flex: 1;
   min-width: 0;
+  text-overflow: ellipsis;
+}
+.panel-find .btn {
+  padding-inline: 12px;
 }
 .panel-foot[hidden],
 .panel-find[hidden] {
@@ -1495,22 +1499,30 @@ details.group summary::-webkit-details-marker {
 }
 /* Short of room, the count goes onto two lines before the name does. */
 .surah-line .list-row span:first-child {
-  overflow-wrap: anywhere;
+  flex: none;
+  max-width: 70%;
 }
 .surah-line .sub {
-  flex-shrink: 4;
-  min-width: 4.5em;
+  flex: 1 1 0;
+  min-width: 0;
   font-weight: 400;
   text-align: end;
 }
 .panel [role='tabpanel'] > p {
   margin: 0;
 }
+/* Far down a long surah it still says which one it is. */
+.surah-row.unfolded > .surah-line {
+  position: sticky;
+  top: -12px; /* over the panel's own padding */
+  z-index: 1;
+  background: var(--panel);
+}
 .surah-row.current > .surah-line > .list-row {
   color: var(--accent-2);
   font-weight: 700;
 }
-.surah-more,
+.surah-line .surah-more,
 .surah-line .star-btn {
   flex: none;
   min-width: 44px;

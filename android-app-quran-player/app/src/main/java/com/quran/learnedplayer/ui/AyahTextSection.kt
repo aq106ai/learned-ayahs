@@ -33,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -55,6 +56,7 @@ import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerUiState
 import com.quran.learnedplayer.ui.common.WordByWordFlow
 import com.quran.learnedplayer.ui.common.advanceOnTap
+import com.quran.learnedplayer.ui.common.onHold
 import com.quran.learnedplayer.ui.common.swipeToAdvance
 import com.quran.learnedplayer.ui.theme.ARABIC_BASE_SIZE
 import com.quran.learnedplayer.ui.theme.AccentGreen
@@ -98,6 +100,12 @@ fun AyahReaderContent(
     onNext: () -> Unit,
     onPlayWord: (Int) -> Unit = {},
     wordFileMode: Boolean = false,
+    /** Set while a tap on the ayah asks what to do, instead of moving on: where the tap was. */
+    onAsk: ((Offset) -> Unit)? = null,
+    onHold: () -> Unit = {},
+    onSwiped: () -> Unit = {},
+    /** The height left free below the whole ayah, which stands in the middle. */
+    onRoomBelow: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val swipeToNavigate by PlayerSettings.swipeToNavigateFlow.collectAsState()
@@ -114,10 +122,18 @@ fun AyahReaderContent(
             .testTag(TAG_FULLSCREEN_WHOLE_AYAH)
             .swipeToAdvance(
                 enabled = swipeAdvances,
-                onAdvance = onNext,
-                onGoBack = onPrevious,
+                onAdvance = { onSwiped(); onNext() },
+                onGoBack = { onSwiped(); onPrevious() },
             )
-            .advanceOnTap(enabled = tapAdvances, label = if (state.wordPlayback) tx("Next word") else tx("Next ayah"), onTap = onNext),
+            .advanceOnTap(
+                enabled = tapAdvances,
+                label = when {
+                    onAsk != null -> tx("Choose what to do")
+                    state.wordPlayback -> tx("Next word")
+                    else -> tx("Next ayah")
+                },
+            ) { at -> if (onAsk != null) onAsk(at) else onNext() }
+            .onHold(tx("More options"), onHold),
     ) {
         if (wordByWord) {
             WordByWordView(
@@ -133,6 +149,7 @@ fun AyahReaderContent(
         } else {
             WholeAyahReader(
                 state = state,
+                onRoomBelow = onRoomBelow,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -148,6 +165,7 @@ fun AyahReaderContent(
 @Composable
 private fun WholeAyahReader(
     state: PlayerUiState,
+    onRoomBelow: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val overflowMode by PlayerSettings.ayahOverflowModeFlow.collectAsState()
@@ -157,6 +175,10 @@ private fun WholeAyahReader(
     // centers a short ayah below the fold, so the gap between the header and the controls
     // stays blank and the text never reaches the accessibility tree.
     var viewportPx by remember { mutableIntStateOf(0) }
+    var ayahPx by remember { mutableIntStateOf(0) }
+    val hasWords = state.ayahWords.isNotEmpty()
+    // Not while the next ayah's words are on their way.
+    LaunchedEffect(viewportPx, ayahPx, hasWords) { if (hasWords && ayahPx > 0) onRoomBelow((viewportPx - ayahPx) / 2) }
     var containerCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     Box(
@@ -179,7 +201,7 @@ private fun WholeAyahReader(
                             .padding(horizontal = 16.dp, vertical = 24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        ShrinkToFit(maxHeightPx = maxHeightPx, modifier = Modifier.fillMaxWidth()) { fontScale ->
+                        ShrinkToFit(maxHeightPx = maxHeightPx, modifier = Modifier.fillMaxWidth().onSizeChanged { ayahPx = it.height }) { fontScale ->
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 AyahWordsContent(state = state, large = true, fontScale = fontScale, modifier = Modifier.fillMaxWidth())
                                 translation?.let { AyahTranslation(it, fontScale) }
@@ -202,14 +224,16 @@ private fun WholeAyahReader(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        AyahWordsContent(
-                            state = state,
-                            large = true,
-                            scrollState = scrollState,
-                            containerCoordinates = { containerCoordinates },
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                        translation?.let { AyahTranslation(it) }
+                        Column(Modifier.fillMaxWidth().onSizeChanged { ayahPx = it.height }) {
+                            AyahWordsContent(
+                                state = state,
+                                large = true,
+                                scrollState = scrollState,
+                                containerCoordinates = { containerCoordinates },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            translation?.let { AyahTranslation(it) }
+                        }
                     }
                 }
             }

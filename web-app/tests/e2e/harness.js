@@ -116,6 +116,7 @@ export function launchBrowser({ args = [] } = {}) {
 
 /**
  * A fresh page that fails the test on uncaught page errors / console errors.
+ * The one-time tips have been seen and a tap on the ayah moves on, unless `settings` say otherwise: firstSteps.test.js asks.
  * `seenIntro` skips the welcome dialog (the sources and disclaimer are always pre-accepted); `settings` and `learned` pre-seed a guest profile.
  * `setup(context)` runs before the page loads (e.g. to stub a provider with `context.route`), and
  * `context` reuses an existing browser context (its storage and caches) instead of a fresh one.
@@ -133,7 +134,7 @@ export async function openApp(browser, server, { path = '', seenIntro = true, le
     const profile = {
       learned: learned ?? [],
       bookmarks: [],
-      settings: { seenIntro, ...(settings ?? {}) },
+      settings: { seenIntro, seenStartTip: true, seenSwipeTip: true, tapAsks: false, ...(settings ?? {}) },
       progress: {},
     };
     await context.addInitScript((p) => {

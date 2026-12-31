@@ -54,8 +54,7 @@ object Routes {
  * default screen once onboarding is done — [Routes.HOME], the surah/juz browse-and-mark screen,
  * is then reached deliberately (the player's empty state, or the surah panel's "Manage ayahs"
  * button) rather than being the front door. A fresh install still opens on Home, under the
- * first-run guide ([WelcomeGuide]), which leads to the player by every way but Skip with nothing marked and "Mark surahs and
- * ayahs myself".
+ * first-run guide ([WelcomeGuide]), which leads to the player by every way but "Mark surahs and ayahs myself".
  */
 @Composable
 fun AppNav(
@@ -143,6 +142,10 @@ fun AppNav(
             }
             GuideEnd.PLAYER -> {
                 viewModel.startRevising()
+                toPlayer()
+            }
+            GuideEnd.FATIHA -> {
+                viewModel.openFatiha()
                 toPlayer()
             }
             GuideEnd.SURAHS -> if (navController.currentDestination?.route != Routes.HOME) {

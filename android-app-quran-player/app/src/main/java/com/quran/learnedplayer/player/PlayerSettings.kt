@@ -135,11 +135,13 @@ object PlayerSettings {
     private const val KEY_SEEN_INTRO = "seen_intro"
     private const val KEY_SEEN_START_TIP = "seen_start_tip"
     private const val KEY_SEEN_RECITE_TIP = "seen_recite_tip"
+    private const val KEY_SEEN_SWIPE_TIP = "seen_swipe_tip"
     private const val KEY_RECITER = "reciter"
     private const val KEY_WORD_TRANSLATIONS = "show_word_translations"
     private const val KEY_APP_THEME = "app_theme"
     private const val KEY_SWIPE_TO_NAVIGATE = "swipe_to_navigate"
     private const val KEY_TAP_TO_ADVANCE = "tap_to_advance"
+    private const val KEY_TAP_ASKS = "tap_asks"
     private const val KEY_RECITE = "recite"
     private const val KEY_MICROPHONE_REFUSED = "microphone_refused"
     private const val KEY_RECITE_TIPS = "recite_tips"
@@ -179,6 +181,7 @@ object PlayerSettings {
         _appTheme.value = initialTheme()
         _swipeToNavigate.value = prefs?.getBoolean(KEY_SWIPE_TO_NAVIGATE, true) ?: true
         _tapToAdvance.value = prefs?.getBoolean(KEY_TAP_TO_ADVANCE, true) ?: true
+        _tapAsks.value = prefs?.getBoolean(KEY_TAP_ASKS, true) ?: true
         _recite.value = prefs?.getBoolean(KEY_RECITE, true) ?: true
         _mode.value = PlaybackMode.fromKey(prefs?.getString(KEY_PLAYBACK_MODE, null))
         _repeatMode.value = RepeatMode.fromKey(prefs?.getString(KEY_REPEAT_MODE, null))
@@ -294,13 +297,19 @@ object PlayerSettings {
             prefs?.edit()?.putBoolean(KEY_SEEN_INTRO, value)?.apply()
         }
 
-    /** The one-time tips for someone with nothing marked (`ui/StartTip.kt`): the player's, and Recite & review's. */
+    /**
+     * The one-time tips: for someone with nothing marked, at the player's buttons (`ui/FirstTips.kt`) and in Recite &
+     * review (`ui/StartTip.kt`); and for everyone, that a swipe moves between ayahs.
+     */
     var seenStartTip: Boolean
         get() = prefs?.getBoolean(KEY_SEEN_START_TIP, false) ?: false
         set(value) { prefs?.edit()?.putBoolean(KEY_SEEN_START_TIP, value)?.apply() }
     var seenReciteTip: Boolean
         get() = prefs?.getBoolean(KEY_SEEN_RECITE_TIP, false) ?: false
         set(value) { prefs?.edit()?.putBoolean(KEY_SEEN_RECITE_TIP, value)?.apply() }
+    var seenSwipeTip: Boolean
+        get() = prefs?.getBoolean(KEY_SEEN_SWIPE_TIP, false) ?: false
+        set(value) { prefs?.edit()?.putBoolean(KEY_SEEN_SWIPE_TIP, value)?.apply() }
 
     private val _reciter = MutableStateFlow(Reciter.DEFAULT)
     val reciterFlow: StateFlow<Reciter> = _reciter.asStateFlow()
@@ -381,6 +390,17 @@ object PlayerSettings {
         set(value) {
             _tapToAdvance.value = value
             prefs?.edit()?.putBoolean(KEY_TAP_TO_ADVANCE, value)?.apply()
+        }
+
+    private val _tapAsks = MutableStateFlow(true)
+    val tapAsksFlow: StateFlow<Boolean> = _tapAsks.asStateFlow()
+
+    /** A tap on the ayah asks what to do (`ui/TapMenu.kt`), until "always" is chosen there or in Settings. */
+    var tapAsks: Boolean
+        get() = _tapAsks.value
+        set(value) {
+            _tapAsks.value = value
+            prefs?.edit()?.putBoolean(KEY_TAP_ASKS, value)?.apply()
         }
 
     private val _ayahOverflowMode = MutableStateFlow(AyahOverflowMode.DEFAULT)

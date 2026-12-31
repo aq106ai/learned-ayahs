@@ -188,6 +188,7 @@ function afterGuide(to, opener) {
   }
   if (['listen', 'recite', 'player'].includes(to)) engine.setMode(PlaybackMode.REVISE); // whatever mode was on
   if (to === 'listen') engine.play();
+  if (to === 'fatiha') engine.openAyah(1);
   // In place of the guide's last step in the history, so that Back does not lead through it again.
   history.replaceState(null, '', to === 'surahs' ? '#/surahs' : '#/player');
   route();

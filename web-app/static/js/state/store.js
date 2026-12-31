@@ -57,14 +57,18 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Gestures
   swipeToNavigate: true,
   tapToAdvance: true,
+  // A tap on the ayah asks what to do (views/tapMenu.js), until "always" is chosen there or in Settings.
+  tapAsks: true,
   // Recite & review, web only: shows the microphone button. Nothing is downloaded, and no
   // microphone opened, until it is pressed and the student agrees.
   recite: true,
   // Onboarding
   seenIntro: false,
-  // The one-time tips for someone with nothing marked (views/tip.js).
+  // The one-time tips: for someone with nothing marked, at the microphone and at Mark (views/firstTips.js) and
+  // in Recite & review (views/tip.js); and for everyone, that a swipe moves between ayahs.
   seenStartTip: false,
   seenReciteTip: false,
+  seenSwipeTip: false,
   // Web only: stream from everyayah.com directly instead of the server's audio cache.
   streamDirect: false,
 });

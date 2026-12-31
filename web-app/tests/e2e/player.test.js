@@ -448,17 +448,20 @@ test('Repeat: Word repeats the word being recited with the whole ayah on screen,
   await context.close();
 });
 
-test('Word clips replace the reciter choice; the repeat chips name what Surah repeats', async () => {
+test('Recite individual words is below the reciter and turns it off; the repeat chips name what Surah repeats', async () => {
   const { page, context, errors } = await playerWith([[112, 1], [112, 2], [113, 1]]);
   await page.click('[data-testid=expand-controls]');
   assert.deepEqual(await page.locator('[data-testid=more-controls] .chips').first().locator('.chip').allTextContents(),
     ['Ayah', 'Surah learned ayahs', 'Word', 'Off']);
-  assert.equal(await page.locator('[data-testid=player-reciter]').count(), 1);
+  const row = page.locator('.toggle-row', { hasText: 'Recite individual words' });
+  assert.doesNotMatch(await page.textContent('[data-testid=more-controls]'), /Quran\.com/);
+  assert.ok((await page.locator('[data-testid=player-reciter]').boundingBox()).y < (await row.boundingBox()).y);
+  assert.equal(await page.isEnabled('[data-testid=player-reciter]'), true);
   await page.check('[data-testid=word-clips]');
-  assert.equal(await page.locator('[data-testid=player-reciter]').count(), 0, 'word clips have their own recording');
+  assert.equal(await page.isEnabled('[data-testid=player-reciter]'), false, 'the words have their own recording');
   assert.equal(await page.evaluate(() => window.__app.engine.wordPlayback), true);
   await page.uncheck('[data-testid=word-clips]');
-  assert.equal(await page.locator('[data-testid=player-reciter]').count(), 1);
+  assert.equal(await page.isEnabled('[data-testid=player-reciter]'), true);
   // One learned ayah in the surah, or the full surah: plain "Surah".
   await page.evaluate(() => window.__app.engine.playGlobal(window.__app.engine.queue[2].globalId, { autoplay: false }));
   assert.equal(await page.textContent('[data-testid=repeat-SURAH]'), 'Surah');

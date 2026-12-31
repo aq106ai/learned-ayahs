@@ -4,14 +4,26 @@ import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.changedToUp
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.center
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toOffset
 import kotlin.math.abs
 
 private val SWIPE_THRESHOLD = 56.dp
@@ -50,15 +62,16 @@ fun Modifier.swipeToAdvance(
  * is released in bounds, however far it travelled, unless something else consumed the drag; with
  * swiping turned off nothing does, so a swipe across the reader stepped it as if it were a tap.
  * Unlike `clickable` this also leaves the children's semantics unmerged, so the reader's own
- * nodes stay visible to accessibility services and tests.
+ * nodes stay visible to accessibility services and tests. [onTap] is told where: the middle, for one of those services.
  */
-fun Modifier.advanceOnTap(enabled: Boolean, label: String, onTap: () -> Unit): Modifier {
+fun Modifier.advanceOnTap(enabled: Boolean, label: String, onTap: (Offset) -> Unit): Modifier {
     if (!enabled) return this
     return composed {
         val currentOnTap by rememberUpdatedState(onTap)
-        semantics {
+        var size by remember { mutableStateOf(IntSize.Zero) }
+        onSizeChanged { size = it }.semantics {
             onClick(label = label) {
-                currentOnTap()
+                currentOnTap(size.center.toOffset())
                 true
             }
         }.pointerInput(Unit) {
@@ -73,11 +86,46 @@ fun Modifier.advanceOnTap(enabled: Boolean, label: String, onTap: () -> Unit): M
                     if ((change.position - down.position).getDistance() > slop) break
                     if (change.changedToUp()) {
                         change.consume()
-                        currentOnTap()
+                        currentOnTap(change.position)
                         break
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Press and hold anywhere, over whatever is in there: a child that has the press (a word, the pager) loses it, so
+ * that letting go is no tap, and moving on is no swipe. A finger that moves first is left to them, and so is a drag so
+ * slow that it is not a drag yet by then: a finger at rest moves less than half of what makes one.
+ */
+fun Modifier.onHold(label: String, onHold: () -> Unit): Modifier = composed {
+    val currentOnHold by rememberUpdatedState(onHold)
+    val haptics = LocalHapticFeedback.current
+    semantics {
+        onLongClick(label = label) {
+            currentOnHold()
+            true
+        }
+    }.pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val rest = viewConfiguration.touchSlop / 2
+            val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+                while (true) {
+                    val event = awaitPointerEvent(PointerEventPass.Initial)
+                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                    if (event.changes.size > 1 || change.changedToUp() || (change.position - down.position).getDistance() > rest) break
+                }
+            }
+            if (ended != null) return@awaitEachGesture
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+            currentOnHold()
+            do {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                event.changes.forEach { it.consume() }
+            } while (event.changes.any { it.pressed })
         }
     }
 }

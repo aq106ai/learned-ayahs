@@ -1,13 +1,12 @@
 // A small card that says one thing to someone who has marked nothing yet, and offers to choose what they know.
 // It stands between the player's header and the ayah, which makes room for it, so it never covers a word or a
 // button, and it is gone at one tap. The player (views/player.js) says when; Android's is ui/StartTip.kt.
+// The first tips, which point at a button and leave by themselves, are views/firstTips.js.
 
 import { h, icon } from '../lib/dom.js';
 import { tx } from '../core/i18n.js';
 
 const TEXT = {
-  // The first time a surah is on with nothing marked: from the surah list, or by a link to an ayah.
-  start: () => tx('Mark the ayahs you know by heart, and this app will help you revise them.'),
   // "Revise Learned Ayahs" with nothing to revise.
   learned: () => tx('Revising plays only the ayahs you have marked, and none are marked yet.'),
   // Recite & review covers only marked ayahs (views/recite.js).

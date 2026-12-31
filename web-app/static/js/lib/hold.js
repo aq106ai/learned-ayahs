@@ -1,8 +1,8 @@
 // Right-click, or press and hold where there is no mouse: one way to ask for a menu.
 
 const HOLD_MS = 500;
-/** A finger that has moved this far is scrolling or swiping. */
-const SLOP = 10;
+/** A finger that has moved this far is scrolling or swiping, however slowly. */
+const SLOP = 6;
 
 /**
  * `held(at)` is called with the pointer's place for a mouse, and with null for a finger, which would cover what

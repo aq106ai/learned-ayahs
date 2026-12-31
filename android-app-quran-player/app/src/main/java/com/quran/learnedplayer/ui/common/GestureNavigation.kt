@@ -97,7 +97,8 @@ fun Modifier.advanceOnTap(enabled: Boolean, label: String, onTap: (Offset) -> Un
 
 /**
  * Press and hold anywhere, over whatever is in there: a child that has the press (a word, the pager) loses it, so
- * that letting go is no tap, and moving on is no swipe. A finger that moves first is left to them.
+ * that letting go is no tap, and moving on is no swipe. A finger that moves first is left to them, and so is a drag so
+ * slow that it is not a drag yet by then: a finger at rest moves less than half of what makes one.
  */
 fun Modifier.onHold(label: String, onHold: () -> Unit): Modifier = composed {
     val currentOnHold by rememberUpdatedState(onHold)
@@ -110,12 +111,12 @@ fun Modifier.onHold(label: String, onHold: () -> Unit): Modifier = composed {
     }.pointerInput(Unit) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-            val slop = viewConfiguration.touchSlop
+            val rest = viewConfiguration.touchSlop / 2
             val ended = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
                     val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (event.changes.size > 1 || change.changedToUp() || (change.position - down.position).getDistance() > slop) break
+                    if (event.changes.size > 1 || change.changedToUp() || (change.position - down.position).getDistance() > rest) break
                 }
             }
             if (ended != null) return@awaitEachGesture

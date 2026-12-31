@@ -7,7 +7,7 @@
   var pref = 'LIGHT';
   try {
     var read = function (key) { return JSON.parse(localStorage.getItem('la:v1:' + key) || 'null'); };
-    var user = read('session') || read('tokens'); // the second for someone signed in by email
+    var user = read('session');
     var profile = read(user && user.id != null ? 'user:' + user.id : 'guest');
     if (profile && profile.settings && typeof profile.settings.theme === 'string') pref = profile.settings.theme;
   } catch (e) {

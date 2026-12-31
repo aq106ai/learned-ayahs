@@ -1,4 +1,4 @@
-// Whether the site has a server (services/api.js), as accounts on AWS answer it, and the theme before main.js.
+// Whether the site has a server (services/api.js), and the theme before main.js.
 
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
@@ -7,7 +7,7 @@ import vm from 'node:vm';
 
 const stored = new Map();
 globalThis.localStorage = { getItem: (k) => stored.get(k) ?? null, setItem: (k, v) => stored.set(k, v), removeItem: (k) => stored.delete(k) };
-const HEALTH = { ok: true, accounts: { kind: 'email', region: 'us-east-1', clientId: 'c' } };
+const HEALTH = { ok: true, audioProxy: true };
 let answer;
 let signal;
 let sent;
@@ -19,29 +19,26 @@ globalThis.fetch = (url, options) => {
 const says = (status, body) => async () => ({ ok: status < 400, status, json: async () => { if (body === undefined) throw new SyntaxError('html'); return body; } });
 
 const { api, probeServer } = await import('../../static/js/services/api.js');
-const known = () => stored.set('la:v1:server', JSON.stringify(HEALTH));
-const signedIn = () => { known(); stored.set('la:v1:tokens', JSON.stringify({ id: 'x' })); };
 
 beforeEach(() => stored.clear());
 
-test('someone signed in stays so whatever the server says while it is out of order or too busy', async () => {
-  for (const status of [404, 403, 429, 500, 503]) {
-    signedIn();
+test('a server known from before is still there while it is out of order or too busy; a 404 is a host without one', async () => {
+  for (const [status, here] of [[429, true], [500, true], [503, true], [404, false], [403, false]]) {
+    stored.set('la:v1:server', JSON.stringify(HEALTH));
     answer = says(status);
-    const { available, reachable, accounts } = await probeServer();
-    assert.deepEqual([available, reachable, accounts?.kind], [true, false, 'email'], String(status));
+    const { available, reachable } = await probeServer();
+    assert.deepEqual([available, reachable], [here, false], String(status));
   }
+  stored.clear();
+  answer = says(503);
+  assert.deepEqual(await probeServer(), { available: false, reachable: false });
 });
 
-test('a guest does not wait for the server once it is known, and the next visit hears if its accounts are gone', async () => {
-  known();
-  answer = () => new Promise(() => {}); // never
-  assert.equal((await probeServer()).available, true);
-  answer = says(404);
-  await probeServer();
-  await new Promise((resolve) => { setImmediate(resolve); });
-  assert.equal(stored.has('la:v1:server'), false);
+test('a site without a server asks it once, and nothing else', async () => {
+  let asked = 0;
+  answer = async () => { asked++; return says(404)(); };
   assert.deepEqual(await probeServer(), { available: false, reachable: false });
+  assert.deepEqual([asked, stored.size], [1, 0]);
 });
 
 test('the first visit asks, and gives up on a server that hangs', async () => {
@@ -74,7 +71,7 @@ test('what is saved as the page goes is still sent once it is gone', async () =>
   assert.equal(sent.keepalive, undefined);
 });
 
-test('the page opens in the saved theme of whoever is on this device, signed in by email too', () => {
+test('the page opens in the saved theme of whoever is on this device', () => {
   const code = readFileSync(new URL('../../static/js/themeFirst.js', import.meta.url), 'utf8');
   const opens = () => {
     const document = { documentElement: { dataset: {} }, querySelector: () => null };
@@ -84,18 +81,9 @@ test('the page opens in the saved theme of whoever is on this device, signed in 
   const dark = JSON.stringify({ settings: { theme: 'DARK' } });
   assert.equal(opens(), 'light');
   stored.set('la:v1:user:x', dark);
-  stored.set('la:v1:tokens', JSON.stringify({ id: 'x' }));
+  stored.set('la:v1:session', JSON.stringify({ id: 'x' }));
   assert.equal(opens(), 'dark');
   stored.clear();
   stored.set('la:v1:guest', dark);
   assert.equal(opens(), 'dark');
-});
-
-test('someone signed in starts from their own copy when the server is slow to answer', async () => {
-  signedIn();
-  answer = () => new Promise(() => {}); // never
-  const before = Date.now();
-  const { available, accounts } = await probeServer();
-  assert.ok(Date.now() - before < 3000);
-  assert.deepEqual([available, accounts.kind], [true, 'email']);
 });

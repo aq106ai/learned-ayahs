@@ -221,8 +221,9 @@ test('from the options: the ayah on repeat and off again, tafsir, share, a pin a
   await page.waitForSelector('[data-testid=share-dialog]');
   await page.keyboard.press('Escape');
   await choose('tap-pin');
-  await page.waitForSelector('.pin-card');
-  await tapGround(page);
+  await page.waitForSelector('.pin-card'); // over the foot of the ayah
+  const reader = await box(page, '[data-testid=reader]');
+  await page.mouse.click(Math.round(reader.x + reader.width / 2), Math.round(reader.y + 24));
   assert.equal(await page.textContent('[data-testid=tap-pin]'), 'Edit pin');
   await page.click('[data-testid=tap-word-by-word]');
   await page.waitForSelector('[data-testid=word-reader]');
@@ -276,12 +277,12 @@ test('only an ayah too long for the screen has the button to fit it, and keeps i
   const scrolls = () => page.evaluate(() => { const r = document.querySelector('.reader'); return r.scrollHeight > r.clientHeight + 1; });
   const at = async (surah, ayah) => { await page.evaluate(([s, a]) => window.__app.engine.openAyah(s, a), [surah, ayah]); await page.waitForTimeout(150); };
   assert.equal(await shown(), false);
-  await at(2, 255);
+  await at(2, 20);
   assert.deepEqual([await shown(), await scrolls(), await page.getAttribute(FIT, 'aria-label')], [true, true, 'Fit to screen']);
   await page.tap(FIT);
   await page.waitForTimeout(150);
   assert.deepEqual([await shown(), await scrolls(), await page.getAttribute(FIT, 'aria-label')], [true, false, 'Auto scroll']);
-  assert.deepEqual(await now(page), [2, 255], 'it is not a tap on the ayah');
+  assert.deepEqual(await now(page), [2, 20], 'it is not a tap on the ayah');
   const [button, reader] = [await box(page, FIT), await box(page, '[data-testid=reader]')];
   assert.ok(button.y >= reader.y + reader.height - 1, 'never over the ayah');
   // A window it fits in at its usual size, and back.
@@ -294,7 +295,7 @@ test('only an ayah too long for the screen has the button to fit it, and keeps i
   await at(112, 1);
   assert.equal(await shown(), false);
   await page.evaluate(() => window.__app.store.setSetting('wordView', true));
-  await at(2, 255);
+  await at(2, 20);
   assert.equal(await shown(), false, 'one word at a time always fits');
   await page.evaluate(() => window.__app.store.setSetting('wordView', false));
   await page.waitForTimeout(150);

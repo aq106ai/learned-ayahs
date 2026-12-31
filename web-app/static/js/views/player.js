@@ -103,7 +103,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     const sameList = other === PlaybackMode.FULL_SURAH && store.learned.size >= TOTAL_AYAHS;
     menuItems.replaceChildren(...[
       // The way to them by keyboard, by a screen reader, and for whoever knew them here.
-      options ? menuItem(tx('Ayah options'), 'type', 'ayah-options', () => askTap()) : null,
+      options ? menuItem(tx('Ayah options'), 'tap', 'ayah-options', () => askTap()) : null,
       sameList ? null : menuItem(other === PlaybackMode.REVISE ? tx('Revise Learned Ayahs') : tx('Full Surah Mode'), 'repeat', `mode-${other}`, () => chooseMode(other)),
       wordView()
         ? menuItem(tx('View Full Ayah'), 'type', 'view-ayah', showAyah)
@@ -295,6 +295,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       if (disposed || !readerEl.isConnected) return;
       if (renderedKind !== 'whole') { renderFit(false); return; }
       readerHost.style.removeProperty('--ayah-size');
+      readerHost.style.removeProperty('--ayah-fit');
       renderFit(engine.words.length > 0 && readerEl.clientHeight > 0 && overflows());
       if (!fits()) return;
       const first = readerHost.querySelector('.ar');
@@ -304,6 +305,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       for (let size = base; size > minimum && overflows();) {
         size = Math.max(minimum, size - 1);
         readerHost.style.setProperty('--ayah-size', `${size}px`);
+        readerHost.style.setProperty('--ayah-fit', (size / base).toFixed(3));
       }
       // If translations still exceed the viewport, retain a top-accessible scroll fallback.
       if (reciting) reciting.keepInView();

@@ -15,7 +15,7 @@ jobs:
         with: { python-version: "3.12" }
       - run: npm ci && npx playwright install --with-deps chromium
       - uses: actions/checkout@v4
-        with: { ref: dev, path: before }
+        with: { ref: 740e10e, path: before }
       - run: |
           mkdir -p "$RUNNER_TEMP/shots"
           cp tests/e2e/step-shots.mjs ../before/web-app/tests/e2e/ && ln -s "$PWD/node_modules" ../before/web-app/node_modules

@@ -29,6 +29,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,10 +40,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import com.quran.learnedplayer.data.AyahTrack
 import com.quran.learnedplayer.data.AyahWord
 import com.quran.learnedplayer.data.WordSync
 import com.quran.learnedplayer.player.PlayerSettings
@@ -62,6 +65,18 @@ const val TAG_WORD_PAGER = "word_by_word_pager"
 const val TAG_WORD_ARABIC = "word_arabic"
 const val TAG_WORD_TRANSLATION = "word_translation"
 const val TAG_WORD_COUNTER = "word_counter"
+
+/** The word that [WordByWordView] shows, from 0, and its step to another: null while no word is on screen. */
+@Stable
+class WordOnScreen {
+    var index by mutableIntStateOf(0)
+        internal set
+    var step: ((Int) -> Unit)? = null
+        internal set
+}
+
+/** What a tap was on, and where: the [word] while one is on screen by itself. The sound may go on meanwhile. */
+internal data class Asked(val track: AyahTrack, val word: Int?, val at: Offset?)
 
 /** Which ayah boundary the reader was heading for when it crossed an edge page. */
 private enum class EdgeIntent { NEXT, PREVIOUS }
@@ -98,6 +113,9 @@ fun WordByWordView(
     onPreviousAyah: () -> Unit,
     onPlayWord: (Int) -> Unit = {},
     wordFileMode: Boolean = false,
+    /** A tap brings up options, which is for whoever holds this reader. */
+    tapAsks: Boolean = false,
+    onScreen: WordOnScreen = remember { WordOnScreen() },
     modifier: Modifier = Modifier,
 ) {
     // Declared above the early return below. Changing ayah blanks `ayahWords` while the next
@@ -322,7 +340,11 @@ fun WordByWordView(
                 )
             }
         }
-        onDispose { stepPage.value = null }
+        onScreen.step = stepPage.value
+        onDispose { stepPage.value = null; onScreen.step = null }
+    }
+    LaunchedEffect(pagerState, edgePage) {
+        snapshotFlow { pagerState.currentPage }.collect { onScreen.index = it.coerceIn(firstWordPage, lastWordPage) - 1 }
     }
 
     val swipeToNavigate by PlayerSettings.swipeToNavigateFlow.collectAsState()
@@ -338,7 +360,7 @@ fun WordByWordView(
                 .weight(1f)
                 .fillMaxWidth()
                 .testTag(TAG_WORD_PAGER)
-                .advanceOnTap(enabled = tapToAdvance, label = tx("Next word")) {
+                .advanceOnTap(enabled = tapToAdvance && !tapAsks, label = tx("Next word")) {
                     stepPage.value?.invoke(1)
                 },
         ) {

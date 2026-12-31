@@ -262,8 +262,10 @@ fun PlayerScreen(
     // unless a tap does something else.
     val tapToAdvance by PlayerSettings.tapToAdvanceFlow.collectAsState()
     val tapAsks by PlayerSettings.tapAsksFlow.collectAsState()
-    val tapHasOptions = nowOn != null && !wordByWord && TapChoice.of(tapToAdvance, tapAsks) == TapChoice.OPTIONS
-    var asked by remember { mutableStateOf<Pair<AyahTrack, Offset?>?>(null) }
+    val tapHasOptions = nowOn != null && TapChoice.of(tapToAdvance, tapAsks) == TapChoice.OPTIONS
+    val wordOnScreen = remember { WordOnScreen() }
+    var asked by remember { mutableStateOf<Asked?>(null) }
+    val ask = { track: AyahTrack, at: Offset? -> asked = Asked(track, wordOnScreen.index.takeIf { wordByWord && reciting == null }, at) }
     // Longer than its place at its usual size, whichever way it is shown now.
     var ayahIsLong by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
@@ -340,7 +342,7 @@ fun PlayerScreen(
                     ReaderHeader(
                         state = state,
                         wordView = wordByWord,
-                        onAyahOptions = if (tapHasOptions) ({ asked = nowOn?.let { it to null } }) else null,
+                        onAyahOptions = if (tapHasOptions) ({ nowOn?.let { ask(it, null) } }) else null,
                         showTranslation = showTranslation,
                         showWordMeanings = showWordMeanings,
                         allLearned = allLearned,
@@ -441,7 +443,8 @@ fun PlayerScreen(
                             },
                             onPlayWord = { viewModel.playWord(it) },
                             wordFileMode = wordFileMode,
-                            onAsk = nowOn?.takeIf { tapHasOptions }?.let { track -> { at -> asked = track to at } },
+                            onAsk = nowOn?.takeIf { tapHasOptions }?.let { track -> { at -> ask(track, at) } },
+                            wordOnScreen = wordOnScreen,
                             onHold = { menuOpen = true },
                             onRoomBelow = { roomBelow = it },
                             onLong = { ayahIsLong = it },
@@ -449,19 +452,28 @@ fun PlayerScreen(
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
-                    asked?.let { (track, at) ->
+                    asked?.let { (track, word, at) ->
                         val still = nowOn?.globalId == track.globalId
-                        val onward = { if (still) viewModel.next() }
+                        val onward = { if (still) wordOnScreen.step?.invoke(1) ?: viewModel.next() }
+                        val repeatWord by PlayerSettings.repeatWordFlow.collectAsState()
                         TapMenu(
                             at = at,
-                            title = Pin.placeOf(track.globalId),
-                            words = wordFileMode,
-                            repeating = state.repeatMode == RepeatMode.AYAH && !PlayerSettings.repeatWord,
+                            title = Pin.placeOf(track.globalId) + word?.let { " · " + tx("word {n}").replace("{n}", "${it + 1}") }.orEmpty(),
+                            words = wordFileMode || word != null,
+                            wordView = wordByWord,
+                            repeating = if (word != null) repeatWord else state.repeatMode == RepeatMode.AYAH && !repeatWord,
                             onNext = onward,
-                            onRepeat = { on -> if (on) onPlayRequested { viewModel.repeatAyah(track) } else viewModel.setRepeatMode(RepeatMode.OFF) },
+                            onRepeat = { on ->
+                                when {
+                                    on && word != null -> onPlayRequested { viewModel.repeatWordOf(track, word) }
+                                    on -> onPlayRequested { viewModel.repeatAyah(track) }
+                                    word != null -> viewModel.setRepeatWord(false)
+                                    else -> viewModel.setRepeatMode(RepeatMode.OFF)
+                                }
+                            },
                             pinned = isPinned(track),
                             onTafsir = { tafsirOf = track },
-                            onWordByWord = { viewModel.setWordView(true) },
+                            onWordView = { viewModel.setWordView(it) },
                             onShare = { sharing = track },
                             onPin = { pinOrEdit(track) },
                             onAlways = { PlayerSettings.tapChoice = TapChoice.NEXT; onward() },

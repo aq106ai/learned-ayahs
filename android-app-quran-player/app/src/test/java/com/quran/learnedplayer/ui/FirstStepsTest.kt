@@ -93,6 +93,7 @@ class FirstStepsTest {
         var open by mutableStateOf(true)
         var repeating by mutableStateOf(false)
         var words by mutableStateOf(false)
+        var wordView by mutableStateOf(false)
         val chosen = mutableListOf<String>()
         compose.setContent {
             Box(Modifier.fillMaxSize()) {
@@ -100,12 +101,13 @@ class FirstStepsTest {
                     at = Offset(300f, 500f).takeUnless { words },
                     title = "Al-Fatihah · Ayah 2",
                     words = words,
+                    wordView = wordView,
                     repeating = repeating,
                     onNext = { chosen += "next" },
                     onRepeat = { chosen += "repeat $it" },
                     pinned = repeating,
                     onTafsir = { chosen += "tafsir" },
-                    onWordByWord = { chosen += "words" },
+                    onWordView = { chosen += "words $it" },
                     onShare = { chosen += "share" },
                     onPin = { chosen += "pin" },
                     onAlways = { chosen += "always" },
@@ -114,6 +116,7 @@ class FirstStepsTest {
             }
         }
         compose.onNodeWithText("Al-Fatihah · Ayah 2").assertIsDisplayed()
+        compose.onNodeWithText("Play & Repeat").assertIsDisplayed()
         for (tag in listOf(TAG_TAP_NEXT, TAG_TAP_REPEAT, TAG_TAP_TAFSIR, TAG_TAP_WORD_BY_WORD, TAG_TAP_SHARE, TAG_TAP_PIN, TAG_TAP_ALWAYS)) {
             open = true
             compose.waitForIdle()
@@ -121,7 +124,7 @@ class FirstStepsTest {
             compose.waitForIdle()
             assertEquals(tag, false, open)
         }
-        assertEquals(listOf("next", "repeat true", "tafsir", "words", "share", "pin", "always"), chosen)
+        assertEquals(listOf("next", "repeat true", "tafsir", "words true", "share", "pin", "always"), chosen)
         repeating = true
         words = true
         open = true
@@ -132,5 +135,12 @@ class FirstStepsTest {
         compose.onNodeWithText("Stop repeating").performClick()
         compose.waitForIdle()
         assertEquals("repeat false", chosen.last())
+        wordView = true
+        open = true
+        compose.waitForIdle()
+        compose.onNodeWithTag(TAG_TAP_WORD_BY_WORD).assertDoesNotExist()
+        compose.onNodeWithText("View Full Ayah").performClick()
+        compose.waitForIdle()
+        assertEquals("words false", chosen.last())
     }
 }

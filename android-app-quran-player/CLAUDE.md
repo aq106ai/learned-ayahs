@@ -240,11 +240,15 @@ three dots and the surah list end them.
 **A tap on the whole ayah shows its options** (`ui/TapMenu.kt`, web `views/tapMenu.js`), because moving on at once surprised
 people. "Next ayah on every tap" ends that; the other choices do not. Settings has the three answers to a tap (`TapChoice`:
 options, next ayah, nothing), always all three, so that each can be had back; the saved settings are still `tapToAdvance`
-and `tapAsks`. The choices are about the ayah that was tapped, though the sound may have gone on. In the word-by-word view
-a tap still turns to the next word: that is how one reads there.
+and `tapAsks`. The choices are about the ayah that was tapped, though the sound may have gone on. **The word-by-word view has
+the same options** (the owner's wish: a tap there used to turn to the next word, and he missed the menu), the first two about
+the word: "Next word", and "Play & Repeat", which starts Repeat: Word at the word that was tapped (`repeatWordOf`, web
+`playWordOnRepeat`), as it starts Repeat: Ayah in the other view. An ayah without word timings plays Quran.com's clip of the
+word, on both. The word on screen is `WordOnScreen`, because the sound may
+be at another. Nothing but the person closes an open menu.
 
 **What is about the ayah is in those options, and what is about the player in the three dots** (the owner's division). Word
-by Word, Tafsir, Share and Pin are in the options; whenever a tap has none (the next ayah, nothing, the word view, nothing
+by Word / View Full Ayah, Tafsir, Share and Pin are in the options; whenever a tap has none (the next ayah, nothing, nothing
 loaded) they are in the three dots, where they always were. While it has, the three dots begin with "Ayah options", which
 opens the same menu: a keyboard and a screen reader have no other way to it. Playing and reciting are not in the options,
 because their buttons are on screen. **Fit to screen / Auto scroll** is in neither: it is a button under the ayah, beside the

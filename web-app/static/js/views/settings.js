@@ -55,7 +55,7 @@ export function settingsView({ store, engine, server, params = [] }) {
         chips[i].setAttribute('aria-checked', String(choice === chosen));
         chips[i].setAttribute('aria-pressed', String(choice === chosen));
       });
-      words.hidden = chosen === TapChoice.NOTHING;
+      words.hidden = chosen !== TapChoice.NEXT;
     }
     draw();
     return h('div', { class: 'toggle-row' }, h('div', { class: 'text' },

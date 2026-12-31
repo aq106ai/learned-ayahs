@@ -412,6 +412,24 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    /** Plays the word at [index] of [track], which was tapped, again and again, until Next. */
+    fun repeatWordOf(track: AyahTrack, index: Int) {
+        PlayerStateHolder.followListOnPlay = false
+        PlayerSettings.repeatWord = true
+        PlayerSettings.repeatMode = RepeatMode.OFF
+        val mode = PlayerStateHolder.uiState.value.mode
+        PlayerStateHolder.updateMode(mode, RepeatMode.OFF)
+        // At once: the word reader follows the word that plays, and would turn away until the service has said this.
+        PlayerStateHolder.uiState.value.let { now ->
+            if (now.currentTrack?.globalId == track.globalId) PlayerStateHolder.updateWordIndex(index, now.ayahWords.count { !it.isEnd })
+        }
+        if (PlayerStateHolder.isServiceReady()) {
+            sendModeIntent(mode, RepeatMode.OFF, track.surah, track.globalId, autoPlay = true, persistMode = false, startWord = index)
+        } else {
+            playWithService(startWord = index)
+        }
+    }
+
     /** Skip in the welcome: Al-Fatihah on screen, silent. The list may still be loading, and would take its place. */
     fun openFatiha() {
         viewModelScope.launch {
@@ -651,7 +669,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         startPlaybackService(autoPlay = false, startGlobal = PlaybackService.START_FROM_LAST_POSITION, surah = 0)
     }
 
-    private fun playWithService() {
+    private fun playWithService(startWord: Int = -1) {
         if (PlaylistStore.latest == null) return
         // The holder's own state: this ViewModel's copy of it can still be behind a queue set just now.
         val current = PlayerStateHolder.uiState.value.currentTrack
@@ -662,7 +680,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             PlayerStateHolder.play()
         } else {
             PlayerStateHolder.updateStarting(true) // the service says how it goes on
-            startPlaybackService(autoPlay = true, startGlobal = current?.globalId ?: 0)
+            startPlaybackService(autoPlay = true, startGlobal = current?.globalId ?: 0, startWord = startWord)
         }
         savePlayed?.cancel()
         savePlayed = viewModelScope.launch {
@@ -1043,6 +1061,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         autoPlay: Boolean,
         startGlobal: Int,
         surah: Int = PlayerStateHolder.uiState.value.currentTrack?.surah ?: 0,
+        startWord: Int = -1,
     ) {
         if (PlaylistStore.latest == null) return
         val context = getApplication<Application>()
@@ -1054,6 +1073,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             putExtra(PlaybackService.EXTRA_REPEAT, PlayerSettings.repeatMode.name)
             putExtra(PlaybackService.EXTRA_SURAH, surah)
             putExtra(PlaybackService.EXTRA_START_GLOBAL, startGlobal)
+            putExtra(PlaybackService.EXTRA_START_WORD, startWord)
         }
         startServiceCompat(context, intent)
     }
@@ -1066,6 +1086,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         autoPlay: Boolean = false,
         persistMode: Boolean = true,
         keepPosition: Boolean = false,
+        startWord: Int = -1,
     ) {
         val context = getApplication<Application>()
         val intent = Intent(context, PlaybackService::class.java).apply {
@@ -1077,6 +1098,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             putExtra(PlaybackService.EXTRA_AUTO_PLAY, autoPlay)
             putExtra(PlaybackService.EXTRA_PERSIST_MODE, persistMode)
             putExtra(PlaybackService.EXTRA_KEEP_POSITION, keepPosition)
+            putExtra(PlaybackService.EXTRA_START_WORD, startWord)
         }
         startServiceCompat(context, intent)
     }

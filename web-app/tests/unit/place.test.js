@@ -47,6 +47,27 @@ function open(store = new Store()) {
 
 beforeEach(() => kept.clear());
 
+test('one word at a time, a list of one ayah that repeats begins again after its last word, and late meanings turn no page', async () => {
+  const { wordReader } = await import('../../static/js/views/wordReader.js');
+  globalThis.Node = class extends EventTarget {
+    children = []; style = {}; dataset = {}; classList = { add() {}, remove() {}, toggle() {} };
+    setAttribute() {}
+    append() {}
+    replaceChildren(...to) { this.children = to; }
+  };
+  const node = () => new Node();
+  Object.assign(document, { createElement: node, createElementNS: node, createTextNode: node });
+  seed([id(1, 1)], id(1, 1), { repeatMode: RepeatMode.SURAH });
+  const { engine } = open();
+  await engine.loadAyahData(engine.track);
+  const reader = wordReader({ engine, store: engine.store });
+  const steps = (delta) => Array.from({ length: 5 }, () => { reader.step(delta); return reader.word + 1; });
+  assert.deepEqual(steps(1), [2, 3, 4, 1, 2]);
+  engine.emit('track');
+  assert.equal(reader.word + 1, 2);
+  assert.deepEqual(steps(-1), [1, 4, 3, 2, 1]);
+});
+
 test('a pin or a surah outside the learned list does not take the place in it', () => {
   for (const go of [(e) => e.goToPin(id(67, 12)), (e) => e.reviseSurah(67), (e) => e.playGlobal(id(67, 12), { autoplay: false })]) {
     seed(list, id(2, 100));

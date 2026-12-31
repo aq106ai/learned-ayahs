@@ -15,18 +15,18 @@ adb shell svc power stayon true
 prepare_device
 
 adb shell run-as "$app" rm -rf files/screenshots || true
-instrument PinShotsEnglish
-instrument PinShotsDark
-instrument PinShotsUrdu
-instrument PinShotsArabic
-instrument PinShotsIndonesian
+instrument StepShotsEnglish
+instrument StepShotsDark
+instrument StepShotsUrdu
+instrument StepShotsArabic
+instrument StepShotsIndonesian
 adb shell wm size 720x1280 && adb shell wm density 360
 sleep 5
-instrument PinShotsEnglish
-instrument PinShotsDark
-instrument PinShotsUrdu
-instrument PinShotsArabic
-instrument PinShotsIndonesian
+instrument StepShotsEnglish
+instrument StepShotsDark
+instrument StepShotsUrdu
+instrument StepShotsArabic
+instrument StepShotsIndonesian
 
 # Replace the previous set, so a shot that failed this time cannot leave an old one behind.
 rm -rf "$out" && mkdir -p "$out"

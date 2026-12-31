@@ -1,6 +1,8 @@
 package com.quran.learnedplayer.ui.video
 
 import com.quran.learnedplayer.ui.i18n.tx
+import com.quran.learnedplayer.data.LanguageContent
+import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.ui.settings.rememberEditionName
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -119,7 +121,7 @@ fun VideoMakerScreen(
     var pickingSurah by remember { mutableStateOf(false) }
     var sharingText by remember { mutableStateOf(false) }
     var textArabic by remember { mutableStateOf(true) }
-    var textEnglish by remember { mutableStateOf(true) }
+    var textEnglish by remember { mutableStateOf(!LanguageContent.isHidden || PlayerSettings.showAyahTranslation || PlayerSettings.showWordTranslations) }
     var textWorking by remember { mutableStateOf(false) }
     var textError by remember { mutableStateOf<String?>(null) }
 

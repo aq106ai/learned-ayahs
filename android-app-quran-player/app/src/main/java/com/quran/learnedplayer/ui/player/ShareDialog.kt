@@ -1,6 +1,8 @@
 package com.quran.learnedplayer.ui.player
 
 import com.quran.learnedplayer.ui.i18n.tx
+import com.quran.learnedplayer.data.LanguageContent
+import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.ui.settings.rememberTranslationLanguageName
 import android.widget.Toast
 import androidx.compose.foundation.verticalScroll
@@ -69,7 +71,7 @@ fun ShareDialog(
     val scope = rememberCoroutineScope()
     var aspect by remember { mutableStateOf(VideoAspect.PORTRAIT) }
     var arabic by remember { mutableStateOf(true) }
-    var english by remember { mutableStateOf(true) }
+    var english by remember { mutableStateOf(!LanguageContent.isHidden || PlayerSettings.showAyahTranslation || PlayerSettings.showWordTranslations) }
     var working by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
 

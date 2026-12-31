@@ -21,7 +21,6 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - An ayah unmarked since, or a pin outside your learned list, made the app open at the first learned ayah the next time. It now opens where you were in your list, and so does going back to **Revise Learned Ayahs** from such a pin.
 - Opening the app while a recitation went on without it leaves that to play.
 - When **Save learned ayahs for offline** ended with a whole surah open, the next tap could play another ayah than the one shown.
-- **Recite** in the menu of a tapped ayah recites that ayah, also when the player has moved on since the tap.
 
 ### Fixed (web)
 - With the app open in two tabs, the one opened earlier could write its old list over the ayahs, bookmarks and settings changed in the other. Tabs now take in each other's changes, unmarking included, and show them at once.
@@ -39,7 +38,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - **The first Play starts at once.** It used to save up to three audio files first, and on a slow connection it seemed to do nothing. The sound is now streamed straight away, the Play button shows a ring while it loads, and the files are saved for offline use after that.
 
 ### Added (both apps)
-- **Pins, in place of bookmarks.** **Pin this ayah**, in the player's three dots, pins the ayah you are on, and a pin then shows beside its name; tap it to change it. Give the pin a name, or leave it and it shows its ayah. When you get further, pin the new ayah and choose the pin that should come along: it moves there. You can have as many as you like, two on one ayah too.
+- **Pins, in place of bookmarks.** **Pin this ayah**, among the options of the ayah or in the player's three dots, pins the ayah you are on, and a pin then shows beside its name; tap it to change it. Give the pin a name, or leave it and it shows its ayah. When you get further, pin the new ayah and choose the pin that should come along: it moves there. You can have as many as you like, two on one ayah too.
   - The **Pinned** tab of the surah list has them all, and is there only when you have pinned something. The pencil beside a pin changes its name, moves it to any ayah or removes it, and a removed pin can be put back with **Undo**.
   - **Your bookmarks are pins now.** None is lost, and files exported before still bring theirs.
   - With an account on a copy of the web app that has its own server, pins, their names and their moves follow you between browsers. On Android they stay on the phone; **Export** and **Import** now carry them between the two.
@@ -48,7 +47,10 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - **A new, shorter welcome: three full-screen steps instead of six pages.** The first shows what the app does, listening and reciting from memory. The second asks **What do you know by heart?**, with big buttons for Al-Fatihah, the last 10 surahs, Juz 30 and the whole Qur'an; **Something else** has every other way of marking. The third begins your revision, with **Listen** or **Recite**. Every step after the first has **Back**, and a tap outside no longer closes it. If you have already seen the old welcome, this one does not appear by itself; it is in Settings on Android and under About on the web.
 - **Skip** in the welcome opens the player on Al-Fatihah with nothing playing, or on what you had marked by then.
 - **Short tips the first time**, after Skip or when you come by a link to an ayah: that you can recite with the microphone button, and where to mark what you have learned so that you can revise only that. Each points at its button and leaves by itself after a few seconds, or at one tap. Another, once for everyone, says that a swipe moves between ayahs, where the ayah leaves room for it.
-- **A tap on the ayah asks what to do**: go to the next ayah, play this one on repeat, play the surah from here, or recite. It used to move on at once, which surprised people. Choose **Always go to the next ayah when I tap** and it does that from then on; so does turning on **Tap to advance** in Settings.
+- **A tap on the ayah shows its options**: the next ayah, repeat this one, tafsir, word by word, share and pin. It used to move on at once, which surprised people. Choose **Next ayah on every tap** and it does that from then on. **When you tap the ayah**, in Settings, has all three: show the options, go to the next ayah, or do nothing.
+- **A shorter three-dot menu.** What is about the ayah is in the options above, and the three dots keep what is about the player. **Ayah options** there opens them too. If a tap does something else, everything is in the three dots as before.
+- **Fit to screen / Auto scroll** is no longer in the menu, since it did nothing for most ayahs. It is a small button under the ayah, only when the ayah is too long for the screen.
+- **The translation and word meanings follow the app's language.** Choose Urdu or Indonesian for the app, in the welcome or in Settings, and they change with it; they download the first time. In Arabic there is none to show, so both are hidden, and they come back with another language. Someone new gets them in the language of their phone or browser. If you already use the app, nothing changes until you choose a language, and you can still choose any other translation in Settings.
 - **The three-dot menu from the ayah itself**: right-click it on a computer, or press and hold it on a phone.
 - **Word clips** is now **Recite individual words**, below the reciter, which it turns off while it is on.
 - With nothing marked yet, the surah list leads with one button, **Choose what you know**. Once something is marked, it has **Start revising**.

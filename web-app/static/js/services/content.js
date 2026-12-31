@@ -49,10 +49,10 @@ export async function usableFace(face) {
 
 /** For labels: the chosen edition's name, before and after the catalog loads. */
 export const editionNameSync = () => currentEditionSync()?.name ?? 'Saheeh International';
-/** For labels like the Arabic / English chips: the chosen translation's language. */
+/** For labels like the Arabic / English chips: the chosen translation's language, in its own script. */
 export function translationLanguageSync() {
   const e = currentEditionSync();
-  return e ? catalogRules.languageName(catalogLoaded, e.language) : 'English';
+  return e ? catalogLoaded.languages[e.language]?.nativeName ?? catalogRules.languageName(catalogLoaded, e.language) : 'English';
 }
 
 const listeners = new Set();

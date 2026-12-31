@@ -27,7 +27,8 @@ import { introIsOpen, introWasOpen, showIntro } from './views/intro.js';
 import { applySceneColours } from './views/sceneColours.js';
 import { applyMushafStyle } from './views/quranText.js';
 
-import { applyDocumentLanguage, tx } from './core/i18n.js';
+import { applyDocumentLanguage, tx, uiLanguage } from './core/i18n.js';
+import { contentIsBehind, followLanguage } from './core/contentLanguage.js';
 const ROUTES = {
   player: playerView,
   surahs: surahsView,
@@ -295,7 +296,10 @@ async function boot() {
 
   // The chosen translation and word-meaning language (by catalog id) follow the settings.
   content.bindSettings(() => store.settings);
-  content.loadCatalog().then(applyTheme, () => {});
+  const catalog = content.loadCatalog();
+  catalog.then(applyTheme, () => {});
+  // The app's language has changed: the translation and the word meanings with it, before anything shows them.
+  if (contentIsBehind(uiLanguage(), store)) await catalog.then((c) => followLanguage(store, c, uiLanguage()), () => {});
   quran.setMeaningSource((surah, ayah) => content.meaningsSync(surah, ayah));
 
   engine = new PlayerEngine(store, { proxy: Boolean(server.available && server.audioProxy) });

@@ -97,35 +97,39 @@ class FirstStepsTest {
         compose.setContent {
             Box(Modifier.fillMaxSize()) {
                 if (open) TapMenu(
-                    at = Offset(300f, 500f),
+                    at = Offset(300f, 500f).takeUnless { words },
                     title = "Al-Fatihah · Ayah 2",
                     words = words,
                     repeating = repeating,
                     onNext = { chosen += "next" },
                     onRepeat = { chosen += "repeat $it" },
-                    onSurah = { chosen += "surah" },
-                    onRecite = { chosen += "recite" },
+                    pinned = repeating,
+                    onTafsir = { chosen += "tafsir" },
+                    onWordByWord = { chosen += "words" },
+                    onShare = { chosen += "share" },
+                    onPin = { chosen += "pin" },
                     onAlways = { chosen += "always" },
                     onDismiss = { open = false },
                 )
             }
         }
         compose.onNodeWithText("Al-Fatihah · Ayah 2").assertIsDisplayed()
-        for (tag in listOf(TAG_TAP_NEXT, TAG_TAP_REPEAT, TAG_TAP_SURAH, TAG_TAP_RECITE, TAG_TAP_ALWAYS)) {
+        for (tag in listOf(TAG_TAP_NEXT, TAG_TAP_REPEAT, TAG_TAP_TAFSIR, TAG_TAP_WORD_BY_WORD, TAG_TAP_SHARE, TAG_TAP_PIN, TAG_TAP_ALWAYS)) {
             open = true
             compose.waitForIdle()
             compose.onNodeWithTag(tag).assertIsDisplayed().performClick()
             compose.waitForIdle()
             assertEquals(tag, false, open)
         }
-        assertEquals(listOf("next", "repeat true", "surah", "recite", "always"), chosen)
+        assertEquals(listOf("next", "repeat true", "tafsir", "words", "share", "pin", "always"), chosen)
         repeating = true
         words = true
         open = true
         compose.waitForIdle()
         compose.onNodeWithText("Next word").assertIsDisplayed()
-        compose.onNodeWithText("Always go to the next word when I tap").assertIsDisplayed()
-        compose.onNodeWithText("Stop repeating this ayah").performClick()
+        compose.onNodeWithText("Next word on every tap").assertIsDisplayed()
+        compose.onNodeWithText("Edit pin").assertIsDisplayed()
+        compose.onNodeWithText("Stop repeating").performClick()
         compose.waitForIdle()
         assertEquals("repeat false", chosen.last())
     }

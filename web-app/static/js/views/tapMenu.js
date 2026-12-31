@@ -1,9 +1,18 @@
-// What a tap on the ayah asks, until "always" is chosen: someone new does not know that it moves on to the next
-// ayah. Android's is ui/TapMenu.kt; the player (views/player.js) says what each choice does.
+// The options of the ayah, at a tap on it until "on every tap" is chosen: someone new does not know that a tap moves on
+// to the next ayah. Android's is ui/TapMenu.kt; the player (views/player.js) says what each choice does, and has
+// "Ayah options" in the three dots, for whoever does not tap.
 
 import { h, icon } from '../lib/dom.js';
 
 const EDGE = 8;
+
+/** What a tap on the ayah does. Two settings hold it: `tapToAdvance`, and `tapAsks` for the options. */
+export const TapChoice = Object.freeze({ OPTIONS: 'options', NEXT: 'next', NOTHING: 'nothing' });
+export const tapChoice = ({ tapToAdvance, tapAsks }) => (!tapToAdvance ? TapChoice.NOTHING : tapAsks ? TapChoice.OPTIONS : TapChoice.NEXT);
+export function chooseTap(store, choice) {
+  if (choice !== TapChoice.NOTHING) store.setSetting('tapAsks', choice === TapChoice.OPTIONS);
+  store.setSetting('tapToAdvance', choice !== TapChoice.NOTHING);
+}
 
 /**
  * A small menu beside the tap. `items`: {label, icon, testid, act}, with null for a line between two. A tap

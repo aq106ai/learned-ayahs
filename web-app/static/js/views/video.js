@@ -15,6 +15,7 @@ import { BackgroundScenes, THEMES, theme, variant } from '../video/scenes.js';
 import { copyPlain, sharePlain, shareTextOf } from '../video/shareText.js';
 import { editionNameSync, translationLanguageSync } from '../services/content.js';
 
+import { contentIsHidden } from '../core/contentLanguage.js';
 import { tx } from '../core/i18n.js';
 const DEFAULT_SURAH_AYAHS = 10;
 const PREVIEW_W = 540;
@@ -40,9 +41,9 @@ export function videoView({ store, engine, server, go, params }) {
     toAyah: ayah >= 1 && ayah <= count ? ayah : Math.min(count, DEFAULT_SURAH_AYAHS),
     reciter: store.settings.reciter,
     aspect: 'PORTRAIT',
-    wordByWord: true,
+    wordByWord: !contentIsHidden(),
     wordFocus: false,
-    fullTranslation: true,
+    fullTranslation: !contentIsHidden(),
     opening: !(ayah > 1),
     bismillah: fromAyah === 1 && bismillahAllowed(surah, fromAyah),
     endCard: true,
@@ -50,9 +51,9 @@ export function videoView({ store, engine, server, go, params }) {
     photos: false,
     credits: false,
   };
-  let textArabic = true;
-  let textEnglish = true;
   if (params[2] === 'player') options = likeThePlayer(options, store.settings);
+  let textArabic = true;
+  let textEnglish = !contentIsHidden() || options.fullTranslation || options.wordByWord;
 
   const exporter = new VideoExporter({ proxy: Boolean(server.available && server.audioProxy) && !store.settings.streamDirect });
   const request = () => ({ ...options, reciter: reciterFromKey(options.reciter) });

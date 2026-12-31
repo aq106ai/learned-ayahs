@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.quran.learnedplayer.data.AppTheme
 import com.quran.learnedplayer.data.LearnedAyahsStore
+import com.quran.learnedplayer.data.HiddenContent
 import com.quran.learnedplayer.data.Reciter
 import com.quran.learnedplayer.data.SurahNames
 import com.quran.learnedplayer.data.WordReciter
@@ -104,6 +105,28 @@ enum class AyahOverflowMode {
     }
 }
 
+/** What a tap on the ayah does. Two settings hold it: [PlayerSettings.tapToAdvance], and [PlayerSettings.tapAsks] for the options. */
+enum class TapChoice {
+    /** The ayah's options come up (`ui/TapMenu.kt`). */
+    OPTIONS,
+
+    /** On to the next ayah. */
+    NEXT,
+    NOTHING,
+    ;
+
+    val label: String
+        get() = when (this) {
+            OPTIONS -> tx("Show options")
+            NEXT -> tx("Next ayah")
+            NOTHING -> tx("Do nothing")
+        }
+
+    companion object {
+        fun of(tapToAdvance: Boolean, tapAsks: Boolean): TapChoice = if (!tapToAdvance) NOTHING else if (tapAsks) OPTIONS else NEXT
+    }
+}
+
 /** The label shown wherever the active mode is surfaced (notification, mini bar, playlist headers). */
 fun playbackModeLabel(mode: PlaybackMode, repeatMode: RepeatMode, repeatWord: Boolean = PlayerSettings.repeatWord): String = when {
     repeatWord && mode == PlaybackMode.FULL_SURAH -> tx("Full surah · repeat word")
@@ -159,6 +182,8 @@ object PlayerSettings {
     private const val KEY_TAFSIR_EDITION = "tafsir_edition"
     private const val KEY_MUSHAF_STYLE = "mushaf_style"
     private const val KEY_UI_LANGUAGE = "ui_language"
+    private const val KEY_CONTENT_LANGUAGE = "content_language"
+    private const val KEY_HIDDEN_CONTENT = "hidden_content"
 
     /** Catalog ids (`data/ContentCatalog.kt`). A saved id the catalog no longer has falls back there. */
     const val DEFAULT_TRANSLATION_EDITION = "en-saheeh"
@@ -171,9 +196,14 @@ object PlayerSettings {
 
     private var prefs: SharedPreferences? = null
 
+    /** Nothing was ever saved before this start of the app. */
+    var freshInstall: Boolean = false
+        private set
+
     /** Call once from Application.onCreate to restore persisted settings. */
     fun init(context: Context) {
         prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        freshInstall = prefs?.all?.isEmpty() == true
         _revisionDelay.value = prefs?.getInt(KEY_REVISION_DELAY, 0) ?: 0
         _seenIntro.value = prefs?.getBoolean(KEY_SEEN_INTRO, false) ?: false
         _reciter.value = Reciter.fromKey(prefs?.getString(KEY_RECITER, null))
@@ -395,12 +425,19 @@ object PlayerSettings {
     private val _tapAsks = MutableStateFlow(true)
     val tapAsksFlow: StateFlow<Boolean> = _tapAsks.asStateFlow()
 
-    /** A tap on the ayah asks what to do (`ui/TapMenu.kt`), until "always" is chosen there or in Settings. */
+    /** A tap on the ayah shows its options (`ui/TapMenu.kt`), or, once that is chosen there or in Settings, moves on. */
     var tapAsks: Boolean
         get() = _tapAsks.value
         set(value) {
             _tapAsks.value = value
             prefs?.edit()?.putBoolean(KEY_TAP_ASKS, value)?.apply()
+        }
+
+    var tapChoice: TapChoice
+        get() = TapChoice.of(tapToAdvance, tapAsks)
+        set(value) {
+            if (value != TapChoice.NOTHING) tapAsks = value == TapChoice.OPTIONS
+            tapToAdvance = value != TapChoice.NOTHING
         }
 
     private val _ayahOverflowMode = MutableStateFlow(AyahOverflowMode.DEFAULT)
@@ -526,6 +563,18 @@ object PlayerSettings {
         set(value) {
             _uiLanguage.value = value
             prefs?.edit()?.putString(KEY_UI_LANGUAGE, value)?.commit()
+        }
+
+    /** The app's language that the translation and word meanings last followed (`data/LanguageContent.kt`); null before any. */
+    var contentLanguage: String?
+        get() = prefs?.getString(KEY_CONTENT_LANGUAGE, null)
+        set(value) { prefs?.edit()?.putString(KEY_CONTENT_LANGUAGE, value)?.apply() }
+
+    /** What a language without a translation has hidden, to be shown again with the next one. */
+    var hiddenContent: HiddenContent?
+        get() = prefs?.getString(KEY_HIDDEN_CONTENT, null)?.let { HiddenContent(words = 'w' in it, ayah = 'a' in it) }
+        set(value) {
+            prefs?.edit()?.putString(KEY_HIDDEN_CONTENT, value?.let { (if (it.words) "w" else "") + (if (it.ayah) "a" else "") })?.apply()
         }
 
     private val _seekInsideAyahAudio = MutableStateFlow(false)

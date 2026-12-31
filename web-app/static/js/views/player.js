@@ -24,7 +24,7 @@ import { surahPanel } from './surahPanel.js';
 import { editPin, pinCard } from './pins.js';
 import { startTip } from './tip.js';
 import { pointingTips, swipeTip } from './firstTips.js';
-import { tapMenu } from './tapMenu.js';
+import { TapChoice, chooseTap, tapChoice, tapMenu } from './tapMenu.js';
 import { playerBackground } from './playerBackground.js';
 import { download } from './video.js';
 import { showTafsir } from './tafsir.js';
@@ -40,6 +40,7 @@ import { BackgroundScenes, THEMES, variant } from '../video/scenes.js';
 import { copyPlain, sharePlain, shareTextOf } from '../video/shareText.js';
 import { onContentLoaded, translationLanguageSync } from '../services/content.js';
 
+import { contentIsHidden } from '../core/contentLanguage.js';
 import { tx } from '../core/i18n.js';
 export function playerView({ store, engine, server, go, guide, byLink = false }) {
   // One word at a time on screen, or the whole ayah. What plays is separate (engine.wordPlayback).
@@ -85,7 +86,15 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     else engine.setMode(mode);
   };
   const learnedInSurah = (surah) => learnedCountsBySurah(store.learned).get(surah) ?? 0;
+  /** A tap on the ayah brings up what can be done with it (askTap). */
+  const tapHasOptions = () => Boolean(engine.track) && !wordView() && tapChoice(store.settings) === TapChoice.OPTIONS;
+  const tafsir = ({ surah, ayah }) => showTafsir(store, surah, ayah);
+  /**
+   * What is about the ayah is in the options of a tap on it, and here is what is about the player. Where a tap does
+   * something else, all of it is here.
+   */
   function renderMenu() {
+    const options = tapHasOptions();
     const other = engine.mode === PlaybackMode.FULL_SURAH ? PlaybackMode.REVISE : PlaybackMode.FULL_SURAH;
     const translated = store.settings.showAyahTranslation;
     const meanings = store.settings.showWordTranslations;
@@ -93,25 +102,22 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     // enough: Full Surah Mode is also the way to all the other surahs.
     const sameList = other === PlaybackMode.FULL_SURAH && store.learned.size >= TOTAL_AYAHS;
     menuItems.replaceChildren(...[
+      // The way to them by keyboard, by a screen reader, and for whoever knew them here.
+      options ? menuItem(tx('Ayah options'), 'tap', 'ayah-options', () => askTap()) : null,
       sameList ? null : menuItem(other === PlaybackMode.REVISE ? tx('Revise Learned Ayahs') : tx('Full Surah Mode'), 'repeat', `mode-${other}`, () => chooseMode(other)),
       wordView()
         ? menuItem(tx('View Full Ayah'), 'type', 'view-ayah', showAyah)
-        : menuItem(tx('Word by Word'), 'type', 'toggle-word-by-word', showWords),
-      // Long ayahs is about what is on screen now, so it sits with the other view switches
-      // rather than in Settings. The word reader pages a word at a time and never overflows.
-      wordView() ? null : menuItem(
-        store.settings.ayahOverflowMode === 'AUTO_SCROLL' ? tx('Fit to screen') : tx('Auto scroll'),
-        'layers', 'toggle-overflow',
-        () => store.setSetting('ayahOverflowMode', store.settings.ayahOverflowMode === 'AUTO_SCROLL' ? 'FIT_TO_SCREEN' : 'AUTO_SCROLL'),
-      ),
+        : options ? null : menuItem(tx('Word by Word'), 'type', 'toggle-word-by-word', showWords),
       menuItem(translated ? tx('Hide Translation') : tx('Show Translation'), 'globe', 'toggle-translation', () => store.setSetting('showAyahTranslation', !translated)),
       menuItem(meanings ? tx('Hide Word Meanings') : tx('Show Word Meanings'), 'layers', 'toggle-word-meanings', () => store.setSetting('showWordTranslations', !meanings)),
       store.settings.recite && (store.mistakes.length || store.checks.length)
         ? menuItem(reviewLabel(store.mistakes.length, store.checks.length), 'mic', 'open-mistakes', () => openMistakesPanel()) : null,
       h('hr'),
-      menuItem(pinnedHere() ? tx('Edit pin') : tx('Pin this ayah'), 'pin', 'pin-this-ayah', () => pinOrEdit(), !engine.track),
-      menuItem(tx('Tafsir'), 'book', 'tafsir', () => { if (engine.track) showTafsir(store, engine.track.surah, engine.track.ayah); }, !engine.track),
-      menuItem(tx('Share'), 'share', 'share', () => openShareDialog(), !engine.track),
+      ...(options ? [] : [
+        menuItem(pinnedAt() ? tx('Edit pin') : tx('Pin this ayah'), 'pin', 'pin-this-ayah', () => pinOrEdit(), !engine.track),
+        menuItem(tx('Tafsir'), 'book', 'tafsir', () => { if (engine.track) tafsir(engine.track); }, !engine.track),
+        menuItem(tx('Share'), 'share', 'share', () => openShareDialog(), !engine.track),
+      ]),
       menuItem(tx('Theme'), 'image', 'open-background', () => openBackgroundDialog()),
       menuItem(tx('Settings'), 'settings', 'player-settings', () => go('settings')),
     ].filter(Boolean));
@@ -228,12 +234,14 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     if (!engine.track) {
       readerEl.classList.remove('tap');
       readerHost.replaceChildren(emptyState());
+      renderFit(false);
       return;
     }
     if (renderedKind === 'word') {
       reader = wordReader({ engine, store, busy: () => menuEl.open });
       readerEl.classList.remove('tap');
       readerHost.replaceChildren(reader.el);
+      renderFit(false);
     } else {
       readerEl.classList.toggle('tap', store.settings.tapToAdvance && !reciting);
       readerHost.replaceChildren(wholeAyah());
@@ -264,19 +272,40 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   /** FIT_TO_SCREEN: shrink the ayah's font just enough that it fits without scrolling. */
   let fitFrame = 0;
   let disposed = false;
+  // Beside the pin, under the ayah: only for one that is too long for the screen, whichever way it is shown now.
+  const fitBtn = h('button', {
+    class: 'pin-btn', type: 'button', hidden: true, 'data-testid': 'fit-ayah',
+    onClick: () => store.setSetting('ayahOverflowMode', fits() ? 'AUTO_SCROLL' : 'FIT_TO_SCREEN'),
+  });
+  const fits = () => store.settings.ayahOverflowMode === 'FIT_TO_SCREEN';
+  function renderFit(long) {
+    const label = fits() ? tx('Auto scroll') : tx('Fit to screen');
+    if (fitBtn.title !== label) {
+      fitBtn.title = label;
+      fitBtn.setAttribute('aria-label', label);
+      fitBtn.replaceChildren(icon(fits() ? 'scroll' : 'fit'));
+    }
+    if (!long && document.activeElement === fitBtn) moreBtn.focus({ preventScroll: true });
+    fitBtn.hidden = !long;
+  }
+  const overflows = () => readerEl.scrollHeight > readerEl.clientHeight + 1 || readerEl.scrollWidth > readerEl.clientWidth + 1;
   function fitAyah() {
     cancelAnimationFrame(fitFrame);
     fitFrame = requestAnimationFrame(() => {
-      if (disposed || renderedKind !== 'whole' || !readerEl.isConnected) return;
+      if (disposed || !readerEl.isConnected) return;
+      if (renderedKind !== 'whole') { renderFit(false); return; }
       readerHost.style.removeProperty('--ayah-size');
-      if (store.settings.ayahOverflowMode !== 'FIT_TO_SCREEN') return;
+      readerHost.style.removeProperty('--ayah-fit');
+      renderFit(engine.words.length > 0 && readerEl.clientHeight > 0 && overflows());
+      if (!fits()) return;
       const first = readerHost.querySelector('.ar');
       if (!first || readerEl.clientHeight <= 0) return;
       const base = parseFloat(getComputedStyle(first).fontSize);
       const minimum = Math.min(base, parseFloat(getComputedStyle(document.documentElement).fontSize) * 1.1);
-      for (let size = base; size > minimum && (readerEl.scrollHeight > readerEl.clientHeight + 1 || readerEl.scrollWidth > readerEl.clientWidth + 1);) {
+      for (let size = base; size > minimum && overflows();) {
         size = Math.max(minimum, size - 1);
         readerHost.style.setProperty('--ayah-size', `${size}px`);
+        readerHost.style.setProperty('--ayah-fit', (size / base).toFixed(3));
       }
       // If translations still exceed the viewport, retain a top-accessible scroll fallback.
       if (reciting) reciting.keepInView();
@@ -339,50 +368,49 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     },
   });
 
-  /** What the tap is for. The choices are about the ayah that was tapped, though the sound may have gone on. */
+  /**
+   * What can be done with the ayah: `at` the tap, or in the middle, from the three dots. The choices are about the ayah
+   * that was tapped, though the sound may have gone on. Playing and reciting have their buttons on screen.
+   */
   let asked = null;
-  function askTap(at) {
-    const { globalId, surah, ayah } = engine.track;
+  function askTap(at = null) {
+    const t = engine.track;
+    if (!t) return;
+    const { globalId, surah, ayah } = t;
+    const middle = () => {
+      const { left, top, width, height } = readerEl.getBoundingClientRect();
+      return { x: left + width / 2, y: top + height / 4 };
+    };
     const still = () => engine.track?.globalId === globalId;
     const word = engine.wordPlayback;
     const onward = () => { if (still()) engine.next(); };
     const repeating = engine.repeat === RepeatMode.AYAH && !engine.repeatWord;
     asked?.close();
     asked = tapMenu({
-      at,
+      at: at ?? middle(),
       title: `${surahName(surah)} · ${tx('Ayah {n}', { n: ayah })}`,
       items: [
         { label: word ? tx('Next word') : tx('Next ayah'), icon: 'next', testid: 'tap-next', act: onward },
         repeating
-          ? { label: tx('Stop repeating this ayah'), icon: 'repeat', testid: 'tap-repeat', act: () => engine.setRepeat(RepeatMode.OFF) }
+          ? { label: tx('Stop repeating'), icon: 'repeat', testid: 'tap-repeat', act: () => engine.setRepeat(RepeatMode.OFF) }
           : {
-            label: tx('Play this ayah on repeat'), icon: 'repeat', testid: 'tap-repeat',
+            label: tx('Repeat this ayah'), icon: 'repeat', testid: 'tap-repeat',
             act: () => {
               if (!still()) engine.playGlobal(globalId);
               engine.setRepeat(RepeatMode.AYAH);
               if (!engine.playingOrAboutTo) engine.play();
             },
           },
-        {
-          label: tx('Play the surah from this ayah'), icon: 'play', testid: 'tap-surah',
-          act: () => {
-            if (engine.repeat === RepeatMode.AYAH || engine.repeatWord) engine.setRepeat(RepeatMode.OFF);
-            engine.playSurahFrom(surah, ayah);
-          },
-        },
-        store.settings.recite && offersAyah(surah, ayah) ? {
-          label: tx('Recite & review'), icon: 'mic', testid: 'tap-recite',
-          act: () => {
-            if (!still()) engine.playGlobal(globalId, { autoplay: false });
-            startReciting();
-          },
-        } : undefined,
+        { label: tx('Tafsir'), icon: 'book', testid: 'tap-tafsir', act: () => tafsir(t) },
+        { label: tx('Word by Word'), icon: 'type', testid: 'tap-word-by-word', act: showWords },
+        { label: tx('Share'), icon: 'share', testid: 'tap-share', act: () => openShareDialog(t) },
+        { label: pinnedAt(globalId) ? tx('Edit pin') : tx('Pin this ayah'), icon: 'pin', testid: 'tap-pin', act: () => pinOrEdit(globalId) },
         null,
         {
-          label: word ? tx('Always go to the next word when I tap') : tx('Always go to the next ayah when I tap'),
-          icon: 'check', testid: 'tap-always', act: () => { store.setSetting('tapAsks', false); onward(); },
+          label: word ? tx('Next word on every tap') : tx('Next ayah on every tap'),
+          icon: 'check', testid: 'tap-always', act: () => { chooseTap(store, TapChoice.NEXT); onward(); },
         },
-      ].filter((item) => item !== undefined),
+      ],
     });
   }
 
@@ -393,11 +421,10 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   // Pinned from the menu, at once, and the card says what else can be done with it. The pin beside the title is
   // there only on a pinned ayah: a button that is always there was one more thing for someone new to wonder about.
   const pins = pinCard({ store, edit: (id) => editPin(store, id, engine.track?.globalId) });
-  function pinnedHere() {
-    return Boolean(engine.track && store.isPinned(engine.track.globalId));
+  function pinnedAt(globalId = engine.track?.globalId) {
+    return Boolean(globalId && store.isPinned(globalId));
   }
-  function pinOrEdit() {
-    const { globalId } = engine.track;
+  function pinOrEdit(globalId = engine.track.globalId) {
     swipe.close(); // the pin's card comes up there
     const here = store.listPins(globalId);
     pins.close();
@@ -407,11 +434,11 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   }
   const pinBtn = h('button', {
     class: 'pin-btn on', type: 'button', hidden: true, 'aria-label': tx('Edit pin'), title: tx('Edit pin'), 'data-testid': 'pin',
-    onClick: pinOrEdit,
+    onClick: () => pinOrEdit(),
   }, icon('pin'));
   function renderPin() {
     const focused = document.activeElement === pinBtn;
-    pinBtn.hidden = !pinnedHere();
+    pinBtn.hidden = !pinnedAt();
     if (focused && pinBtn.hidden) moreBtn.focus();
   }
   const playBtn = h('button', { class: 'round play', type: 'button', 'data-testid': 'play', onClick: () => engine.toggle() });
@@ -494,7 +521,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     { class: 'controls' },
     reciteHost,
     errorRow,
-    h('div', { class: 'now' }, h('div', { class: 'now-text' }, nowTitle, nowMode), pinBtn, moreBtn),
+    h('div', { class: 'now' }, h('div', { class: 'now-text' }, nowTitle, nowMode), fitBtn, pinBtn, moreBtn),
     h('div', { class: 'transport' }, prevAyahBtn, prevBtn, playBtn, nextBtn, nextAyahBtn),
     seekRow,
     more,
@@ -892,7 +919,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     const pick = (value) => {
       // A background is the look of a shared video, translation included; turning one on brings
       // the translation with it. It can be switched off again from the three-dot menu.
-      if (current() === PlayerBackgrounds.PLAIN && value !== PlayerBackgrounds.PLAIN) store.setSetting('showAyahTranslation', true);
+      if (current() === PlayerBackgrounds.PLAIN && value !== PlayerBackgrounds.PLAIN && !contentIsHidden()) store.setSetting('showAyahTranslation', true);
       store.setSetting('playerBackground', value);
       draw();
     };
@@ -937,15 +964,14 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     thumbs.release();
   }
 
-  async function openShareDialog() {
-    const t = engine.track;
+  async function openShareDialog(t = engine.track) {
     if (!t) return;
     let aspect = 'PORTRAIT';
     const shapes = h('div', { class: 'chips' });
     const drawShapes = () => shapes.replaceChildren(...ASPECTS.map((a) => chip(a.ratio, a.key === aspect, () => { aspect = a.key; drawShapes(); }, `share-aspect-${a.key}`)));
     drawShapes();
     let arabic = true;
-    let english = true;
+    let english = !contentIsHidden() || store.settings.showAyahTranslation || store.settings.showWordTranslations;
     const languages = h('div', { class: 'chips' });
     const drawLanguages = () => languages.replaceChildren(
       chip(tx('Arabic'), arabic, () => { if (arabic && !english) return; arabic = !arabic; drawLanguages(); }, 'share-text-arabic'),
@@ -979,7 +1005,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     // The word being recited, unless an intro is playing or the ayah hasn't started. With word
     // clips the position is into the word's own file, not the ayah: use where the word starts.
     let atMs = null;
-    if (!engine.introLabel) {
+    if (!engine.introLabel && engine.track?.globalId === t.globalId) {
       if (engine.wordPlayback && engine.wordFileMode) {
         const start = engine.segments?.[engine.wordIndex]?.[0];
         if (start != null) atMs = start + 1;

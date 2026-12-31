@@ -79,20 +79,12 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     val swipeToNavigate: StateFlow<Boolean> = PlayerSettings.swipeToNavigateFlow
 
-    val tapToAdvance: StateFlow<Boolean> = PlayerSettings.tapToAdvanceFlow
-
     fun setShowWordTranslations(show: Boolean) {
         PlayerSettings.showWordTranslations = show
     }
 
     fun setSwipeToNavigate(enabled: Boolean) {
         PlayerSettings.swipeToNavigate = enabled
-    }
-
-    /** Turned on in Settings, it is chosen: the ayah no longer asks (`ui/TapMenu.kt`). */
-    fun setTapToAdvance(enabled: Boolean) {
-        PlayerSettings.tapToAdvance = enabled
-        if (enabled) PlayerSettings.tapAsks = false
     }
 
     /**
@@ -418,15 +410,6 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         } else {
             playWithService()
         }
-    }
-
-    /** The surah from [track] on, without a repeat that would keep it at one ayah or word. */
-    fun playSurahOnFrom(track: AyahTrack) {
-        if (PlayerSettings.repeatWord || PlayerSettings.repeatMode == RepeatMode.AYAH) {
-            PlayerSettings.repeatWord = false
-            PlayerSettings.repeatMode = RepeatMode.OFF
-        }
-        playSurahFrom(track.surah, track.ayah)
     }
 
     /** Skip in the welcome: Al-Fatihah on screen, silent. The list may still be loading, and would take its place. */

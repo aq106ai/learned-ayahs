@@ -1709,11 +1709,6 @@
   "ar": "التفسير · {0} {1}:{2}",
   "id": "Tafsir · {0} {1}:{2}"
  },
- "Tap to advance": {
-  "ur": "دبا کر آگے بڑھیں",
-  "ar": "التقدم بالضغط",
-  "id": "Ketuk untuk maju"
- },
  "Text": {
   "ur": "متن",
   "ar": "النص",
@@ -1768,11 +1763,6 @@
   "ur": "تصویر نہیں بن سکی۔",
   "ar": "تعذّر إنشاء الصورة.",
   "id": "Gambar tidak dapat dibuat."
- },
- "The language of the app's menus and messages. The Qur'an, translations and tafsir have their own choices below.": {
-  "ur": "ایپ کے مینو اور پیغامات کی زبان۔ قرآن، ترجموں اور تفسیر کے اپنے الگ انتخاب نیچے ہیں۔",
-  "ar": "لغة قوائم التطبيق ورسائله. وللقرآن والترجمات والتفسير خيارات خاصة بها أدناه.",
-  "id": "Bahasa untuk menu dan pesan aplikasi. Al-Qur'an, terjemahan, dan tafsir punya pilihan sendiri di bawah."
  },
  "The list of tafsirs could not be loaded. Check your connection and try again.": {
   "ur": "تفاسیر کی فہرست لوڈ نہیں ہو سکی۔ اپنا کنکشن چیک کر کے دوبارہ کوشش کریں۔",
@@ -3884,40 +3874,10 @@
   "ar": "توقيت الكلمات غير متاح لهذه الآية والقارئ. أوقف تكرار الكلمة أو شغّل «تلاوة الكلمات منفردة».",
   "id": "Waktu kata tidak tersedia untuk ayat dan qari ini. Matikan Ulangi kata atau nyalakan Bacakan kata demi kata."
  },
- "Tap the player to move to the next ayah (or word). It asks first, until you choose to always do so.": {
-  "ur": "اگلی آیت (یا لفظ) پر جانے کے لیے پلیئر دبائیں۔ جب تک آپ «ہمیشہ» منتخب نہ کریں، یہ پہلے پوچھتا ہے۔",
-  "ar": "اضغط المشغل للانتقال إلى الآية التالية (أو الكلمة). يسألك أولًا إلى أن تختار ذلك دائمًا.",
-  "id": "Ketuk pemutar untuk pindah ke ayat (atau kata) berikutnya. Aplikasi bertanya dahulu sampai Anda memilih untuk selalu melakukannya."
- },
  "Choose what to do": {
   "ur": "منتخب کریں کہ کیا کرنا ہے",
   "ar": "اختر ما تريد فعله",
   "id": "Pilih tindakan"
- },
- "Play this ayah on repeat": {
-  "ur": "یہ آیت بار بار چلائیں",
-  "ar": "كرّر تشغيل هذه الآية",
-  "id": "Putar ayat ini berulang"
- },
- "Stop repeating this ayah": {
-  "ur": "اس آیت کی تکرار بند کریں",
-  "ar": "أوقف تكرار هذه الآية",
-  "id": "Berhenti mengulang ayat ini"
- },
- "Play the surah from this ayah": {
-  "ur": "اس آیت سے سورت چلائیں",
-  "ar": "شغّل السورة من هذه الآية",
-  "id": "Putar surah dari ayat ini"
- },
- "Always go to the next ayah when I tap": {
-  "ur": "دبانے پر ہمیشہ اگلی آیت پر جائیں",
-  "ar": "انتقل دائمًا إلى الآية التالية عند الضغط",
-  "id": "Selalu ke ayat berikutnya saat saya mengetuk"
- },
- "Always go to the next word when I tap": {
-  "ur": "دبانے پر ہمیشہ اگلے لفظ پر جائیں",
-  "ar": "انتقل دائمًا إلى الكلمة التالية عند الضغط",
-  "id": "Selalu ke kata berikutnya saat saya mengetuk"
  },
  "Recite aloud with this button, and the app helps you review your mistakes.": {
   "ur": "اس بٹن سے بلند آواز میں تلاوت کریں، ایپ آپ کی غلطیوں کا جائزہ لینے میں مدد کرتی ہے۔",
@@ -3938,5 +3898,55 @@
   "ur": "اگلی آیت کے لیے دائیں اور پچھلی کے لیے بائیں سوائپ کریں۔",
   "ar": "اسحب يمينًا للآية التالية، ويسارًا للسابقة.",
   "id": "Usap ke kanan untuk ayat berikutnya, ke kiri untuk ayat sebelumnya."
+ },
+ "Ayah options": {
+  "ur": "آیت کے اختیارات",
+  "ar": "خيارات الآية",
+  "id": "Opsi ayat"
+ },
+ "Repeat this ayah": {
+  "ur": "یہ آیت دہرائیں",
+  "ar": "كرّر هذه الآية",
+  "id": "Ulangi ayat ini"
+ },
+ "Stop repeating": {
+  "ur": "دہرانا بند کریں",
+  "ar": "أوقف التكرار",
+  "id": "Berhenti mengulang"
+ },
+ "Next ayah on every tap": {
+  "ur": "ہر بار دبانے پر اگلی آیت",
+  "ar": "الآية التالية عند كل ضغطة",
+  "id": "Ayat berikutnya di setiap ketukan"
+ },
+ "Next word on every tap": {
+  "ur": "ہر بار دبانے پر اگلا لفظ",
+  "ar": "الكلمة التالية عند كل ضغطة",
+  "id": "Kata berikutnya di setiap ketukan"
+ },
+ "When you tap the ayah": {
+  "ur": "آیت کو دبانے پر",
+  "ar": "عند الضغط على الآية",
+  "id": "Saat ayat diketuk"
+ },
+ "Show options": {
+  "ur": "اختیارات دکھائیں",
+  "ar": "إظهار الخيارات",
+  "id": "Tampilkan opsi"
+ },
+ "Do nothing": {
+  "ur": "کچھ نہ کریں",
+  "ar": "لا تفعل شيئًا",
+  "id": "Tidak melakukan apa-apa"
+ },
+ "In word by word, a tap goes to the next word.": {
+  "ur": "لفظ بہ لفظ میں دبانے پر اگلا لفظ آتا ہے۔",
+  "ar": "في عرض كلمة بكلمة، تنقلك الضغطة إلى الكلمة التالية.",
+  "id": "Dalam tampilan kata per kata, ketukan pindah ke kata berikutnya."
+ },
+ "The translation and word meanings follow it (Arabic shows none). You can choose others below.": {
+  "ur": "ترجمہ اور الفاظ کے معانی بھی اسی زبان میں ہو جاتے ہیں (عربی میں نہیں دکھائے جاتے)۔ نیچے آپ دوسرے چن سکتے ہیں۔",
+  "ar": "تتبعها الترجمة ومعاني الكلمات (ولا تظهر مع العربية). ويمكنك اختيار غيرها أدناه.",
+  "id": "Terjemahan dan arti kata mengikutinya (bahasa Arab tidak menampilkannya). Anda dapat memilih yang lain di bawah."
  }
 }

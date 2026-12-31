@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quran.learnedplayer.data.AppTheme
+import com.quran.learnedplayer.data.LanguageContent
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.ui.settings.appThemeTag
 import com.quran.learnedplayer.ui.theme.AccentGreen
@@ -68,7 +69,7 @@ fun BackgroundSheet(onDismiss: () -> Unit) {
     fun pick(next: String) {
         // A background is the look of a shared video, translation included; turning one on
         // brings the translation with it. It can be switched off again from the player's menu.
-        if (choice == PlayerBackgrounds.PLAIN && next != PlayerBackgrounds.PLAIN) PlayerSettings.showAyahTranslation = true
+        if (choice == PlayerBackgrounds.PLAIN && next != PlayerBackgrounds.PLAIN && !LanguageContent.isHidden) PlayerSettings.showAyahTranslation = true
         PlayerSettings.playerBackground = next
     }
 

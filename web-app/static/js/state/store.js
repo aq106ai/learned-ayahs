@@ -23,6 +23,7 @@
 // The learned list is the user's and only the user's: nothing is ever marked on their behalf.
 
 import { api, ApiError, soon } from '../services/api.js';
+import { emailAuth } from '../services/emailAuth.js';
 import { applyPinChanges, bothPinChanges, cleanName, cleanPins, followBookmarks, listPins, matchBookmarks, newPinId, pinChanges, pinnedAyahs } from '../core/pins.js';
 import { isValidGlobalId } from '../core/quran.js';
 
@@ -231,6 +232,8 @@ export class Store extends EventTarget {
     this.saveTimer = null;
     this.saving = null; // the save under way, if any
     this.saves = 0;
+    this.arrival = null; // of a sign-in that this start finished
+    this.following = false;
     this.starting = null; // what is left of a start on a slow connection
     this.ended = false; // the last session here ended without anybody asking for it
     this.syncState = 'local'; // local | synced | saving | offline | error
@@ -259,6 +262,22 @@ export class Store extends EventTarget {
 
   async init(server) {
     this.server = server;
+    emailAuth.use(server.available ? server.accounts : null);
+    if (emailAuth.active) {
+      // The tokens on this device say who it is, with or without a connection.
+      const user = emailAuth.user();
+      if (user && !readLocal(`user:${user.id}`)) {
+        this.loadLocal();
+        if (server.reachable) await this.startWith(this.finishSignIn(user));
+        return;
+      }
+      this.user = user;
+      this.loadLocal();
+      if (!this.user) return;
+      if (server.reachable) await this.startWith(this.pull());
+      else this.setSync('offline');
+      return;
+    }
     if (server.available) {
       try {
         if (!server.reachable) throw new ApiError(0, 'offline', 'offline');
@@ -298,6 +317,38 @@ export class Store extends EventTarget {
     });
     await soon(this.starting);
     waiting = false;
+  }
+
+  /**
+   * The page went away between the code and the account's data: signed in, with nothing taken in yet. Until
+   * the server answers this stays the guest's, and the next start tries again. `arrival` is what enter() found.
+   */
+  async finishSignIn(user) {
+    this.following = true;
+    try {
+      this.arrival = await this.enter(user);
+      this.emit('arrival');
+    } catch (err) {
+      if (err.status === 401) emailAuth.signOut();
+    } finally {
+      this.following = false;
+    }
+  }
+
+  /** Signed in from another tab while this one was a guest's: into the same account, or marks made here would stay behind. */
+  async followSignIn() {
+    // One whose own session ended says so, and waits to be asked.
+    if (this.user || this.ended || this.following || !emailAuth.active) return;
+    const user = emailAuth.user();
+    if (!user || !readLocal(`user:${user.id}`)) return; // nobody, or that tab is still at it
+    this.following = true;
+    try {
+      await this.enter(user);
+    } catch {
+      // Out of reach: when this tab is looked at again.
+    } finally {
+      this.following = false;
+    }
   }
 
   /** Who is signed in on this device, so an offline start opens their profile. */
@@ -366,6 +417,7 @@ export class Store extends EventTarget {
 
   /** Another tab wrote `key`, or this one is back on screen and may have missed it. */
   catchUp(key = STORAGE_PREFIX + this.profileKey) {
+    if (!this.user) this.followSignIn();
     // Only the pins' copy changes when one is renamed.
     if (![this.profileKey, PINS + this.profileKey].some((mine) => key === STORAGE_PREFIX + mine)) return;
     const saved = readLocal(this.profileKey);
@@ -674,6 +726,18 @@ export class Store extends EventTarget {
     return this.enter(user);
   }
 
+  /** The same with a code from an email (services/emailAuth.js). */
+  async signInWithCode(sent, code) {
+    await this.flush();
+    const user = await emailAuth.finish(sent, code);
+    try {
+      return await this.enter(user);
+    } catch (err) {
+      emailAuth.signOut(); // or the next start would find someone signed in who saw this fail
+      throw err;
+    }
+  }
+
   async enter(user) {
     // Fetch the account before switching to it, so the app never shows a half-loaded profile.
     const data = await api('GET', 'data');
@@ -690,7 +754,7 @@ export class Store extends EventTarget {
     const local = readProfile(this.profileKey);
     const unsaved = bothChanges(readLocal(this.unsavedKey) ?? {}, local?.base ? changesBetween(snapshot({ ...NOTHING_SAVED, ...local.base }), withChanges(local, {})) : {});
     this.loadMistakes();
-    this.rememberSession(user);
+    if (!emailAuth.active) this.rememberSession(user); // the tokens remember it
     // The guest's list stays here after it has started an account. The next person to make one on this
     // browser is asked about it, as for an account that is not new.
     const startedFrom = readLocal(GUEST_IN);
@@ -722,10 +786,12 @@ export class Store extends EventTarget {
 
   async signOut() {
     await this.flush();
-    try {
-      await api('POST', 'auth/logout');
-    } catch {
-      // Signing out locally still works if the server is unreachable.
+    if (!emailAuth.active) {
+      try {
+        await api('POST', 'auth/logout');
+      } catch {
+        // Signing out locally still works if the server is unreachable.
+      }
     }
     this.forgetSession();
   }
@@ -750,6 +816,7 @@ export class Store extends EventTarget {
     removeLocal(this.profileKey);
     removeLocal(PINS + this.profileKey);
     this.rememberSession(null);
+    emailAuth.signOut();
     this.user = null;
     this.loadLocal();
     this.emit('session');

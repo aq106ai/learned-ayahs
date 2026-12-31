@@ -309,7 +309,7 @@ web-app/
 │       │   ├── move.js           the new address, and the link that carries a list there
 │       │   └── reciteEngine.js   its pinned engine and models (generated)
 │       ├── player/           playback engine (PlaybackService port), word clips
-│       ├── services/         API client, Qur'an data loader, offline; recite* (microphone,
+│       ├── services/         API client, email sign-in (AWS), Qur'an data loader, offline; recite* (microphone,
 │       │                     and the worker that runs the engine)
 │       ├── state/store.js    the user's data: local-first, synced to the account
 │       ├── video/            "Make a video" and player backgrounds, ported from the Android

@@ -10,6 +10,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - The web app moves to its own address, **learnedayahs.com**. At the old GitHub address a card offers **Take my list with me**, which opens the new one with your learned ayahs and pins; it shows what came and asks before adding it. The list travels inside the link and is sent to no server. The old address stays up. Settings, Mistakes to review and Words to check do not come along.
 - **Links to a surah or an ayah**: learnedayahs.com/12 opens Surah Yusuf, and learnedayahs.com/67/12 opens ayah 12 of Al-Mulk, in Full Surah Mode and ready to play. Someone new goes straight there, without the welcome. The saved mode does not change.
 - **About**, a page in the side panel, and on phones in Settings: what the app is for, why to revise, the sources and disclaimer, and the privacy policy. These are no longer at the end of Settings, and neither is **See the welcome guide again**.
+- **Accounts on learnedayahs.com**, if you want one: sign in with a code sent to your email, with no password, and your learned ayahs, pins and settings follow you between devices. What you had marked in the browser comes along. Everything still works without an account, and Account can delete yours for good.
 
 ### Added (Android)
 - **Remove saved recitations**, in Settings under Offline, with how much space they take. It removes the saved ayahs of every reciter after asking; your learned list and the word clips stay.
@@ -20,7 +21,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 
 ### Fixed (web)
 - With the app open in two tabs, the one opened earlier could write its old list over the ayahs, bookmarks and settings changed in the other. Tabs now take in each other's changes, unmarking included, and show them at once.
-- On a copy of the app that runs its own server, when a sign-in ended by itself, ayahs marked since the last save were lost, and pressing **Sign out** after that could clear the list kept in the browser. Both are kept now: what was not saved yet goes to the account at the next sign-in.
+- When a sign-in to a copy of the app with accounts ended by itself, ayahs marked since the last save were lost, and pressing **Sign out** after that could clear the list kept in the browser. Both are kept now: what was not saved yet goes to the account at the next sign-in.
 - Audio saved for offline now plays offline on learnedayahs.com. It was saved, but only copies of the app that run their own server played it.
 
 ### Fixed (privacy policy)
@@ -34,7 +35,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - **Pins, in place of bookmarks.** **Pin this ayah**, in the player's three dots, pins the ayah you are on, and a pin then shows beside its name; tap it to change it. Give the pin a name, or leave it and it shows its ayah. When you get further, pin the new ayah and choose the pin that should come along: it moves there. You can have as many as you like, two on one ayah too.
   - The **Pinned** tab of the surah list has them all, and is there only when you have pinned something. The pencil beside a pin changes its name, moves it to any ayah or removes it, and a removed pin can be put back with **Undo**.
   - **Your bookmarks are pins now.** None is lost, and files exported before still bring theirs.
-  - With an account on a copy of the web app that has its own server, pins, their names and their moves follow you between browsers. On Android they stay on the phone; **Export** and **Import** now carry them between the two.
+  - With an account on the web, pins, their names and their moves follow you between browsers. On Android they stay on the phone; **Export** and **Import** now carry them between the two.
 
 ### Changed (both apps)
 - **A new, shorter welcome: three full-screen steps instead of six pages.** The first shows what the app does, listening and reciting from memory. The second asks **What do you know by heart?**, with big buttons for Al-Fatihah, the last 10 surahs, Juz 30 and the whole Qur'an; **Something else** has every other way of marking. The third begins your revision, with **Listen** or **Recite**. Every step after the first has **Back**, and a tap outside no longer closes it. If you have already seen the old welcome, this one does not appear by itself; it is in Settings on Android and under About on the web.

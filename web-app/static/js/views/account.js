@@ -1,9 +1,12 @@
-// Accounts: sign in / create an account, profile, password, sign out, delete account.
+// Accounts: sign in / create an account, profile, password, sign out, delete account. On AWS signing in is
+// by an emailed code, and there is no password or display name (views/emailAccount.js).
 // Without server.py (a static host) the app runs as a single local profile.
 
 import { confirmDialog, dialog, h, icon, toast } from '../lib/dom.js';
 import { api } from '../services/api.js';
+import { emailAuth } from '../services/emailAuth.js';
 import { plusPins } from './common.js';
+import { deleteCard, emailSignIn } from './emailAccount.js';
 
 import { tx } from '../core/i18n.js';
 const SYNC_LABELS = {
@@ -21,7 +24,7 @@ function field(label, input) {
 }
 
 /** Offers what was marked in this browser before signing in and is not in the account. */
-async function offerGuestList(store, result) {
+export async function offerGuestList(store, result) {
   const fresh = result.accountIsNew ? [] : [...result.guestLearned].filter((id) => !store.learned.has(id));
   const pins = result.accountIsNew ? [] : store.newPins(result.guestPins);
   if (!fresh.length) {
@@ -52,7 +55,7 @@ export function accountView({ store, server, go }) {
   function render() {
     page.replaceChildren(h('header', { class: 'page-head' }, h('div', {}, h('h1', {}, store.user ? tx('Account') : tx('Sign in')))));
     if (!server.available) page.append(localOnly());
-    else if (!store.user) page.append(signInForms());
+    else if (!store.user) page.append(emailAuth.active ? emailSignIn({ done: async (sent, code) => arrived(await store.signInWithCode(sent, code)) }) : signInForms());
     else page.append(...signedIn());
   }
 
@@ -66,7 +69,7 @@ export function accountView({ store, server, go }) {
   }
 
   async function arrived(result, { registered = false } = {}) {
-    toast(registered ? tx('Account created.') : tx('Welcome back, {name}.', { name: store.user.displayName }));
+    toast(registered ? tx('Account created.') : emailAuth.active ? tx('You are signed in.') : tx('Welcome back, {name}.', { name: store.user.displayName }));
     await offerGuestList(store, result);
     go('/player');
   }
@@ -127,10 +130,10 @@ export function accountView({ store, server, go }) {
     const displayInput = h('input', { class: 'input', value: u.displayName, maxlength: '64' });
     const profile = h('section', { class: 'card stack' },
       h('div', { class: 'row' }, icon('user'), h('h2', { style: { overflowWrap: 'anywhere', minWidth: 0 } }, u.displayName), h('span', { class: 'spacer' }), u.role === 'admin' ? h('span', { class: 'badge ok' }, tx('Administrator')) : null),
-      h('p', { class: 'muted small', style: { margin: 0 } }, `${tx('Signed in as {name}', { name: u.username })} · ${store.learned.size === 1 ? tx('1 learned ayah') : tx('{n} learned ayahs', { n: store.learned.size })} · `, sync),
-      field(tx('Display name'), displayInput),
+      h('p', { class: 'muted small', style: { margin: 0 } }, `${emailAuth.active ? '' : `${tx('Signed in as {name}', { name: u.username })} · `}${store.learned.size === 1 ? tx('1 learned ayah') : tx('{n} learned ayahs', { n: store.learned.size })} · `, sync),
+      emailAuth.active ? null : field(tx('Display name'), displayInput),
       h('div', { class: 'row wrap' },
-        h('button', {
+        emailAuth.active ? null : h('button', {
           class: 'btn', type: 'button',
           onClick: async () => {
             try {
@@ -157,6 +160,8 @@ export function accountView({ store, server, go }) {
           },
         }, icon('logout'), tx('Sign out'))),
     );
+
+    if (emailAuth.active) return [profile, deleteCard({ store })];
 
     const current = h('input', { class: 'input', type: 'password', autocomplete: 'current-password' });
     const next = h('input', { class: 'input', type: 'password', autocomplete: 'new-password' });

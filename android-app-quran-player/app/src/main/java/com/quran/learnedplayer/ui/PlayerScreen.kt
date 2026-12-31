@@ -460,7 +460,7 @@ fun PlayerScreen(
                             at = at,
                             title = Pin.placeOf(track.globalId) + word?.let { " · " + tx("word {n}").replace("{n}", "${it + 1}") }.orEmpty(),
                             words = wordFileMode || word != null,
-                            wordView = word != null,
+                            wordView = wordByWord,
                             repeating = if (word != null) repeatWord else state.repeatMode == RepeatMode.AYAH && !repeatWord,
                             onNext = onward,
                             onRepeat = { on ->

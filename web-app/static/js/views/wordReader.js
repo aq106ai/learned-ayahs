@@ -71,7 +71,7 @@ export function wordReader({ engine, store, busy = () => false, ask = () => fals
     }
     // Past the edge: the neighbouring ayah, landing on its first or last word.
     pendingEdge = delta > 0 ? 'next' : 'prev';
-    engine.stepAyah(delta > 0 ? 1 : -1);
+    if (!engine.stepAyah(delta > 0 ? 1 : -1)) pendingEdge = null;
     return true;
   }
 
@@ -87,8 +87,9 @@ export function wordReader({ engine, store, busy = () => false, ask = () => fals
     }
   });
   const offTrack = engine.on('track', () => {
-    // The same ayah again is one whose meanings or timings arrived: the word stays.
-    if (engine.track?.globalId !== shown) local = pendingEdge === 'prev' ? Math.max(words().length - 1, 0) : 0;
+    // The same ayah again, and not by a step (a list of one ayah that repeats): its meanings or timings arrived. The
+    // word stays.
+    if (pendingEdge || engine.track?.globalId !== shown) local = pendingEdge === 'prev' ? Math.max(words().length - 1, 0) : 0;
     shown = engine.track?.globalId;
     pendingEdge = null;
     render();

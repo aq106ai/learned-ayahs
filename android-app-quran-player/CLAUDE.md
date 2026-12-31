@@ -243,7 +243,8 @@ options, next ayah, nothing), always all three, so that each can be had back; th
 and `tapAsks`. The choices are about the ayah that was tapped, though the sound may have gone on. **The word-by-word view has
 the same options** (the owner's wish: a tap there used to turn to the next word, and he missed the menu), the first two about
 the word: "Next word", and "Play & Repeat", which starts Repeat: Word at the word that was tapped (`repeatWordOf`, web
-`playWordOnRepeat`), as it starts Repeat: Ayah in the other view. The word on screen is `WordOnScreen`, because the sound may
+`playWordOnRepeat`), as it starts Repeat: Ayah in the other view. An ayah without word timings plays Quran.com's clip of the
+word, on both. The word on screen is `WordOnScreen`, because the sound may
 be at another. Nothing but the person closes an open menu.
 
 **What is about the ayah is in those options, and what is about the player in the three dots** (the owner's division). Word

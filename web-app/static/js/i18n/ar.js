@@ -704,7 +704,6 @@ export default {
 "Word meanings in": "معاني الكلمات بلغة",
 "Word meanings saved for surah {0}. Missing meanings use English.": "معاني الكلمات محفوظة للسورة {0}. تُعرض المعاني غير المتاحة بالإنجليزية.",
 "Word meanings unavailable for surah {0}. English is shown until they download.": "معاني الكلمات غير متاحة للسورة {0}. تُعرض الإنجليزية حتى يكتمل تنزيلها.",
-"Word timing is unavailable for this ayah and reciter. Turn off Repeat word or turn on Recite individual words.": "توقيت الكلمات غير متاح لهذه الآية والقارئ. أوقف تكرار الكلمة أو شغّل «تلاوة الكلمات منفردة».",
 "Word timings used to highlight each word": "توقيتات الكلمات المستخدمة لإبراز كل كلمة",
 "Word-by-word meanings": "معاني كلمة بكلمة",
 "Word-by-word playback uses one clip per word. Saving them lets it run without a connection.": "يستخدم التشغيل كلمة بكلمة مقطعًا لكل كلمة. حفظها يتيح تشغيله دون اتصال.",

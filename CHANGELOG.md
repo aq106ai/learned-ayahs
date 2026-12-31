@@ -20,6 +20,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - In Full Surah Mode on an ayah that is not marked, changing the reciter or opening the app again went to the first marked ayah, or to an empty player with nothing marked. The surah and the ayah now stay.
 - An ayah unmarked since, or a pin outside your learned list, made the app open at the first learned ayah the next time. It now opens where you were in your list, and so does going back to **Revise Learned Ayahs** from such a pin.
 - Opening the app while a recitation went on without it leaves that to play.
+- **Repeat: Word** on one of the few ayahs without word timings stayed silent with an error. It now plays Quran.com's recording of the word, as the web app does.
 - When **Save learned ayahs for offline** ended with a whole surah open, the next tap could play another ayah than the one shown.
 
 ### Fixed (web)

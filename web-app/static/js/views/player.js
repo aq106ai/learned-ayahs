@@ -379,8 +379,8 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
 
   /**
    * What can be done with the ayah: `at` the tap, or in the middle, from the three dots. The choices are about the ayah
-   * that was tapped, and one word at a time also about its word, though the sound may have gone on. Playing and reciting
-   * have their buttons on screen.
+   * that was tapped, and "Play & Repeat" one word at a time about its word, though the sound may have gone on; "Next" goes
+   * on from where it is by then. Playing and reciting have their buttons on screen.
    */
   let asked = null;
   function askTap(at = null) {

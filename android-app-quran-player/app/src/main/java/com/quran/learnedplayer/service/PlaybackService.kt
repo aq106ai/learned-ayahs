@@ -52,6 +52,7 @@ class PlaybackService : MediaSessionService() {
     private var repeatMode: RepeatMode = RepeatMode.DEFAULT
     // Snapshot settings only when applying a command: callbacks must describe the loaded audio.
     private var wordPlayback = false
+    /** The words of this ayah are clips: chosen in the player, or because it has no timings to cut its own sound by. */
     private var wordClips = false
     private var repeatWord = false
     private var wordUnavailable = false
@@ -1389,6 +1390,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun loadCurrentWordAyah(ayahIndex: Int, startWord: Int, autoPlay: Boolean) {
+        wordClips = PlayerSettings.useWordClips || tracks.getOrNull(ayahIndex)
+            ?.let { quranData.timingsFor(PlayerSettings.reciter, it.surah, it.ayah).isNullOrEmpty() } == true
         if (wordClips) {
             loadWordPlaylist(ayahIndex, startWord, autoPlay)
         } else {
@@ -1422,13 +1425,6 @@ class PlaybackService : MediaSessionService() {
         val track = attachLocalPaths(listOf(raw)).first()
         currentSurah = track.surah
         ayahSeekSegments = quranData.timingsFor(PlayerSettings.reciter, track.surah, track.ayah).orEmpty()
-        if (ayahSeekSegments.isEmpty()) {
-            player?.stop()
-            wordUnavailable = true
-            PlayerStateHolder.updateQueue(tracks, wordAyahIndex)
-            PlayerStateHolder.setError(tx("Word timing is unavailable for this ayah and reciter. Turn off Repeat word or turn on Recite individual words."))
-            return
-        }
         val textCount = quranData.contentWordCount(track.surah, track.ayah)
         ayahSeekWordCount = when {
             ayahSeekSegments.isNotEmpty() -> ayahSeekSegments.size

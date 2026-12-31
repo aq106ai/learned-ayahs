@@ -3869,11 +3869,6 @@
   "ar": "يوقف القارئ المختار أعلاه ويشغّل الكلمات فقط، واحدة تلو الأخرى.",
   "id": "Mematikan qari yang dipilih di atas dan hanya memutar kata-katanya, satu per satu."
  },
- "Word timing is unavailable for this ayah and reciter. Turn off Repeat word or turn on Recite individual words.": {
-  "ur": "اس آیت اور قاری کے لیے الفاظ کے اوقات دستیاب نہیں۔ لفظ کی تکرار بند کریں یا «الفاظ الگ الگ سنیں» آن کریں۔",
-  "ar": "توقيت الكلمات غير متاح لهذه الآية والقارئ. أوقف تكرار الكلمة أو شغّل «تلاوة الكلمات منفردة».",
-  "id": "Waktu kata tidak tersedia untuk ayat dan qari ini. Matikan Ulangi kata atau nyalakan Bacakan kata demi kata."
- },
  "Choose what to do": {
   "ur": "منتخب کریں کہ کیا کرنا ہے",
   "ar": "اختر ما تريد فعله",

@@ -704,7 +704,6 @@ export default {
 "Word meanings in": "Bahasa arti kata",
 "Word meanings saved for surah {0}. Missing meanings use English.": "Arti kata untuk surah {0} disimpan. Arti yang tidak ada memakai bahasa Inggris.",
 "Word meanings unavailable for surah {0}. English is shown until they download.": "Arti kata tidak tersedia untuk surah {0}. Bahasa Inggris ditampilkan sampai terunduh.",
-"Word timing is unavailable for this ayah and reciter. Turn off Repeat word or turn on Recite individual words.": "Waktu kata tidak tersedia untuk ayat dan qari ini. Matikan Ulangi kata atau nyalakan Bacakan kata demi kata.",
 "Word timings used to highlight each word": "Waktu kata untuk menyorot tiap kata",
 "Word-by-word meanings": "Arti kata per kata",
 "Word-by-word playback uses one clip per word. Saving them lets it run without a connection.": "Pemutaran kata per kata memakai satu klip untuk tiap kata. Dengan menyimpannya, pemutaran bisa berjalan tanpa koneksi.",

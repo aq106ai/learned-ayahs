@@ -317,6 +317,8 @@ async function boot() {
       meaningsForTrack();
     }
     if (what === 'session') {
+      // Signed in: to the account's place, unless the player is in use.
+      if (store.user && engine.visiting === null && !engine.playingOrAboutTo) engine.restore();
       remount();
       return;
     }

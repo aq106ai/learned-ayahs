@@ -99,6 +99,29 @@ object PlayerStateHolder {
         _uiState.value = com.quran.learnedplayer.player.PlayerUiState()
     }
 
+    /**
+     * A surah is open for now only, for a pin outside the learned list, say: the saved mode is still to revise
+     * that list. Not when its first ayahs were marked a moment ago, while the surah is listened to.
+     */
+    val openedOnce: Boolean
+        get() = _uiState.value.mode == com.quran.learnedplayer.player.PlaybackMode.FULL_SURAH &&
+            PlayerSettings.playbackMode == com.quran.learnedplayer.player.PlaybackMode.REVISE &&
+            com.quran.learnedplayer.data.LearnedAyahsStore.learnedIds.value.isNotEmpty() && !followListOnPlay
+
+    /**
+     * Remembers the ayah for the next start. One in a surah [openedOnce] would take the place of where the user
+     * was in their list, and is no place in it.
+     */
+    private fun savePlace(track: com.quran.learnedplayer.data.AyahTrack?) {
+        if (track != null && !openedOnce) PlayerSettings.lastGlobalId = track.globalId
+    }
+
+    /** Files saved for these ayahs, on the queue as it is: the one the service plays. */
+    fun updateLocalPaths(saved: List<com.quran.learnedplayer.data.AyahTrack>) {
+        val byUrl = saved.filter { it.localPath != null }.associateBy { it.remoteUrl }
+        _uiState.update { state -> state.copy(tracks = state.tracks.map { track -> byUrl[track.remoteUrl]?.let { track.withLocalPath(it.localPath!!) } ?: track }) }
+    }
+
     fun updatePlaylist(snapshot: PlaylistSnapshot, index: Int) {
         val safeIndex = index.coerceIn(0, (snapshot.tracks.size - 1).coerceAtLeast(0))
         _uiState.update {
@@ -112,7 +135,7 @@ object PlayerStateHolder {
                 loadingMessage = tx("Ready"),
             )
         }
-        snapshot.tracks.getOrNull(safeIndex)?.let { PlayerSettings.lastGlobalId = it.globalId }
+        savePlace(snapshot.tracks.getOrNull(safeIndex))
     }
 
     /** Shows [track] without playing it, before or after the service has loaded a queue. */
@@ -138,7 +161,7 @@ object PlayerStateHolder {
         // Persist here, not only in the ViewModel collector: Next/Previous from the UI or
         // lock-screen happen on this path, and SharedPreferences.apply() from a collector can
         // lose the write if the process is killed (or a test re-reads prefs) immediately after.
-        tracks.getOrNull(safeIndex)?.let { PlayerSettings.lastGlobalId = it.globalId }
+        savePlace(tracks.getOrNull(safeIndex))
     }
 
     fun updateWordIndex(index: Int, wordCount: Int) {
@@ -176,7 +199,7 @@ object PlayerStateHolder {
                 currentIndex = safeIndex,
             )
         }
-        tracks.getOrNull(safeIndex)?.let { PlayerSettings.lastGlobalId = it.globalId }
+        savePlace(tracks.getOrNull(safeIndex))
     }
 
     fun setLoading(message: String) {

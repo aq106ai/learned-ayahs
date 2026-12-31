@@ -64,6 +64,7 @@ async function tapGround(page) {
 test('Skip leads to three tips in turn, at the microphone, at Mark and about swiping, each gone at one tap', async () => {
   open = await openApp(browser, server, { seenIntro: false, query: '?test' });
   const { page } = open;
+  await page.emulateMedia({ reducedMotion: 'reduce' }); // a tip is measured where it comes to rest
   await page.click('[data-testid=intro-skip]');
   await page.waitForSelector(RECITE);
   const [tip, mic] = [await box(page, RECITE), await box(page, '[data-testid=recite]')];
@@ -291,14 +292,15 @@ async function hold(page, selector, { ms = 700, dx = 0 } = {}) {
 test('press and hold opens the three dots, and letting go is not a tap; in the word reader too', async () => {
   for (const wordView of [false, true]) {
     const page = await player({ phone: true, settings: { wordView } });
+    const on = wordView ? '[data-testid=word-reader]' : '[data-testid=reader]';
     const place = () => page.evaluate(() => `${window.__app.engine.track.ayah} ${document.querySelector('[data-testid=word-counter]')?.textContent ?? ''}`);
     const before = await place();
-    await hold(page, '[data-testid=reader]');
+    await hold(page, on);
     assert.equal(await page.locator(DOTS).count(), 1, `word view ${wordView}`);
     assert.equal(await place(), before);
     await page.keyboard.press('Escape');
     // A short touch is still a tap, and one that moves away a swipe.
-    await hold(page, '[data-testid=reader]', { ms: 60 });
+    await hold(page, on, { ms: 60 });
     assert.equal(await page.locator(DOTS).count(), 0);
     assert.notEqual(await place(), before);
     await open.context.close();

@@ -66,13 +66,11 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
 - **The Android app is offered** by `views/getApp.js` (the `#/android` page and the card on Android devices);
   `core/androidApp.js` has both links and the rule for when the card shows. The card (`views/topCard.js`) is above
   the page, not over it, and `.player` gives up its height (`--offer-height`), so it never covers a header's buttons.
-- **Accounts are of two kinds.** `server.py` has usernames, passwords and a cookie. On AWS `api/health` names
-  `accounts: {kind: 'email', region, clientId}`: then `services/emailAuth.js` signs in with Amazon Cognito by an
-  emailed code and `services/api.js` sends its access token with `data` and `account`. Both have the same
-  `/api/data`. No id or address of ours is in this repository; the AWS files are not here. A server that is down
-  must leave the app usable: a guest stays a guest, and someone signed in keeps the local copy. A page uses the
-  tokens only while they are its own person's (`mine`): another tab may have signed in as somebody else. A session
-  that ends by itself leaves what was not saved yet in `la:v1:unsaved:user:…` for the next sign-in.
+- **Accounts are only in `server.py`**, with usernames, passwords and a cookie; learnedayahs.com is the static export
+  and has none. Accounts there, signed in to by an emailed code, wait on the branch `later/accounts` with a list of what
+  they still need (`ACCOUNTS_LATER.md` there). A server that is down must leave the app usable: a guest stays a
+  guest, and someone signed in keeps the local copy. A session that ends by itself leaves what was not saved yet in
+  `la:v1:unsaved:user:…` for the next sign-in.
 - **The move to learnedayahs.com** (`core/move.js`, `views/move.js`): on the GitHub Pages address that card offers
   to take the list along instead. The list goes in the link after the `#`, which no server sees, to `#/bring/…`;
   the new address asks before adding it, never removes anything, and takes it out of the address bar at once.
@@ -222,7 +220,7 @@ bookmarks. A pin has an id of its own, so a rename and a move from two devices b
 Without a name it shows its ayah and follows it: nothing is ever stored as a name that the user did not type.
 - Bookmarks stay, only as the list of the pins' ayahs, for pages and files from before: `followBookmarks` does to the
   pins what such a page did to them. **A pin made from a bookmark must get the same id everywhere** (`b255`):
-  `core/pins.js`, `server.py`, the accounts API and `PinsStore.kt` each make them.
+  `core/pins.js`, `server.py` and `PinsStore.kt` each make them, and so does the accounts API that waits with `later/accounts`.
 - The local copy of the pins has a key of its own (`la:v1:pins:…`), because an older page still open writes the profile
   without them; `pins: true` in the profile says that a page which knows them wrote it (`readProfile`).
 - An ayah is pinned from the player's three dots. The pin in the title row is there only on a pinned ayah, so that

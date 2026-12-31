@@ -32,6 +32,15 @@ async function go({ size, lang = 'en', theme = 'LIGHT', background = 'plain' }) 
   await shot('1-tap');
   await page.keyboard.press('Escape');
   await dots('2-dots');
+  await page.evaluate(() => window.__app.store.setSetting('wordView', true));
+  await page.click('[data-testid=word-reader]');
+  await page.click('[data-testid=tap-next]');
+  await shot('8-word');
+  await page.click('[data-testid=word-reader]');
+  await page.waitForSelector('[data-testid=tap-menu]');
+  await shot('9-word-tap');
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => window.__app.store.setSetting('wordView', false));
   await page.evaluate(() => window.__app.store.setSetting('tapAsks', false));
   await dots('3-dots-next');
   await page.evaluate(() => { const { store, engine } = window.__app; engine.openAyah(2, 255); store.addPin(262); });

@@ -13,10 +13,14 @@ import { h } from '../lib/dom.js';
 
 import { tx } from '../core/i18n.js';
 import { setQuran } from './quranText.js';
-/** `busy()`: a menu is open, and a tap only closes it. */
-export function wordReader({ engine, store, busy = () => false }) {
+/**
+ * `busy()`: a menu is open, and a tap only closes it. `ask(at)`: a tap brings up options there, and is no step; false
+ * when it has none. `start`: the word to begin at.
+ */
+export function wordReader({ engine, store, busy = () => false, ask = () => false, start = 0 }) {
   const wordFileMode = () => engine.wordPlayback;
-  let local = 0; // overlay position
+  let local = start; // overlay position
+  let shown = engine.track?.globalId;
   let followUntil = 0;
   let drag = null;
 
@@ -31,6 +35,7 @@ export function wordReader({ engine, store, busy = () => false }) {
   const position = () => (wordFileMode() ? engine.wordIndex : local);
 
   function render() {
+    if (wordFileMode()) local = engine.wordIndex; // where it stays when the ayah plays whole again
     const ws = words();
     if (!ws.length) {
       big.textContent = '';
@@ -66,7 +71,7 @@ export function wordReader({ engine, store, busy = () => false }) {
     }
     // Past the edge: the neighbouring ayah, landing on its first or last word.
     pendingEdge = delta > 0 ? 'next' : 'prev';
-    engine.stepAyah(delta > 0 ? 1 : -1);
+    if (!engine.stepAyah(delta > 0 ? 1 : -1)) pendingEdge = null;
     return true;
   }
 
@@ -82,7 +87,10 @@ export function wordReader({ engine, store, busy = () => false }) {
     }
   });
   const offTrack = engine.on('track', () => {
-    if (!wordFileMode()) local = pendingEdge === 'prev' ? Math.max(words().length - 1, 0) : 0;
+    // The same ayah again, and not by a step (a list of one ayah that repeats): its meanings or timings arrived. The
+    // word stays.
+    if (pendingEdge || engine.track?.globalId !== shown) local = pendingEdge === 'prev' ? Math.max(words().length - 1, 0) : 0;
+    shown = engine.track?.globalId;
     pendingEdge = null;
     render();
   });
@@ -130,6 +138,7 @@ export function wordReader({ engine, store, busy = () => false }) {
       return;
     }
     stage.style.transform = '';
+    if (ask({ x: e.clientX, y: e.clientY })) return;
     if (store.settings.tapToAdvance) step(1);
     else if (wordFileMode()) engine.loadWord(engine.wordIndex, { autoplay: true });
   }
@@ -169,6 +178,9 @@ export function wordReader({ engine, store, busy = () => false }) {
     el,
     step,
     letGo,
+    /** The word on screen, from 0, and its ayah. */
+    get word() { return position(); },
+    globalId: () => shown,
     destroy() {
       settleToken++;
       drag = null;

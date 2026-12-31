@@ -166,6 +166,31 @@ class PlaybackModeTest {
     }
 
     @Test
+    fun `the word that was tapped repeats, by a clip where the ayah has no timings`() {
+        reopen()
+        // 2:30 has none with this reciter.
+        for ((ayah, clips) in listOf(29 to false, 30 to true)) {
+            model.playSurahFrom(2, ayah, persistMode = false, startPlayback = false)
+            settle()
+            model.repeatWordOf(state.currentTrack!!, 3)
+            settle()
+            assertEquals("2:$ayah", 3, state.currentWordIndex)
+            assertTrue("2:$ayah", PlayerStateHolder.isListening())
+            assertEquals(null, state.error)
+            assertTrue(state.wordPlayback && PlayerSettings.repeatWord)
+            assertEquals("2:$ayah", clips, player.mediaItemCount > 1)
+            if (clips) assertEquals(3 to Player.REPEAT_MODE_ONE, player.currentMediaItemIndex to player.repeatMode)
+            model.next()
+            settle()
+            assertEquals("2:$ayah", 4, state.currentWordIndex)
+            model.setRepeatWord(false)
+            settle()
+            assertFalse(state.wordPlayback)
+            assertEquals(id(2, ayah), state.currentTrack?.globalId)
+        }
+    }
+
+    @Test
     fun `another reciter does not undo the switch to the first marks`() {
         reopen()
         model.playSurahFrom(2, 100, persistMode = false)

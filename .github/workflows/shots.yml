@@ -1,11 +1,39 @@
 name: Pin pictures (temporary branch)
 on: { push: { branches: [shots/pins] } }
-permissions: { contents: read }
-concurrency: { group: pin-shots-one, cancel-in-progress: true }
+permissions: { contents: write }
+concurrency: { group: pin-shots, cancel-in-progress: true }
 jobs:
-  one:
+  web:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
+    defaults: { run: { working-directory: web-app } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: npm ci && npx playwright install --with-deps chromium
+      - run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          SHOTS="$RUNNER_TEMP/shots" node tests/e2e/step-shots.mjs
+      # As store-screenshots.yml does: onto this temporary branch, for a look before it is deleted.
+      - name: Keep the pictures on this branch
+        if: always()
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p pictures/menus && cp "$RUNNER_TEMP/shots"/*.png pictures/menus/ && git add pictures
+          git commit -m "Pictures: web [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     defaults: { run: { working-directory: android-app-quran-player } }
     steps:
       - uses: actions/checkout@v4
@@ -23,6 +51,21 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_6
+          disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
           working-directory: android-app-quran-player
-          script: ./gradlew connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.quran.learnedplayer.FirstStepsFlowTest
+          script: SKIP_BUILD=1 bash store/capture-guide.sh store/raw/guide
+      # As store-screenshots.yml does: onto this temporary branch, for a look before it is deleted.
+      - name: Keep the pictures on this branch
+        if: always()
+        working-directory: .
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p pictures/menus-android && cp android-app-quran-player/store/raw/guide/*.png pictures/menus-android/ && git add pictures
+          git commit -m "Pictures: android [skip ci]"
+          for attempt in 1 2 3; do
+            git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 5
+          done
+          exit 1

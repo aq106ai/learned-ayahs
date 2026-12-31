@@ -800,6 +800,14 @@ export class PlayerEngine extends EventTarget {
     this.emit('state');
   }
 
+  /** Plays word `i` of an ayah again and again, until Next. */
+  playWordOnRepeat(globalId, i) {
+    if (this.track?.globalId !== globalId) this.playGlobal(globalId);
+    this.followOnPlay = false;
+    this.setRepeatWord(true);
+    this.loadIndex(this.index, { autoplay: true, startWord: i, suppressIntro: true });
+  }
+
   setRevisionDelay(seconds) {
     this.store.setSetting('revisionDelaySeconds', seconds);
     this.emit('state');

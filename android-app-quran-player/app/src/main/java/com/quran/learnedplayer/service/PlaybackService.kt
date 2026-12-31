@@ -52,6 +52,7 @@ class PlaybackService : MediaSessionService() {
     private var repeatMode: RepeatMode = RepeatMode.DEFAULT
     // Snapshot settings only when applying a command: callbacks must describe the loaded audio.
     private var wordPlayback = false
+    /** The words of this ayah are clips: chosen in the player, or because it has no timings to cut its own sound by. */
     private var wordClips = false
     private var repeatWord = false
     private var wordUnavailable = false
@@ -685,6 +686,7 @@ class PlaybackService : MediaSessionService() {
                     loadForMode(
                         requestedMode, requestedRepeat, requestedSurah, startGlobal,
                         persistMode = intent.getBooleanExtra(EXTRA_PERSIST_MODE, true),
+                        startWord = intent.getIntExtra(EXTRA_START_WORD, -1),
                     )
                     if (autoPlay) startPlaying()
                 }
@@ -701,6 +703,7 @@ class PlaybackService : MediaSessionService() {
                     requestedMode, requestedRepeat, requestedSurah, startGlobal,
                     persistMode = persistMode,
                     keepPosition = intent.getBooleanExtra(EXTRA_KEEP_POSITION, false),
+                    startWord = intent.getIntExtra(EXTRA_START_WORD, -1),
                 )
                 if (wasPlaying || autoPlay) startPlaying()
             }
@@ -742,7 +745,8 @@ class PlaybackService : MediaSessionService() {
      * starts at [startGlobal] if that ayah exists in the queue, otherwise at the first item.
      * [persistMode] saves the mode as the user's choice, so only a command from the app may ask for it:
      * the service's own reloads can be of a surah opened once. [keepPosition] goes on within the ayah
-     * that was there, for a queue that changed around it.
+     * that was there, for a queue that changed around it. [startWord], from 0, is where words that play one at a time
+     * begin, instead of at the one that was there.
      */
     private fun loadForMode(
         requestedMode: PlaybackMode,
@@ -751,6 +755,7 @@ class PlaybackService : MediaSessionService() {
         startGlobal: Int,
         persistMode: Boolean = false,
         keepPosition: Boolean = false,
+        startWord: Int = -1,
     ) {
         val keptMs = player?.takeIf {
             keepPosition && introStep == IntroStep.NONE && !wordPlayback && it.playbackState != Player.STATE_ENDED
@@ -817,7 +822,7 @@ class PlaybackService : MediaSessionService() {
             applyLoopConfig()
             PlayerStateHolder.updateMode(mode, repeatMode)
             PlayerStateHolder.updateQueue(queue, startIndex)
-            loadCurrentWordAyah(startIndex, startWord = if (oldGlobal == startGlobal) oldWord else 0, autoPlay = false)
+            loadCurrentWordAyah(startIndex, startWord = if (startWord >= 0) startWord else if (oldGlobal == startGlobal) oldWord else 0, autoPlay = false)
             return
         }
 
@@ -1385,6 +1390,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     private fun loadCurrentWordAyah(ayahIndex: Int, startWord: Int, autoPlay: Boolean) {
+        wordClips = PlayerSettings.useWordClips || tracks.getOrNull(ayahIndex)
+            ?.let { quranData.timingsFor(PlayerSettings.reciter, it.surah, it.ayah).isNullOrEmpty() } == true
         if (wordClips) {
             loadWordPlaylist(ayahIndex, startWord, autoPlay)
         } else {
@@ -1418,13 +1425,6 @@ class PlaybackService : MediaSessionService() {
         val track = attachLocalPaths(listOf(raw)).first()
         currentSurah = track.surah
         ayahSeekSegments = quranData.timingsFor(PlayerSettings.reciter, track.surah, track.ayah).orEmpty()
-        if (ayahSeekSegments.isEmpty()) {
-            player?.stop()
-            wordUnavailable = true
-            PlayerStateHolder.updateQueue(tracks, wordAyahIndex)
-            PlayerStateHolder.setError(tx("Word timing is unavailable for this ayah and reciter. Turn off Repeat word or turn on Recite individual words."))
-            return
-        }
         val textCount = quranData.contentWordCount(track.surah, track.ayah)
         ayahSeekWordCount = when {
             ayahSeekSegments.isNotEmpty() -> ayahSeekSegments.size
@@ -1738,6 +1738,9 @@ class PlaybackService : MediaSessionService() {
 
         /** [EXTRA_START_GLOBAL]: wherever the user is when the service loads ([PlayerSettings.lastGlobalId]). */
         const val START_FROM_LAST_POSITION = -1
+
+        /** The word to begin at, from 0, when words play one at a time; -1 for the one that was there. */
+        const val EXTRA_START_WORD = "extra_start_word"
         const val EXTRA_AUTO_PLAY = "extra_auto_play"
     }
 }

@@ -13,6 +13,8 @@ import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.FutureTask
 
 /**
  * The translation and word meanings the user chose ([PlayerSettings.translationEdition],
@@ -41,6 +43,8 @@ object ContentRepository {
 
     private val lock = Any()
     private val editions = HashMap<String, List<String?>>()
+    /** The editions on their way, so that who asks meanwhile waits for the same one. */
+    private val loading = HashMap<String, FutureTask<List<String?>>>()
     /** "lang:surah" → "s:a" → meanings (null entries fall back to English). */
     private val meanings = HashMap<String, Map<String, List<String?>>>()
 
@@ -67,9 +71,31 @@ object ContentRepository {
 
     private fun editionFile(edition: Edition): File? = root()?.let { File(it, "translation/${edition.id}.json") }
 
-    /** Blocking. Every ayah of [edition], index = global id − 1; throws if it can't be had. */
+    /**
+     * Blocking. Every ayah of [edition], index = global id − 1; throws if it can't be had. The player asks at each
+     * ayah, so while a whole edition is still coming down it is not asked for again.
+     */
     fun load(edition: Edition): List<String?> {
-        synchronized(lock) { editions[edition.id]?.let { return it } }
+        var first = false
+        val task = synchronized(lock) {
+            editions[edition.id]?.let { return it }
+            loading.getOrPut(edition.id) { first = true; FutureTask { read(edition) } }
+        }
+        if (first) {
+            try {
+                task.run()
+            } finally {
+                synchronized(lock) { loading.remove(edition.id) }
+            }
+        }
+        return try {
+            task.get()
+        } catch (e: ExecutionException) {
+            throw e.cause ?: e
+        }
+    }
+
+    private fun read(edition: Edition): List<String?> {
         val context = appContext ?: throw IOException("Not initialised")
         val list: List<String?> = if (edition.bundled) {
             val array = JSONArray(context.assets.open(SAHEEH_ASSET).bufferedReader().use { it.readText() })

@@ -67,6 +67,15 @@ abstract class StepPictures(private val language: String, private val dark: Bool
         press(TAG_AYAH_OPTIONS)
         shot("2b-from-dots")
         back()
+        composeRule.runOnIdle { PlayerSettings.wordView = true }
+        awaitTag(TAG_WORD_PAGER)
+        press(TAG_FULLSCREEN_WHOLE_AYAH)
+        press(TAG_TAP_NEXT)
+        shot("8-word")
+        press(TAG_FULLSCREEN_WHOLE_AYAH)
+        shot("9-word-tap")
+        back()
+        composeRule.runOnIdle { PlayerSettings.wordView = false }
         composeRule.runOnIdle { PlayerSettings.tapChoice = TapChoice.NEXT }
         press(TAG_OPEN_ACTIONS_MENU)
         shot("3-dots-next")

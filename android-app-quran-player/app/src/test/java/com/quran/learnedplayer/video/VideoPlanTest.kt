@@ -34,6 +34,15 @@ class VideoPlanTest {
         assertEquals(listOf(ClipKind.AYAH), request(67, 1, 1, opening = false).clips().map { it.first })
     }
 
+    @Test
+    fun the_meanings_it_shows_are_its_surahs_and_the_bismillahs() {
+        assertEquals(listOf(1, 67), request(67, 1, 2).meaningSurahs())
+        assertEquals(listOf(67), request(67, 5, 5).meaningSurahs())
+        assertEquals(listOf(1), request(1, 1, 7).meaningSurahs())
+        assertEquals(listOf(9), request(9, 1, 1).meaningSurahs())
+        assertEquals(emptyList<Int>(), request(67, 1, 2).copy(wordByWord = false).meaningSurahs())
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun ayahs_outside_the_surah_are_refused() {
         request(112, 1, 5)

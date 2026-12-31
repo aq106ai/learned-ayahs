@@ -80,6 +80,13 @@ data class VideoRequest(
         for (ayah in ayahs) add(Triple(ClipKind.AYAH, surah, ayah))
     }
 
+    /** The surahs whose word meanings the video shows; the Bismillah's are Al-Fatihah's. */
+    fun meaningSurahs(): List<Int> = when {
+        !wordByWord -> emptyList()
+        includesBismillahClip -> listOf(1, surah).distinct()
+        else -> listOf(surah)
+    }
+
     companion object {
         /** Long enough for every surah but the longest; beyond it, the file is too big to share. */
         const val MAX_DURATION_MS = 30L * 60 * 1000

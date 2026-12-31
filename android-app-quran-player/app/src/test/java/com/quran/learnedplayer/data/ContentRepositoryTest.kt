@@ -14,6 +14,11 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import java.io.IOException
+import java.util.concurrent.Callable
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /**
  * Downloads, offline reuse and fallbacks, against a stub of Quran.com ([ContentRepository.fetcher]),
@@ -102,6 +107,35 @@ class ContentRepositoryTest {
         ContentRepository.fetcher = { throw IOException("offline") }
         assertTrue(ContentRepository.isAvailableOffline(ContentRepository.edition()!!))
         assertEquals("UR(54) 2:255", ContentRepository.ayahTranslation(2, 255))
+    }
+
+    /** The player asks at each ayah, and a whole edition takes longer than a short ayah. */
+    @Test
+    fun an_edition_still_coming_down_is_not_asked_for_again() {
+        val answer = stub()
+        val calls = AtomicInteger()
+        val asked = CountDownLatch(1)
+        val arrives = CountDownLatch(1)
+        ContentRepository.fetcher = { url ->
+            calls.incrementAndGet()
+            asked.countDown()
+            arrives.await(20, TimeUnit.SECONDS)
+            answer(url)
+        }
+        PlayerSettings.translationEdition = "qc-54"
+        val ayahs = Executors.newFixedThreadPool(3)
+        try {
+            val first = ayahs.submit(Callable { ContentRepository.ayahTranslation(112, 1) })
+            assertTrue(asked.await(20, TimeUnit.SECONDS))
+            val next = (2..3).map { ayah -> ayahs.submit(Callable { ContentRepository.ayahTranslation(112, ayah) }) }
+            Thread.sleep(300) // they have asked by now
+            arrives.countDown()
+            assertEquals("UR(54) 112:1", first.get(20, TimeUnit.SECONDS))
+            assertEquals(listOf("UR(54) 112:2", "UR(54) 112:3"), next.map { it.get(20, TimeUnit.SECONDS) })
+            assertEquals(1, calls.get())
+        } finally {
+            ayahs.shutdownNow()
+        }
     }
 
     @Test

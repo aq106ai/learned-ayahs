@@ -16,7 +16,7 @@ LISTEN THE WAY YOU REVISE
 FOLLOW EVERY WORD
 • The Uthmani text of every ayah, with the word being recited highlighted.
 • Word by word mode: one word at a time, with its English meaning.
-• Swipe to move between ayahs and words. Tap an ayah to repeat it, play on from it, or recite it.
+• Swipe to move between ayahs and words. Tap an ayah to repeat it, read its tafsir, share it or pin it.
 
 MADE FOR DAILY REVISION
 • Save your learned ayahs for offline listening.
@@ -32,7 +32,7 @@ RECITE & REVIEW
 An optional practice coach that listens while you recite an ayah from memory and plays the correct word when it hears a mistake. It listens only after you press the microphone button, and needs a one-time download, which it asks about first. You can turn it off in Settings. Recognition of Qur'anic recitation is still imperfect, so treat it as an aid, not a judge.
 
 PRIVATE BY DESIGN
-No account, no ads, no analytics and no tracking. Your learned ayahs, pins and settings stay on your phone. The app connects only to download: recitation audio, Qur'an text, translations and tafsir you choose, nature photos for video backgrounds, and the listening model for Recite & review. Your voice is processed on your phone. It is never sent anywhere or saved.
+No account, no ads, no analytics and no tracking. Your learned ayahs, pins and settings stay on your phone. The app connects only to download: recitation audio, Qur'an text, translations and word meanings, the tafsir you choose, nature photos for video backgrounds, and the listening model for Recite & review. Your voice is processed on your phone. It is never sent anywhere or saved.
 
 FREE AND OPEN SOURCE
 Learned Ayahs is free, with no in-app purchases, and its source code is public on GitHub: github.com/aq106ai/learned-ayahs

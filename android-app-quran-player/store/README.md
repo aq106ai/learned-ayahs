@@ -97,7 +97,7 @@ declared as optional hardware, so devices without one can still install the app.
 
 ### Data safety
 Based on what the code does (see `PRIVACY.md`): no SDKs that report anything, no analytics, no
-accounts, and the only network traffic is downloading Qur'an audio, text, chosen translations and tafsir, nature
+accounts, and the only network traffic is downloading Qur'an audio, text, translations, word meanings, chosen tafsir, nature
 photos and the listening model over HTTPS.
 
 - **Does your app collect or share any of the required user data types?** **No.** Google counts data as

@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import com.quran.learnedplayer.data.AtomicDownload
 import com.quran.learnedplayer.data.AyahMapping
+import com.quran.learnedplayer.data.ContentRepository
 import com.quran.learnedplayer.data.QuranConstants
 import com.quran.learnedplayer.data.QuranDataRepository
 import kotlinx.coroutines.Dispatchers
@@ -46,6 +47,7 @@ class VideoExporter(context: Context, private val pen: QuranPen) {
     ): File = withContext(Dispatchers.Default) {
         val job = coroutineContext[Job]
         val checkCancelled = { job?.ensureActive() ?: Unit }
+        fetchMeanings(request.meaningSurahs())
         val plan = request.clips()
         val clips = plan.mapIndexed { index, (kind, surah, ayah) ->
             checkCancelled()
@@ -133,6 +135,8 @@ class VideoExporter(context: Context, private val pen: QuranPen) {
     fun still(request: VideoRequest, width: Int, atMs: Long?): Bitmap {
         val (fullW, fullH) = request.aspect.size()
         val height = width * fullH / fullW
+        // The one ayah it draws, with no Bismillah before it.
+        fetchMeanings(request.meaningSurahs().filter { it == request.surah })
         val first = TimelineClip(ClipKind.AYAH, request.surah, request.fromAyah, 0, 0)
         val text = textFor(request, first)
         val durationMs = maxOf(text.segments?.lastOrNull()?.last?.plus(300) ?: 5_000L, (atMs ?: 0L) + 1)
@@ -236,6 +240,15 @@ class VideoExporter(context: Context, private val pen: QuranPen) {
             }
             ClipKind.AYAH -> null
         }
+    }
+
+    /**
+     * The word meanings in the chosen language. The player fetches them for the surah it is on, and a video can be of
+     * another: without this it had English under the words and the chosen language under the ayah. English when they
+     * can't be had.
+     */
+    private fun fetchMeanings(surahs: List<Int>) {
+        for (surah in surahs) ContentRepository.ensureMeanings(surah) { s, a -> quran.wordsForSync(s, a) }
     }
 
     private fun layoutWords(surah: Int, ayah: Int): List<LayoutWord> {

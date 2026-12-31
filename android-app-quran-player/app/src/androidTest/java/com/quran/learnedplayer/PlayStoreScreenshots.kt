@@ -74,6 +74,9 @@ class PlayStoreScreenshots : BaseAppTest() {
 
     private val engines = mutableListOf<FakeEngine>()
 
+    /** How far into the ayah the player is shown, set again at each capture: the service reports 0 while it is paused. */
+    private var shownAtMs = 0L
+
     override fun beforeLaunch() {
         PlayerSettings.lastGlobalId = AyahMapping.surahAyahToGlobal(67, 1)
         // Recite & review with a stand-in engine: no download and no microphone (as in ReciteShots).
@@ -191,9 +194,7 @@ class PlayStoreScreenshots : BaseAppTest() {
         awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
         softWaitForText("Al-Mulk · Ayah $ayah")
         softWaitForText("in Whose Hand")
-        if (positionMs > 0) {
-            composeRule.runOnUiThread { PlayerStateHolder.updateProgress(positionMs, 6_100) }
-        }
+        shownAtMs = positionMs
     }
 
     /** Waits for [text] to appear, but carries on without it: a slightly different shot beats none. */
@@ -214,7 +215,9 @@ class PlayStoreScreenshots : BaseAppTest() {
         composeRule.waitForIdle()
         Thread.sleep(1_500)
         dismissSystemDialogs()
+        if (shownAtMs > 0) composeRule.runOnUiThread { PlayerStateHolder.updateProgress(shownAtMs, 6_100) }
         composeRule.waitForIdle()
+        Thread.sleep(300)
         val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
         val bitmap = (1..3).firstNotNullOfOrNull { automation.takeScreenshot() }
             ?: error("No screenshot for $name")

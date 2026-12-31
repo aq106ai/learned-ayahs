@@ -1,0 +1,5 @@
+{
+  "name": "Learned Ayahs",
+  "package": "com.quran.learnedayahs",
+  "fastlane": "../fastlane/metadata/android"
+}

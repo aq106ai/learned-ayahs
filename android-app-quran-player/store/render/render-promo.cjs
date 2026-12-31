@@ -33,7 +33,7 @@ const CAPTIONS = JSON.parse(fs.readFileSync(path.join(__dirname, 'captions.json'
 
 const W = 1920, H = 1080, FPS = 30;
 const AYAH_S = 9, TITLE_S = 4, SCENE_S = 4.5, END_S = 7, FADE_S = 0.6;
-const SCENES = ['01_reader', '02_word_by_word', '03_playback_options', '05_mark_ayahs', '06_add_by_description', '07_reciters'];
+const SCENES = ['01_reader', '02_word_by_word', '03_playback_options', '05_recite', '06_add_by_description', '07_reciters'];
 // The refrain, every time Al-Qamar recites it: the same words, four recordings. Whole ayahs only,
 // spread evenly from the opening card to the end card with a pause between them.
 const AYAH = '54:17';

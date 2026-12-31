@@ -1,8 +1,8 @@
 # Google Play listing
 
 Everything the Play Console asks for, where it lives in this repo, and the answers to its
-questionnaires. The listing files use the layout fastlane `supply` and F-Droid read, so they can
-also be uploaded with `fastlane supply --metadata_path fastlane/metadata/android`.
+questionnaires. The listing files use the layout fastlane `supply` and F-Droid read.
+[Updating the listing by script](#updating-the-listing-by-script) sends them to Play.
 
 ## The files
 
@@ -29,7 +29,7 @@ real app:
 
 1. **Capture** — run the **Store screenshots** workflow from the Actions tab. It drives the app on a
    phone and a tablet emulator (`PlayStoreScreenshots` in `app/src/androidTest`, with the status
-   bar in demo mode) and commits the raw PNGs to `store/raw/<device>/`. Locally, with an emulator
+   bar in demo mode) and commits the raw PNGs to `store/raw/<device>/`, then does step 2 too. Locally, with an emulator
    or phone connected: `bash store/capture-screenshots.sh store/raw/phone`.
 2. **Frame** — `node store/render/render.cjs` (needs Node 18+ and Playwright). It puts each raw
    shot under its caption from `store/render/captions.json` and writes everything into
@@ -38,6 +38,27 @@ real app:
 Captions describe only what the app does today. Check them against the app before a release.
 A caption with `"devices": ["phone"]` is left out of the tablet set: the app is laid out for
 phones, and at tablet width the word-by-word screen is mostly empty space.
+
+## Updating the listing by script
+
+`store/play_upload.py` compares the listing on Play with the files here: texts, feature graphic, phone and
+tablet screenshots. It changes only what differs, and never touches a build, a release, the icon, the video,
+the category or the forms. Release notes go in with the release.
+
+In AWS CloudShell (us-east-1), where the keyless Google sign-in is already in SSM:
+
+```bash
+git clone --depth 1 --branch main https://github.com/aq106ai/learned-ayahs
+cd learned-ayahs/android-app-quran-player/store
+python3 -m pip install --user -q google-auth requests boto3
+python3 play_upload.py --key-param SSM_NAME          # old against new, changes nothing
+python3 play_upload.py --key-param SSM_NAME --send   # shows it again, asks, changes it
+```
+
+The changes then wait in Play Console > Publishing overview until you send them. Each run first keeps a copy
+of the listing in `~/play-backups/`; `--restore COPY.zip --send` puts one back. The service account needs
+**Manage store presence** for this app (Play Console > Users and permissions > the account > App permissions).
+`python3 -m unittest test_play_upload` tries the script against a stand-in for Play.
 
 ## Store settings
 

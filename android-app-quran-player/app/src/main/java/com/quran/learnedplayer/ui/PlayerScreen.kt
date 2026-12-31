@@ -47,6 +47,7 @@ import com.quran.learnedplayer.data.Reciter
 import com.quran.learnedplayer.ui.settings.reciterTag
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Share
@@ -674,7 +675,7 @@ private fun ReaderHeader(
                 onDismissRequest = { onMenu(false) },
             ) {
                 // The way to them for a screen reader, and for whoever knew them here.
-                if (onAyahOptions != null) MenuAction(tx("Ayah options"), Icons.Filled.TextFields, TAG_AYAH_OPTIONS) {
+                if (onAyahOptions != null) MenuAction(tx("Ayah options"), Icons.Filled.TouchApp, TAG_AYAH_OPTIONS) {
                     onMenu(false); onAyahOptions()
                 }
                 val other = if (state.mode == PlaybackMode.FULL_SURAH) PlaybackMode.REVISE else PlaybackMode.FULL_SURAH

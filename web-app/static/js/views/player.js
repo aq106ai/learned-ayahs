@@ -103,7 +103,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     const sameList = other === PlaybackMode.FULL_SURAH && store.learned.size >= TOTAL_AYAHS;
     menuItems.replaceChildren(...[
       // The way to them by keyboard, by a screen reader, and for whoever knew them here.
-      options ? menuItem(tx('Ayah options'), 'type', 'ayah-options', () => askTap()) : null,
+      options ? menuItem(tx('Ayah options'), 'tap', 'ayah-options', () => askTap()) : null,
       sameList ? null : menuItem(other === PlaybackMode.REVISE ? tx('Revise Learned Ayahs') : tx('Full Surah Mode'), 'repeat', `mode-${other}`, () => chooseMode(other)),
       wordView()
         ? menuItem(tx('View Full Ayah'), 'type', 'view-ayah', showAyah)

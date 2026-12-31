@@ -57,7 +57,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Gestures
   swipeToNavigate: true,
   tapToAdvance: true,
-  // A tap on the ayah asks what to do (views/tapMenu.js), until "always" is chosen there or in Settings.
+  // A tap on the ayah shows its options (views/tapMenu.js), or, once that is chosen there or in Settings, moves on.
   tapAsks: true,
   // Recite & review, web only: shows the microphone button. Nothing is downloaded, and no
   // microphone opened, until it is pressed and the student agrees.
@@ -235,6 +235,7 @@ export class Store extends EventTarget {
     this.mistakes = []; // newest first; on this device only, never part of an account's data
     this.checks = []; // likewise: words that were not clear, which may be fine
     this.base = snapshot(this);
+    this.fresh = false; // a guest of whom this browser had nothing saved
     this.seen = null; // the profile's local copy as this tab last read or wrote it: { key, data, old }
     this.revision = 0; // of the account's data in `base`
     this.saveTimer = null;
@@ -324,6 +325,7 @@ export class Store extends EventTarget {
 
   loadLocal() {
     const saved = readProfile(this.profileKey);
+    this.fresh = !saved && !this.user;
     this.learned = sanitizeIds(saved?.learned);
     this.pins = saved?.pins ?? {};
     this.settings = sanitizeSettings(saved?.settings);

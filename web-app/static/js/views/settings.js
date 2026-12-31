@@ -9,6 +9,7 @@ import * as quran from '../services/quranData.js';
 import { clearOfflineAudio, countCached, saveForOffline } from '../services/offline.js';
 import { exportFlow, importFlow } from './common.js';
 import { contentChoices } from './contentChoices.js';
+import { TapChoice, chooseTap, tapChoice } from './tapMenu.js';
 import { uiLanguagePicker } from './uiLanguage.js';
 import { clearDownloaded, downloadedCount } from '../services/content.js';
 import { removeModel } from '../services/recite.js';
@@ -38,6 +39,29 @@ export function settingsView({ store, engine, server, params = [] }) {
       },
     });
     return h('label', { class: 'toggle-row' }, h('span', { class: 'text' }, h('strong', {}, title), h('span', {}, description)), input);
+  }
+
+  /** All three are always here: the way back to the options, and to a tap that does nothing. */
+  function tapRow() {
+    const choices = [[TapChoice.OPTIONS, tx('Show options')], [TapChoice.NEXT, tx('Next ayah')], [TapChoice.NOTHING, tx('Do nothing')]];
+    const chips = choices.map(([choice, label]) => h('button', {
+      class: 'chip', type: 'button', role: 'radio', 'data-testid': `tap-choice-${choice}`,
+      onClick: () => { chooseTap(store, choice); draw(); },
+    }, label));
+    const words = h('span', {}, tx('In word by word, a tap goes to the next word.'));
+    function draw() {
+      const chosen = tapChoice(s());
+      choices.forEach(([choice], i) => {
+        chips[i].setAttribute('aria-checked', String(choice === chosen));
+        chips[i].setAttribute('aria-pressed', String(choice === chosen));
+      });
+      words.hidden = chosen === TapChoice.NOTHING;
+    }
+    draw();
+    return h('div', { class: 'toggle-row' }, h('div', { class: 'text' },
+      h('strong', {}, tx('When you tap the ayah')),
+      h('div', { class: 'chips', role: 'radiogroup', 'aria-label': tx('When you tap the ayah'), style: { margin: '8px 0' } }, chips),
+      words));
   }
 
   const card = (title, sub, ...children) =>
@@ -97,7 +121,7 @@ export function settingsView({ store, engine, server, params = [] }) {
     'div',
     { class: 'page page-narrow' },
     h('header', { class: 'page-head' }, h('div', {}, h('h1', {}, tx('Settings')))),
-    card(tx('App language'), tx("The language of the app's menus and messages. The Qur'an, translations and tafsir have their own choices below."), uiLanguagePicker()),
+    card(tx('App language'), tx('The translation and word meanings follow it (Arabic shows none). You can choose others below.'), uiLanguagePicker()),
     card(
       tx('Translation and tafsir'),
       tx('Shown beside the Arabic in the player, the surah pages, shared text and videos. Saheeh International and the English word meanings come with the app; other editions download from Quran.com when chosen and are kept for offline use.'),
@@ -122,9 +146,7 @@ export function settingsView({ store, engine, server, params = [] }) {
       tx('Gestures'),
       tx('Swipe or tap on the player to move between ayahs.'),
       toggle('swipeToNavigate', tx('Swipe to navigate'), tx('Swipe left/right on the player to move between ayahs (or words).')),
-      toggle('tapToAdvance', tx('Tap to advance'), tx('Tap the player to move to the next ayah (or word). It asks first, until you choose to always do so.'), {
-        onTurnOn: () => { store.setSetting('tapAsks', false); return true; }, // turned on here, it is chosen
-      }),
+      tapRow(),
     ),
     card(
       tx('Playback'),

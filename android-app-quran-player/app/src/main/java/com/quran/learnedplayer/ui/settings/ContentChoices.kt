@@ -80,14 +80,15 @@ fun rememberEditionName(): String {
     return remember(id) { ContentCatalog.get(context).translation(id).name }
 }
 
-/** The chosen translation's language, for chips like Arabic / English. */
+/** The chosen translation's language, in its own script, for chips like Arabic / English. */
 @Composable
 fun rememberTranslationLanguageName(): String {
     val id by PlayerSettings.translationEditionFlow.collectAsState()
     val context = LocalContext.current
     return remember(id) {
         val catalog = ContentCatalog.get(context)
-        catalog.languageName(catalog.translation(id).language)
+        val language = catalog.translation(id).language
+        catalog.languages[language]?.nativeName?.ifBlank { null } ?: catalog.languageName(language)
     }
 }
 

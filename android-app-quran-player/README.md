@@ -29,7 +29,7 @@ by word.
 | **Learned ayahs** | Your marked ayahs, in mushaf order |
 | **Full surah** | Every ayah of the current surah, learned or not |
 
-**Word by Word / View Full Ayah** in the three-dot menu changes the reader without changing the
+**Word by Word / View Full Ayah**, among the options of a tapped ayah or in the three-dot menu, changes the reader without changing the
 queue or the audio. In the expanded player controls, **Repeat** is one choice of Ayah, Surah,
 Word or Off: Word loops the word being recited until Next, with either view on screen. **Word
 clips** plays each word from Quran.com's own recording, one at a time, in place of the chosen

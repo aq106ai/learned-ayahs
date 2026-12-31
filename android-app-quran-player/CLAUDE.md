@@ -237,10 +237,18 @@ marked nothing (`seenStartTip`). After those, or by itself for everybody else, t
 (`seenSwipeTip`), only over an ayah that leaves room for it, and saved as seen only once it was shown. Reciting, the
 three dots and the surah list end them.
 
-**A tap on the whole ayah asks what to do** (`ui/TapMenu.kt`, web `views/tapMenu.js`) as long as `tapAsks` is on, because
-moving on at once surprised people. "Always" in that menu, or turning on Tap to advance in Settings, switches it off for
-good; the other choices do not. The choices are about the ayah that was tapped, though the sound may have gone on. In the
-word-by-word view a tap still turns to the next word: that is how one reads there. **Press and hold** opens the three dots
+**A tap on the whole ayah shows its options** (`ui/TapMenu.kt`, web `views/tapMenu.js`), because moving on at once surprised
+people. "Next ayah on every tap" ends that; the other choices do not. Settings has the three answers to a tap (`TapChoice`:
+options, next ayah, nothing), always all three, so that each can be had back; the saved settings are still `tapToAdvance`
+and `tapAsks`. The choices are about the ayah that was tapped, though the sound may have gone on. In the word-by-word view
+a tap still turns to the next word: that is how one reads there.
+
+**What is about the ayah is in those options, and what is about the player in the three dots** (the owner's division). Word
+by Word, Tafsir, Share and Pin are in the options; whenever a tap has none (the next ayah, nothing, the word view, nothing
+loaded) they are in the three dots, where they always were. While it has, the three dots begin with "Ayah options", which
+opens the same menu: a keyboard and a screen reader have no other way to it. Playing and reciting are not in the options,
+because their buttons are on screen. **Fit to screen / Auto scroll** is in neither: it is a button under the ayah, beside the
+pin (`TAG_FIT_AYAH`, web `fit-ayah`), only for an ayah that is too long at its usual size, also while it is made to fit. **Press and hold** opens the three dots
 (`Modifier.onHold`; on the web `lib/hold.js`, and a right-click). There is no double tap on purpose: to tell it from a
 single tap, every tap would have to wait for a second one.
 
@@ -293,6 +301,10 @@ single tap, every tap would have to wait for a second one.
   as large as Scheherazade New's; canvases set `QuranPen.size`. Android 8 draws an ayah's digits backwards in it
   (13 as 31); the owner accepted that rather than hide the style there. **Never modify the file**
   (no subset, no woff2): its licence forbids it, and a test holds its checksum.
+- **They follow the app's language** (`data/LanguageContent.kt`, web `core/contentLanguage.js`; change both): choosing one
+  sets the translation and the word meanings too, and so does a new install in the phone's language. An update changes
+  nothing until a language is chosen. Arabic has neither, so both are hidden, and what was shown comes back with the next
+  language (`PlayerSettings.hiddenContent`); while they are hidden, sharing, videos and backgrounds bring up no English.
 - **App language** (`ui/i18n/UiStrings.kt`, `PlayerSettings.uiLanguage`, `ui/settings/UiLanguagePicker.kt`):
   every interface string is `tx("English text", args…)` — the English is the key, `{0}`… are its
   arguments — looked up in `assets/ui_strings_<code>.json`, generated with the web's tables from

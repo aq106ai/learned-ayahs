@@ -40,6 +40,19 @@ class ReaderLayoutTest : BaseAppTest() {
             capture("${mode.name}-end")
         }
     }
+    @Test fun onlyALongAyahHasTheButtonToFitItAndKeepsItOnceItFits() {
+        awaitTag(TAG_FIT_AYAH)
+        composeRule.onNodeWithTag(TAG_FIT_AYAH).assertIsDisplayed().performClick()
+        composeRule.waitForIdle()
+        assertEquals(AyahOverflowMode.FIT_TO_SCREEN, PlayerSettings.ayahOverflowMode)
+        composeRule.onNodeWithContentDescription("Auto scroll").assertIsDisplayed().performClick()
+        composeRule.waitForIdle()
+        assertEquals(AyahOverflowMode.AUTO_SCROLL, PlayerSettings.ayahOverflowMode)
+        composeRule.activityRule.scenario.onActivity {
+            androidx.lifecycle.ViewModelProvider(it)[PlayerViewModel::class.java].playSurahFrom(112, 1, persistMode = true, startPlayback = false)
+        }
+        composeRule.waitUntil(10_000) { composeRule.onAllNodesWithTag(TAG_FIT_AYAH).fetchSemanticsNodes().isEmpty() }
+    }
     @Test fun wordMeaningsSwitchActuallyHidesWordPageTranslation() {
         awaitTag("open_actions_menu")
         tapMenuItem(TAG_TOGGLE_WORD_BY_WORD)

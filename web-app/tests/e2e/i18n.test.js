@@ -124,3 +124,76 @@ test('the browser language is followed until one is chosen, at phone width too',
   assert.deepEqual(errors, []);
   await context.close();
 });
+
+const content = (page) => page.evaluate(() => {
+  const { translationEdition, wordMeaningLanguage, showWordTranslations, showAyahTranslation } = window.__app.store.settings;
+  return [translationEdition, wordMeaningLanguage, showWordTranslations, showAyahTranslation];
+});
+const choose = async (page, code) => {
+  await Promise.all([page.waitForEvent('load'), page.click(`[data-testid=ui-language-${code || 'browser'}]`)]);
+  await page.waitForFunction(() => window.__app?.engine && document.querySelector('[data-testid=content-translation]'));
+};
+/** No provider: what shows is ours, and nothing here waits for a download. */
+const alone = (context) => context.route('https://api.quran.com/**', (route) => route.abort());
+
+test('the translation and word meanings follow the language that is chosen; Arabic hides them, and they come back', async () => {
+  const { page, context, errors } = await openApp(browser, server, { path: 'settings', query: '?test', setup: alone, settings: { showAyahTranslation: true } });
+  await choose(page, 'ur');
+  assert.deepEqual(await content(page), ['qc-234', 'ur', true, true]);
+  // Another Urdu one is a choice, and an English one too, until the language changes.
+  await page.selectOption('[data-testid=content-translation]', 'qc-54');
+  await choose(page, 'ar');
+  assert.deepEqual(await content(page), ['qc-54', 'ur', false, false]);
+  await choose(page, 'ur');
+  assert.deepEqual(await content(page), ['qc-54', 'ur', true, true]);
+  await page.selectOption('[data-testid=content-translation-language]', 'en');
+  await page.reload();
+  await page.waitForFunction(() => window.__app?.engine);
+  assert.deepEqual(await content(page), ['en-saheeh', 'en', true, true], 'kept at a reload');
+  await choose(page, 'id');
+  assert.deepEqual(await content(page), ['qc-33', 'id', true, true]);
+  await choose(page, ''); // the browser's: English
+  assert.deepEqual(await content(page), ['en-saheeh', 'en', true, true]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});
+
+test('someone new gets them in the browser\'s language, and someone from before keeps their own', async () => {
+  for (const [locale, wanted] of [['id-ID', ['qc-33', 'id', true, false]], ['ar-EG', ['en-saheeh', 'en', false, false]], ['en-GB', ['en-saheeh', 'en', true, false]]]) {
+    const context = await browser.newContext({ serviceWorkers: 'block', locale });
+    await alone(context);
+    const { page } = await openApp(browser, server, { path: 'player', query: '?test', context });
+    await page.waitForFunction(() => window.__app?.engine);
+    assert.deepEqual(await content(page), wanted, locale);
+    await context.close();
+  }
+  const context = await browser.newContext({ serviceWorkers: 'block', locale: 'ur-PK' });
+  await alone(context);
+  await context.addInitScript(() => {
+    if (!localStorage.getItem('la:v1:guest')) localStorage.setItem('la:v1:guest', JSON.stringify({ learned: [], bookmarks: [], settings: { seenIntro: true }, progress: {} }));
+  });
+  const { page } = await openApp(browser, server, { path: 'settings', query: '?test', context });
+  await page.waitForFunction(() => window.__app?.engine);
+  assert.deepEqual(await content(page), ['en-saheeh', 'en', true, false]);
+  await choose(page, 'ur'); // in Urdu already, and now it is asked for
+  assert.deepEqual(await content(page), ['qc-234', 'ur', true, false]);
+  await context.close();
+});
+
+test('with the translation hidden by Arabic, sharing and a background do not bring up an English one', async () => {
+  const context = await browser.newContext({ serviceWorkers: 'block', locale: 'ar-EG' });
+  const { page, errors } = await openApp(browser, server, { path: '112/1', query: '?test', context });
+  await page.waitForSelector('.word .ar');
+  assert.equal(await page.locator('.word .tr').count(), 0);
+  await page.evaluate(() => window.__app.store.setSetting('tapAsks', false));
+  await page.click('[data-testid=open-actions-menu]');
+  await page.click('[data-testid=share]');
+  assert.equal(await page.getAttribute('[data-testid=share-text-english]', 'aria-pressed'), 'false');
+  await page.keyboard.press('Escape');
+  await page.click('[data-testid=open-actions-menu]');
+  await page.click('[data-testid=open-background]');
+  await page.click('[data-testid=background-matched]');
+  assert.deepEqual((await content(page)).slice(2), [false, false]);
+  assert.deepEqual(errors, []);
+  await context.close();
+});

@@ -2,15 +2,18 @@ package com.quran.learnedplayer
 
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeRight
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.quran.learnedplayer.data.PinsStore
 import com.quran.learnedplayer.data.PlaylistStore
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.player.RepeatMode
+import com.quran.learnedplayer.player.TapChoice
 import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.FirstTip
 import com.quran.learnedplayer.ui.TAG_FIRST_TIP_CLOSE
@@ -20,9 +23,20 @@ import com.quran.learnedplayer.ui.TAG_RECITE
 import com.quran.learnedplayer.ui.TAG_SWIPE_TIP
 import com.quran.learnedplayer.ui.TAG_TAP_ALWAYS
 import com.quran.learnedplayer.ui.TAG_TAP_NEXT
-import com.quran.learnedplayer.ui.TAG_TAP_RECITE
+import com.quran.learnedplayer.ui.TAG_AYAH_OPTIONS
+import com.quran.learnedplayer.ui.TAG_OPEN_ACTIONS_MENU
+import com.quran.learnedplayer.ui.TAG_OPEN_TAFSIR
+import com.quran.learnedplayer.ui.TAG_PIN_AYAH_MENU
+import com.quran.learnedplayer.ui.TAG_SHARE
+import com.quran.learnedplayer.ui.TAG_TAP_PIN
 import com.quran.learnedplayer.ui.TAG_TAP_REPEAT
-import com.quran.learnedplayer.ui.TAG_TAP_SURAH
+import com.quran.learnedplayer.ui.TAG_TAP_SHARE
+import com.quran.learnedplayer.ui.TAG_TAP_WORD_BY_WORD
+import com.quran.learnedplayer.ui.TAG_TOGGLE_WORD_BY_WORD
+import com.quran.learnedplayer.ui.TAG_VIEW_FULL_AYAH
+import com.quran.learnedplayer.ui.TAG_WORD_MEANINGS_MENU
+import com.quran.learnedplayer.ui.TAG_WORD_PAGER
+import com.quran.learnedplayer.ui.player.TAG_SHARE_DIALOG
 import com.quran.learnedplayer.ui.firstTipTag
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
 import org.junit.Assert.assertEquals
@@ -98,7 +112,7 @@ class FirstStepsFlowTest : BaseAppTest() {
     }
 
     @Test
-    fun a_tap_asks_until_always_is_chosen() {
+    fun a_tap_shows_the_options_until_always_is_chosen() {
         surahOn()
         reader.performClick()
         awaitTag(TAG_TAP_NEXT)
@@ -115,27 +129,53 @@ class FirstStepsFlowTest : BaseAppTest() {
     }
 
     @Test
-    fun the_ayah_repeats_until_it_is_told_not_to_and_the_surah_goes_on_from_it() {
+    fun the_ayah_repeats_until_it_is_told_not_to() {
         surahOn()
         choose(TAG_TAP_REPEAT)
         composeRule.waitUntil(10_000) { state.repeatMode == RepeatMode.AYAH }
         assertEquals(2, ayah)
         choose(TAG_TAP_REPEAT)
         composeRule.waitUntil(10_000) { state.repeatMode == RepeatMode.OFF }
-        choose(TAG_TAP_REPEAT)
-        composeRule.waitUntil(10_000) { state.repeatMode == RepeatMode.AYAH }
-        choose(TAG_TAP_SURAH)
-        composeRule.waitUntil(10_000) { state.repeatMode == RepeatMode.OFF }
-        assertEquals(RepeatMode.OFF, PlayerSettings.repeatMode)
-        assertEquals(1, state.currentTrack!!.surah)
         composeRule.runOnIdle { PlayerStateHolder.pause() }
     }
 
     @Test
-    fun reciting_from_the_taps_menu() {
+    fun what_is_about_the_ayah_is_in_its_options_and_in_the_three_dots_when_a_tap_does_something_else() {
+        val aboutTheAyah = listOf(TAG_TOGGLE_WORD_BY_WORD, TAG_PIN_AYAH_MENU, TAG_OPEN_TAFSIR, TAG_SHARE)
         surahOn()
-        choose(TAG_TAP_RECITE)
-        awaitTag(TAG_RECITE_PANEL)
+        press(TAG_OPEN_ACTIONS_MENU)
+        awaitTag(TAG_AYAH_OPTIONS)
+        aboutTheAyah.forEach(::gone)
+        press(TAG_AYAH_OPTIONS)
+        awaitTag(TAG_TAP_SHARE)
+        gone(TAG_AYAH_OPTIONS)
+        press(TAG_TAP_SHARE)
+        awaitTag(TAG_SHARE_DIALOG)
+        composeRule.onNodeWithText("Close").performClick()
+        choose(TAG_TAP_PIN)
+        composeRule.waitUntil(5_000) { PinsStore.at(state.currentTrack!!.globalId).size == 1 }
+        for (choice in listOf(TapChoice.NEXT, TapChoice.NOTHING)) {
+            composeRule.runOnIdle { PlayerSettings.tapChoice = choice }
+            press(TAG_OPEN_ACTIONS_MENU)
+            awaitTag(TAG_SHARE)
+            aboutTheAyah.forEach { composeRule.onNodeWithTag(it).assertExists() }
+            gone(TAG_AYAH_OPTIONS)
+            press(TAG_WORD_MEANINGS_MENU)
+        }
+        reader.performClick()
+        composeRule.waitForIdle()
+        gone(TAG_TAP_NEXT)
+        assertEquals("a tap does nothing", 2, ayah)
+        composeRule.runOnIdle { PlayerSettings.tapChoice = TapChoice.OPTIONS }
+        composeRule.waitForIdle()
+        choose(TAG_TAP_WORD_BY_WORD)
+        awaitTag(TAG_WORD_PAGER)
+        press(TAG_OPEN_ACTIONS_MENU)
+        awaitTag(TAG_VIEW_FULL_AYAH)
+        composeRule.onNodeWithTag(TAG_SHARE).assertExists()
+        press(TAG_VIEW_FULL_AYAH)
+        choose(TAG_TAP_NEXT)
+        composeRule.waitUntil(10_000) { ayah == 3 }
     }
 
     @Test

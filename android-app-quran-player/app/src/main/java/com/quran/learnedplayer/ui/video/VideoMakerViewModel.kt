@@ -15,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import com.quran.learnedplayer.R
 import com.quran.learnedplayer.data.QuranConstants
 import com.quran.learnedplayer.data.Reciter
+import com.quran.learnedplayer.data.LanguageContent
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.video.NaturePhotos
 import com.quran.learnedplayer.video.PhotoSubject
@@ -51,8 +52,8 @@ data class VideoOptions(
     val toAyah: Int,
     val reciter: Reciter = PlayerSettings.reciter,
     val aspect: VideoAspect = VideoAspect.DEFAULT,
-    val wordByWord: Boolean = true,
-    val fullTranslation: Boolean = true,
+    val wordByWord: Boolean = !LanguageContent.isHidden,
+    val fullTranslation: Boolean = !LanguageContent.isHidden,
     val opening: Boolean = fromAyah == 1,
     /** null: matched to each ayah. */
     val themeKey: String? = null,

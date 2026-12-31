@@ -106,6 +106,8 @@ fun AyahReaderContent(
     onSwiped: () -> Unit = {},
     /** The height left free below the whole ayah, which stands in the middle. */
     onRoomBelow: (Int) -> Unit = {},
+    /** Whether the whole ayah is longer than its place at its usual size, whichever way it is shown. */
+    onLong: (Boolean) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val swipeToNavigate by PlayerSettings.swipeToNavigateFlow.collectAsState()
@@ -150,6 +152,7 @@ fun AyahReaderContent(
             WholeAyahReader(
                 state = state,
                 onRoomBelow = onRoomBelow,
+                onLong = onLong,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -166,6 +169,7 @@ fun AyahReaderContent(
 private fun WholeAyahReader(
     state: PlayerUiState,
     onRoomBelow: (Int) -> Unit,
+    onLong: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val overflowMode by PlayerSettings.ayahOverflowModeFlow.collectAsState()
@@ -179,6 +183,11 @@ private fun WholeAyahReader(
     val hasWords = state.ayahWords.isNotEmpty()
     // Not while the next ayah's words are on their way.
     LaunchedEffect(viewportPx, ayahPx, hasWords) { if (hasWords && ayahPx > 0) onRoomBelow((viewportPx - ayahPx) / 2) }
+    // Its height at the usual size, also while it is made to fit.
+    var usualPx by remember { mutableIntStateOf(0) }
+    val roomPx = (viewportPx - with(density) { 48.dp.roundToPx() }).coerceAtLeast(0)
+    val long = viewportPx > 0 && usualPx > roomPx
+    LaunchedEffect(long, hasWords) { if (hasWords) onLong(long) }
     var containerCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     Box(
@@ -191,7 +200,6 @@ private fun WholeAyahReader(
     ) {
         when (overflowMode) {
             AyahOverflowMode.FIT_TO_SCREEN -> {
-                val maxHeightPx = (viewportPx - with(density) { 48.dp.roundToPx() }).coerceAtLeast(0)
                 val fitScroll = rememberScrollState()
                 LaunchedEffect(state.currentTrack?.globalId) { fitScroll.scrollTo(0) }
                 Box(Modifier.fillMaxSize().verticalScroll(fitScroll).testTag("ayah_reader_scroll")) {
@@ -201,7 +209,7 @@ private fun WholeAyahReader(
                             .padding(horizontal = 16.dp, vertical = 24.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        ShrinkToFit(maxHeightPx = maxHeightPx, modifier = Modifier.fillMaxWidth().onSizeChanged { ayahPx = it.height }) { fontScale ->
+                        ShrinkToFit(maxHeightPx = roomPx, onUsualHeight = { usualPx = it }, modifier = Modifier.fillMaxWidth().onSizeChanged { ayahPx = it.height }) { fontScale ->
                             Column(modifier = Modifier.fillMaxWidth()) {
                                 AyahWordsContent(state = state, large = true, fontScale = fontScale, modifier = Modifier.fillMaxWidth())
                                 translation?.let { AyahTranslation(it, fontScale) }
@@ -224,7 +232,7 @@ private fun WholeAyahReader(
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Column(Modifier.fillMaxWidth().onSizeChanged { ayahPx = it.height }) {
+                        Column(Modifier.fillMaxWidth().onSizeChanged { ayahPx = it.height; usualPx = it.height }) {
                             AyahWordsContent(
                                 state = state,
                                 large = true,
@@ -289,6 +297,8 @@ private fun AyahTranslation(text: String, fontScale: Float = 1f) {
 @Composable
 private fun ShrinkToFit(
     maxHeightPx: Int,
+    /** Told its height at scale 1. */
+    onUsualHeight: (Int) -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable (fontScale: Float) -> Unit,
 ) {
@@ -297,6 +307,7 @@ private fun ShrinkToFit(
         var scale = 1f
         var placeables = subcompose(scale) { Box(Modifier.clearAndSetSemantics {}) { content(scale) } }.map { it.measure(loose) }
         var height = placeables.maxOfOrNull { it.height } ?: 0
+        onUsualHeight(height)
         while (height > maxHeightPx && scale > MIN_FIT_SCALE) {
             scale = (scale - FIT_SCALE_STEP).coerceAtLeast(MIN_FIT_SCALE)
             placeables = subcompose(scale) { Box(Modifier.clearAndSetSemantics {}) { content(scale) } }.map { it.measure(loose) }

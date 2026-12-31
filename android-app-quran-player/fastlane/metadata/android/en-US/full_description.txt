@@ -28,11 +28,11 @@ MADE FOR DAILY REVISION
 SHARE AYAHS AS A VIDEO
 Turn an ayah, a passage or a whole short surah into a video for Shorts, Reels, a feed post or YouTube, made on your phone. Choose the reciter and whether to show word-by-word meanings and the translation, and each word lights up as it is recited. The background is matched to what each ayah is about, from over a hundred drawn scenes of sky, land, water and light, with no people, no animals and no music.
 
-RECITE & REVIEW (BETA, ANDROID 13+)
-An optional practice coach that listens while you recite a learned ayah and plays the correct word when it hears a mistake. It is off until you turn it on in Settings. Recognition of Qur'anic recitation is still imperfect, so treat it as an aid, not a judge.
+RECITE & REVIEW
+An optional practice coach that listens while you recite an ayah from memory and plays the correct word when it hears a mistake. It listens only after you press the microphone button, and needs a one-time download, which it asks about first. You can turn it off in Settings. Recognition of Qur'anic recitation is still imperfect, so treat it as an aid, not a judge.
 
 PRIVATE BY DESIGN
-No account, no ads, no analytics and no tracking. Your learned ayahs, pins and settings stay on your phone. The app connects only to download recitation audio and Qur'an text. Recite & review passes your voice to your phone's speech recognition service (on the phone itself when an offline Arabic pack is installed) and never saves it.
+No account, no ads, no analytics and no tracking. Your learned ayahs, pins and settings stay on your phone. The app connects only to download: recitation audio, Qur'an text, translations and tafsir you choose, nature photos for video backgrounds, and the listening model for Recite & review. Your voice is processed on your phone. It is never sent anywhere or saved.
 
 FREE AND OPEN SOURCE
 Learned Ayahs is free, with no in-app purchases, and its source code is public on GitHub: github.com/aq106ai/learned-ayahs

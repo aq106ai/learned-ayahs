@@ -158,6 +158,41 @@ class SavedRecitationsTest {
     }
 
     @Test
+    fun `with ayahs marked, another reciter still takes over the surah that is open`() {
+        val at = AyahMapping.surahAyahToGlobal(2, 100)
+        model.refreshPlaylist() // as the app does when it opens
+        settle()
+        for (chosen in listOf(true, false)) { // Full Surah Mode, and a surah opened once from the learned list
+            PlayerSettings.reciter = Reciter.MAHER_AL_MUAIQLY
+            model.setMode(PlaybackMode.REVISE)
+            model.playSurahFrom(2, 100, persistMode = chosen, startPlayback = false)
+            settle()
+            model.setReciter(Reciter.AL_HUSARY)
+            settle()
+            assertEquals("$chosen", at, state.currentTrack?.globalId)
+            assertEquals(at, PlayerSettings.lastGlobalId)
+            assertEquals(List(286) { Reciter.AL_HUSARY.folder }, voices(loaded()))
+            assertEquals("the learned list too", List(3) { Reciter.AL_HUSARY.folder }, voices(PlaylistStore.latest!!.tracks))
+            assertEquals(if (chosen) PlaybackMode.FULL_SURAH else PlaybackMode.REVISE, PlayerSettings.playbackMode)
+        }
+    }
+
+    @Test
+    fun `the app opens at the ayah it was left at in Full Surah Mode, marked or not`() {
+        val at = AyahMapping.surahAyahToGlobal(2, 100)
+        PlayerSettings.playbackMode = PlaybackMode.FULL_SURAH
+        PlayerStateHolder.forgetLoadedQueue()
+        PlayerStateHolder.resetState()
+        PlayerSettings.lastGlobalId = at
+        model.refreshPlaylist() // as the app does when it opens
+        settle()
+        assertEquals(at, state.currentTrack?.globalId)
+        assertEquals(at, PlayerSettings.lastGlobalId)
+        assertEquals(PlaybackMode.FULL_SURAH, state.mode)
+        assertEquals(286, loaded().size)
+    }
+
+    @Test
     fun `removing saved recitations leaves the word clips, the list and the place, and plays from the internet`() {
         model.downloadAllLearned()
         settle()

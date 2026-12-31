@@ -103,14 +103,16 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
      */
     fun setReciter(reciter: Reciter) {
         if (PlayerSettings.reciter == reciter) return
-        if (uiState.value.isPlaying) pause()
+        if (uiState.value.isPlaying || PlayerStateHolder.isListening()) pause()
         val wasSaving = stopSavingAyahs()
-        val on = PlayerStateHolder.uiState.value.currentTrack
+        val was = PlayerStateHolder.uiState.value
+        val on = was.currentTrack
         PlayerSettings.reciter = reciter
         textReload.value++ // word timings belong to the recitation: resolve them again
-        if (on != null && LearnedAyahsStore.learnedIds.value.isEmpty()) {
-            // Nothing is marked, so there is no list to load again, only the surah that is open.
+        if (on != null && (was.mode == PlaybackMode.FULL_SURAH || LearnedAyahsStore.learnedIds.value.isEmpty())) {
+            // A surah is open, whose ayahs need not be marked: it stays, and the list behind it is made again.
             playSurahFrom(on.surah, on.ayah, persistMode = false, startPlayback = false)
+            rebuildMaster()
         } else {
             refreshPlaylist()
         }
@@ -561,12 +563,17 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             PlayerStateHolder.updateMode(PlaybackMode.FULL_SURAH, PlayerSettings.repeatMode)
         }
         textReload.value++
-        // Best-effort cosmetic restore for the brief window before the service responds with the
-        // authoritative queue (see preparePlaybackService): only exact when the last ayah is in
-        // this REVISE-scoped snapshot, which is the common case.
-        val restoredIndex = snapshot.tracks.indexOfFirst { it.globalId == PlayerSettings.lastGlobalId }
-            .coerceAtLeast(0)
-        PlayerStateHolder.updatePlaylist(snapshot, restoredIndex)
+        // What shows until the service answers with its own queue (see preparePlaybackService). The ayah
+        // shown is also saved as the last one, which the service then opens: in Full Surah Mode it has
+        // to come from its surah, since it need not be in the learned list.
+        val last = PlayerSettings.lastGlobalId
+        val shown = if (last > 0 && snapshot.tracks.isNotEmpty() && PlayerSettings.playbackMode == PlaybackMode.FULL_SURAH) {
+            val surah = AyahMapping.globalToSurahAyah(last).first
+            snapshot.copy(tracks = repository.attachLocalPathsSync(QueueBuilder.surahAllAyahs(surah)))
+        } else {
+            snapshot
+        }
+        PlayerStateHolder.updatePlaylist(shown, shown.tracks.indexOfFirst { it.globalId == last }.coerceAtLeast(0))
         viewModelScope.launch {
             val audhuCached = withContext(Dispatchers.IO) { repository.isAudhuCached() }
             val bismillahCached = withContext(Dispatchers.IO) { repository.isBismillahCached() }

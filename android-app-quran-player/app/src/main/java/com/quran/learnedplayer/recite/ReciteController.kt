@@ -198,6 +198,13 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         current = Recitation(track, words, from.takeIf { it in words.indices } ?: 0).also { it.playerWasQuiet = quiet; it.begin() }
     }
 
+    /** [track], which was tapped: the player, which is at [playerAt], may have gone on since and is taken back. */
+    fun startAt(track: AyahTrack, playerAt: Int?) {
+        if (current != null) return
+        if (playerAt != track.globalId && offers(track)) move(track)
+        start(track)
+    }
+
     fun agree() = current?.download() ?: Unit
     fun beginNow() = current?.begin() ?: Unit
     fun stop() = current?.stop() ?: Unit

@@ -107,6 +107,7 @@ import com.quran.learnedplayer.player.PlaybackMode
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerUiState
 import com.quran.learnedplayer.player.PlayerViewModel
+import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.player.RepeatMode
 import com.quran.learnedplayer.ui.common.SidePanel
 import com.quran.learnedplayer.ui.common.SidePanelEdge
@@ -279,15 +280,14 @@ fun PlayerScreen(
     // nothing to divide into sections.
     var showSections by remember { mutableStateOf(false) }
 
-    val onReciteNow: () -> Unit = {
-        if (nowOn != null) {
-            recite.start(nowOn)
-            if (learnedIds.isEmpty() && !PlayerSettings.seenReciteTip) {
-                PlayerSettings.seenReciteTip = true
-                tip = StartTip.RECITE
-            }
+    val onRecite: (AyahTrack) -> Unit = { track ->
+        recite.startAt(track, PlayerStateHolder.uiState.value.currentTrack?.globalId)
+        if (learnedIds.isEmpty() && !PlayerSettings.seenReciteTip) {
+            PlayerSettings.seenReciteTip = true
+            tip = StartTip.RECITE
         }
     }
+    val onReciteNow: () -> Unit = { nowOn?.let(onRecite) }
 
     val pinnedHere = state.currentTrack?.let { now -> pins.any { it.ayah == now.globalId } } == true
     val onPin: () -> Unit = {
@@ -451,7 +451,7 @@ fun PlayerScreen(
                             onNext = onward,
                             onRepeat = { on -> if (on) onPlayRequested { viewModel.repeatAyah(track) } else viewModel.setRepeatMode(RepeatMode.OFF) },
                             onSurah = { onPlayRequested { viewModel.playSurahOnFrom(track) } },
-                            onRecite = if (canRecite) onReciteNow else null,
+                            onRecite = if (showRecite && recite.offers(track)) { { onRecite(track) } } else null,
                             onAlways = { PlayerSettings.tapAsks = false; onward() },
                             onDismiss = { asked = null },
                         )

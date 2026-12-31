@@ -3,12 +3,10 @@ package com.quran.learnedplayer
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.graphics.Bitmap
 import android.view.accessibility.AccessibilityNodeInfo
-import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -16,24 +14,35 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.quran.learnedplayer.data.AppTheme
 import com.quran.learnedplayer.data.AyahMapping
+import com.quran.learnedplayer.data.PinsStore
 import com.quran.learnedplayer.data.QuranConstants
+import com.quran.learnedplayer.data.Reciter
 import com.quran.learnedplayer.player.PlayerSettings
+import com.quran.learnedplayer.recite.Act
+import com.quran.learnedplayer.recite.AppPlayer
+import com.quran.learnedplayer.recite.FakeClips
+import com.quran.learnedplayer.recite.FakeEngine
+import com.quran.learnedplayer.recite.FakeMicrophone
+import com.quran.learnedplayer.recite.MistakesStore
+import com.quran.learnedplayer.recite.ReciteParts
+import com.quran.learnedplayer.recite.ReciteViewModel
 import com.quran.learnedplayer.service.PlayerStateHolder
+import com.quran.learnedplayer.ui.SurahPanelTab
 import com.quran.learnedplayer.ui.TAG_EXPAND_PANEL
-import com.quran.learnedplayer.ui.TAG_FULLSCREEN_NEXT
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
-import com.quran.learnedplayer.ui.TAG_OPEN_SETTINGS
+import com.quran.learnedplayer.ui.TAG_OPEN_SURAH_PANEL
+import com.quran.learnedplayer.ui.TAG_PLAYER_RECITER
+import com.quran.learnedplayer.ui.TAG_RECITE
 import com.quran.learnedplayer.ui.TAG_TOGGLE_WORD_BY_WORD
 import com.quran.learnedplayer.ui.TAG_WORD_PAGER
 import com.quran.learnedplayer.ui.home.TAG_ADD_BY_DESCRIPTION
 import com.quran.learnedplayer.ui.home.TAG_MARK_MANY
-import com.quran.learnedplayer.ui.home.TAG_SURAH_LIST
-import com.quran.learnedplayer.ui.home.surahRowTag
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_STOP
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_FIELD
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_PREVIEW
-import com.quran.learnedplayer.ui.settings.TAG_SETTINGS_SCREEN
-import com.quran.learnedplayer.ui.surah.TAG_SURAH_DETAIL
-import com.quran.learnedplayer.ui.surah.markLearnedTag
+import com.quran.learnedplayer.ui.settings.reciterTag
+import com.quran.learnedplayer.ui.surahPanelTabTag
+import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
@@ -63,8 +72,23 @@ class PlayStoreScreenshots : BaseAppTest() {
         (78..114).forEach { surah(it) }
     }
 
+    private val engines = mutableListOf<FakeEngine>()
+
     override fun beforeLaunch() {
         PlayerSettings.lastGlobalId = AyahMapping.surahAyahToGlobal(67, 1)
+        // Recite & review with a stand-in engine: no download and no microphone (as in ReciteShots).
+        ReciteViewModel.partsForTest = { app ->
+            ReciteParts(
+                AppPlayer(app), MistakesStore.of(app), MistakesStore.checksOf(app), FakeClips(), FakeMicrophone(),
+                newEngine = { FakeEngine().also { engines += it } },
+                supported = { true }, online = { true }, modelIsHere = { true }, download = {},
+            )
+        }
+    }
+
+    @After
+    fun forgetTheStandIn() {
+        ReciteViewModel.partsForTest = null
     }
 
     @Test
@@ -103,15 +127,18 @@ class PlayStoreScreenshots : BaseAppTest() {
     }
 
     @Test
-    fun shot5_mark_ayahs() {
-        awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
-        reachHome()
-        composeRule.onNodeWithTag(TAG_SURAH_LIST).performScrollToNode(hasTestTag(surahRowTag(55)))
-        composeRule.onNodeWithTag(surahRowTag(55)).performClick()
-        awaitTag(TAG_SURAH_DETAIL)
-        // Ayahs 1–4 are marked and 5 is not; the list only composes the rows on screen.
-        awaitTag(markLearnedTag(5))
-        capture("05_mark_ayahs")
+    fun shot5_recite() {
+        openReaderAt(ayah = 1, positionMs = 0)
+        awaitTag(TAG_RECITE)
+        composeRule.onNodeWithTag(TAG_RECITE).performClick()
+        awaitTag(TAG_RECITE_STOP)
+        // Six of Al-Mulk 67:1's nine words heard, the fifth of them wrong.
+        composeRule.runOnUiThread { engines.last().update("CCCCMC...", Act("mistake", 4)) }
+        repeat(8) {
+            Thread.sleep(100)
+            composeRule.mainClock.advanceTimeBy(100)
+        }
+        capture("05_recite")
     }
 
     @Test
@@ -134,22 +161,29 @@ class PlayStoreScreenshots : BaseAppTest() {
 
     @Test
     fun shot7_reciters() {
-        awaitTag("open_actions_menu")
-        composeRule.onNodeWithTag("open_actions_menu").performClick()
-        composeRule.onNodeWithTag(TAG_OPEN_SETTINGS).performClick()
-        awaitTag(TAG_SETTINGS_SCREEN)
+        openReaderAt(ayah = 1, positionMs = 2_200)
+        composeRule.onNodeWithTag(TAG_EXPAND_PANEL).performClick()
+        awaitTag(TAG_PLAYER_RECITER)
+        composeRule.onNodeWithTag(TAG_PLAYER_RECITER).performScrollTo().performClick()
+        awaitTag(reciterTag(Reciter.DEFAULT))
         capture("07_reciters")
     }
 
     @Test
-    fun shot8_light_theme() {
-        composeRule.runOnUiThread { PlayerSettings.appTheme = AppTheme.LIGHT }
+    fun shot8_pins() {
+        composeRule.runOnUiThread {
+            PlayerSettings.appTheme = AppTheme.LIGHT
+            PinsStore.add(AyahMapping.surahAyahToGlobal(2, 255), "Ayat al-Kursi")
+            PinsStore.add(AyahMapping.surahAyahToGlobal(18, 10), "Friday: Al-Kahf")
+            PinsStore.add(AyahMapping.surahAyahToGlobal(36, 40), "Revise before Fajr")
+            PinsStore.add(AyahMapping.surahAyahToGlobal(67, 1))
+        }
         openReaderAt(ayah = 1, positionMs = 0)
-        composeRule.onNodeWithTag(TAG_FULLSCREEN_NEXT).performClick()
-        softWaitForText("Al-Mulk · Ayah 2")
-        softWaitForText("death")
-        composeRule.runOnUiThread { PlayerStateHolder.updateProgress(1_400, 8_600) } // "ٱلْمَوْتَ"
-        capture("08_light_theme")
+        composeRule.onNodeWithTag(TAG_OPEN_SURAH_PANEL).performClick()
+        awaitTag(surahPanelTabTag(SurahPanelTab.PINNED))
+        composeRule.onNodeWithTag(surahPanelTabTag(SurahPanelTab.PINNED)).performClick()
+        softWaitForText("Friday: Al-Kahf")
+        capture("08_pins")
     }
 
     /** The player on Al-Mulk [ayah], its words loaded, paused at [positionMs] into the ayah. */

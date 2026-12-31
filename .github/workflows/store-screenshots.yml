@@ -4,8 +4,8 @@ name: Store screenshots
 # android-app-quran-player/store/raw/<device>/ on the branch it ran on. (store-video.yml records
 # the foreground-service video.) Start it by hand from the
 # Actions tab ("Run workflow") after a UI change; it also runs by itself when the capture code
-# changes on a working branch. `node store/render.mjs` then frames the shots for the listing (see
-# android-app-quran-player/store/README.md).
+# changes on a working branch. The last job frames the shots for the listing with
+# store/render/render.cjs and commits those too (see android-app-quran-player/store/README.md).
 on:
   workflow_dispatch:
   push:
@@ -84,3 +84,37 @@ jobs:
           done
           exit 1
 
+  frame:
+    name: Frame for the listing
+    needs: capture
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The branch as it is now, with the screenshots that the jobs above committed.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # web-app/package-lock.json pins the Playwright that the website's tests use.
+      - name: Install Playwright
+        working-directory: web-app
+        run: npm ci && npx playwright install --with-deps chromium
+
+      - name: Render
+        working-directory: android-app-quran-player
+        run: |
+          rm -f fastlane/metadata/android/en-US/images/*Screenshots/*.png
+          NODE_PATH="$GITHUB_WORKSPACE/web-app/node_modules" node store/render/render.cjs
+
+      - name: Commit the listing pictures
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A android-app-quran-player/fastlane/metadata/android/en-US/images
+          if git diff --cached --quiet; then echo "Pictures unchanged"; exit 0; fi
+          git commit -m "Store pictures, framed for the listing"
+          git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"

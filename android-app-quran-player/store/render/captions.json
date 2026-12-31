@@ -16,23 +16,23 @@
   },
   "04_surah_list": {
     "title": "See what you <em>have learned</em>",
-    "subtitle": "All 114 surahs, with your learned ayahs counted"
+    "subtitle": "All 114 surahs, with your learned ayahs counted. One tap marks a surah"
   },
-  "05_mark_ayahs": {
-    "title": "Mark ayahs <em>as you learn</em>",
-    "subtitle": "One tap per ayah, or a whole surah at once"
+  "05_recite": {
+    "title": "Recite <em>from memory</em>",
+    "subtitle": "It listens on your phone and plays a word you miss. A practice aid, not a judge"
   },
   "06_add_by_description": {
     "title": "Add it all <em>in one line</em>",
     "subtitle": "Type “Al-Kahf, 2:285-286” or “78-114” and it is marked"
   },
   "07_reciters": {
-    "title": "Five renowned <em>reciters</em>",
-    "subtitle": "Maher Al-Muaiqly, Al-Husary, Abdul Basit, As-Sudais and Ash-Shuraym"
+    "title": "Choose <em>the voice</em>",
+    "subtitle": "14 recitations by 11 reciters, among them Al-Husary, Abdul Basit and Alafasy"
   },
-  "08_light_theme": {
-    "title": "Light or dark, <em>your choice</em>",
-    "subtitle": "Save your ayahs for offline revision, and control playback from the lock screen",
+  "08_pins": {
+    "title": "Pin ayahs and <em>name them</em>",
+    "subtitle": "Move a pin along as you go, in light or dark",
     "theme": "light"
   }
 }

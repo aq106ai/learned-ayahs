@@ -58,7 +58,7 @@ function featureGraphicHtml(ayah) {
     <div class="left">
       <div class="brand">${iconSvg(104)}<h1>Learned<br>Ayahs</h1></div>
       <div class="tag">Revise the Qur'an<br>you have memorised.</div>
-      <div class="chips"><span class="chip">Word by word</span><span class="chip">5 reciters</span><span class="chip">Open source</span></div>
+      <div class="chips"><span class="chip">Word by word</span><span class="chip">14 recitations</span><span class="chip">Open source</span></div>
     </div>
     <div class="right">
       <div class="ar">${ayah.arabic.map((w, i) => (i === 2 || i === 3) ? `<span class="hl">${w}</span>` : w).join(' ')}</div>

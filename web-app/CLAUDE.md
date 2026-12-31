@@ -58,8 +58,8 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   within the tap that ends it, because a browser lets a page make a sound only from one. Views open it with `guide()`
   from their context (`guide('know')` for "Choose what you know").
 - **Links to an ayah** (`core/ayahLink.js`): the host, `server.py` or `sw.js` redirects `/67/12` to `/#/67/12`, because
-  the app's files are found next to the page; `openLink` in `main.js` opens it (`engine.openAyah`, no sound, the saved
-  mode kept) and replaces the address by `#/player`. `sessionStorage` `la.byLink` marks the visit: the welcome waits for
+  the app's files are found next to the page; `openLink` in `main.js` opens it (`engine.openLink`, no sound, the saved
+  mode and place kept) and replaces the address by `#/player`. `sessionStorage` `la.byLink` marks the visit: the welcome waits for
   one that begins at the site's own address, a reload included.
 - **The player's tips**, what a tap on the ayah asks, and the three dots from the ayah are `views/tip.js`,
   `views/firstTips.js`, `views/tapMenu.js` and `lib/hold.js` (`android-app-quran-player/CLAUDE.md` explains them). The

@@ -80,6 +80,50 @@ test('a link does not change the mode of someone who revises', async () => {
   assert.deepEqual((await now(page)).slice(0, 3), [1, 1, 'REVISE']);
 });
 
+test('a link leaves someone where they were, also after playing on from it', async () => {
+  const learned = Array.from({ length: 21 }, (_, i) => 97 + i); // 2:90-110
+  const back = async (page) => {
+    await page.reload();
+    await page.waitForFunction(() => window.__app?.engine.track);
+    return (await now(page)).slice(0, 3);
+  };
+  const page = await follow('', { learned });
+  await page.waitForFunction(() => window.__app);
+  const visit = async () => {
+    await page.evaluate(() => { location.hash = '#/67/12'; });
+    await page.waitForFunction(() => window.__app.engine.track.surah === 67);
+  };
+  await page.evaluate(() => window.__app.engine.goTo(107, 'REVISE'));
+  await visit();
+  assert.deepEqual(await back(page), [2, 100, 'REVISE']);
+  await visit();
+  await page.evaluate(() => window.__app.engine.next());
+  assert.deepEqual((await now(page)).slice(0, 2), [67, 13]);
+  assert.deepEqual(await back(page), [2, 100, 'REVISE']);
+  // Revising again goes back there at once, and a choice of one's own is the new place.
+  await visit();
+  await page.evaluate(() => window.__app.engine.setMode('REVISE'));
+  assert.deepEqual((await now(page)).slice(0, 3), [2, 100, 'REVISE']);
+  await visit();
+  await page.evaluate(() => window.__app.engine.goTo(105, 'REVISE'));
+  assert.deepEqual(await back(page), [2, 98, 'REVISE']);
+  // In Full Surah Mode, going on from the link's ayah is reading there.
+  await page.evaluate(() => window.__app.engine.goTo(107, 'FULL_SURAH'));
+  await visit();
+  assert.deepEqual(await back(page), [2, 100, 'FULL_SURAH']);
+  await visit();
+  await page.evaluate(() => window.__app.engine.next());
+  assert.deepEqual(await back(page), [67, 13, 'FULL_SURAH']);
+});
+
+test('someone new finds the ayah of the link again after a reload', async () => {
+  const page = await follow('112/3', { seenIntro: false });
+  await page.waitForFunction(() => window.__app);
+  await page.reload();
+  await page.waitForFunction(() => window.__app?.engine.track);
+  assert.deepEqual((await now(page)).slice(0, 2), [112, 3]);
+});
+
 test('wrong numbers are said: an ayah too far opens the surah, a surah too far the usual page', async () => {
   let page = await follow('67/99');
   assert.deepEqual((await now(page)).slice(0, 2), [67, 1]);

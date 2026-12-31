@@ -3,3 +3,4 @@ New: one list with Learned, All surahs and Pinned. Type 2:255 to go straight the
 New: a shorter welcome, in three steps.
 The first Play starts at once, and Settings can remove saved recitations.
 Fixed: ayahs saved for offline stay with their own reciter.
+A tap on the ayah now asks what to do; choose Always to go straight on.

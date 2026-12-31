@@ -146,7 +146,7 @@ function openLink(link) {
   if (link.wrong === 'ayah') toast(tx('{surah} has {n} ayahs. This is the first.', { surah: surahName(link.surah), n: VERSE_COUNTS[link.surah - 1] }));
   byLink = true;
   try { sessionStorage.setItem(LINK_KEY, '1'); } catch { /* the welcome may come at a reload */ }
-  engine.openAyah(link.surah, link.ayah);
+  engine.openLink(link.surah, link.ayah);
   return true;
 }
 
@@ -317,12 +317,14 @@ async function boot() {
       meaningsForTrack();
     }
     if (what === 'session') {
+      // Signed in: to the account's place, unless the player is in use.
+      if (store.user && engine.visiting === null && !engine.playingOrAboutTo) engine.restore();
       remount();
       return;
     }
     if (what === 'ended') signedOut();
     // The account's place came after the player was opened at this device's: go there, unless it is in use.
-    if (what === 'late' && store.progress.lastGlobalId !== engine.track?.globalId && !engine.playingOrAboutTo && !document.querySelector('.recite-panel')) engine.restore();
+    if (what === 'late' && engine.visiting === null && store.progress.lastGlobalId !== engine.track?.globalId && !engine.playingOrAboutTo && !document.querySelector('.recite-panel')) engine.restore();
     if (['settings', 'all', 'learned', 'sync'].includes(what)) renderNav();
   });
   systemDark.addEventListener('change', applyTheme);

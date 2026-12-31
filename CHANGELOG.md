@@ -8,7 +8,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 
 ### Added (web)
 - The web app moves to its own address, **learnedayahs.com**. At the old GitHub address a card offers **Take my list with me**, which opens the new one with your learned ayahs and pins; it shows what came and asks before adding it. The list travels inside the link and is sent to no server. The old address stays up. Settings, Mistakes to review and Words to check do not come along.
-- **Links to a surah or an ayah**: learnedayahs.com/12 opens Surah Yusuf, and learnedayahs.com/67/12 opens ayah 12 of Al-Mulk, in Full Surah Mode and ready to play. Someone new goes straight there, without the welcome. The saved mode does not change.
+- **Links to a surah or an ayah**: learnedayahs.com/12 opens Surah Yusuf, and learnedayahs.com/67/12 opens ayah 12 of Al-Mulk, in Full Surah Mode and ready to play. Someone new goes straight there, without the welcome. The saved mode and the ayah you were at do not change.
 - **About**, a page in the side panel, and on phones in Settings: what the app is for, why to revise, the sources and disclaimer, and the privacy policy. These are no longer at the end of Settings, and neither is **See the welcome guide again**.
 
 ### Added (Android)
@@ -17,10 +17,18 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 ### Fixed (Android)
 - With a pause set before each repeat, choosing another ayah during that pause stopped the sound. It now plays on with the ayah you chose.
 - Changing the reciter while **Save learned ayahs for offline** was still running could keep the rest of the ayahs in the old reciter's voice under the new reciter's name. Each ayah is now always kept under its own reciter, and changing the reciter stops the save and says so. **If you have done this before and hear the wrong voice, use Remove saved recitations and save again.**
+- In Full Surah Mode on an ayah that is not marked, changing the reciter or opening the app again went to the first marked ayah, or to an empty player with nothing marked. The surah and the ayah now stay.
+- An ayah unmarked since, or a pin outside your learned list, made the app open at the first learned ayah the next time. It now opens where you were in your list, and so does going back to **Revise Learned Ayahs** from such a pin.
+- Opening the app while a recitation went on without it leaves that to play.
+- When **Save learned ayahs for offline** ended with a whole surah open, the next tap could play another ayah than the one shown.
+- **Recite** in the menu of a tapped ayah recites that ayah, also when the player has moved on since the tap.
 
 ### Fixed (web)
 - With the app open in two tabs, the one opened earlier could write its old list over the ayahs, bookmarks and settings changed in the other. Tabs now take in each other's changes, unmarking included, and show them at once.
 - On a copy of the app that runs its own server, when a sign-in ended by itself, ayahs marked since the last save were lost, and pressing **Sign out** after that could clear the list kept in the browser. Both are kept now: what was not saved yet goes to the account at the next sign-in.
+- With Repeat: Surah on, going back to **Revise Learned Ayahs** from a surah with nothing learned, or unmarking the last learned ayah of the surah, emptied the player.
+- A pin, a surah or a mistake to review outside your learned list no longer takes the place of where you were in it.
+- On a copy of the app that runs its own server, signing in now goes to the ayah your account was at; it used to be replaced by the nearest one to this browser's.
 - Audio saved for offline now plays offline on learnedayahs.com. It was saved, but only copies of the app that run their own server played it.
 
 ### Fixed (privacy policy)
@@ -51,7 +59,7 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
   - The arrow beside a surah shows its ayah numbers. A long surah such as Al-Baqarah shows fifty at a time and opens at the ayah you are on.
   - The search takes an ayah too, as **2:255** or **Baqarah 255**, and surah names typed in Arabic.
   - Choosing an ayah no longer starts the sound on the web, as on Android: what was playing plays on from there, and what was silent stays silent until **Play**.
-  - The star beside every ayah of the playlist is gone: an ayah is pinned from the player.
+  - The star beside every ayah of the playlist is gone: an ayah is pinned from the player, and on the web also from its surah's page.
 - On the web the page where you mark what you know is called **Mark** in the menu; it was **Manage**. The list opens on the other side of the page, clear of the menu.
 
 ### Changed (web)

@@ -204,6 +204,8 @@ function readProfile(key) {
   const pins = cleanPins(kept?.pins);
   const base = saved.base && { ...saved.base, pins: matchBookmarks(cleanPins(kept?.base), sanitizeIds(saved.base.bookmarks)) };
   if (saved.pins === true) return { ...saved, pins, ...(base ? { base } : {}) };
+  // Nor any of the learned list. An account has its list on the server; a guest's is only here.
+  if (saved.v !== TABS_MERGED && !base && kept?.learned) saved.learned = [...sanitizeIds([...(saved.learned ?? []), ...kept.learned])];
   // Written by a page that knows bookmarks only: what it did to them is done to the pins. One from before
   // [TABS_MERGED] writes its whole old list, and has removed nothing by it.
   const bookmarks = sanitizeIds(saved.bookmarks);
@@ -211,10 +213,13 @@ function readProfile(key) {
   return { ...saved, pins: now, ...(base ? { base } : {}) };
 }
 
-/** Whether it was written. The bookmarks are for a page that knows no pins. */
+/**
+ * Whether it was written. The bookmarks are for a page that knows no pins. A guest's learned list goes with the
+ * pins once more, where a page from before [TABS_MERGED] cannot write its old one over it.
+ */
 function writeProfileCopy(key, { pins, base, ...data }) {
   const old = ({ pins: its, ...rest }) => ({ ...rest, bookmarks: pinnedAyahs(its) });
-  return writeLocal(PINS + key, { pins, ...(base ? { base: base.pins } : {}) })
+  return writeLocal(PINS + key, { pins, ...(base ? { base: base.pins } : { learned: data.learned }) })
     && writeLocal(key, { v: TABS_MERGED, ...old({ ...data, pins }), ...(base ? { base: old(base) } : {}), pins: true });
 }
 

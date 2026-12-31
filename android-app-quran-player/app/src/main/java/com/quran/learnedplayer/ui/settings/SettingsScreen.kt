@@ -236,7 +236,7 @@ fun SettingsScreen(
                     )
                 }
             }
-            if (tapChoice != TapChoice.NOTHING) {
+            if (tapChoice == TapChoice.NEXT) {
                 Text(tx("In word by word, a tap goes to the next word."), style = MaterialTheme.typography.bodySmall, color = TextMuted)
             }
         }

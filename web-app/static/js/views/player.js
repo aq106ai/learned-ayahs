@@ -87,7 +87,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   };
   const learnedInSurah = (surah) => learnedCountsBySurah(store.learned).get(surah) ?? 0;
   /** A tap on the ayah brings up what can be done with it (askTap). */
-  const tapHasOptions = () => Boolean(engine.track) && !wordView() && tapChoice(store.settings) === TapChoice.OPTIONS;
+  const tapHasOptions = () => Boolean(engine.track) && tapChoice(store.settings) === TapChoice.OPTIONS;
   const tafsir = ({ surah, ayah }) => showTafsir(store, surah, ayah);
   /**
    * What is about the ayah is in the options of a tap on it, and here is what is about the player. Where a tap does
@@ -105,9 +105,9 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       // The way to them by keyboard, by a screen reader, and for whoever knew them here.
       options ? menuItem(tx('Ayah options'), 'tap', 'ayah-options', () => askTap()) : null,
       sameList ? null : menuItem(other === PlaybackMode.REVISE ? tx('Revise Learned Ayahs') : tx('Full Surah Mode'), 'repeat', `mode-${other}`, () => chooseMode(other)),
-      wordView()
+      options ? null : wordView()
         ? menuItem(tx('View Full Ayah'), 'type', 'view-ayah', showAyah)
-        : options ? null : menuItem(tx('Word by Word'), 'type', 'toggle-word-by-word', showWords),
+        : menuItem(tx('Word by Word'), 'type', 'toggle-word-by-word', showWords),
       menuItem(translated ? tx('Hide Translation') : tx('Show Translation'), 'globe', 'toggle-translation', () => store.setSetting('showAyahTranslation', !translated)),
       menuItem(meanings ? tx('Hide Word Meanings') : tx('Show Word Meanings'), 'layers', 'toggle-word-meanings', () => store.setSetting('showWordTranslations', !meanings)),
       store.settings.recite && (store.mistakes.length || store.checks.length)
@@ -226,6 +226,8 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   function renderReader() {
     lastActive = -2;
     readerEl.scrollTop = 0;
+    // A setting changed, and it is still the same ayah: at the same word.
+    const start = reader && reader.globalId() === engine.track?.globalId ? reader.word : 0;
     reader?.destroy();
     reader = null;
     renderedKind = readerKind();
@@ -238,7 +240,14 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       return;
     }
     if (renderedKind === 'word') {
-      reader = wordReader({ engine, store, busy: () => menuEl.open });
+      reader = wordReader({
+        engine, store, start, busy: () => menuEl.open,
+        ask: (at) => {
+          if (!tapHasOptions()) return false;
+          tapped = at;
+          return true;
+        },
+      });
       readerEl.classList.remove('tap');
       readerHost.replaceChildren(reader.el);
       renderFit(false);
@@ -252,6 +261,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     }
   }
 
+  let tapped = null; // where a tap was that asks what to do
   let lastActive = -2;
   function updateHighlight() {
     const active = reciting ? -1 : engine.activeWord;
@@ -322,7 +332,6 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   // Whole-ayah navigation uses a short swipe, as on Android. Only the paged word reader
   // uses a halfway threshold. Scrolling vertically or returning a drag is never a tap.
   let ayahDrag = null;
-  let tapped = null; // where a tap was that asks what to do
   readerEl.addEventListener('pointerdown', (e) => {
     tapped = null;
     // With the three dots open a tap only closes them.
@@ -370,7 +379,8 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
 
   /**
    * What can be done with the ayah: `at` the tap, or in the middle, from the three dots. The choices are about the ayah
-   * that was tapped, though the sound may have gone on. Playing and reciting have their buttons on screen.
+   * that was tapped, and one word at a time also about its word, though the sound may have gone on. Playing and reciting
+   * have their buttons on screen.
    */
   let asked = null;
   function askTap(at = null) {
@@ -382,32 +392,42 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       return { x: left + width / 2, y: top + height / 4 };
     };
     const still = () => engine.track?.globalId === globalId;
-    const word = engine.wordPlayback;
-    const onward = () => { if (still()) engine.next(); };
-    const repeating = engine.repeat === RepeatMode.AYAH && !engine.repeatWord;
+    const word = reader ? reader.word : null; // the one on screen, by itself
+    const byWord = word !== null || engine.wordPlayback;
+    const onward = () => {
+      if (!still()) return;
+      if (reader) reader.step(1);
+      else engine.next();
+    };
+    const repeating = word !== null ? engine.repeatWord : engine.repeat === RepeatMode.AYAH && !engine.repeatWord;
+    const place = [surahName(surah), tx('Ayah {n}', { n: ayah })];
+    if (word !== null) place.push(tx('word {n}', { n: word + 1 }));
     asked?.close();
     asked = tapMenu({
       at: at ?? middle(),
-      title: `${surahName(surah)} · ${tx('Ayah {n}', { n: ayah })}`,
+      title: place.join(' · '),
       items: [
-        { label: word ? tx('Next word') : tx('Next ayah'), icon: 'next', testid: 'tap-next', act: onward },
+        { label: byWord ? tx('Next word') : tx('Next ayah'), icon: 'next', testid: 'tap-next', act: onward },
         repeating
-          ? { label: tx('Stop repeating'), icon: 'repeat', testid: 'tap-repeat', act: () => engine.setRepeat(RepeatMode.OFF) }
+          ? { label: tx('Stop repeating'), icon: 'repeat', testid: 'tap-repeat', act: () => (word !== null ? engine.setRepeatWord(false) : engine.setRepeat(RepeatMode.OFF)) }
           : {
-            label: tx('Repeat this ayah'), icon: 'repeat', testid: 'tap-repeat',
+            label: tx('Play & Repeat'), icon: 'repeat', testid: 'tap-repeat',
             act: () => {
+              if (word !== null) { engine.playWordOnRepeat(globalId, word); return; }
               if (!still()) engine.playGlobal(globalId);
               engine.setRepeat(RepeatMode.AYAH);
               if (!engine.playingOrAboutTo) engine.play();
             },
           },
         { label: tx('Tafsir'), icon: 'book', testid: 'tap-tafsir', act: () => tafsir(t) },
-        { label: tx('Word by Word'), icon: 'type', testid: 'tap-word-by-word', act: showWords },
+        word !== null
+          ? { label: tx('View Full Ayah'), icon: 'type', testid: 'tap-full-ayah', act: showAyah }
+          : { label: tx('Word by Word'), icon: 'type', testid: 'tap-word-by-word', act: showWords },
         { label: tx('Share'), icon: 'share', testid: 'tap-share', act: () => openShareDialog(t) },
         { label: pinnedAt(globalId) ? tx('Edit pin') : tx('Pin this ayah'), icon: 'pin', testid: 'tap-pin', act: () => pinOrEdit(globalId) },
         null,
         {
-          label: word ? tx('Next word on every tap') : tx('Next ayah on every tap'),
+          label: byWord ? tx('Next word on every tap') : tx('Next ayah on every tap'),
           icon: 'check', testid: 'tap-always', act: () => { chooseTap(store, TapChoice.NEXT); onward(); },
         },
       ],

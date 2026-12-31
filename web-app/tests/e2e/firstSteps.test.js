@@ -172,7 +172,7 @@ test('a tap shows the options until "on every tap" is chosen, and a tap outside 
   await tapGround(page);
   await page.waitForSelector(MENU);
   assert.deepEqual(await page.locator(`${MENU} [role=menuitem]`).allTextContents(), [
-    'Next ayah', 'Repeat this ayah', 'Tafsir', 'Word by Word', 'Share', 'Pin this ayah', 'Next ayah on every tap',
+    'Next ayah', 'Play & Repeat', 'Tafsir', 'Word by Word', 'Share', 'Pin this ayah', 'Next ayah on every tap',
   ]);
   assert.match(await page.textContent(`${MENU} p`), /Ayah 2/);
   const [menu, view] = [await box(page, MENU), page.viewportSize()];
@@ -247,12 +247,99 @@ test('what is about the ayah is in its options, and in the three dots whenever a
   assert.deepEqual(await dots(page), all, 'a tap moves on');
   await page.evaluate(() => window.__app.store.setSetting('tapToAdvance', false));
   assert.deepEqual(await dots(page), all, 'a tap does nothing');
-  // One word at a time, a tap turns to the next word: there are no options there either.
-  await page.evaluate(() => { const { store } = window.__app; store.setSetting('tapToAdvance', true); store.setSetting('tapAsks', true); store.setSetting('wordView', true); });
+  // One word at a time it is the same.
+  await page.evaluate(() => window.__app.store.setSetting('wordView', true));
+  assert.deepEqual(await dots(page), all.map((item) => (item === 'Word by Word' ? 'View Full Ayah' : item)));
+  await page.evaluate(() => { const { store } = window.__app; store.setSetting('tapToAdvance', true); store.setSetting('tapAsks', true); });
   const words = await dots(page);
-  assert.equal(words[1], 'View Full Ayah');
-  for (const item of ABOUT_THE_AYAH.slice(1)) assert.ok(words.includes(item), item);
-  assert.ok(!words.includes('Ayah options'));
+  assert.equal(words[0], 'Ayah options');
+  for (const item of [...ABOUT_THE_AYAH, 'View Full Ayah']) assert.ok(!words.includes(item), item);
+});
+
+const counter = (page) => page.textContent('[data-testid=word-counter]');
+const WORDS = '[data-testid=word-reader]';
+
+test('one word at a time a tap shows the options too, about the word', async () => {
+  for (const phone of [false, true]) {
+    const page = await player({ phone, ayah: 1, settings: { tapAsks: true, wordView: true } });
+    const tap = () => (phone ? page.tap(WORDS) : page.click(WORDS));
+    const choose = (id) => (phone ? page.tap(`[data-testid=${id}]`) : page.click(`[data-testid=${id}]`));
+    await tap();
+    await page.waitForSelector(MENU);
+    assert.deepEqual(await page.locator(`${MENU} [role=menuitem]`).allTextContents(), [
+      'Next word', 'Play & Repeat', 'Tafsir', 'View Full Ayah', 'Share', 'Pin this ayah', 'Next word on every tap',
+    ]);
+    assert.match(await page.textContent(`${MENU} p`), /Ayah 1 · word 1$/);
+    assert.equal(await counter(page), '1 / 4');
+    await choose('tap-next');
+    assert.equal(await counter(page), '2 / 4');
+    await tap();
+    await choose('tap-always');
+    assert.equal(await counter(page), '3 / 4', 'on from the word that was there');
+    await tap();
+    assert.equal(await page.locator(MENU).count(), 0);
+    assert.equal(await counter(page), '4 / 4');
+    await page.evaluate(() => window.__app.store.setSetting('tapAsks', true));
+    assert.equal(await counter(page), '4 / 4', 'a setting does not turn the page');
+    await page.click('[data-testid=open-actions-menu]');
+    await page.click('[data-testid=ayah-options]');
+    await choose('tap-full-ayah');
+    await page.waitForSelector('.word .ar');
+    await open.context.close();
+  }
+  open = null;
+});
+
+test('Play & Repeat one word at a time plays the word that was tapped, again and again, until it is stopped', async () => {
+  const page = await player({ ayah: 1, settings: { tapAsks: true, wordView: true } });
+  const choose = async (id) => { await page.click(WORDS); await page.click(`[data-testid=${id}]`); };
+  await choose('tap-next');
+  await choose('tap-next');
+  assert.equal(await counter(page), '3 / 4');
+  await page.evaluate(() => { window.starts = 0; window.__app.engine.on('word', () => { window.starts += 1; }); });
+  await choose('tap-repeat');
+  await page.waitForFunction(() => window.__app.engine.playing && window.__app.engine.wordIndex === 2);
+  const heard = await page.evaluate(() => window.starts);
+  await page.waitForFunction((n) => window.starts >= n + 2, heard);
+  assert.equal(await counter(page), '3 / 4');
+  assert.deepEqual([await setting(page, 'repeatWord'), await setting(page, 'repeatMode')], [true, 'OFF']);
+  await page.click(WORDS);
+  assert.equal(await page.textContent('[data-testid=tap-repeat]'), 'Stop repeating');
+  await page.evaluate(() => window.__app.engine.pause());
+  await page.click('[data-testid=tap-repeat]');
+  assert.equal(await setting(page, 'repeatWord'), false);
+  await page.waitForTimeout(100);
+  assert.equal(await counter(page), '3 / 4', 'still at the word');
+  // The whole ayah's is about the ayah, also after a word's.
+  await choose('tap-repeat');
+  await page.waitForFunction(() => window.__app.engine.repeatWord && window.__app.engine.playing);
+  await choose('tap-full-ayah');
+  await page.waitForSelector('.word .ar');
+  await tapGround(page);
+  assert.equal(await page.textContent('[data-testid=tap-repeat]'), 'Play & Repeat');
+  await page.click('[data-testid=tap-repeat]');
+  await page.waitForFunction(() => window.__app.engine.playing);
+  assert.deepEqual([await setting(page, 'repeatWord'), await setting(page, 'repeatMode'), await now(page)], [false, 'AYAH', [112, 1]]);
+});
+
+test('an open menu stays while the sound goes on to other words and ayahs', async () => {
+  for (const wordView of [false, true]) {
+    const page = await player({ ayah: 1, settings: { tapAsks: true, wordView } });
+    await page.click('[data-testid=play]');
+    await page.waitForFunction(() => window.__app.engine.playing);
+    if (wordView) await page.click(WORDS);
+    else await tapGround(page);
+    await page.waitForSelector(MENU);
+    await page.waitForFunction(() => window.__app.engine.track.ayah >= 3, null, { timeout: 20000 });
+    assert.equal(await page.locator(MENU).count(), 1, `word view ${wordView}`);
+    assert.match(await page.textContent(`${MENU} p`), /Ayah 1/);
+    await page.keyboard.press('Escape');
+    await page.click('[data-testid=open-actions-menu]');
+    await page.waitForFunction(() => window.__app.engine.track.surah === 113, null, { timeout: 20000 });
+    assert.equal(await page.locator(DOTS).count(), 1);
+    await open.context.close();
+  }
+  open = null;
 });
 
 test('the options by keyboard alone, from the three dots', async () => {

@@ -103,6 +103,8 @@ fun AyahReaderContent(
     wordFileMode: Boolean = false,
     /** Set while a tap on the ayah asks what to do, instead of moving on: where the tap was. */
     onAsk: ((Offset) -> Unit)? = null,
+    /** Told which word is on screen, one at a time. */
+    wordOnScreen: WordOnScreen = remember { WordOnScreen() },
     onHold: () -> Unit = {},
     onSwiped: () -> Unit = {},
     /** The height left free below the whole ayah, which stands in the middle. */
@@ -113,8 +115,8 @@ fun AyahReaderContent(
 ) {
     val swipeToNavigate by PlayerSettings.swipeToNavigateFlow.collectAsState()
     val tapToAdvance by PlayerSettings.tapToAdvanceFlow.collectAsState()
-    // Tap/swipe-to-advance would fight the word pager's own swipe/tap handling.
-    val tapAdvances = tapToAdvance && !wordByWord
+    // Tap/swipe-to-advance would fight the word pager's own swipe/tap handling. A tap that asks is the same in both.
+    val tapAdvances = tapToAdvance && (!wordByWord || onAsk != null)
     val swipeAdvances = swipeToNavigate && !wordByWord
 
     // The word reader pages horizontally and must fill this area exactly; the whole-ayah view
@@ -145,6 +147,8 @@ fun AyahReaderContent(
                 onPreviousAyah = onPrevious,
                 onPlayWord = onPlayWord,
                 wordFileMode = wordFileMode,
+                tapAsks = onAsk != null,
+                onScreen = wordOnScreen,
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(horizontal = 16.dp, vertical = 8.dp),

@@ -3904,10 +3904,10 @@
   "ar": "خيارات الآية",
   "id": "Opsi ayat"
  },
- "Repeat this ayah": {
-  "ur": "یہ آیت دہرائیں",
-  "ar": "كرّر هذه الآية",
-  "id": "Ulangi ayat ini"
+ "Play & Repeat": {
+  "ur": "چلائیں اور دہرائیں",
+  "ar": "تشغيل وتكرار",
+  "id": "Putar & Ulangi"
  },
  "Stop repeating": {
   "ur": "دہرانا بند کریں",

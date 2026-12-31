@@ -5,6 +5,7 @@ import android.os.Build
 import com.quran.learnedplayer.data.ContentRepository
 import com.quran.learnedplayer.ui.i18n.UiStrings
 import com.quran.learnedplayer.ui.i18n.localesOf
+import com.quran.learnedplayer.data.LanguageContent
 import com.quran.learnedplayer.data.LearnedAyahsStore
 import com.quran.learnedplayer.data.PinsStore
 import com.quran.learnedplayer.data.QuranDataRepository
@@ -22,6 +23,7 @@ class LearnedAyahsApp : Application() {
         ContentRepository.init(this)
         // The interface language, before anything builds text.
         UiStrings.use(this, UiStrings.resolve(PlayerSettings.uiLanguage, localesOf(resources.configuration)))
+        LanguageContent.catchUp(this)
         // Parse the bundled Qur'an text now, off the main thread: the first screen needs it, and
         // the playback service would otherwise parse ~5 MB of JSON on the main thread at a cold
         // start in Word-by-word mode.

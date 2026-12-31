@@ -1112,6 +1112,14 @@ div.mark-row .meta {
 .reader .word .ar {
   font-size: var(--ayah-size, clamp(2.2rem, 4.2vw, 3.2rem));
 }
+/* Made to fit (fitAyah in views/player.js), all of it gets smaller, what is read least so. */
+.reader .word {
+  padding: calc(4px * var(--ayah-fit, 1)) calc(8px * var(--ayah-fit, 1));
+}
+.reader .word .tr {
+  font-size: max(0.64rem, calc(0.78rem * var(--ayah-fit, 1)));
+  margin-top: calc(8px * var(--ayah-fit, 1));
+}
 .word .tr {
   direction: ltr;
   font-size: 0.78rem;
@@ -2401,7 +2409,7 @@ details.group summary::-webkit-details-marker {
   max-width: 46em;
   margin: 18px auto 0;
   text-align: center;
-  font-size: 1.05rem;
+  font-size: max(0.8rem, calc(1.05rem * var(--ayah-fit, 1)));
   line-height: 1.55;
   color: var(--text);
   opacity: 0.92;

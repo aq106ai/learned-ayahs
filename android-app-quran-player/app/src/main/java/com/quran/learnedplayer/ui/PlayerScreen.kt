@@ -32,7 +32,8 @@ import com.quran.learnedplayer.ui.player.TafsirSheet
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Mic
-import androidx.compose.material.icons.filled.Height
+import androidx.compose.material.icons.filled.CloseFullscreen
+import androidx.compose.material.icons.filled.FormatLineSpacing
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.automirrored.filled.PlaylistAddCheck
@@ -46,6 +47,7 @@ import com.quran.learnedplayer.data.Reciter
 import com.quran.learnedplayer.ui.settings.reciterTag
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.TextFields
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Share
@@ -103,6 +105,7 @@ import com.quran.learnedplayer.data.LearnedAyahsStore
 import com.quran.learnedplayer.data.Pin
 import com.quran.learnedplayer.data.PinsStore
 import com.quran.learnedplayer.player.AyahOverflowMode
+import com.quran.learnedplayer.player.TapChoice
 import com.quran.learnedplayer.player.PlaybackMode
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerUiState
@@ -138,9 +141,8 @@ import com.quran.learnedplayer.ui.theme.currentPalette
 const val TAG_EMPTY_BROWSE = "empty_browse_surahs"
 const val TAG_TOGGLE_WORD_BY_WORD = "toggle_word_by_word"
 const val TAG_VIEW_FULL_AYAH = "view_ayah"
-const val TAG_AYAH_OVERFLOW_MENU = "menu_ayah_overflow"
-
-fun ayahOverflowModeTag(mode: AyahOverflowMode) = "ayah_overflow_mode_${mode.name}"
+const val TAG_AYAH_OPTIONS = "menu_ayah_options"
+const val TAG_FIT_AYAH = "fit_ayah"
 const val TAG_RECITE = "recite_from_player"
 const val TAG_MISTAKES_MENU = "menu_mistakes"
 const val TAG_OPEN_ACTIONS_MENU = "open_actions_menu"
@@ -206,8 +208,9 @@ fun PlayerScreen(
     var editingPin by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(reciting != null) { if (reciting != null) pinNotice = null }
     var showBackgroundSheet by remember { mutableStateOf(false) }
-    var showShare by remember { mutableStateOf(false) }
-    var showTafsir by remember { mutableStateOf(false) }
+    // Both are about the ayah they were asked for, though the player may go on.
+    var sharing by remember { mutableStateOf<AyahTrack?>(null) }
+    var tafsirOf by remember { mutableStateOf<AyahTrack?>(null) }
     val background by PlayerSettings.playerBackgroundFlow.collectAsState()
     val withBackground = background != PlayerBackgrounds.PLAIN
     val showTranslation by PlayerSettings.showAyahTranslationFlow.collectAsState()
@@ -255,9 +258,14 @@ fun PlayerScreen(
     }
     LaunchedEffect(reciting != null) { if (reciting != null) { firstTip = null; swipeTip = false } }
 
-    // What a tap on the ayah is for: asked until "always" is chosen, about the ayah that was tapped.
+    // The options of the ayah that was tapped, and where. What is about the ayah is there and not in the three dots,
+    // unless a tap does something else.
+    val tapToAdvance by PlayerSettings.tapToAdvanceFlow.collectAsState()
     val tapAsks by PlayerSettings.tapAsksFlow.collectAsState()
-    var asked by remember { mutableStateOf<Pair<AyahTrack, Offset>?>(null) }
+    val tapHasOptions = nowOn != null && !wordByWord && TapChoice.of(tapToAdvance, tapAsks) == TapChoice.OPTIONS
+    var asked by remember { mutableStateOf<Pair<AyahTrack, Offset?>?>(null) }
+    // Longer than its place at its usual size, whichever way it is shown now.
+    var ayahIsLong by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
     LaunchedEffect(menuOpen, showSurahPanel) { if (menuOpen || showSurahPanel) firstTip = null }
 
@@ -280,27 +288,28 @@ fun PlayerScreen(
     // nothing to divide into sections.
     var showSections by remember { mutableStateOf(false) }
 
-    val onRecite: (AyahTrack) -> Unit = { track ->
-        recite.startAt(track, PlayerStateHolder.uiState.value.currentTrack?.globalId)
-        if (learnedIds.isEmpty() && !PlayerSettings.seenReciteTip) {
-            PlayerSettings.seenReciteTip = true
-            tip = StartTip.RECITE
-        }
-    }
-    val onReciteNow: () -> Unit = { nowOn?.let(onRecite) }
-
-    val pinnedHere = state.currentTrack?.let { now -> pins.any { it.ayah == now.globalId } } == true
-    val onPin: () -> Unit = {
-        state.currentTrack?.globalId?.let { ayah ->
-            val here = PinsStore.at(ayah)
-            pinNotice = null
-            when {
-                here.isEmpty() -> pinNotice = pinAyah(ayah)
-                here.size == 1 -> editingPin = here.first().id
-                else -> { panelOnPins = true; showSurahPanel = true }
+    val onReciteNow: () -> Unit = {
+        nowOn?.let { track ->
+            recite.startAt(track, PlayerStateHolder.uiState.value.currentTrack?.globalId)
+            if (learnedIds.isEmpty() && !PlayerSettings.seenReciteTip) {
+                PlayerSettings.seenReciteTip = true
+                tip = StartTip.RECITE
             }
         }
     }
+
+    fun isPinned(track: AyahTrack?) = track != null && pins.any { it.ayah == track.globalId }
+    val pinnedHere = isPinned(state.currentTrack)
+    fun pinOrEdit(track: AyahTrack) {
+        val here = PinsStore.at(track.globalId)
+        pinNotice = null
+        when {
+            here.isEmpty() -> pinNotice = pinAyah(track.globalId)
+            here.size == 1 -> editingPin = here.first().id
+            else -> { panelOnPins = true; showSurahPanel = true }
+        }
+    }
+    val onPin: () -> Unit = { state.currentTrack?.let(::pinOrEdit) }
 
     // The scene palette is already the app's colours. The bars let the picture show through them;
     // a light palette lets less through, so dark text never lands on a dark part of the picture.
@@ -331,8 +340,7 @@ fun PlayerScreen(
                     ReaderHeader(
                         state = state,
                         wordView = wordByWord,
-                        overflowMode = overflowMode,
-                        onOverflowModeChange = { PlayerSettings.ayahOverflowMode = it },
+                        onAyahOptions = if (tapHasOptions) ({ asked = nowOn?.let { it to null } }) else null,
                         showTranslation = showTranslation,
                         showWordMeanings = showWordMeanings,
                         allLearned = allLearned,
@@ -345,10 +353,10 @@ fun PlayerScreen(
                         onOpenSurahPanel = { pinNotice = null; panelOnPins = false; showSurahPanel = true },
                         onOpenSettings = onOpenSettings,
                         onOpenBackground = { showBackgroundSheet = true },
-                        onShare = if (state.currentTrack != null) ({ showShare = true }) else null,
+                        onShare = state.currentTrack?.let { now -> { sharing = now } },
                         pinned = pinnedHere,
                         onPin = if (state.currentTrack != null) onPin else null,
-                        onTafsir = if (state.currentTrack != null) ({ showTafsir = true }) else null,
+                        onTafsir = state.currentTrack?.let { now -> { tafsirOf = now } },
                         menuOpen = menuOpen,
                         onMenu = { menuOpen = it },
                         onRecite = state.currentTrack?.takeIf { showRecite && (reciting != null || recite.offers(it)) }?.let {
@@ -433,9 +441,10 @@ fun PlayerScreen(
                             },
                             onPlayWord = { viewModel.playWord(it) },
                             wordFileMode = wordFileMode,
-                            onAsk = nowOn?.takeIf { tapAsks }?.let { track -> { at -> asked = track to at } },
+                            onAsk = nowOn?.takeIf { tapHasOptions }?.let { track -> { at -> asked = track to at } },
                             onHold = { menuOpen = true },
                             onRoomBelow = { roomBelow = it },
+                            onLong = { ayahIsLong = it },
                             onSwiped = { swipeTip = false },
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -450,9 +459,12 @@ fun PlayerScreen(
                             repeating = state.repeatMode == RepeatMode.AYAH && !PlayerSettings.repeatWord,
                             onNext = onward,
                             onRepeat = { on -> if (on) onPlayRequested { viewModel.repeatAyah(track) } else viewModel.setRepeatMode(RepeatMode.OFF) },
-                            onSurah = { onPlayRequested { viewModel.playSurahOnFrom(track) } },
-                            onRecite = if (showRecite && recite.offers(track)) { { onRecite(track) } } else null,
-                            onAlways = { PlayerSettings.tapAsks = false; onward() },
+                            pinned = isPinned(track),
+                            onTafsir = { tafsirOf = track },
+                            onWordByWord = { viewModel.setWordView(true) },
+                            onShare = { sharing = track },
+                            onPin = { pinOrEdit(track) },
+                            onAlways = { PlayerSettings.tapChoice = TapChoice.NEXT; onward() },
                             onDismiss = { asked = null },
                         )
                     }
@@ -512,6 +524,8 @@ fun PlayerScreen(
                         onToggleExpanded = { panelExpanded = !panelExpanded },
                         pinned = pinnedHere,
                         onPin = onPin,
+                        fitted = overflowMode == AyahOverflowMode.FIT_TO_SCREEN,
+                        onFit = if (ayahIsLong && !wordByWord && nowOn != null) ({ PlayerSettings.ayahOverflowMode = it }) else null,
                         chrome = chrome,
                     )
                 }
@@ -571,9 +585,8 @@ fun PlayerScreen(
         },
         onDismiss = { showSections = false },
     )
-    val track = state.currentTrack
-    if (showTafsir && track != null) TafsirSheet(track.surah, track.ayah, onDismiss = { showTafsir = false })
-    if (showShare && track != null) {
+    tafsirOf?.let { track -> TafsirSheet(track.surah, track.ayah, onDismiss = { tafsirOf = null }) }
+    sharing?.let { track ->
         ShareDialog(
             surah = track.surah,
             ayah = track.ayah,
@@ -581,16 +594,16 @@ fun PlayerScreen(
             // With Word clips on, the player holds one word's own file, so its position is into
             // that word, not the ayah: use where the word starts in the ayah instead.
             atMs = when {
-                state.introLabel != null -> null
+                state.introLabel != null || nowOn?.globalId != track.globalId -> null
                 state.wordPlayback && PlayerSettings.useWordClips ->
                     state.wordSegments.getOrNull(state.currentWordIndex)?.let { it.first + 1 }
                 else -> state.positionMs.takeIf { it > 0L }
             },
             onShareVideo = {
-                showShare = false
+                sharing = null
                 onMakeVideo(track.surah, track.ayah)
             },
-            onDismiss = { showShare = false },
+            onDismiss = { sharing = null },
         )
     }
 }
@@ -603,8 +616,8 @@ fun PlayerScreen(
 private fun ReaderHeader(
     state: PlayerUiState,
     wordView: Boolean,
-    overflowMode: AyahOverflowMode,
-    onOverflowModeChange: (AyahOverflowMode) -> Unit,
+    /** Set while a tap on the ayah has its options, which are then not in here as well. */
+    onAyahOptions: (() -> Unit)?,
     showTranslation: Boolean,
     showWordMeanings: Boolean,
     allLearned: Boolean,
@@ -661,6 +674,10 @@ private fun ReaderHeader(
                 expanded = menuOpen,
                 onDismissRequest = { onMenu(false) },
             ) {
+                // The way to them for a screen reader, and for whoever knew them here.
+                if (onAyahOptions != null) MenuAction(tx("Ayah options"), Icons.Filled.TouchApp, TAG_AYAH_OPTIONS) {
+                    onMenu(false); onAyahOptions()
+                }
                 val other = if (state.mode == PlaybackMode.FULL_SURAH) PlaybackMode.REVISE else PlaybackMode.FULL_SURAH
                 // Only with the whole Qur'an learned is it the same list either way. A surah learned in
                 // full is not enough: Full Surah is also the way to all the other surahs.
@@ -669,25 +686,11 @@ private fun ReaderHeader(
                     icon = Icons.Filled.Repeat,
                     tag = playbackModeTag(other),
                 ) { onMenu(false); onModeChange(other) }
-                MenuAction(
+                if (onAyahOptions == null) MenuAction(
                     label = if (wordView) tx("View Full Ayah") else tx("Word by Word"),
                     icon = Icons.Filled.TextFields,
                     tag = if (wordView) TAG_VIEW_FULL_AYAH else TAG_TOGGLE_WORD_BY_WORD,
                 ) { onMenu(false); onWordViewChange(!wordView) }
-                // Long ayahs is about what is on screen now, so it sits with the
-                // other view switches rather than in Settings. The word reader pages a
-                // word at a time and never overflows, so it is only offered here.
-                if (!wordView) MenuAction(
-                    label = if (overflowMode == AyahOverflowMode.AUTO_SCROLL) tx("Fit to screen") else tx("Auto scroll"),
-                    icon = Icons.Filled.Height,
-                    tag = TAG_AYAH_OVERFLOW_MENU,
-                ) {
-                    onMenu(false)
-                    onOverflowModeChange(
-                        if (overflowMode == AyahOverflowMode.AUTO_SCROLL) AyahOverflowMode.FIT_TO_SCREEN
-                        else AyahOverflowMode.AUTO_SCROLL,
-                    )
-                }
                 MenuAction(
                     label = if (showTranslation) tx("Hide Translation") else tx("Show Translation"),
                     icon = Icons.Filled.Translate,
@@ -699,16 +702,18 @@ private fun ReaderHeader(
                     tag = TAG_WORD_MEANINGS_MENU,
                 ) { onMenu(false); onToggleWordMeanings() }
                 androidx.compose.material3.HorizontalDivider(color = Border)
-                MenuAction(if (pinned) tx("Edit pin") else tx("Pin this ayah"), Icons.Outlined.PushPin, TAG_PIN_AYAH_MENU, enabled = onPin != null) {
-                    onMenu(false); onPin?.invoke()
-                }
-                MenuAction(tx("Tafsir"), Icons.AutoMirrored.Filled.MenuBook, TAG_OPEN_TAFSIR, enabled = onTafsir != null) {
-                    onMenu(false); onTafsir?.invoke()
+                if (onAyahOptions == null) {
+                    MenuAction(if (pinned) tx("Edit pin") else tx("Pin this ayah"), Icons.Outlined.PushPin, TAG_PIN_AYAH_MENU, enabled = onPin != null) {
+                        onMenu(false); onPin?.invoke()
+                    }
+                    MenuAction(tx("Tafsir"), Icons.AutoMirrored.Filled.MenuBook, TAG_OPEN_TAFSIR, enabled = onTafsir != null) {
+                        onMenu(false); onTafsir?.invoke()
+                    }
                 }
                 if (mistakes > 0 || checks > 0) MenuAction(ReciteTexts.review(mistakes, checks), Icons.AutoMirrored.Filled.PlaylistAddCheck, TAG_MISTAKES_MENU) {
                     onMenu(false); onMistakes()
                 }
-                MenuAction(tx("Share"), Icons.Filled.Share, TAG_SHARE, enabled = onShare != null) {
+                if (onAyahOptions == null) MenuAction(tx("Share"), Icons.Filled.Share, TAG_SHARE, enabled = onShare != null) {
                     onMenu(false); onShare?.invoke()
                 }
                 MenuAction(tx("Theme"), Icons.Filled.Wallpaper, TAG_OPEN_BACKGROUND) {
@@ -807,6 +812,9 @@ private fun BottomPlaybackPanel(
     onToggleExpanded: () -> Unit,
     pinned: Boolean,
     onPin: () -> Unit,
+    fitted: Boolean,
+    /** Set for an ayah that is too long for its place: to have it fit, or scroll along. */
+    onFit: ((AyahOverflowMode) -> Unit)?,
     chrome: Color,
 ) {
     Column(modifier = Modifier.fillMaxWidth().background(chrome)) {
@@ -839,6 +847,18 @@ private fun BottomPlaybackPanel(
                     style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
                 )
+            }
+            if (onFit != null) {
+                IconButton(
+                    onClick = { onFit(if (fitted) AyahOverflowMode.AUTO_SCROLL else AyahOverflowMode.FIT_TO_SCREEN) },
+                    modifier = Modifier.testTag(TAG_FIT_AYAH),
+                ) {
+                    Icon(
+                        if (fitted) Icons.Filled.FormatLineSpacing else Icons.Filled.CloseFullscreen,
+                        contentDescription = if (fitted) tx("Auto scroll") else tx("Fit to screen"),
+                        tint = TextMuted,
+                    )
+                }
             }
             if (pinned) PinButton(onPin)
             Icon(

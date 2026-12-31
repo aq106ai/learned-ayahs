@@ -28,6 +28,9 @@ import kotlin.math.abs
 
 private val SWIPE_THRESHOLD = 56.dp
 
+// Each gesture below has a key of its own: with the same one, Compose takes two of them for one another when the first
+// is switched off, and the wrong one goes on.
+
 /**
  * Swipe left/right to move to the next/previous item. Reading is always right-to-left here, so
  * dragging right (the way an Arabic page turns) advances and dragging left goes back. A no-op
@@ -39,7 +42,7 @@ fun Modifier.swipeToAdvance(
     onGoBack: () -> Unit,
 ): Modifier {
     if (!enabled) return this
-    return this.pointerInput(Unit) {
+    return this.pointerInput("swipe") {
         val thresholdPx = SWIPE_THRESHOLD.toPx()
         var totalDrag = 0f
         detectHorizontalDragGestures(
@@ -74,7 +77,7 @@ fun Modifier.advanceOnTap(enabled: Boolean, label: String, onTap: (Offset) -> Un
                 currentOnTap(size.center.toOffset())
                 true
             }
-        }.pointerInput(Unit) {
+        }.pointerInput("tap") {
             awaitEachGesture {
                 val down = awaitFirstDown()
                 val slop = viewConfiguration.touchSlop
@@ -108,7 +111,7 @@ fun Modifier.onHold(label: String, onHold: () -> Unit): Modifier = composed {
             currentOnHold()
             true
         }
-    }.pointerInput(Unit) {
+    }.pointerInput("hold") {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             val rest = viewConfiguration.touchSlop / 2

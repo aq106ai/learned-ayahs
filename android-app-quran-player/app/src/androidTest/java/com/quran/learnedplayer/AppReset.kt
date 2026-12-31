@@ -53,6 +53,8 @@ internal object AppReset {
         PlayerSettings.showAyahTranslation = false
         PlayerSettings.translationEdition = PlayerSettings.DEFAULT_TRANSLATION_EDITION
         PlayerSettings.wordMeaningLanguage = PlayerSettings.DEFAULT_WORD_MEANING_LANGUAGE
+        PlayerSettings.contentLanguage = "en"
+        PlayerSettings.hiddenContent = null
         PlayerSettings.tafsirEdition = ""
         // The welcome guide would sit over every screen these tests drive; WelcomeGuideTest asks for it.
         PlayerSettings.seenIntro = true

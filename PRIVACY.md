@@ -40,7 +40,7 @@ The app connects to the internet only to fetch Qur'an recitation and text:
 | everyayah.com | Ayah recitation audio |
 | audio.qurancdn.com (Quran.com) | Word-by-word audio |
 | api.qurancdn.com (Quran.com) | Ayah text, if it is missing from the app |
-| api.quran.com (Quran.com) | Translations, word meanings in other languages and tafsir, only the ones you choose |
+| api.quran.com (Quran.com) | Translations and word meanings in the app's language or in another you choose, and the tafsir you choose |
 | raw.githubusercontent.com (this project on GitHub) | Nature photos for video backgrounds, only if you choose them |
 | github.com (**Android app only**) | The listening model for Recite & review, once, only if you press its button and agree to the download. The web app has its own copy |
 

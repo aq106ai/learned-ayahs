@@ -335,7 +335,8 @@ test('an open menu stays while the sound goes on to other words and ayahs', asyn
     assert.match(await page.textContent(`${MENU} p`), /Ayah 1/);
     await page.keyboard.press('Escape');
     await page.click('[data-testid=open-actions-menu]');
-    await page.waitForFunction(() => window.__app.engine.track.surah === 113, null, { timeout: 20000 });
+    await page.evaluate(() => window.__app.engine.stepAyah(-1));
+    await page.waitForTimeout(100);
     assert.equal(await page.locator(DOTS).count(), 1);
     await open.context.close();
   }

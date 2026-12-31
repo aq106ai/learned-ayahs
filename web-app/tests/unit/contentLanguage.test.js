@@ -47,7 +47,7 @@ test('they are behind for someone new, when the language changes and when it is 
   assert.equal(contentIsBehind('en', { fresh: true }), false);
   localStorage.removeItem('la.contentLanguage');
   assert.equal(contentIsBehind('ur', { fresh: true }), true);
-  assert.equal(contentIsBehind('ur', { fresh: true }), true, 'until it is done');
+  assert.equal(contentIsBehind('ur', { fresh: false }), true, 'until it is done, at a later visit too');
 });
 
 test('a tap has three answers, whatever was saved before there were three', () => {

@@ -72,6 +72,7 @@ import kotlinx.coroutines.withContext
 
 /** UI-side tick between service progress updates, for smooth word tracking. */
 private const val SMOOTH_TICK_MS = 100L
+private const val LONG_SETTLE_MS = 150L
 
 /** Ayah font size (sp) in the immersive reader. */
 private const val ARABIC_FULLSCREEN_SIZE = 34f
@@ -187,7 +188,11 @@ private fun WholeAyahReader(
     var usualPx by remember { mutableIntStateOf(0) }
     val roomPx = (viewportPx - with(density) { 48.dp.roundToPx() }).coerceAtLeast(0)
     val long = viewportPx > 0 && usualPx > roomPx
-    LaunchedEffect(long, hasWords) { if (hasWords) onLong(long) }
+    LaunchedEffect(long, hasWords) {
+        if (!hasWords) return@LaunchedEffect
+        if (!long) delay(LONG_SETTLE_MS) // the next ayah is measured, and its translation read, a moment after its words
+        onLong(long)
+    }
     var containerCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
 
     Box(

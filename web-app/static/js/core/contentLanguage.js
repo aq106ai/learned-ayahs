@@ -59,7 +59,10 @@ export const contentIsHidden = () => Boolean(read()?.hidden);
 export function contentIsBehind(language, { fresh = false } = {}) {
   const saved = read();
   if (saved) return saved.language !== language;
-  if (fresh && language !== 'en') return true;
+  if (fresh && language !== 'en') {
+    write({ language: null, hidden: null }); // so that it is still to be done if the catalog cannot be had this time
+    return true;
+  }
   write({ language, hidden: null }); // English is what a new visit has, and an older one keeps its own
   return false;
 }

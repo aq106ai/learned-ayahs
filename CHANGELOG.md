@@ -26,7 +26,8 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 ### Fixed (web)
 - With the app open in two tabs, the one opened earlier could write its old list over the ayahs, bookmarks and settings changed in the other. Tabs now take in each other's changes, unmarking included, and show them at once.
 - On a copy of the app that runs its own server, when a sign-in ended by itself, ayahs marked since the last save were lost, and pressing **Sign out** after that could clear the list kept in the browser. Both are kept now: what was not saved yet goes to the account at the next sign-in.
-- Going back to **Revise Learned Ayahs** from a surah with nothing learned, with Repeat: Surah on, emptied the player.
+- With Repeat: Surah on, going back to **Revise Learned Ayahs** from a surah with nothing learned, or unmarking the last learned ayah of the surah, emptied the player.
+- A pin, a surah or a mistake to review outside your learned list no longer takes the place of where you were in it.
 - On a copy of the app that runs its own server, signing in now goes to the ayah your account was at; it used to be replaced by the nearest one to this browser's.
 - Audio saved for offline now plays offline on learnedayahs.com. It was saved, but only copies of the app that run their own server played it.
 

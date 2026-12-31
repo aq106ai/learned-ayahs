@@ -239,6 +239,10 @@ export class PlayerEngine extends EventTarget {
   }
 
   rebuildQueue(keepGlobalId) {
+    // From a surah with nothing learned, to the next one that has: else Repeat: Surah would leave an empty queue.
+    if (this.mode !== PlaybackMode.FULL_SURAH && this.master.length && !this.master.some((t) => t.surah === this.surah)) {
+      this.surah = (this.master.find((t) => t.globalId > keepGlobalId) ?? this.master[0]).surah;
+    }
     this.queue = QueueBuilder.buildQueue(this.master, this.mode, this.repeat, this.surah);
     if (!this.queue.length && this.mode !== PlaybackMode.FULL_SURAH) {
       this.index = 0;
@@ -449,6 +453,8 @@ export class PlayerEngine extends EventTarget {
       if (this.revises) return;
       this.visiting = null;
     }
+    // Nor one that such a surah goes on to from a learned ayah chosen in it.
+    if (this.revises && !this.followOnPlay && !this.master.some((t) => t.globalId === globalId)) return;
     this.store.setLastGlobalId(globalId);
   }
 
@@ -646,8 +652,15 @@ export class PlayerEngine extends EventTarget {
     this.emit('tick');
   }
 
-  /** Jumps to an ayah of the current queue (or loads its surah in FULL_SURAH) and plays. */
+  /**
+   * Jumps to an ayah of the current queue (or loads its surah in FULL_SURAH) and plays. One outside the list
+   * that someone revises needs its full surah, for now only: the saved mode and place stay.
+   */
   playGlobal(globalId, { autoplay = true } = {}) {
+    if (this.revises && !this.master.some((t) => t.globalId === globalId)) {
+      this.openAyah(...globalToSurahAyah(globalId), { visit: true, autoplay });
+      return;
+    }
     this.followOnPlay = false;
     this.visiting = null;
     let i = this.queue.findIndex((t) => t.globalId === globalId);
@@ -709,12 +722,8 @@ export class PlayerEngine extends EventTarget {
     this.playGlobal(globalId, { autoplay });
   }
 
-  /** As goTo. One that is not learned needs its full surah, for now only: the saved mode and place stay. */
+  /** As goTo, and the saved mode stays. */
   goToPin(globalId) {
-    if (this.revises && !this.master.some((t) => t.globalId === globalId)) {
-      this.openAyah(...globalToSurahAyah(globalId), { visit: true, autoplay: this.playingOrAboutTo });
-      return;
-    }
     const saved = this.store.settings.playbackMode;
     this.playGlobal(globalId, { autoplay: this.playingOrAboutTo });
     if (this.master.length) this.store.setSetting('playbackMode', saved);
@@ -756,10 +765,6 @@ export class PlayerEngine extends EventTarget {
     const wasPlaying = this.isActive;
     this.setModeInternal(mode);
     this.surah = globalToSurahAyah(current)[0];
-    // From a surah with nothing learned, to the next one that has (else Repeat: Surah would leave an empty queue).
-    if (mode === PlaybackMode.REVISE && this.master.length && !this.master.some((t) => t.surah === this.surah)) {
-      this.surah = (this.master.find((t) => t.globalId > current) ?? this.master[0]).surah;
-    }
     this.rebuildQueue(current);
     this.loadIndex(this.index, { autoplay: wasPlaying, suppressIntro: !this.intro });
   }

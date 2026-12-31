@@ -48,7 +48,7 @@ function open(store = new Store()) {
 beforeEach(() => kept.clear());
 
 test('a pin or a surah outside the learned list does not take the place in it', () => {
-  for (const go of [(e) => e.goToPin(id(67, 12)), (e) => e.reviseSurah(67)]) {
+  for (const go of [(e) => e.goToPin(id(67, 12)), (e) => e.reviseSurah(67), (e) => e.playGlobal(id(67, 12), { autoplay: false })]) {
     seed(list, id(2, 100));
     const page = open();
     go(page.engine);
@@ -83,6 +83,13 @@ test('the first ayahs marked at a link are where they are now', () => {
   assert.equal(page.place, id(67, 1));
   page.engine.stepAyah(1);
   assert.equal(open().at, id(67, 2));
+});
+
+test('Repeat: Surah goes to another surah when the last ayah of this one is unmarked', () => {
+  seed([id(1, 1), ...list], id(1, 1), { repeatMode: RepeatMode.SURAH });
+  const page = open();
+  page.store.toggleLearned(id(1, 1));
+  assert.equal(page.at, id(2, 90));
 });
 
 test('Repeat: Surah has a queue after a surah with nothing learned', () => {

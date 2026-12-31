@@ -463,10 +463,14 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         PlayerSettings.revisionDelaySeconds = seconds
     }
 
+    /** What a queue is to be made for: the saved mode, or the surah that is open for now only. */
+    private val modeOnScreen: PlaybackMode
+        get() = if (PlayerStateHolder.openedOnce) PlaybackMode.FULL_SURAH else PlayerSettings.playbackMode
+
     /** The queue shown before the service has one, at the ayah [at] or the last one before it. */
     private fun rebuildPreview(at: Int = uiState.value.currentTrack?.globalId ?: 0) {
         val master = PlaylistStore.latest?.tracks ?: emptyList()
-        val mode = PlayerSettings.playbackMode
+        val mode = modeOnScreen
         val repeat = PlayerSettings.repeatMode
         val surah = at.takeIf { it > 0 }?.let { AyahMapping.globalToSurahAyah(it).first }
             ?: QueueBuilder.learnedSurahs(master).firstOrNull()
@@ -1016,6 +1020,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             var queue = QueueBuilder.buildQueue(master, mode, repeat, track.surah).ifEmpty { master }
             if (mode == PlaybackMode.FULL_SURAH) queue = repository.attachLocalPathsSync(queue)
             val qIndex = queue.indexOfFirst { it.globalId == track.globalId }.coerceAtLeast(0)
+            if (!PlayerStateHolder.isServiceReady()) PlayerStateHolder.updateMode(mode, repeat)
             PlayerStateHolder.updateQueue(queue, qIndex)
             if (PlayerStateHolder.isServiceReady()) {
                 // The service loads the queue at this ayah itself; seeking here as well
@@ -1043,7 +1048,9 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             PlayerStateHolder.seekTo(masterIndex)
             if (startPlayback) PlayerStateHolder.play()
         } else {
-            PlayerStateHolder.updateIndex(masterIndex)
+            // The queue as well: a surah opened once may be on screen.
+            PlayerStateHolder.updateMode(mode, repeat)
+            PlayerStateHolder.updateQueue(master, masterIndex)
             if (startPlayback) playWithServiceForUi()
         }
     }
@@ -1058,7 +1065,8 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         val intent = Intent(context, PlaybackService::class.java).apply {
             action = PlaybackService.ACTION_LOAD_PLAYLIST
             putExtra(PlaybackService.EXTRA_AUTO_PLAY, autoPlay)
-            putExtra(PlaybackService.EXTRA_MODE, PlayerSettings.playbackMode.name)
+            putExtra(PlaybackService.EXTRA_MODE, modeOnScreen.name)
+            putExtra(PlaybackService.EXTRA_PERSIST_MODE, !PlayerStateHolder.openedOnce)
             putExtra(PlaybackService.EXTRA_REPEAT, PlayerSettings.repeatMode.name)
             putExtra(PlaybackService.EXTRA_SURAH, surah)
             putExtra(PlaybackService.EXTRA_START_GLOBAL, startGlobal)

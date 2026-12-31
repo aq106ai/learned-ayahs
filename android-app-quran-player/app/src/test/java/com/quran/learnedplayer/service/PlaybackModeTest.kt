@@ -100,6 +100,34 @@ class PlaybackModeTest {
     }
 
     @Test
+    fun `a pin plays itself in the session of the first marks, when the service has no queue yet`() {
+        reopen()
+        model.setSurahLearned(1, true)
+        settle()
+        assertFalse(PlayerStateHolder.isServiceReady())
+        assertEquals(PlaybackMode.REVISE, state.mode)
+        model.goToPin(id(2, 255))
+        model.setRepeatMode(RepeatMode.SURAH)
+        settle()
+        assertEquals("another repeat keeps the surah", 286, state.tracks.size)
+        model.setRepeatMode(RepeatMode.OFF)
+        model.goToPin(id(1, 3)) // a learned one, still without the service
+        settle()
+        assertEquals(id(1, 3), state.currentTrack?.globalId)
+        assertEquals(PlaybackMode.REVISE, state.mode)
+        assertEquals(7, state.tracks.size)
+        model.goToPin(id(2, 255))
+        settle()
+        model.playWithServiceForUi()
+        settle()
+        assertTrue(PlayerStateHolder.isServiceReady())
+        assertEquals(id(2, 255), state.currentTrack?.globalId)
+        assertEquals("the opening clip leads to the whole surah", 286, state.tracks.size)
+        assertEquals("for now only", PlaybackMode.REVISE, PlayerSettings.playbackMode)
+        assertEquals(id(1, 3), PlayerSettings.lastGlobalId)
+    }
+
+    @Test
     fun `an ayah unmarked since gives way to the one before it`() {
         LearnedAyahsStore.addAll((1..6).map { id(114, it) })
         PlayerSettings.lastGlobalId = id(114, 4)

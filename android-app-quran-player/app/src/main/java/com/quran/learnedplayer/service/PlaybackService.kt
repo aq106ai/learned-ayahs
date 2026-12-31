@@ -682,7 +682,10 @@ class PlaybackService : MediaSessionService() {
                 // Full surah builds its queue from the surah, not the learned list, so it plays
                 // for someone who has marked nothing yet — tapping an ayah to hear its surah.
                 if (master.isNotEmpty() || requestedMode == PlaybackMode.FULL_SURAH) {
-                    loadForMode(requestedMode, requestedRepeat, requestedSurah, startGlobal, persistMode = true)
+                    loadForMode(
+                        requestedMode, requestedRepeat, requestedSurah, startGlobal,
+                        persistMode = intent.getBooleanExtra(EXTRA_PERSIST_MODE, true),
+                    )
                     if (autoPlay) startPlaying()
                 }
             }

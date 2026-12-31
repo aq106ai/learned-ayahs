@@ -2,11 +2,15 @@ package com.quran.learnedplayer.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -28,10 +32,16 @@ class FirstStepsTest {
     private var tip by mutableStateOf<FirstTip?>(FirstTip.RECITE)
     private var swipe by mutableStateOf(false)
 
+    /** Something of Android's own lies over the player while this is false. */
+    private var inFront by mutableStateOf(true)
+
     private fun tips() = compose.setContent {
-        Box(Modifier.fillMaxSize()) {
-            tip?.let { FirstTipCard(it, onGone = { tip = FirstTip.entries.getOrNull(it.ordinal + 1); swipe = tip == null }) }
-            if (swipe) SwipeTipCard(onGone = { swipe = false })
+        val window = object : WindowInfo { override val isWindowFocused get() = inFront }
+        CompositionLocalProvider(LocalWindowInfo provides window) {
+            Box(Modifier.fillMaxSize()) {
+                tip?.let { FirstTipCard(it, onGone = { tip = FirstTip.entries.getOrNull(it.ordinal + 1); swipe = tip == null }) }
+                if (swipe) SwipeTipCard(onGone = { swipe = false })
+            }
         }
     }
 
@@ -61,6 +71,21 @@ class FirstStepsTest {
         compose.onNodeWithTag(TAG_SWIPE_TIP).assertExists()
         compose.mainClock.advanceTimeBy(8_500)
         compose.onNodeWithTag(TAG_SWIPE_TIP).assertDoesNotExist()
+    }
+
+    @Test
+    fun the_time_is_counted_from_when_the_player_has_the_screen() {
+        compose.mainClock.autoAdvance = false
+        inFront = false
+        tips()
+        compose.mainClock.advanceTimeBy(20_000)
+        compose.onNodeWithTag(firstTipTag(FirstTip.RECITE)).assertExists()
+        inFront = true
+        Snapshot.sendApplyNotifications()
+        compose.mainClock.advanceTimeBy(7_000)
+        compose.onNodeWithTag(firstTipTag(FirstTip.RECITE)).assertExists()
+        compose.mainClock.advanceTimeBy(1_500)
+        compose.onNodeWithTag(firstTipTag(FirstTip.MARK)).assertExists()
     }
 
     @Test

@@ -74,6 +74,18 @@ test('a pin on a learned ayah is a place in the list', () => {
   assert.equal(open().at, id(2, 95));
 });
 
+test('back to revising from the surah of a learned pin goes to the last learned ayah heard', () => {
+  seed(list, id(2, 100));
+  const page = open();
+  page.engine.goToPin(id(67, 12));
+  page.engine.goToPin(id(2, 109));
+  for (let i = 0; i < 3; i++) page.engine.stepAyah(1);
+  assert.equal(page.at, id(2, 112));
+  assert.equal(open().at, id(2, 110), 'a reload');
+  page.engine.setMode(PlaybackMode.REVISE);
+  assert.equal(page.at, id(2, 110));
+});
+
 test('the first ayahs marked at a link are where they are now', () => {
   seed([], id(18, 30));
   const page = open();

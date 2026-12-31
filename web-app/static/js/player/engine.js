@@ -760,7 +760,8 @@ export class PlayerEngine extends EventTarget {
       return;
     }
     // Back from a surah opened for now only to revising: to where they were in their list.
-    const back = this.visiting !== null && mode === PlaybackMode.REVISE ? this.store.progress.lastGlobalId : 0;
+    const outside = this.visiting !== null || (this.revises && !this.master.some((t) => t.globalId === this.track?.globalId));
+    const back = outside && mode === PlaybackMode.REVISE ? this.store.progress.lastGlobalId : 0;
     const current = back || (this.track?.globalId ?? this.master[0]?.globalId ?? 1);
     const wasPlaying = this.isActive;
     this.setModeInternal(mode);

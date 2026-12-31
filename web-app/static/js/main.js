@@ -17,7 +17,7 @@ import { surahView } from './views/surah.js';
 import { addByDescriptionView } from './views/addByDescription.js';
 import { markManyView } from './views/markMany.js';
 import { settingsView } from './views/settings.js';
-import { accountView, offerGuestList } from './views/account.js';
+import { accountView } from './views/account.js';
 import { adminView } from './views/admin.js';
 import { videoView } from './views/video.js';
 import { aboutView } from './views/about.js';
@@ -27,7 +27,8 @@ import { introIsOpen, introWasOpen, showIntro } from './views/intro.js';
 import { applySceneColours } from './views/sceneColours.js';
 import { applyMushafStyle } from './views/quranText.js';
 
-import { applyDocumentLanguage, tx } from './core/i18n.js';
+import { applyDocumentLanguage, tx, uiLanguage } from './core/i18n.js';
+import { contentIsBehind, followLanguage } from './core/contentLanguage.js';
 const ROUTES = {
   player: playerView,
   surahs: surahsView,
@@ -146,7 +147,7 @@ function openLink(link) {
   if (link.wrong === 'ayah') toast(tx('{surah} has {n} ayahs. This is the first.', { surah: surahName(link.surah), n: VERSE_COUNTS[link.surah - 1] }));
   byLink = true;
   try { sessionStorage.setItem(LINK_KEY, '1'); } catch { /* the welcome may come at a reload */ }
-  engine.openAyah(link.surah, link.ayah);
+  engine.openLink(link.surah, link.ayah);
   return true;
 }
 
@@ -295,7 +296,10 @@ async function boot() {
 
   // The chosen translation and word-meaning language (by catalog id) follow the settings.
   content.bindSettings(() => store.settings);
-  content.loadCatalog().then(applyTheme, () => {});
+  const catalog = content.loadCatalog();
+  catalog.then(applyTheme, () => {});
+  // The app's language has changed: the translation and the word meanings with it, before anything shows them.
+  if (contentIsBehind(uiLanguage(), store)) await catalog.then((c) => followLanguage(store, c, uiLanguage()), () => {});
   quran.setMeaningSource((surah, ayah) => content.meaningsSync(surah, ayah));
 
   engine = new PlayerEngine(store, { proxy: Boolean(server.available && server.audioProxy) });
@@ -317,13 +321,14 @@ async function boot() {
       meaningsForTrack();
     }
     if (what === 'session') {
+      // Signed in: to the account's place, unless the player is in use.
+      if (store.user && engine.visiting === null && !engine.playingOrAboutTo) engine.restore();
       remount();
       return;
     }
     if (what === 'ended') signedOut();
     // The account's place came after the player was opened at this device's: go there, unless it is in use.
-    if (what === 'late' && store.progress.lastGlobalId !== engine.track?.globalId && !engine.playingOrAboutTo && !document.querySelector('.recite-panel')) engine.restore();
-    if (what === 'arrival') offerGuestList(store, store.arrival);
+    if (what === 'late' && engine.visiting === null && store.progress.lastGlobalId !== engine.track?.globalId && !engine.playingOrAboutTo && !document.querySelector('.recite-panel')) engine.restore();
     if (['settings', 'all', 'learned', 'sync'].includes(what)) renderNav();
   });
   systemDark.addEventListener('change', applyTheme);
@@ -345,7 +350,6 @@ async function boot() {
   // Automated tests (?test) inspect the app's state through this handle.
   if (new URLSearchParams(location.search).has('test')) window.__app = { store, engine, server, go };
 
-  if (store.arrival) await offerGuestList(store, store.arrival); // of a sign-in that this start finished
   await arriving; // before the welcome, which is not for someone who brings a list
   const welcome = () => { if (!byLink && (!store.settings.seenIntro || introWasOpen())) openGuide(undefined, { atStart: true }); };
   if (store.starting) store.starting.then(welcome); // the account may have seen it

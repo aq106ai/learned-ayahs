@@ -14,7 +14,13 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - run: npm ci && npx playwright install --with-deps chromium
-      - run: mkdir -p "$RUNNER_TEMP/shots" && SHOTS="$RUNNER_TEMP/shots" node tests/e2e/step-shots.mjs
+      - uses: actions/checkout@v4
+        with: { ref: dev, path: before }
+      - run: |
+          mkdir -p "$RUNNER_TEMP/shots"
+          cp tests/e2e/step-shots.mjs ../before/web-app/tests/e2e/ && ln -s "$PWD/node_modules" ../before/web-app/node_modules
+          (cd ../before/web-app && BEFORE=1 SHOTS="$RUNNER_TEMP/shots" node tests/e2e/step-shots.mjs)
+          SHOTS="$RUNNER_TEMP/shots" node tests/e2e/step-shots.mjs
       # As store-screenshots.yml does: onto this temporary branch, for a look before it is deleted.
       - name: Keep the pictures on this branch
         if: always()
@@ -22,7 +28,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p pictures/steps && cp "$RUNNER_TEMP/shots"/*.png pictures/steps/ && git add pictures
+          mkdir -p pictures/menus && cp "$RUNNER_TEMP/shots"/*.png pictures/menus/ && git add pictures
           git commit -m "Pictures: web [skip ci]"
           for attempt in 1 2 3; do
             git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0
@@ -60,7 +66,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          mkdir -p pictures/steps-android && cp android-app-quran-player/store/raw/guide/*.png pictures/steps-android/ && git add pictures
+          mkdir -p pictures/menus-android && cp android-app-quran-player/store/raw/guide/*.png pictures/menus-android/ && git add pictures
           git commit -m "Pictures: android [skip ci]"
           for attempt in 1 2 3; do
             git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME" && exit 0

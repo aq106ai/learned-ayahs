@@ -96,7 +96,7 @@ class MainActivity : ComponentActivity() {
         val state = viewModel.uiState.value
         if (state.tracks.isNotEmpty() || state.isLoading) return
         autoLoadedThisSession = true
-        viewModel.refreshPlaylist()
+        viewModel.loadOnOpen()
     }
 
     private fun importLearnedAyahs() {

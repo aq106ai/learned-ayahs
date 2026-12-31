@@ -84,6 +84,7 @@ export class PlayerEngine extends EventTarget {
     this.intro = null; // 'AUDHU' | 'BISMILLAH'
     this.sessionOpened = false;
     this.followOnPlay = false; // see followList
+    this.visiting = null; // the ayah that a surah was opened at for now only: see savePlace
     this.gapTimer = null;
     this.gapPending = false;
     this.words = [];
@@ -234,10 +235,14 @@ export class PlayerEngine extends EventTarget {
     }
     this.surah = globalToSurahAyah(start)[0];
     this.rebuildQueue(start);
-    this.loadIndex(this.index, { autoplay: false });
+    this.loadIndex(this.index, { autoplay: false, save: false });
   }
 
   rebuildQueue(keepGlobalId) {
+    // From a surah with nothing learned, to the next one that has: else Repeat: Surah would leave an empty queue.
+    if (this.mode !== PlaybackMode.FULL_SURAH && this.master.length && !this.master.some((t) => t.surah === this.surah)) {
+      this.surah = (this.master.find((t) => t.globalId > keepGlobalId) ?? this.master[0]).surah;
+    }
     this.queue = QueueBuilder.buildQueue(this.master, this.mode, this.repeat, this.surah);
     if (!this.queue.length && this.mode !== PlaybackMode.FULL_SURAH) {
       this.index = 0;
@@ -265,7 +270,11 @@ export class PlayerEngine extends EventTarget {
       if (this.mode === PlaybackMode.REVISE) this.mode = PlaybackMode.FULL_SURAH;
       return;
     }
-    if (what === 'learned') this.store.setSetting('playbackMode', PlaybackMode.REVISE);
+    if (what === 'learned') {
+      this.store.setSetting('playbackMode', PlaybackMode.REVISE);
+      this.visiting = null; // it is marked here, and so no visit any more
+      if (this.track) this.savePlace(this.track.globalId);
+    } else if (this.visiting !== null) return; // the list came from elsewhere: the ayah of the link stays
     if (this.playingOrAboutTo) {
       this.followOnPlay = true;
       return;
@@ -289,16 +298,16 @@ export class PlayerEngine extends EventTarget {
       this.emit('state');
       return;
     }
-    this.keepAyah(current);
+    this.keepAyah(current, { save: what === 'learned' });
     this.emit('state');
   }
 
   /** The queue again, going on at this ayah where it was if it is still there, else at the next one. */
-  keepAyah(current) {
+  keepAyah(current, { save = true } = {}) {
     this.rebuildQueue(current ?? this.master[0]?.globalId ?? 1);
     if (this.track?.globalId === current) return;
     const wasPlaying = this.playing;
-    if (this.track) this.loadIndex(this.index, { autoplay: wasPlaying });
+    if (this.track) this.loadIndex(this.index, { autoplay: wasPlaying, save });
     else this.stop();
   }
 
@@ -324,7 +333,7 @@ export class PlayerEngine extends EventTarget {
       else if (word && this.segments && !this.intro && this.positionMs > 0) {
         startWord = Math.max(activeWordIndex(this.positionMs, this.segments, this.contentWords.length), 0);
       }
-      this.loadIndex(this.index, { autoplay: this.isActive, suppressIntro: !this.intro, startWord, startMs });
+      this.loadIndex(this.index, { autoplay: this.isActive, suppressIntro: !this.intro, startWord, startMs, save: false });
     }
   }
 
@@ -373,9 +382,10 @@ export class PlayerEngine extends EventTarget {
   }
 
   /**
-   * Makes queue[index] current. `startWord` (word mode) is 0 or Infinity for "last word".
+   * Makes queue[index] current. `startWord` (word mode) is 0 or Infinity for "last word". `save`: as the place
+   * to come back to. Not when nobody asked to go there: an account's own place may still be on its way.
    */
-  loadIndex(index, { autoplay = false, startMs = 0, startWord = 0, suppressIntro = false, starting = true } = {}) {
+  loadIndex(index, { autoplay = false, startMs = 0, startWord = 0, suppressIntro = false, starting = true, save = true } = {}) {
     this.cancelGap();
     this.intro = null;
     this.error = null;
@@ -390,7 +400,7 @@ export class PlayerEngine extends EventTarget {
     this.index = Math.min(Math.max(index, 0), this.queue.length - 1);
     const track = this.track;
     this.surah = track.surah;
-    this.store.setLastGlobalId(track.globalId);
+    if (save) this.savePlace(track.globalId);
     this.words = quran.wordsSync(track.surah, track.ayah);
     this.segments = quran.segmentsSync(this.reciter, track.surah, track.ayah);
     this.positionMs = startMs;
@@ -430,6 +440,22 @@ export class PlayerEngine extends EventTarget {
     this.updateMediaSession();
     this.emit('track');
     this.emit('state');
+  }
+
+  /**
+   * Remembers the ayah for the next time. Not one that a link opened, or a pin outside the learned list, which
+   * would take the place of where someone was. For someone who revises the visit lasts until they choose an
+   * ayah or a mode themselves, since what follows in that surah is no place in their list either.
+   */
+  savePlace(globalId) {
+    if (this.visiting !== null) {
+      if (globalId === this.visiting) return;
+      if (this.revises) return;
+      this.visiting = null;
+    }
+    // Nor one that such a surah goes on to from a learned ayah chosen in it.
+    if (this.revises && !this.followOnPlay && !this.master.some((t) => t.globalId === globalId)) return;
+    this.store.setLastGlobalId(globalId);
   }
 
   preloadNext() {
@@ -626,14 +652,24 @@ export class PlayerEngine extends EventTarget {
     this.emit('tick');
   }
 
-  /** Jumps to an ayah of the current queue (or loads its surah in FULL_SURAH) and plays. */
+  /**
+   * Jumps to an ayah of the current queue (or loads its surah in FULL_SURAH) and plays. One outside the list
+   * that someone revises needs its full surah, for now only: the saved mode and place stay.
+   */
   playGlobal(globalId, { autoplay = true } = {}) {
+    if (this.revises && !this.master.some((t) => t.globalId === globalId)) {
+      this.openAyah(...globalToSurahAyah(globalId), { visit: true, autoplay });
+      return;
+    }
     this.followOnPlay = false;
+    this.visiting = null;
     let i = this.queue.findIndex((t) => t.globalId === globalId);
     if (i < 0) {
       const [surah] = globalToSurahAyah(globalId);
       if (this.mode === PlaybackMode.FULL_SURAH || !this.master.some((t) => t.globalId === globalId)) {
+        const revises = this.revises; // on from a link or a pin: Full Surah is for now only
         this.setModeInternal(PlaybackMode.FULL_SURAH);
+        if (revises) this.store.setSetting('playbackMode', PlaybackMode.REVISE);
       }
       this.surah = surah;
       this.queue = QueueBuilder.buildQueue(this.master, this.mode, this.repeat, surah);
@@ -642,16 +678,31 @@ export class PlayerEngine extends EventTarget {
     this.loadIndex(i, { autoplay });
   }
 
+  /** Whether the learned list is what they play: another surah is then opened for now only. */
+  get revises() {
+    return this.master.length > 0 && this.store.settings.playbackMode === PlaybackMode.REVISE;
+  }
+
   /**
-   * A link to an ayah (core/ayahLink.js): on screen and ready to play, in Full Surah Mode for now. A page may
-   * not make a sound before it is touched, and the saved mode is still the user's own choice.
+   * A link to an ayah (core/ayahLink.js), as openAyah. The place someone had is kept (savePlace). Without marks
+   * and still at the Qur'an's first ayah they had none, and a reload is to find the link's ayah again.
    */
-  openAyah(surah, ayah = 1) {
+  openLink(surah, ayah = 1) {
+    const had = this.master.length > 0 || this.store.progress.lastGlobalId > 1 || this.store.starting !== null;
+    this.openAyah(surah, ayah, { visit: had });
+  }
+
+  /**
+   * An ayah on screen and ready to play, in Full Surah Mode for now: the saved mode is still the user's own
+   * choice. A page may not make a sound before it is touched.
+   */
+  openAyah(surah, ayah = 1, { visit = false, autoplay = false } = {}) {
     this.followOnPlay = false;
+    this.visiting = visit ? surahAyahToGlobal(surah, ayah) : null;
     this.mode = PlaybackMode.FULL_SURAH;
     this.surah = surah;
     this.queue = QueueBuilder.buildQueue(this.master, this.mode, this.repeat, surah);
-    this.loadIndex(ayah - 1, { autoplay: false });
+    this.loadIndex(ayah - 1, { autoplay });
   }
 
   /** The surah screen's "listen from here": full-surah playback starting at that ayah. */
@@ -673,7 +724,7 @@ export class PlayerEngine extends EventTarget {
     this.playGlobal(globalId, { autoplay });
   }
 
-  /** As goTo. One that is not learned needs its full surah, for now only: the saved mode stays. */
+  /** As goTo, and the saved mode stays. */
   goToPin(globalId) {
     const saved = this.store.settings.playbackMode;
     this.playGlobal(globalId, { autoplay: this.playingOrAboutTo });
@@ -682,7 +733,7 @@ export class PlayerEngine extends EventTarget {
 
   /**
    * The surah screen's Revise: its learned ayahs, from the first, in Learned ayahs mode. A surah with none
-   * is recited in full, for now only: the saved mode stays, unless nothing at all is learned.
+   * is recited in full, for now only: the saved mode and place stay, unless nothing at all is learned.
    */
   reviseSurah(surah) {
     const first = this.master.find((t) => t.surah === surah);
@@ -693,13 +744,13 @@ export class PlayerEngine extends EventTarget {
       this.loadIndex(this.index, { autoplay: true });
       return;
     }
-    const saved = this.store.settings.playbackMode;
-    this.playSurahFrom(surah, 1);
-    if (this.master.length) this.store.setSetting('playbackMode', saved);
+    if (this.revises) this.openAyah(surah, 1, { visit: true, autoplay: true });
+    else this.playSurahFrom(surah, 1);
   }
 
   setModeInternal(mode) {
     this.followOnPlay = false;
+    this.visiting = null;
     this.mode = mode;
     this.store.setSetting('playbackMode', mode);
   }
@@ -707,9 +758,13 @@ export class PlayerEngine extends EventTarget {
   setMode(mode) {
     if (mode === this.mode) {
       this.setModeInternal(mode); // chosen now, whatever is saved
+      if (this.track) this.savePlace(this.track.globalId); // no visit any more
       return;
     }
-    const current = this.track?.globalId ?? this.master[0]?.globalId ?? 1;
+    // Back from a surah opened for now only to revising: to where they were in their list.
+    const outside = this.visiting !== null || (this.revises && !this.master.some((t) => t.globalId === this.track?.globalId));
+    const back = outside && mode === PlaybackMode.REVISE ? this.store.progress.lastGlobalId : 0;
+    const current = back || (this.track?.globalId ?? this.master[0]?.globalId ?? 1);
     const wasPlaying = this.isActive;
     this.setModeInternal(mode);
     this.surah = globalToSurahAyah(current)[0];

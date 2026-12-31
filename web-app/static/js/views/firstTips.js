@@ -10,7 +10,8 @@ export const TIP_MS = 8000;
 const EDGE = 8;
 const GAP = 10;
 
-const closeButton = (onClick) => h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Close'), title: tx('Close'), 'data-testid': 'first-tip-close', onClick }, icon('x'));
+/** A tap anywhere on a tip closes it, this button included: on a phone it can stand over Play. */
+const closeButton = () => h('button', { class: 'btn ghost icon-only', type: 'button', 'aria-label': tx('Close'), title: tx('Close'), 'data-testid': 'first-tip-close' }, icon('x'));
 
 /** Calls `gone` after TIP_MS, but not while `host` is in use. Returns how to call it off. */
 function leaveLater(host, gone) {
@@ -75,9 +76,9 @@ export function pointingTips() {
       if (focused) tip.anchor()?.focus({ preventScroll: true });
     };
     const card = h('div', {
-      class: 'point-tip', 'data-testid': tip.testid,
+      class: 'point-tip', 'data-testid': tip.testid, onClick: dismiss,
       onKeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); dismiss(); } },
-    }, h('p', {}, tip.text), closeButton(dismiss));
+    }, h('p', {}, tip.text), closeButton());
     host.hidden = false;
     host.replaceChildren(card);
     callOff = leaveLater(host, next);
@@ -106,9 +107,9 @@ export function swipeTip({ room }) {
     show() {
       host.hidden = false;
       host.replaceChildren(h('div', {
-        class: 'swipe-tip', 'data-testid': 'tip-swipe',
+        class: 'swipe-tip', 'data-testid': 'tip-swipe', onClick: close,
         onKeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); close(); } },
-      }, icon('swipe'), h('p', {}, tx('Swipe right for the next ayah, left for the one before.')), closeButton(close)));
+      }, icon('swipe'), h('p', {}, tx('Swipe right for the next ayah, left for the one before.')), closeButton()));
       if (!fits()) { close(); return false; }
       callOff = leaveLater(host, close);
       return true;

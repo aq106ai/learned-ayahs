@@ -23,7 +23,6 @@
 // The learned list is the user's and only the user's: nothing is ever marked on their behalf.
 
 import { api, ApiError, soon } from '../services/api.js';
-import { emailAuth } from '../services/emailAuth.js';
 import { applyPinChanges, bothPinChanges, cleanName, cleanPins, followBookmarks, listPins, matchBookmarks, newPinId, pinChanges, pinnedAyahs } from '../core/pins.js';
 import { isValidGlobalId } from '../core/quran.js';
 
@@ -58,7 +57,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Gestures
   swipeToNavigate: true,
   tapToAdvance: true,
-  // A tap on the ayah asks what to do (views/tapMenu.js), until "always" is chosen there or in Settings.
+  // A tap on the ayah shows its options (views/tapMenu.js), or, once that is chosen there or in Settings, moves on.
   tapAsks: true,
   // Recite & review, web only: shows the microphone button. Nothing is downloaded, and no
   // microphone opened, until it is pressed and the student agrees.
@@ -205,6 +204,8 @@ function readProfile(key) {
   const pins = cleanPins(kept?.pins);
   const base = saved.base && { ...saved.base, pins: matchBookmarks(cleanPins(kept?.base), sanitizeIds(saved.base.bookmarks)) };
   if (saved.pins === true) return { ...saved, pins, ...(base ? { base } : {}) };
+  // Nor any of the learned list. An account has its list on the server; a guest's is only here.
+  if (saved.v !== TABS_MERGED && !base && kept?.learned) saved.learned = [...sanitizeIds([...(saved.learned ?? []), ...kept.learned])];
   // Written by a page that knows bookmarks only: what it did to them is done to the pins. One from before
   // [TABS_MERGED] writes its whole old list, and has removed nothing by it.
   const bookmarks = sanitizeIds(saved.bookmarks);
@@ -212,10 +213,13 @@ function readProfile(key) {
   return { ...saved, pins: now, ...(base ? { base } : {}) };
 }
 
-/** Whether it was written. The bookmarks are for a page that knows no pins. */
+/**
+ * Whether it was written. The bookmarks are for a page that knows no pins. A guest's learned list goes with the
+ * pins once more, where a page from before [TABS_MERGED] cannot write its old one over it.
+ */
 function writeProfileCopy(key, { pins, base, ...data }) {
   const old = ({ pins: its, ...rest }) => ({ ...rest, bookmarks: pinnedAyahs(its) });
-  return writeLocal(PINS + key, { pins, ...(base ? { base: base.pins } : {}) })
+  return writeLocal(PINS + key, { pins, ...(base ? { base: base.pins } : { learned: data.learned }) })
     && writeLocal(key, { v: TABS_MERGED, ...old({ ...data, pins }), ...(base ? { base: old(base) } : {}), pins: true });
 }
 
@@ -231,13 +235,12 @@ export class Store extends EventTarget {
     this.mistakes = []; // newest first; on this device only, never part of an account's data
     this.checks = []; // likewise: words that were not clear, which may be fine
     this.base = snapshot(this);
+    this.fresh = false; // a guest of whom this browser had nothing saved
     this.seen = null; // the profile's local copy as this tab last read or wrote it: { key, data, old }
     this.revision = 0; // of the account's data in `base`
     this.saveTimer = null;
     this.saving = null; // the save under way, if any
     this.saves = 0;
-    this.arrival = null; // of a sign-in that this start finished
-    this.following = false;
     this.starting = null; // what is left of a start on a slow connection
     this.ended = false; // the last session here ended without anybody asking for it
     this.syncState = 'local'; // local | synced | saving | offline | error
@@ -266,22 +269,6 @@ export class Store extends EventTarget {
 
   async init(server) {
     this.server = server;
-    emailAuth.use(server.available ? server.accounts : null);
-    if (emailAuth.active) {
-      // The tokens on this device say who it is, with or without a connection.
-      const user = emailAuth.user();
-      if (user && !readLocal(`user:${user.id}`)) {
-        this.loadLocal();
-        if (server.reachable) await this.startWith(this.finishSignIn(user));
-        return;
-      }
-      this.user = user;
-      this.loadLocal();
-      if (!this.user) return;
-      if (server.reachable) await this.startWith(this.pull());
-      else this.setSync('offline');
-      return;
-    }
     if (server.available) {
       try {
         if (!server.reachable) throw new ApiError(0, 'offline', 'offline');
@@ -323,38 +310,6 @@ export class Store extends EventTarget {
     waiting = false;
   }
 
-  /**
-   * The page went away between the code and the account's data: signed in, with nothing taken in yet. Until
-   * the server answers this stays the guest's, and the next start tries again. `arrival` is what enter() found.
-   */
-  async finishSignIn(user) {
-    this.following = true;
-    try {
-      this.arrival = await this.enter(user);
-      this.emit('arrival');
-    } catch (err) {
-      if (err.status === 401) emailAuth.signOut();
-    } finally {
-      this.following = false;
-    }
-  }
-
-  /** Signed in from another tab while this one was a guest's: into the same account, or marks made here would stay behind. */
-  async followSignIn() {
-    // One whose own session ended says so, and waits to be asked.
-    if (this.user || this.ended || this.following || !emailAuth.active) return;
-    const user = emailAuth.user();
-    if (!user || !readLocal(`user:${user.id}`)) return; // nobody, or that tab is still at it
-    this.following = true;
-    try {
-      await this.enter(user);
-    } catch {
-      // Out of reach: when this tab is looked at again.
-    } finally {
-      this.following = false;
-    }
-  }
-
   /** Who is signed in on this device, so an offline start opens their profile. */
   rememberSession(user) {
     if (user) writeLocal('session', user);
@@ -370,6 +325,7 @@ export class Store extends EventTarget {
 
   loadLocal() {
     const saved = readProfile(this.profileKey);
+    this.fresh = !saved && !this.user;
     this.learned = sanitizeIds(saved?.learned);
     this.pins = saved?.pins ?? {};
     this.settings = sanitizeSettings(saved?.settings);
@@ -421,7 +377,6 @@ export class Store extends EventTarget {
 
   /** Another tab wrote `key`, or this one is back on screen and may have missed it. */
   catchUp(key = STORAGE_PREFIX + this.profileKey) {
-    if (!this.user) this.followSignIn();
     // Only the pins' copy changes when one is renamed.
     if (![this.profileKey, PINS + this.profileKey].some((mine) => key === STORAGE_PREFIX + mine)) return;
     const saved = readLocal(this.profileKey);
@@ -730,18 +685,6 @@ export class Store extends EventTarget {
     return this.enter(user);
   }
 
-  /** The same with a code from an email (services/emailAuth.js). */
-  async signInWithCode(sent, code) {
-    await this.flush();
-    const user = await emailAuth.finish(sent, code);
-    try {
-      return await this.enter(user);
-    } catch (err) {
-      emailAuth.signOut(); // or the next start would find someone signed in who saw this fail
-      throw err;
-    }
-  }
-
   async enter(user) {
     // Fetch the account before switching to it, so the app never shows a half-loaded profile.
     const data = await api('GET', 'data');
@@ -758,7 +701,7 @@ export class Store extends EventTarget {
     const local = readProfile(this.profileKey);
     const unsaved = bothChanges(readLocal(this.unsavedKey) ?? {}, local?.base ? changesBetween(snapshot({ ...NOTHING_SAVED, ...local.base }), withChanges(local, {})) : {});
     this.loadMistakes();
-    if (!emailAuth.active) this.rememberSession(user); // the tokens remember it
+    this.rememberSession(user);
     // The guest's list stays here after it has started an account. The next person to make one on this
     // browser is asked about it, as for an account that is not new.
     const startedFrom = readLocal(GUEST_IN);
@@ -790,12 +733,10 @@ export class Store extends EventTarget {
 
   async signOut() {
     await this.flush();
-    if (!emailAuth.active) {
-      try {
-        await api('POST', 'auth/logout');
-      } catch {
-        // Signing out locally still works if the server is unreachable.
-      }
+    try {
+      await api('POST', 'auth/logout');
+    } catch {
+      // Signing out locally still works if the server is unreachable.
     }
     this.forgetSession();
   }
@@ -820,7 +761,6 @@ export class Store extends EventTarget {
     removeLocal(this.profileKey);
     removeLocal(PINS + this.profileKey);
     this.rememberSession(null);
-    emailAuth.signOut();
     this.user = null;
     this.loadLocal();
     this.emit('session');

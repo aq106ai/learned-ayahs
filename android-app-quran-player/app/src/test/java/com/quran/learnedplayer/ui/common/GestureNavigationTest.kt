@@ -75,6 +75,17 @@ class GestureNavigationTest {
             up()
         }
         assertEquals(listOf("next"), done)
+        done.clear()
+        node.performTouchInput { // so slow that it has not begun by the time of a hold
+            down(Offset(20f, 30f))
+            advanceEventTime(300)
+            moveBy(Offset(viewConfiguration.touchSlop * 0.7f, 0f))
+            advanceEventTime(800)
+            moveBy(Offset(100f, 0f))
+            moveBy(Offset(100f, 0f))
+            up()
+        }
+        assertEquals(listOf("next"), done)
     }
 
     @Test

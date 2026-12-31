@@ -23,6 +23,8 @@ fail() {
 adb uninstall "$app" >/dev/null 2>&1 || true
 adb install "$apk"
 adb shell pm grant "$app" android.permission.POST_NOTIFICATIONS || true
+# Android's own "Viewing full screen" card would lie over the player.
+adb shell settings put secure immersive_mode_confirmations confirmed || true
 adb logcat -c
 adb shell monkey -p "$app" -c android.intent.category.LAUNCHER 1 >/dev/null
 

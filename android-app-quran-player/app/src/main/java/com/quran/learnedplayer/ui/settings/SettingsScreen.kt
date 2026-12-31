@@ -1,6 +1,7 @@
 package com.quran.learnedplayer.ui.settings
 
 import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import com.quran.learnedplayer.recite.ReciteModel
 import com.quran.learnedplayer.ui.i18n.tx
@@ -64,6 +65,7 @@ import com.quran.learnedplayer.player.PlaybackMode
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.player.RepeatMode
+import com.quran.learnedplayer.player.TapChoice
 import com.quran.learnedplayer.ui.common.SourcesAndDisclaimerText
 import com.quran.learnedplayer.ui.home.UnmarkAll
 import com.quran.learnedplayer.ui.theme.AccentGreen
@@ -91,7 +93,7 @@ const val TAG_SETTINGS_CLEAR_CONTENT = "settings_clear_content"
 const val TAG_SWIPE_TO_NAVIGATE_TOGGLE = "swipe_to_navigate_toggle"
 const val TAG_RECITE_TOGGLE = "recite_toggle"
 const val TAG_RECITE_REMOVE = "recite_remove_model"
-const val TAG_TAP_TO_ADVANCE_TOGGLE = "tap_to_advance_toggle"
+fun tapChoiceTag(choice: TapChoice) = "tap_choice_${choice.name}"
 const val TAG_DOWNLOAD_OFFLINE = "download_offline"
 const val TAG_REMOVE_RECITATIONS = "remove_saved_recitations"
 const val TAG_REMOVE_RECITATIONS_CONFIRM = "remove_saved_recitations_confirm"
@@ -115,7 +117,8 @@ fun SettingsScreen(
     val state by viewModel.uiState.collectAsState()
     val reciter by viewModel.reciter.collectAsState()
     val swipeToNavigate by viewModel.swipeToNavigate.collectAsState()
-    val tapToAdvance by viewModel.tapToAdvance.collectAsState()
+    val tapToAdvance by PlayerSettings.tapToAdvanceFlow.collectAsState()
+    val tapAsks by PlayerSettings.tapAsksFlow.collectAsState()
     val context = LocalContext.current
     val mainExecutor = remember(context) { ContextCompat.getMainExecutor(context) }
 
@@ -148,7 +151,7 @@ fun SettingsScreen(
 
         Section(tx("App language")) {
             Text(
-                text = tx("The language of the app's menus and messages. The Qur'an, translations and tafsir have their own choices below."),
+                text = tx("The translation and word meanings follow it (Arabic shows none). You can choose others below."),
                 style = MaterialTheme.typography.bodySmall,
                 color = TextMuted,
                 modifier = Modifier.padding(bottom = 8.dp),
@@ -214,30 +217,27 @@ fun SettingsScreen(
                     ),
                 )
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { viewModel.setTapToAdvance(!tapToAdvance) }
-                    .padding(top = 12.dp)
-                    .testTag(TAG_TAP_TO_ADVANCE_TOGGLE),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(tx("Tap to advance"), style = MaterialTheme.typography.bodyMedium)
-                    Text(
-                        text = tx("Tap the player to move to the next ayah (or word). It asks first, until you choose to always do so."),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TextMuted,
+            // All three are always here: the way back to the options, and to a tap that does nothing.
+            val tapChoice = TapChoice.of(tapToAdvance, tapAsks)
+            Text(tx("When you tap the ayah"), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 16.dp))
+            FlowRow(modifier = Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                TapChoice.entries.forEach { choice ->
+                    FilterChip(
+                        selected = choice == tapChoice,
+                        onClick = { PlayerSettings.tapChoice = choice },
+                        label = { Text(choice.label) },
+                        modifier = Modifier.testTag(tapChoiceTag(choice)),
+                        colors = FilterChipDefaults.filterChipColors(
+                            containerColor = Border,
+                            labelColor = TextMuted,
+                            selectedContainerColor = AccentGreen,
+                            selectedLabelColor = Panel,
+                        ),
                     )
                 }
-                Switch(
-                    checked = tapToAdvance,
-                    onCheckedChange = { viewModel.setTapToAdvance(it) },
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Panel,
-                        checkedTrackColor = AccentGreen,
-                    ),
-                )
+            }
+            if (tapChoice != TapChoice.NOTHING) {
+                Text(tx("In word by word, a tap goes to the next word."), style = MaterialTheme.typography.bodySmall, color = TextMuted)
             }
         }
 

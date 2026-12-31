@@ -129,6 +129,20 @@ const ICONS = {
   chevronUp: [['polyline', { points: '18 15 12 9 6 15' }]],
   chevronDown: [['polyline', { points: '6 9 12 15 18 9' }]],
   chevronLeft: [['polyline', { points: '15 18 9 12 15 6' }]],
+  // A long ayah: made to fit, or scrolled along.
+  fit: [
+    ['polyline', { points: '4 14 10 14 10 20' }],
+    ['polyline', { points: '20 10 14 10 14 4' }],
+    ['line', { x1: 14, y1: 10, x2: 21, y2: 3 }],
+    ['line', { x1: 3, y1: 21, x2: 10, y2: 14 }],
+  ],
+  scroll: [
+    ['line', { x1: 3, y1: 5, x2: 13, y2: 5 }],
+    ['line', { x1: 3, y1: 12, x2: 13, y2: 12 }],
+    ['line', { x1: 3, y1: 19, x2: 13, y2: 19 }],
+    ['line', { x1: 18, y1: 4, x2: 18, y2: 20 }],
+    ['polyline', { points: '15 17 18 20 21 17' }],
+  ],
   swipe: [
     ['line', { x1: 3, y1: 5, x2: 21, y2: 5 }],
     ['polyline', { points: '6 2 3 5 6 8' }],

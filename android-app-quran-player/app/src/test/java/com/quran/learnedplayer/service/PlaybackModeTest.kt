@@ -66,6 +66,121 @@ class PlaybackModeTest {
         PlayerSettings.lastGlobalId = 0
     }
 
+    /** The process is gone, and the app opens again. */
+    private fun reopen() {
+        PlayerStateHolder.forgetLoadedQueue()
+        PlayerStateHolder.resetState()
+        PlaylistStore.latest = null
+        model = PlayerViewModel(app)
+        model.loadOnOpen()
+        settle()
+    }
+
+    @Test
+    fun `a pin outside the list does not take the place of where the user was in it`() {
+        LearnedAyahsStore.addAll((1..6).map { id(114, it) })
+        reopen()
+        model.goToLearned(id(114, 4))
+        settle()
+        for (back in listOf({ reopen() }, { model.setMode(PlaybackMode.REVISE); settle() })) {
+            model.goToPin(id(2, 255))
+            settle()
+            model.next()
+            settle()
+            assertEquals(id(2, 256), state.currentTrack?.globalId)
+            assertEquals(id(114, 4), PlayerSettings.lastGlobalId)
+            back()
+            assertEquals(PlaybackMode.REVISE, state.mode)
+            assertEquals(id(114, 4), state.currentTrack?.globalId)
+        }
+        model.playSurahFrom(2, 200, persistMode = true, startPlayback = false) // chosen: that is the place now
+        settle()
+        reopen()
+        assertEquals(id(2, 200), state.currentTrack?.globalId)
+    }
+
+    @Test
+    fun `a pin plays itself in the session of the first marks, when the service has no queue yet`() {
+        reopen()
+        model.setSurahLearned(1, true)
+        settle()
+        assertFalse(PlayerStateHolder.isServiceReady())
+        assertEquals(PlaybackMode.REVISE, state.mode)
+        model.goToPin(id(2, 255))
+        model.setRepeatMode(RepeatMode.SURAH)
+        settle()
+        assertEquals("another repeat keeps the surah", 286, state.tracks.size)
+        model.setRepeatMode(RepeatMode.OFF)
+        model.goToPin(id(1, 3)) // a learned one, still without the service
+        settle()
+        assertEquals(id(1, 3), state.currentTrack?.globalId)
+        assertEquals(PlaybackMode.REVISE, state.mode)
+        assertEquals(7, state.tracks.size)
+        model.goToPin(id(2, 255))
+        settle()
+        model.playWithServiceForUi()
+        settle()
+        assertTrue(PlayerStateHolder.isServiceReady())
+        assertEquals(id(2, 255), state.currentTrack?.globalId)
+        assertEquals("the opening clip leads to the whole surah", 286, state.tracks.size)
+        assertEquals("for now only", PlaybackMode.REVISE, PlayerSettings.playbackMode)
+        assertEquals(id(1, 3), PlayerSettings.lastGlobalId)
+    }
+
+    @Test
+    fun `an ayah unmarked since gives way to the one before it`() {
+        LearnedAyahsStore.addAll((1..6).map { id(114, it) })
+        PlayerSettings.lastGlobalId = id(114, 4)
+        LearnedAyahsStore.toggle(id(114, 4))
+        reopen()
+        assertEquals(id(114, 3), state.currentTrack?.globalId)
+    }
+
+    @Test
+    fun `with nothing marked the app opens where it was left`() {
+        reopen()
+        assertEquals("nowhere yet", null, state.currentTrack)
+        model.playSurahFrom(18, 40, persistMode = false, startPlayback = false)
+        settle()
+        reopen()
+        assertEquals(id(18, 40), state.currentTrack?.globalId)
+        assertEquals(PlaybackMode.FULL_SURAH, state.mode)
+        model.playWithServiceForUi()
+        settle()
+        assertEquals("and plays from there", id(18, 40), state.currentTrack?.globalId)
+        assertEquals(110, state.tracks.size)
+    }
+
+    @Test
+    fun `a recitation that went on without the app plays on when it opens again`() {
+        LearnedAyahsStore.addAll((1..6).map { id(114, it) })
+        reopen()
+        model.playSurahFrom(2, 255, persistMode = false)
+        settle()
+        assertTrue(PlayerStateHolder.isListening())
+        model = PlayerViewModel(app)
+        model.loadOnOpen()
+        settle()
+        assertEquals(id(2, 255), state.currentTrack?.globalId)
+        assertTrue(PlayerStateHolder.isListening())
+    }
+
+    @Test
+    fun `another reciter does not undo the switch to the first marks`() {
+        reopen()
+        model.playSurahFrom(2, 100, persistMode = false)
+        settle()
+        model.setSurahLearned(114, true)
+        settle()
+        assertTrue(PlayerStateHolder.followListOnPlay)
+        model.setReciter(com.quran.learnedplayer.data.Reciter.AL_HUSARY)
+        settle()
+        model.playWithServiceForUi()
+        settle()
+        assertEquals(PlaybackMode.REVISE, state.mode)
+        PlayerSettings.reciter = com.quran.learnedplayer.data.Reciter.DEFAULT
+    }
+
     /** Lets the view model work, and hands the service what it was sent. */
     private fun settle() = repeat(20) {
         Thread.sleep(10) // its reads are on another thread
@@ -282,6 +397,21 @@ class PlaybackModeTest {
         assertEquals(PlaybackMode.FULL_SURAH, state.mode)
         assertEquals(id(113, 4), state.currentTrack!!.globalId)
         assertTrue(PlayerStateHolder.isListening())
+    }
+
+    @Test
+    fun `an ayah put on repeat stays on repeat after the first marks`() {
+        open()
+        play()
+        model.addLearned(listOf(id(112, 1)))
+        settle()
+        assertTrue(PlayerStateHolder.followListOnPlay)
+        model.repeatAyah(state.tracks.first { it.globalId == id(112, 3) })
+        settle()
+        pause()
+        play()
+        assertEquals(id(112, 3), state.currentTrack!!.globalId)
+        assertEquals(RepeatMode.AYAH, PlayerSettings.repeatMode)
     }
 
     @Test

@@ -17,6 +17,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import com.quran.learnedplayer.data.ContentCatalog
+import com.quran.learnedplayer.data.LanguageContent
 import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.ui.i18n.UiStrings
 import com.quran.learnedplayer.ui.i18n.localesOf
@@ -65,6 +67,8 @@ fun applyUiLanguage(context: Context, code: String) {
     PlayerSettings.uiLanguage = code
     val app = context.applicationContext
     UiStrings.use(app, UiStrings.resolve(code, localesOf(app.resources.configuration)))
+    // The translation and word meanings come along: always with a language that is chosen, and with the phone's if it is another.
+    if (code.isNotEmpty()) LanguageContent.follow(ContentCatalog.get(app), code) else LanguageContent.catchUp(app)
     var c: Context? = context
     while (c is ContextWrapper && c !is Activity) c = c.baseContext
     (c as? Activity)?.recreate()

@@ -21,10 +21,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.platform.LocalAccessibilityManager
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -36,6 +38,7 @@ import com.quran.learnedplayer.ui.theme.Panel
 import com.quran.learnedplayer.ui.theme.TextMuted
 import com.quran.learnedplayer.ui.theme.TextPrimary
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 
 const val TAG_SWIPE_TIP = "tip_swipe"
 const val TAG_FIRST_TIP_CLOSE = "first_tip_close"
@@ -58,12 +61,17 @@ internal enum class FirstTip {
         }
 }
 
-/** Calls [onGone] after a while, longer for someone who has asked Android for more time. */
+/**
+ * Calls [onGone] after a while, longer for someone who has asked Android for more time. It is counted from when the
+ * player has the screen to itself: the first time, Android's own "Viewing full screen" card lies over it.
+ */
 @Composable
 private fun LeaveLater(key: Any, onGone: () -> Unit) {
     val gone by rememberUpdatedState(onGone)
     val shownFor = LocalAccessibilityManager.current?.calculateRecommendedTimeoutMillis(TIP_MS, containsText = true, containsControls = true) ?: TIP_MS
+    val window = LocalWindowInfo.current
     LaunchedEffect(key) {
+        snapshotFlow { window.isWindowFocused }.first { it }
         delay(shownFor)
         gone()
     }

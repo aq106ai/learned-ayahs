@@ -18,7 +18,8 @@ import com.quran.learnedplayer.ui.repeatModeTag
 import com.quran.learnedplayer.ui.revisionDelayTag
 import com.quran.learnedplayer.ui.settings.TAG_SETTINGS_SCREEN
 import com.quran.learnedplayer.ui.settings.TAG_SWIPE_TO_NAVIGATE_TOGGLE
-import com.quran.learnedplayer.ui.settings.TAG_TAP_TO_ADVANCE_TOGGLE
+import com.quran.learnedplayer.ui.settings.tapChoiceTag
+import com.quran.learnedplayer.player.TapChoice
 import com.quran.learnedplayer.ui.settings.appThemeTag
 import com.quran.learnedplayer.ui.settings.reciterTag
 import com.quran.learnedplayer.ui.theme.DarkGreenPalette
@@ -101,17 +102,14 @@ class SettingsAndModesTest : BaseAppTest() {
     }
 
     @Test
-    fun tap_to_advance_toggle_persists() {
+    fun every_answer_to_a_tap_can_be_had_from_any_other() {
         openSettings()
-        assertTrue(PlayerSettings.tapToAdvance)
-
-        composeRule.onNodeWithTag(TAG_TAP_TO_ADVANCE_TOGGLE).performScrollTo().performClick()
-        composeRule.waitForIdle()
-        assertEquals(false, PlayerSettings.tapToAdvance)
-
-        composeRule.onNodeWithTag(TAG_TAP_TO_ADVANCE_TOGGLE).performScrollTo().performClick()
-        composeRule.waitForIdle()
-        assertTrue(PlayerSettings.tapToAdvance)
+        assertEquals(TapChoice.NEXT, PlayerSettings.tapChoice)
+        for (choice in listOf(TapChoice.NOTHING, TapChoice.OPTIONS, TapChoice.NEXT, TapChoice.NOTHING, TapChoice.NEXT)) {
+            composeRule.onNodeWithTag(tapChoiceTag(choice)).performScrollTo().performClick()
+            composeRule.waitForIdle()
+            assertEquals(choice, PlayerSettings.tapChoice)
+        }
     }
 
     @Test

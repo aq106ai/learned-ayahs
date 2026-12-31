@@ -125,6 +125,16 @@ class ReciteControllerTest {
         assertEquals(1, mic.openNow)
     }
 
+    @Test fun the_ayah_that_was_tapped_is_recited_though_the_player_went_on() {
+        player.at = queue[1]
+        player.isPlaying = true
+        recite.startAt(queue[0], player.at.globalId)
+        assertEquals(queue[0], player.at)
+        assertFalse(player.isPlaying)
+        assertEquals(RecitePhase.LISTENING, phase)
+        assertEquals(List(4) { "w1.$it" }, ui.words)
+    }
+
     @Test fun saying_no_to_the_download_closes_it() {
         modelHere = false
         recite.start(queue[0])

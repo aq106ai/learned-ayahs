@@ -72,7 +72,7 @@ language-aware pickers. Do not promise every translation or recording worldwide.
 ## The player, for someone new (Android and web)
 
 - [ ] **Play a word when it is tapped in the ayah** (the owner's idea, put off on 2026-12-31 because it changes how every
-  tap on the ayah works). Today a tap asks what to do, or moves on once "always" is chosen (`views/tapMenu.js`,
+  tap on the ayah works). Today a tap shows the ayah's options, moves on, or does nothing, as chosen (`views/tapMenu.js`,
   `ui/TapMenu.kt`). To settle first: what a tap between the words does then; what plays for a word (the reciter's own
   audio cut at the word, as Repeat: Word does, or the word's clip), also for the reciters without timings; whether what
   was playing goes on after it; and that swipes, long ayahs that scroll, Recite & review's covered words and press and

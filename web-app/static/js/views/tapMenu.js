@@ -19,7 +19,11 @@ export function tapMenu({ title, items, at }) {
       if (!item) return h('hr');
       const button = h('button', {
         class: 'btn ghost', type: 'button', role: 'menuitem', 'data-testid': item.testid,
-        onClick: () => { close(); item.act(); },
+        onClick: (e) => {
+          if (e.detail > 1) return; // a double click on the ayah: near its foot the menu opens under the pointer
+          close();
+          item.act();
+        },
       }, icon(item.icon), h('span', {}, item.label));
       buttons.push(button);
       return button;

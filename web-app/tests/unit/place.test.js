@@ -74,6 +74,17 @@ test('a pin on a learned ayah is a place in the list', () => {
   assert.equal(open().at, id(2, 95));
 });
 
+test('a learned ayah opened after a link, as a mistake to review is, leaves the choice to revise', () => {
+  seed(list, id(2, 100));
+  const page = open();
+  page.engine.openLink(67, 12);
+  page.engine.playGlobal(id(2, 95), { autoplay: false });
+  assert.equal(page.at, id(2, 95));
+  assert.equal(page.store.settings.playbackMode, PlaybackMode.REVISE);
+  const again = open();
+  assert.deepEqual([again.at, again.engine.mode], [id(2, 95), PlaybackMode.REVISE]);
+});
+
 test('back to revising from the surah of a learned pin goes to the last learned ayah heard', () => {
   seed(list, id(2, 100));
   const page = open();

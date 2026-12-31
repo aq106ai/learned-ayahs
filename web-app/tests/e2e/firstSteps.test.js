@@ -139,6 +139,17 @@ test('on a phone the second tip stands over the tab bar, and all fit in Arabic t
   open = null;
 });
 
+test('on a phone one tap on a tip closes it, and the next one still comes', async () => {
+  const page = await player({ phone: true, settings: { seenStartTip: false, seenSwipeTip: false } });
+  for (const tip of [RECITE, MARK, SWIPE]) {
+    await page.waitForSelector(tip);
+    await page.tap(`${tip} p`);
+    await page.waitForFunction((s) => !document.querySelector(s), tip);
+  }
+  await page.tap('[data-testid=play]');
+  await page.waitForFunction(() => window.__app.engine.playing);
+});
+
 test('the swipe tip waits for an ayah that leaves room for it', async () => {
   const page = await player({ phone: true, settings: { seenSwipeTip: false } });
   await page.waitForSelector(SWIPE);
@@ -180,6 +191,15 @@ test('a tap asks what to do until "always" is chosen, and a tap outside does not
   assert.equal(await page.locator(MENU).count(), 0);
   assert.deepEqual(await now(page), [113, 1]);
   assert.equal(await setting(page, 'tapAsks'), false);
+});
+
+test('a double click at the foot of the ayah opens the menu and chooses nothing', async () => {
+  const page = await player({ settings: { tapAsks: true } });
+  const { x, y } = await ground(page);
+  await page.mouse.dblclick(x, y);
+  await page.waitForTimeout(100);
+  assert.deepEqual(await page.evaluate(() => [window.__app.engine.repeat, window.__app.engine.isActive]), ['OFF', false]);
+  assert.deepEqual(await now(page), [112, 2]);
 });
 
 test('from the menu: the ayah on repeat and off again, the surah from here, and reciting', async () => {

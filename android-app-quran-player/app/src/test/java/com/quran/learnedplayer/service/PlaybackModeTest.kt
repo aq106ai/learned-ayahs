@@ -400,6 +400,21 @@ class PlaybackModeTest {
     }
 
     @Test
+    fun `an ayah put on repeat stays on repeat after the first marks`() {
+        open()
+        play()
+        model.addLearned(listOf(id(112, 1)))
+        settle()
+        assertTrue(PlayerStateHolder.followListOnPlay)
+        model.repeatAyah(state.tracks.first { it.globalId == id(112, 3) })
+        settle()
+        pause()
+        play()
+        assertEquals(id(112, 3), state.currentTrack!!.globalId)
+        assertEquals(RepeatMode.AYAH, PlayerSettings.repeatMode)
+    }
+
+    @Test
     fun `an import into an empty list leaves a playing surah alone`() {
         open()
         play()

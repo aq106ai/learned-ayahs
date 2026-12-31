@@ -667,7 +667,9 @@ export class PlayerEngine extends EventTarget {
     if (i < 0) {
       const [surah] = globalToSurahAyah(globalId);
       if (this.mode === PlaybackMode.FULL_SURAH || !this.master.some((t) => t.globalId === globalId)) {
+        const revises = this.revises; // on from a link or a pin: Full Surah is for now only
         this.setModeInternal(PlaybackMode.FULL_SURAH);
+        if (revises) this.store.setSetting('playbackMode', PlaybackMode.REVISE);
       }
       this.surah = surah;
       this.queue = QueueBuilder.buildQueue(this.master, this.mode, this.repeat, surah);

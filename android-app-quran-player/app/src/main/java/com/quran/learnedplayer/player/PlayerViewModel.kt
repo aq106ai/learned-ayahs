@@ -408,6 +408,7 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     /** Plays [track], which was tapped, again and again. The sound may have gone on since. */
     fun repeatAyah(track: AyahTrack) {
+        PlayerStateHolder.followListOnPlay = false
         PlayerSettings.repeatWord = false
         PlayerSettings.repeatMode = RepeatMode.AYAH
         val mode = PlayerStateHolder.uiState.value.mode

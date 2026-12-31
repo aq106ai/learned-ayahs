@@ -1001,6 +1001,10 @@ div.mark-row .meta {
   padding: 4px;
   border-radius: 12px;
 }
+/* It comes and goes with the ayah, and must not move the row: its buttons are 40px high. */
+.now .pin-btn {
+  margin-block: -2px;
+}
 .pin-btn[hidden] {
   display: none;
 }
@@ -1466,6 +1470,7 @@ div.mark-row .meta {
   color: var(--accent-2);
 }
 
+@keyframes fade {
   from {
     opacity: 0;
   }
@@ -2723,6 +2728,103 @@ details.group summary::-webkit-details-marker {
   inset-block-start: 4px;
   inset-inline-end: 4px;
 }
+/* The first tips (views/firstTips.js): beside the button each is about, over the page and gone in a while. */
+.point-tip,
+.swipe-tip {
+  display: flex;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 4px 4px 4px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.25);
+  animation: menu-in 0.16s ease-out;
+}
+[dir='rtl'] .point-tip,
+[dir='rtl'] .swipe-tip {
+  padding: 4px 14px 4px 4px;
+}
+.point-tip p,
+.swipe-tip p {
+  flex: 1;
+  min-width: 0;
+  margin: 6px 0;
+  font-size: 0.92rem;
+}
+.point-tip {
+  position: fixed;
+  z-index: 35; /* over the side panel and the tab bar, below the player's panels and dialogs */
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+}
+.point-tip::before {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border: 1px solid var(--accent);
+  border-inline-end: 0;
+  border-block-end: 0;
+}
+.point-tip[data-side='below']::before { left: calc(var(--arrow) - 6px); top: -7px; transform: rotate(45deg); }
+.point-tip[data-side='above']::before { left: calc(var(--arrow) - 6px); bottom: -7px; transform: rotate(-135deg); }
+.point-tip[data-side='beside']::before { top: calc(var(--arrow) - 6px); inset-inline-start: -7px; transform: rotate(-45deg); }
+[dir='rtl'] .point-tip::before { border-inline: 1px solid var(--accent); border-right: 0; }
+[dir='rtl'] .point-tip[data-side='beside']::before { transform: rotate(135deg); }
+/* Over the foot of the ayah, and only where the ayah leaves room. */
+.swipe-host {
+  position: relative;
+  z-index: 4;
+  flex: none;
+}
+.swipe-tip {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline: 12px;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+}
+.swipe-tip > .icon {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  color: var(--accent-2);
+}
+/* What a tap on the ayah asks (views/tapMenu.js). */
+.tap-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+}
+.tap-menu {
+  position: absolute;
+  display: grid;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  animation: menu-in 0.16s ease-out;
+}
+.tap-menu > p {
+  margin: 6px 12px 4px;
+}
+/* A finger that rests on the ayah asks for the menu; it is not selecting words. */
+@media (pointer: coarse) {
+  .reader {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
 /* Tafsir (views/tafsir.js): long commentary, read in the dialog's own scroll. */
 .tafsir {
   display: flex;
@@ -2799,7 +2901,9 @@ details.group summary::-webkit-details-marker {
   transform-origin: top;
   animation: menu-in 0.16s ease-out;
 }
-.player-menu-items .btn {
+.player-menu-items.at-pointer { inset-inline: auto; }
+.player-menu-items .btn,
+.tap-menu .btn {
   min-height: 48px;
   gap: 12px;
   padding-inline: 12px;
@@ -2809,14 +2913,17 @@ details.group summary::-webkit-details-marker {
   white-space: normal;
   color: var(--text);
 }
-.player-menu-items .btn .icon { color: var(--muted); flex: 0 0 auto; }
-.player-menu-items .btn:hover:not(:disabled) .icon { color: var(--accent-2); }
-.player-menu-items hr { width: 100%; margin: 6px 0; border: 0; border-top: 1px solid var(--border); }
+.player-menu-items .btn .icon,
+.tap-menu .btn .icon { color: var(--muted); flex: 0 0 auto; }
+.player-menu-items .btn:hover:not(:disabled) .icon,
+.tap-menu .btn:hover .icon { color: var(--accent-2); }
+.player-menu-items hr,
+.tap-menu hr { width: 100%; margin: 6px 0; border: 0; border-top: 1px solid var(--border); }
 @keyframes menu-in {
   from { opacity: 0; transform: translateY(-6px) scale(0.98); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .player-menu-items { animation: none; }
+  .player-menu-items, .tap-menu, .point-tip, .swipe-tip { animation: none; }
 }
 
 /* A scene under the Light theme: pale chrome and a pale card, dark text. */

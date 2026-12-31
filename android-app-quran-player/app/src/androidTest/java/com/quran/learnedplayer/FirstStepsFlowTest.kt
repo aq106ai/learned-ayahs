@@ -1,0 +1,153 @@
+package com.quran.learnedplayer
+
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeRight
+import androidx.lifecycle.ViewModelProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.quran.learnedplayer.data.PlaylistStore
+import com.quran.learnedplayer.player.PlayerSettings
+import com.quran.learnedplayer.player.PlayerViewModel
+import com.quran.learnedplayer.player.RepeatMode
+import com.quran.learnedplayer.service.PlayerStateHolder
+import com.quran.learnedplayer.ui.FirstTip
+import com.quran.learnedplayer.ui.TAG_FIRST_TIP_CLOSE
+import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
+import com.quran.learnedplayer.ui.TAG_OPEN_BACKGROUND
+import com.quran.learnedplayer.ui.TAG_RECITE
+import com.quran.learnedplayer.ui.TAG_SWIPE_TIP
+import com.quran.learnedplayer.ui.TAG_TAP_ALWAYS
+import com.quran.learnedplayer.ui.TAG_TAP_NEXT
+import com.quran.learnedplayer.ui.TAG_TAP_RECITE
+import com.quran.learnedplayer.ui.TAG_TAP_REPEAT
+import com.quran.learnedplayer.ui.TAG_TAP_SURAH
+import com.quran.learnedplayer.ui.firstTipTag
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** What someone new meets in the player: the tips, what a tap on the ayah asks, and the menu by press and hold. */
+@RunWith(AndroidJUnit4::class)
+class FirstStepsFlowTest : BaseAppTest() {
+    override fun beforeLaunch() {
+        PlayerSettings.seenStartTip = false
+        PlayerSettings.seenSwipeTip = false
+        PlayerSettings.tapAsks = true
+    }
+
+    private val state get() = PlayerStateHolder.uiState.value
+    private val ayah get() = state.currentTrack!!.ayah
+    private val reader get() = composeRule.onNodeWithTag(TAG_FULLSCREEN_WHOLE_AYAH)
+
+    /** Al-Fatihah in the player, silent. */
+    private fun surahOn() {
+        composeRule.waitUntil(20_000) { PlaylistStore.latest != null }
+        composeRule.activityRule.scenario.onActivity {
+            ViewModelProvider(it)[PlayerViewModel::class.java].playSurahFrom(1, 2, persistMode = true, startPlayback = false)
+        }
+        awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
+        composeRule.waitUntil(10_000) { state.ayahWords.isNotEmpty() }
+        composeRule.waitForIdle()
+    }
+
+    private fun press(tag: String) {
+        composeRule.onNodeWithTag(tag).performClick()
+        composeRule.waitForIdle()
+    }
+
+    /** A tap, and one of the answers. */
+    private fun choose(tag: String) {
+        reader.performClick()
+        awaitTag(tag)
+        press(tag)
+    }
+
+    private fun gone(tag: String) = composeRule.onNodeWithTag(tag).assertDoesNotExist()
+
+    @Test
+    fun the_tips_come_one_after_the_other_and_only_once() {
+        surahOn()
+        awaitTag(firstTipTag(FirstTip.RECITE))
+        val mic = composeRule.onNodeWithTag(TAG_RECITE).fetchSemanticsNode().boundsInRoot
+        val tip = composeRule.onNodeWithTag(firstTipTag(FirstTip.RECITE)).fetchSemanticsNode().boundsInRoot
+        assertTrue("$tip under $mic", tip.top >= mic.bottom && tip.left <= mic.right)
+        press(TAG_FIRST_TIP_CLOSE)
+        awaitTag(firstTipTag(FirstTip.MARK))
+        press(TAG_FIRST_TIP_CLOSE)
+        awaitTag(TAG_SWIPE_TIP)
+        press(TAG_FIRST_TIP_CLOSE)
+        composeRule.activityRule.scenario.recreate()
+        awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
+        composeRule.waitForIdle()
+        FirstTip.entries.forEach { gone(firstTipTag(it)) }
+        gone(TAG_SWIPE_TIP)
+    }
+
+    @Test
+    fun reciting_ends_the_tips() {
+        surahOn()
+        awaitTag(firstTipTag(FirstTip.RECITE))
+        press(TAG_RECITE)
+        awaitTag(TAG_RECITE_PANEL)
+        FirstTip.entries.forEach { gone(firstTipTag(it)) }
+    }
+
+    @Test
+    fun a_tap_asks_until_always_is_chosen() {
+        surahOn()
+        reader.performClick()
+        awaitTag(TAG_TAP_NEXT)
+        assertEquals("nothing until it is chosen", 2, ayah)
+        press(TAG_TAP_NEXT)
+        composeRule.waitUntil(10_000) { ayah == 3 }
+        assertTrue(PlayerSettings.tapAsks)
+        choose(TAG_TAP_ALWAYS)
+        composeRule.waitUntil(10_000) { ayah == 4 }
+        assertFalse(PlayerSettings.tapAsks)
+        reader.performClick()
+        composeRule.waitUntil(10_000) { ayah == 5 }
+        gone(TAG_TAP_NEXT)
+    }
+
+    @Test
+    fun the_ayah_repeats_until_it_is_told_not_to_and_the_surah_goes_on_from_it() {
+        surahOn()
+        choose(TAG_TAP_REPEAT)
+        composeRule.waitUntil(10_000) { state.repeatMode == RepeatMode.AYAH }
+        assertEquals(2, ayah)
+        choose(TAG_TAP_REPEAT)
+        composeRule.waitUntil(10_000) { state.repeatMode == RepeatMode.OFF }
+        choose(TAG_TAP_REPEAT)
+        composeRule.waitUntil(10_000) { state.repeatMode == RepeatMode.AYAH }
+        choose(TAG_TAP_SURAH)
+        composeRule.waitUntil(10_000) { state.repeatMode == RepeatMode.OFF }
+        assertEquals(RepeatMode.OFF, PlayerSettings.repeatMode)
+        assertEquals(1, state.currentTrack!!.surah)
+        composeRule.runOnIdle { PlayerStateHolder.pause() }
+    }
+
+    @Test
+    fun reciting_from_the_taps_menu() {
+        surahOn()
+        choose(TAG_TAP_RECITE)
+        awaitTag(TAG_RECITE_PANEL)
+    }
+
+    @Test
+    fun a_swipe_asks_nothing_and_press_and_hold_opens_the_three_dots() {
+        surahOn()
+        reader.performTouchInput { swipeRight() }
+        composeRule.waitUntil(10_000) { ayah == 3 }
+        gone(TAG_TAP_NEXT)
+        composeRule.waitForIdle()
+        reader.performTouchInput { longClick(durationMillis = 900) }
+        awaitTag(TAG_OPEN_BACKGROUND)
+        gone(TAG_TAP_NEXT)
+        assertEquals("letting go is not a tap", 3, ayah)
+    }
+}

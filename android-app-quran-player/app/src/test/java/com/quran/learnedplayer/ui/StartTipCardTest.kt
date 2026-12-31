@@ -27,7 +27,7 @@ class StartTipCardTest {
 
     @Test
     fun every_tip_can_be_read_acted_on_and_closed() {
-        val tip = mutableStateOf(StartTip.START)
+        val tip = mutableStateOf(StartTip.LEARNED)
         val asked = mutableListOf<String>()
         compose.setContent {
             Column(Modifier.verticalScroll(rememberScrollState())) {

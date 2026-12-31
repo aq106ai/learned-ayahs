@@ -78,6 +78,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -85,6 +86,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
@@ -95,7 +98,9 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quran.learnedplayer.data.AyahMapping
+import com.quran.learnedplayer.data.AyahTrack
 import com.quran.learnedplayer.data.LearnedAyahsStore
+import com.quran.learnedplayer.data.Pin
 import com.quran.learnedplayer.data.PinsStore
 import com.quran.learnedplayer.player.AyahOverflowMode
 import com.quran.learnedplayer.player.PlaybackMode
@@ -226,19 +231,63 @@ fun PlayerScreen(
     // Told once each, but for the answer to choosing a mode that has nothing to play.
     var tip by rememberSaveable { mutableStateOf<StartTip?>(null) }
     val welcomed by PlayerSettings.seenIntroFlow.collectAsState()
+    LaunchedEffect(learnedIds.isEmpty()) { if (learnedIds.isNotEmpty()) tip = null }
+
+    // The first tips, one after the other: at the microphone and at the surah list for someone who has marked nothing,
+    // and then, or by itself for everybody else, the one about swiping.
+    var firstTip by rememberSaveable { mutableStateOf<FirstTip?>(null) }
+    var swipeTurn by rememberSaveable { mutableStateOf(false) }
+    var swipeTip by remember { mutableStateOf(false) }
+    val canRecite = showRecite && nowOn != null && recite.offers(nowOn)
     LaunchedEffect(learnedIds.isEmpty(), state.tracks.isNotEmpty(), welcomed) {
-        if (learnedIds.isNotEmpty()) {
-            tip = null
-        } else if (state.tracks.isNotEmpty() && welcomed && !PlayerSettings.seenStartTip) {
-            PlayerSettings.seenStartTip = true
-            tip = StartTip.START
+        when {
+            !welcomed || state.tracks.isEmpty() -> firstTip = null
+            learnedIds.isNotEmpty() || PlayerSettings.seenStartTip -> {
+                if (learnedIds.isNotEmpty()) firstTip = null
+                if (firstTip == null) swipeTurn = true
+            }
+            else -> {
+                PlayerSettings.seenStartTip = true
+                firstTip = if (canRecite) FirstTip.RECITE else FirstTip.MARK
+            }
         }
+    }
+    LaunchedEffect(reciting != null) { if (reciting != null) { firstTip = null; swipeTip = false } }
+
+    // What a tap on the ayah is for: asked until "always" is chosen, about the ayah that was tapped.
+    val tapAsks by PlayerSettings.tapAsksFlow.collectAsState()
+    var asked by remember { mutableStateOf<Pair<AyahTrack, Offset>?>(null) }
+    var menuOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(menuOpen, showSurahPanel) { if (menuOpen || showSurahPanel) firstTip = null }
+
+    var roomBelow by remember { mutableIntStateOf(0) }
+    val swipes by PlayerSettings.swipeToNavigateFlow.collectAsState()
+    val density = LocalDensity.current
+    // Two lines of it, and more of them in larger text.
+    val swipeTipFits = roomBelow >= with(density) { (76.dp * (density.fontScale * density.fontScale).coerceAtLeast(1f)).toPx() }
+    val swipeTipDue = swipeTurn && swipes && swipeTipFits && !wordByWord && !wordFileMode && reciting == null &&
+        state.introLabel == null && pinNotice == null
+    LaunchedEffect(swipeTipDue) {
+        if (swipeTipDue && !PlayerSettings.seenSwipeTip) {
+            PlayerSettings.seenSwipeTip = true
+            swipeTip = true
+        } else if (!swipeTipDue) swipeTip = false
     }
 
     // Revise by section: a full screen of every run of consecutive learned ayahs. Only offered
     // while revising those ayahs — Full surah streams every ayah, marked or not, so there is
     // nothing to divide into sections.
     var showSections by remember { mutableStateOf(false) }
+
+    val onReciteNow: () -> Unit = {
+        if (nowOn != null) {
+            recite.start(nowOn)
+            if (learnedIds.isEmpty() && !PlayerSettings.seenReciteTip) {
+                PlayerSettings.seenReciteTip = true
+                tip = StartTip.RECITE
+            }
+        }
+    }
 
     val pinnedHere = state.currentTrack?.let { now -> pins.any { it.ayah == now.globalId } } == true
     val onPin: () -> Unit = {
@@ -300,18 +349,10 @@ fun PlayerScreen(
                         pinned = pinnedHere,
                         onPin = if (state.currentTrack != null) onPin else null,
                         onTafsir = if (state.currentTrack != null) ({ showTafsir = true }) else null,
-                        onRecite = state.currentTrack?.takeIf { showRecite && (reciting != null || recite.offers(it)) }?.let { track ->
-                            {
-                                if (recite.ui.value == null) {
-                                    recite.start(track)
-                                    if (learnedIds.isEmpty() && !PlayerSettings.seenReciteTip) {
-                                        PlayerSettings.seenReciteTip = true
-                                        tip = StartTip.RECITE
-                                    }
-                                } else {
-                                    recite.back()
-                                }
-                            }
+                        menuOpen = menuOpen,
+                        onMenu = { menuOpen = it },
+                        onRecite = state.currentTrack?.takeIf { showRecite && (reciting != null || recite.offers(it)) }?.let {
+                            { if (recite.ui.value == null) onReciteNow() else recite.back() }
                         },
                         reciting = reciting != null,
                         // Its items show or play the ayah, which would give it away.
@@ -326,6 +367,18 @@ fun PlayerScreen(
                 tip?.let {
                     Box(Modifier.heightIn(max = headerMaxHeight).fillMaxWidth().verticalScroll(rememberScrollState()), contentAlignment = Alignment.TopCenter) {
                         StartTipCard(it, onChoose = { tip = null; recite.close(); onChoose() }, onClose = { tip = null })
+                    }
+                }
+
+                // Under its button, over the top of the ayah: it is gone in a while.
+                firstTip?.let {
+                    Box(
+                        Modifier.zIndex(1f).fillMaxWidth().height(0.dp).wrapContentHeight(Alignment.Top, unbounded = true),
+                        contentAlignment = if (it == FirstTip.RECITE) Alignment.TopStart else Alignment.TopEnd,
+                    ) {
+                        FirstTipCard(it, onGone = {
+                            if (it == FirstTip.RECITE) firstTip = FirstTip.MARK else { firstTip = null; swipeTurn = true }
+                        })
                     }
                 }
 
@@ -380,8 +433,37 @@ fun PlayerScreen(
                             },
                             onPlayWord = { viewModel.playWord(it) },
                             wordFileMode = wordFileMode,
+                            onAsk = nowOn?.takeIf { tapAsks }?.let { track -> { at -> asked = track to at } },
+                            onHold = { menuOpen = true },
+                            onRoomBelow = { roomBelow = it },
+                            onSwiped = { swipeTip = false },
                             modifier = Modifier.fillMaxSize(),
                         )
+                    }
+                    asked?.let { (track, at) ->
+                        val still = nowOn?.globalId == track.globalId
+                        val onward = { if (still) viewModel.next() }
+                        TapMenu(
+                            at = at,
+                            title = Pin.placeOf(track.globalId),
+                            words = wordFileMode,
+                            repeating = state.repeatMode == RepeatMode.AYAH && !PlayerSettings.repeatWord,
+                            onNext = onward,
+                            onRepeat = { on -> if (on) onPlayRequested { viewModel.repeatAyah(track) } else viewModel.setRepeatMode(RepeatMode.OFF) },
+                            onSurah = { onPlayRequested { viewModel.playSurahOnFrom(track) } },
+                            onRecite = if (canRecite) onReciteNow else null,
+                            onAlways = { PlayerSettings.tapAsks = false; onward() },
+                            onDismiss = { asked = null },
+                        )
+                    }
+                }
+
+                if (swipeTip) {
+                    Box(
+                        Modifier.zIndex(1f).fillMaxWidth().height(0.dp).wrapContentHeight(Alignment.Bottom, unbounded = true),
+                        contentAlignment = Alignment.BottomCenter,
+                    ) {
+                        SwipeTipCard(onGone = { swipeTip = false })
                     }
                 }
 
@@ -540,6 +622,8 @@ private fun ReaderHeader(
     onRecite: (() -> Unit)? = null,
     reciting: Boolean = false,
     menuEnabled: Boolean = true,
+    menuOpen: Boolean,
+    onMenu: (Boolean) -> Unit,
     mistakes: Int = 0,
     checks: Int = 0,
     onMistakes: () -> Unit = {},
@@ -569,14 +653,13 @@ private fun ReaderHeader(
         IconButton(onClick = onOpenSurahPanel, modifier = Modifier.testTag(TAG_OPEN_SURAH_PANEL)) {
             Icon(Icons.AutoMirrored.Filled.List, contentDescription = tx("Surahs"), tint = TextMuted)
         }
-        var menuOpen by remember { mutableStateOf(false) }
         Box {
-            IconButton(onClick = { menuOpen = true }, enabled = menuEnabled, modifier = Modifier.testTag(TAG_OPEN_ACTIONS_MENU)) {
+            IconButton(onClick = { onMenu(true) }, enabled = menuEnabled, modifier = Modifier.testTag(TAG_OPEN_ACTIONS_MENU)) {
                 Icon(Icons.Filled.MoreVert, contentDescription = tx("More options"), tint = TextMuted.copy(alpha = if (menuEnabled) 1f else 0.4f))
             }
             DropdownMenu(
                 expanded = menuOpen,
-                onDismissRequest = { menuOpen = false },
+                onDismissRequest = { onMenu(false) },
             ) {
                 val other = if (state.mode == PlaybackMode.FULL_SURAH) PlaybackMode.REVISE else PlaybackMode.FULL_SURAH
                 // Only with the whole Qur'an learned is it the same list either way. A surah learned in
@@ -585,12 +668,12 @@ private fun ReaderHeader(
                     label = if (other == PlaybackMode.REVISE) tx("Revise Learned Ayahs") else tx("Full Surah Mode"),
                     icon = Icons.Filled.Repeat,
                     tag = playbackModeTag(other),
-                ) { menuOpen = false; onModeChange(other) }
+                ) { onMenu(false); onModeChange(other) }
                 MenuAction(
                     label = if (wordView) tx("View Full Ayah") else tx("Word by Word"),
                     icon = Icons.Filled.TextFields,
                     tag = if (wordView) TAG_VIEW_FULL_AYAH else TAG_TOGGLE_WORD_BY_WORD,
-                ) { menuOpen = false; onWordViewChange(!wordView) }
+                ) { onMenu(false); onWordViewChange(!wordView) }
                 // Long ayahs is about what is on screen now, so it sits with the
                 // other view switches rather than in Settings. The word reader pages a
                 // word at a time and never overflows, so it is only offered here.
@@ -599,7 +682,7 @@ private fun ReaderHeader(
                     icon = Icons.Filled.Height,
                     tag = TAG_AYAH_OVERFLOW_MENU,
                 ) {
-                    menuOpen = false
+                    onMenu(false)
                     onOverflowModeChange(
                         if (overflowMode == AyahOverflowMode.AUTO_SCROLL) AyahOverflowMode.FIT_TO_SCREEN
                         else AyahOverflowMode.AUTO_SCROLL,
@@ -609,30 +692,30 @@ private fun ReaderHeader(
                     label = if (showTranslation) tx("Hide Translation") else tx("Show Translation"),
                     icon = Icons.Filled.Translate,
                     tag = TAG_AYAH_TRANSLATION_TOGGLE,
-                ) { menuOpen = false; onToggleTranslation() }
+                ) { onMenu(false); onToggleTranslation() }
                 MenuAction(
                     label = if (showWordMeanings) tx("Hide Word Meanings") else tx("Show Word Meanings"),
                     icon = Icons.Filled.Subtitles,
                     tag = TAG_WORD_MEANINGS_MENU,
-                ) { menuOpen = false; onToggleWordMeanings() }
+                ) { onMenu(false); onToggleWordMeanings() }
                 androidx.compose.material3.HorizontalDivider(color = Border)
                 MenuAction(if (pinned) tx("Edit pin") else tx("Pin this ayah"), Icons.Outlined.PushPin, TAG_PIN_AYAH_MENU, enabled = onPin != null) {
-                    menuOpen = false; onPin?.invoke()
+                    onMenu(false); onPin?.invoke()
                 }
                 MenuAction(tx("Tafsir"), Icons.AutoMirrored.Filled.MenuBook, TAG_OPEN_TAFSIR, enabled = onTafsir != null) {
-                    menuOpen = false; onTafsir?.invoke()
+                    onMenu(false); onTafsir?.invoke()
                 }
                 if (mistakes > 0 || checks > 0) MenuAction(ReciteTexts.review(mistakes, checks), Icons.AutoMirrored.Filled.PlaylistAddCheck, TAG_MISTAKES_MENU) {
-                    menuOpen = false; onMistakes()
+                    onMenu(false); onMistakes()
                 }
                 MenuAction(tx("Share"), Icons.Filled.Share, TAG_SHARE, enabled = onShare != null) {
-                    menuOpen = false; onShare?.invoke()
+                    onMenu(false); onShare?.invoke()
                 }
                 MenuAction(tx("Theme"), Icons.Filled.Wallpaper, TAG_OPEN_BACKGROUND) {
-                    menuOpen = false; onOpenBackground()
+                    onMenu(false); onOpenBackground()
                 }
                 MenuAction(tx("Settings"), Icons.Filled.Settings, TAG_OPEN_SETTINGS) {
-                    menuOpen = false; onOpenSettings()
+                    onMenu(false); onOpenSettings()
                 }
             }
         }
@@ -640,7 +723,7 @@ private fun ReaderHeader(
 }
 
 @Composable
-private fun MenuAction(label: String, icon: ImageVector, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+internal fun MenuAction(label: String, icon: ImageVector, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(label, color = if (enabled) TextPrimary else TextMuted.copy(alpha = 0.5f)) },
         leadingIcon = { Icon(icon, contentDescription = null, tint = TextMuted.copy(alpha = if (enabled) 1f else 0.5f)) },
@@ -848,12 +931,10 @@ private fun BottomPlaybackPanel(
                     val revisionDelay by PlayerSettings.revisionDelay.collectAsState()
                     RevisionDelaySelector(revisionDelay) { viewModel.setRevisionDelay(it) }
                 }
+                // Word clips are a recording of their own (Quran.com's), so while they are on the reciter is not heard.
+                val reciter by PlayerSettings.reciterFlow.collectAsState()
+                ReciterSelector(reciter, enabled = !useWordClips) { viewModel.setReciter(it) }
                 WordClipsToggle(useWordClips) { viewModel.setUseWordClips(it) }
-                // Word clips are Quran.com's own recording, so there is no reciter to choose.
-                if (!useWordClips) {
-                    val reciter by PlayerSettings.reciterFlow.collectAsState()
-                    ReciterSelector(reciter) { viewModel.setReciter(it) }
-                }
             }
         }
     }
@@ -877,13 +958,14 @@ private fun TransportButton(icon: ImageVector, label: String, tag: String, size:
 
 /** The ayah reciter, picked where it is heard. Changing it rebuilds the queue (setReciter). */
 @Composable
-private fun ReciterSelector(active: Reciter, onSelect: (Reciter) -> Unit) {
+private fun ReciterSelector(active: Reciter, enabled: Boolean, onSelect: (Reciter) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(tx("Reciter"), color = TextMuted, style = MaterialTheme.typography.bodySmall)
         Box {
             Surface(
                 onClick = { open = true },
+                enabled = enabled,
                 shape = RoundedCornerShape(12.dp),
                 color = Panel,
                 border = androidx.compose.foundation.BorderStroke(1.dp, Border),
@@ -893,7 +975,7 @@ private fun ReciterSelector(active: Reciter, onSelect: (Reciter) -> Unit) {
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(active.displayName, color = TextPrimary, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(active.displayName, color = if (enabled) TextPrimary else TextMuted.copy(alpha = 0.6f), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Icon(Icons.Filled.ArrowDropDown, contentDescription = null, tint = TextMuted)
                 }
             }
@@ -1030,13 +1112,9 @@ private fun WordClipsToggle(enabled: Boolean, onChange: (Boolean) -> Unit) {
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(tx("Word clips (Quran.com)"), color = TextPrimary, style = MaterialTheme.typography.bodyMedium)
+            Text(tx("Recite individual words"), color = TextPrimary, style = MaterialTheme.typography.bodyMedium)
             Text(
-                text = if (enabled) {
-                    tx("Each word from Quran.com, one at a time, in place of your reciter.")
-                } else {
-                    tx("Off: your ayah reciter. On: each word from Quran.com, one at a time.")
-                },
+                text = tx("Turns off the reciter chosen above and plays only the words, one at a time."),
                 color = TextMuted,
                 style = MaterialTheme.typography.bodySmall,
             )

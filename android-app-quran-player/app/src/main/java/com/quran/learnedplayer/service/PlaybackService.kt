@@ -1088,6 +1088,8 @@ class PlaybackService : MediaSessionService() {
     }
 
     fun seekTo(index: Int) {
+        // As in skipNext: the silence between repeats was ours, so the chosen ayah plays on.
+        val resumeAfterGap = revisionGapPending
         cancelRevisionGap()
         if (introStep != IntroStep.NONE) {
             // The player is holding an intro clip, not the queue — reload the queue
@@ -1101,11 +1103,12 @@ class PlaybackService : MediaSessionService() {
         }
         if (wordPlayback) {
             val ayahIndex = index.coerceIn(0, (tracks.size - 1).coerceAtLeast(0))
-            loadCurrentWordAyah(ayahIndex, startWord = 0, autoPlay = player?.playWhenReady == true)
+            loadCurrentWordAyah(ayahIndex, startWord = 0, autoPlay = resumeAfterGap || player?.playWhenReady == true)
             return
         }
         player?.seekTo(index, 0L)
         PlayerStateHolder.updateIndex(index)
+        if (resumeAfterGap) startPlaying()
         // Intro (if the target is ayah 1 and we're playing) is triggered by
         // onMediaItemTransition, so no duplicate handling here.
     }
@@ -1416,7 +1419,7 @@ class PlaybackService : MediaSessionService() {
             player?.stop()
             wordUnavailable = true
             PlayerStateHolder.updateQueue(tracks, wordAyahIndex)
-            PlayerStateHolder.setError(tx("Word timing is unavailable for this ayah and reciter. Turn off Repeat word or choose Word clips."))
+            PlayerStateHolder.setError(tx("Word timing is unavailable for this ayah and reciter. Turn off Repeat word or turn on Recite individual words."))
             return
         }
         val textCount = quranData.contentWordCount(track.surah, track.ayah)

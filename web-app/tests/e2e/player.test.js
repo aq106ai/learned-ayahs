@@ -448,17 +448,20 @@ test('Repeat: Word repeats the word being recited with the whole ayah on screen,
   await context.close();
 });
 
-test('Word clips replace the reciter choice; the repeat chips name what Surah repeats', async () => {
+test('Recite individual words is below the reciter and turns it off; the repeat chips name what Surah repeats', async () => {
   const { page, context, errors } = await playerWith([[112, 1], [112, 2], [113, 1]]);
   await page.click('[data-testid=expand-controls]');
   assert.deepEqual(await page.locator('[data-testid=more-controls] .chips').first().locator('.chip').allTextContents(),
     ['Ayah', 'Surah learned ayahs', 'Word', 'Off']);
-  assert.equal(await page.locator('[data-testid=player-reciter]').count(), 1);
+  const row = page.locator('.toggle-row', { hasText: 'Recite individual words' });
+  assert.doesNotMatch(await page.textContent('[data-testid=more-controls]'), /Quran\.com/);
+  assert.ok((await page.locator('[data-testid=player-reciter]').boundingBox()).y < (await row.boundingBox()).y);
+  assert.equal(await page.isEnabled('[data-testid=player-reciter]'), true);
   await page.check('[data-testid=word-clips]');
-  assert.equal(await page.locator('[data-testid=player-reciter]').count(), 0, 'word clips have their own recording');
+  assert.equal(await page.isEnabled('[data-testid=player-reciter]'), false, 'the words have their own recording');
   assert.equal(await page.evaluate(() => window.__app.engine.wordPlayback), true);
   await page.uncheck('[data-testid=word-clips]');
-  assert.equal(await page.locator('[data-testid=player-reciter]').count(), 1);
+  assert.equal(await page.isEnabled('[data-testid=player-reciter]'), true);
   // One learned ayah in the surah, or the full surah: plain "Surah".
   await page.evaluate(() => window.__app.engine.playGlobal(window.__app.engine.queue[2].globalId, { autoplay: false }));
   assert.equal(await page.textContent('[data-testid=repeat-SURAH]'), 'Surah');
@@ -703,7 +706,7 @@ test('with nothing marked the list opens on All surahs, and Learned says how to 
 /** From the player's three dots, as Tafsir and Share. */
 const pinFromMenu = async (page) => {
   await page.click('[data-testid=open-actions-menu]');
-  await page.click('[data-testid=pin-ayah]');
+  await page.click('[data-testid=pin-this-ayah]');
 };
 const pinned = (page) => page.evaluate(() => window.__app.store.listPins().map((p) => [p.ayah, p.name]));
 
@@ -752,7 +755,7 @@ test('an ayah is pinned from the menu, named, and the pin moved to the next one'
 
   // Pinned, the menu has its form too; removed from the pin, the keyboard is not left nowhere.
   await page.click('[data-testid=open-actions-menu]');
-  assert.equal((await page.textContent('[data-testid=pin-ayah]')).trim(), 'Edit pin');
+  assert.equal((await page.textContent('[data-testid=pin-this-ayah]')).trim(), 'Edit pin');
   await page.keyboard.press('Escape');
   await page.focus('[data-testid=pin]');
   await page.keyboard.press('Enter');
@@ -761,7 +764,7 @@ test('an ayah is pinned from the menu, named, and the pin moved to the next one'
   assert.equal(await page.isVisible('[data-testid=pin]'), false);
   await page.waitForFunction(() => document.activeElement.matches('[data-testid=expand-controls]'));
   await page.click('[data-testid=open-actions-menu]');
-  assert.equal((await page.textContent('[data-testid=pin-ayah]')).trim(), 'Pin this ayah');
+  assert.equal((await page.textContent('[data-testid=pin-this-ayah]')).trim(), 'Pin this ayah');
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -866,7 +869,7 @@ test('the pin, its menu item, its card and its dialog fit the smallest phone in 
     const small = (root) => page.$$eval(`${root} button`, (all) => all.map((el) => el.getBoundingClientRect()).filter((b) => b.width && (b.width < 40 || b.height < 40)).length);
     await page.click('[data-testid=open-actions-menu]');
     assert.deepEqual([await outside('.player-menu-items'), await small('.player-menu-items')], [[], 0], `${language} menu`);
-    await page.click('[data-testid=pin-ayah]');
+    await page.click('[data-testid=pin-this-ayah]');
     assert.deepEqual([await outside('.controls'), await small('.controls .now')], [[], 0], language);
     assert.deepEqual([await outside('.pin-card'), await small('.pin-card')], [[], 0], `${language} card`);
     await page.click('[data-testid=pin-name-it]');

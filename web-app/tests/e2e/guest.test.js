@@ -88,7 +88,9 @@ test('with nothing marked, the surah list and the player lead with one thing to 
   assert.equal(await page.isVisible('[data-testid=choose-known]'), true);
   assert.equal(await page.isVisible('[data-testid=mark-many]'), false);
   await page.click('[data-testid=nav-player]');
-  await page.click('[data-testid=tip-start] [data-testid=tip-choose]');
+  await page.click('[data-testid=open-actions-menu]');
+  await page.click('[data-testid=mode-REVISE]');
+  await page.click('[data-testid=tip-learned] [data-testid=tip-choose]');
   // Straight to the question, which has no Back here; Close goes back to the player.
   await page.waitForSelector('[data-testid=intro][data-page=know]');
   assert.equal(await page.isVisible('[data-testid=intro-back]'), false);

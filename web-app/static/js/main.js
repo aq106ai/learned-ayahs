@@ -17,7 +17,7 @@ import { surahView } from './views/surah.js';
 import { addByDescriptionView } from './views/addByDescription.js';
 import { markManyView } from './views/markMany.js';
 import { settingsView } from './views/settings.js';
-import { accountView } from './views/account.js';
+import { accountView, offerGuestList } from './views/account.js';
 import { adminView } from './views/admin.js';
 import { videoView } from './views/video.js';
 import { aboutView } from './views/about.js';
@@ -188,6 +188,7 @@ function afterGuide(to, opener) {
   }
   if (['listen', 'recite', 'player'].includes(to)) engine.setMode(PlaybackMode.REVISE); // whatever mode was on
   if (to === 'listen') engine.play();
+  if (to === 'fatiha') engine.openAyah(1);
   // In place of the guide's last step in the history, so that Back does not lead through it again.
   history.replaceState(null, '', to === 'surahs' ? '#/surahs' : '#/player');
   route();
@@ -320,6 +321,9 @@ async function boot() {
       return;
     }
     if (what === 'ended') signedOut();
+    // The account's place came after the player was opened at this device's: go there, unless it is in use.
+    if (what === 'late' && store.progress.lastGlobalId !== engine.track?.globalId && !engine.playingOrAboutTo && !document.querySelector('.recite-panel')) engine.restore();
+    if (what === 'arrival') offerGuestList(store, store.arrival);
     if (['settings', 'all', 'learned', 'sync'].includes(what)) renderNav();
   });
   systemDark.addEventListener('change', applyTheme);
@@ -341,8 +345,11 @@ async function boot() {
   // Automated tests (?test) inspect the app's state through this handle.
   if (new URLSearchParams(location.search).has('test')) window.__app = { store, engine, server, go };
 
+  if (store.arrival) await offerGuestList(store, store.arrival); // of a sign-in that this start finished
   await arriving; // before the welcome, which is not for someone who brings a list
-  if (!byLink && (!store.settings.seenIntro || introWasOpen())) openGuide(undefined, { atStart: true });
+  const welcome = () => { if (!byLink && (!store.settings.seenIntro || introWasOpen())) openGuide(undefined, { atStart: true }); };
+  if (store.starting) store.starting.then(welcome); // the account may have seen it
+  else welcome();
   const above = { host: document.getElementById('get-app'), engine, leaveFocus: () => viewHost.focus({ preventScroll: true }) };
   offer = isOldAddress(location.hostname) ? moveOffer({ store, ...above }) : getAppOffer(above);
   offer.mounted(current.name, current.view.el);

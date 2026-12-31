@@ -61,8 +61,9 @@ npm run test:e2e         # Playwright, against server.py with seeded audio; no n
   the app's files are found next to the page; `openLink` in `main.js` opens it (`engine.openAyah`, no sound, the saved
   mode kept) and replaces the address by `#/player`. `sessionStorage` `la.byLink` marks the visit: the welcome waits for
   one that begins at the site's own address, a reload included.
-- **The player's tips** for someone with nothing marked are `views/tip.js` (`android-app-quran-player/CLAUDE.md`
-  explains them).
+- **The player's tips**, what a tap on the ayah asks, and the three dots from the ayah are `views/tip.js`,
+  `views/firstTips.js`, `views/tapMenu.js` and `lib/hold.js` (`android-app-quran-player/CLAUDE.md` explains them). The
+  tap's menu opens at `click`, not at `pointerup`, or the click that follows would land on it.
 - **The Android app is offered** by `views/getApp.js` (the `#/android` page and the card on Android devices);
   `core/androidApp.js` has both links and the rule for when the card shows. The card (`views/topCard.js`) is above
   the page, not over it, and `.player` gives up its height (`--offer-height`), so it never covers a header's buttons.
@@ -241,7 +242,7 @@ next pressed, unless a mode or surah was chosen meanwhile.
   whole ayah. `engine.wordPlayback` (`settings.useWordClips || settings.repeatWord`) plays one
   word at a time in either view and either mode; there is no word-by-word `PlaybackMode`.
 - The footer's Repeat row is one choice of four (Ayah, Surah, Word, Off): `engine.setRepeat`
-  clears `repeatWord`, `engine.setRepeatWord` sets repeat to OFF. Word clips hides the reciter.
+  clears `repeatWord`, `engine.setRepeatWord` sets repeat to OFF. Word clips ("Recite individual words") switches the reciter off.
 - `views/sceneColours.js` owns the scene palette: it is set on `<html>` so every page and dialog
   follows the player's background, and the last scene is kept in localStorage `la.sceneColours`.
   The player only adds the `scene` / `light-scene` classes that make its bars see-through.

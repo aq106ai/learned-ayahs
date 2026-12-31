@@ -1,4 +1,4 @@
-// Links to a surah or an ayah, and the one-time tips for someone who has marked nothing yet.
+// Links to a surah or an ayah, and what the player says to someone who has marked nothing yet.
 
 import { after, afterEach, before, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,7 +24,7 @@ afterEach(async () => {
   open = null;
 });
 
-const START = '[data-testid=tip-start]';
+const FIRST = '[data-testid=tip-recite-here]';
 const INTRO = '[data-testid=intro]';
 const now = (page) => page.evaluate(() => {
   const { engine, store } = window.__app;
@@ -55,22 +55,17 @@ test('/67/12 is ayah 12 of Al-Mulk and /12 is Surah Yusuf', async () => {
   await page.waitForFunction(() => /Yusuf · Ayah 1 · 1 of 111/.test(document.querySelector('[data-testid=player-meta]')?.textContent));
 });
 
-test('someone new goes straight to the ayah, in Full Surah Mode, with one tip that closes for good', async () => {
+test('someone new goes straight to the ayah, in Full Surah Mode, with tips that do not come back', async () => {
   const page = await follow('112/3', { seenIntro: false });
-  await page.waitForSelector(START);
+  await page.waitForSelector(FIRST);
   assert.equal(await page.locator(INTRO).count(), 0);
   assert.deepEqual(await now(page), [112, 3, 'FULL_SURAH', false, 'REVISE']);
-  // The tip covers neither the ayah nor a button.
-  const [tip, reader] = await Promise.all([page.locator('.start-tip').boundingBox(), page.locator('[data-testid=reader]').boundingBox()]);
-  assert.ok(tip.y + tip.height <= reader.y);
-  await page.click('[data-testid=tip-close]');
-  assert.equal(await page.locator('.start-tip').count(), 0);
   await page.click('[data-testid=play]');
   await page.waitForFunction(() => window.__app.engine.playing);
   // A reload is the same visit. The site itself, opened later, begins with the welcome.
   await page.reload();
   await page.waitForSelector('[data-testid=player-meta]');
-  assert.deepEqual([await page.locator(INTRO).count(), await page.locator('.start-tip').count()], [0, 0]);
+  assert.deepEqual([await page.locator(INTRO).count(), await page.locator('.point-tip').count()], [0, 0]);
   await page.goto('about:blank');
   await page.goto(`${server.url}?test`);
   await page.waitForSelector(INTRO);
@@ -97,7 +92,6 @@ test('wrong numbers are said: an ayah too far opens the surah, a surah too far t
 
 test('revising with nothing marked says why it cannot, and the surah goes on', async () => {
   const page = await follow('112');
-  await page.click('[data-testid=tip-close]');
   await page.click('[data-testid=play]');
   await page.waitForFunction(() => window.__app.engine.playing);
   await page.click('[data-testid=open-actions-menu]');

@@ -80,6 +80,7 @@ export class PlayerEngine extends EventTarget {
     this.mode = PlaybackMode.REVISE;
     this.repeat = RepeatMode.OFF;
     this.playing = false;
+    this.wantPlay = false; // sound was asked for, and nothing has stopped it since
     this.intro = null; // 'AUDHU' | 'BISMILLAH'
     this.sessionOpened = false;
     this.followOnPlay = false; // see followList
@@ -265,8 +266,7 @@ export class PlayerEngine extends EventTarget {
       return;
     }
     if (what === 'learned') this.store.setSetting('playbackMode', PlaybackMode.REVISE);
-    // Playing, or about to: the sound asked for may still be on its way.
-    if (this.isActive || (this.wantPlay && !this.audio.paused && !this.audio.ended)) {
+    if (this.playingOrAboutTo) {
       this.followOnPlay = true;
       return;
     }
@@ -550,6 +550,11 @@ export class PlayerEngine extends EventTarget {
     this.emit('state');
   }
 
+  /** The sound asked for may still be on its way. */
+  get playingOrAboutTo() {
+    return this.isActive || (this.wantPlay && !this.audio.paused && !this.audio.ended);
+  }
+
   get isActive() {
     return this.playing || this.gapPending;
   }
@@ -662,7 +667,7 @@ export class PlayerEngine extends EventTarget {
    * there; what was silent stays silent, for someone who came to read or recite.
    */
   goTo(globalId, mode) {
-    const autoplay = this.isActive;
+    const autoplay = this.playingOrAboutTo;
     if (mode !== this.mode) this.queue = []; // the other mode's
     this.setModeInternal(mode);
     this.playGlobal(globalId, { autoplay });
@@ -671,7 +676,7 @@ export class PlayerEngine extends EventTarget {
   /** As goTo. One that is not learned needs its full surah, for now only: the saved mode stays. */
   goToPin(globalId) {
     const saved = this.store.settings.playbackMode;
-    this.playGlobal(globalId, { autoplay: this.isActive });
+    this.playGlobal(globalId, { autoplay: this.playingOrAboutTo });
     if (this.master.length) this.store.setSetting('playbackMode', saved);
   }
 

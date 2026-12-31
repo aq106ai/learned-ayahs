@@ -39,7 +39,7 @@ function trimChars(s) {
 }
 
 /** Arabic and Persian digits, commas and dashes as the grammar's own; invisible marks and vowel signs dropped. */
-function plain(input) {
+export function plain(input) {
   return input
     .replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF\u061C\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
     .replace(/[\u0660-\u0669\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) & 15))
@@ -105,15 +105,20 @@ function surahByName(raw) {
 
 /** One spelling for the ways Arabic and Urdu keyboards write a name: "سورۃ البقرہ", "البقرة" and "بقرة" are one key. */
 export function normaliseArabic(name) {
+  return arabicLetters(name)
+    .replace(/^سوره/, '')
+    .replace(/^ال(?=..)/, '');
+}
+
+/** The same letters, with the words for "surah" and "the" still in front. */
+export function arabicLetters(name) {
   return name
     .replace(/[أإآٱ]/g, 'ا')
     .replace(/[ىیئ]/g, 'ي')
     .replace(/ؤ/g, 'و')
     .replace(/ک/g, 'ك')
     .replace(/[ةہۂۃھۀە]/g, 'ه')
-    .replace(/[ء\s]/g, '')
-    .replace(/^سوره/, '')
-    .replace(/^ال(?=..)/, '');
+    .replace(/[ء\s]/g, '');
 }
 
 /** The other names some surahs go by. */

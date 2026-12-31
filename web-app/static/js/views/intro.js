@@ -129,7 +129,7 @@ export const introWasOpen = () => keptOpen() != null;
 
 /**
  * Opens the guide at `from`, a page of STEP_OF; that page has no Back. `onDone` is told where to go: 'listen',
- * 'recite', 'player', 'sample', 'surahs', or null to stay (core/welcome.js). It is called within the tap,
+ * 'recite', 'player', 'fatiha', 'surahs', or null to stay (core/welcome.js). It is called within the tap,
  * because a browser lets a page make a sound only from one. Opened by a tap, and not `atStart`, the browser's own
  * Back closes it.
  */

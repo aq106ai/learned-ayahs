@@ -213,8 +213,8 @@ someone knows.
 
 **The rules are in `WelcomeRules.kt`** (web `core/welcome.js`; change both, with their tests). A tap outside does
 nothing and Back goes one step back; on Android, Back on the first page of a first run leaves the app and the guide is
-there the next time. `skipEnd`: Skip opens the surah list with nothing marked, or the player when something is, and plays
-nothing either way (the owner's choice: Al-Fatihah once played as a sample). Whoever marked is not shown the surah list, by Back neither: the player replaces
+there the next time. `skipEnd`: Skip opens the player on Al-Fatihah with nothing marked, or on what is, and plays
+nothing either way (the owner's choice, twice: Al-Fatihah once played as a sample, and then the surah list came up instead). Whoever marked is not shown the surah list, by Back neither: the player replaces
 it. Typing the ayahs is a screen of its own, so `AppNav` keeps the guide's page and `typingInGuide`; on the web it is a
 page of the guide. The guide is drawn over the app, not in a dialog, so its pages are tested on the JVM
 (`WelcomeGuidePagesTest`); where they lead is `WelcomeGuideTest`, on a device.
@@ -225,11 +225,24 @@ empty player and in the player's tips. It opens the guide at its second step
 "Mark many ayahs at once" is on the surah list once something is marked. The key `seenIntro` is the old guide's, so
 whoever saw that one is not shown this one.
 
-**The player's tips** (`ui/StartTip.kt`, web `views/tip.js`) are only for someone with nothing marked. `START` comes once,
-the first time a surah is on; `RECITE` once, with Recite & review, because only marked ayahs are covered there; both are
-saved as seen when shown (`seenStartTip`, `seenReciteTip`). `LEARNED` is the answer to "Revise Learned Ayahs", so it comes
-at every press: the mode is not changed, or the player would be empty. A tip stands above the ayah, which makes room for
-it, and one tap closes it. Keep it so: no timer, nothing covered, nothing to confirm.
+**The player's cards** (`ui/StartTip.kt`, web `views/tip.js`) are only for someone with nothing marked. `RECITE` comes
+once, with Recite & review, because only marked ayahs are covered there (`seenReciteTip`). `LEARNED` is the answer to
+"Revise Learned Ayahs", so it comes at every press: the mode is not changed, or the player would be empty. A card stands
+above the ayah, which makes room for it, and one tap closes it.
+
+**The first tips** (`ui/FirstTips.kt`, web `views/firstTips.js`) are the owner's design: a line beside the button it is
+about, over the ayah, gone after eight seconds or at one tap, with nothing to choose. First the microphone, then where
+ayahs are marked (the surah list's button here; Mark in the side panel or the tab bar on the web), for someone who has
+marked nothing (`seenStartTip`). After those, or by itself for everybody else, that a swipe moves between ayahs
+(`seenSwipeTip`), only over an ayah that leaves room for it, and saved as seen only once it was shown. Reciting, the
+three dots and the surah list end them.
+
+**A tap on the whole ayah asks what to do** (`ui/TapMenu.kt`, web `views/tapMenu.js`) as long as `tapAsks` is on, because
+moving on at once surprised people. "Always" in that menu, or turning on Tap to advance in Settings, switches it off for
+good; the other choices do not. The choices are about the ayah that was tapped, though the sound may have gone on. In the
+word-by-word view a tap still turns to the next word: that is how one reads there. **Press and hold** opens the three dots
+(`Modifier.onHold`; on the web `lib/hold.js`, and a right-click). There is no double tap on purpose: to tell it from a
+single tap, every tap would have to wait for a second one.
 
 ### Translations, word meanings and tafsir (`data/ContentCatalog.kt`, `data/ContentRepository.kt`)
 
@@ -569,8 +582,8 @@ Two independent axes, plus word playback:
   whole-ayah view lights `currentWordIndex` while words play one at a time. The player footer's
   Repeat row is one choice of four, Ayah, Surah, Word, Off: Word is `repeatWord`
   (`PlayerViewModel.setRepeatWord` sets `repeatMode` to OFF, `setRepeatMode` clears `repeatWord`).
-  *Word clips* sits above the reciter picker and hides it when on (the clips are Quran.com's own
-  recording). The web engine is the same: `engine.wordPlayback`, `settings.repeatWord`,
+  *Word clips* (`useWordClips`) is "Recite individual words" on screen, below the reciter picker, which it switches off
+  while it is on (the clips are a recording of their own, Quran.com's; the screen does not say whose, the sources do). The web engine is the same: `engine.wordPlayback`, `settings.repeatWord`,
   `settings.useWordClips`, `settings.wordView`.
 - `PlaybackMode.REVISE` — play through your learned ayahs (whole-ayah MP3s).
   `FULL_SURAH` — stream every ayah of the current surah, learned or not.

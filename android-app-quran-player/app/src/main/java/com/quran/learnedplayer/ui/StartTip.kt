@@ -32,11 +32,11 @@ import com.quran.learnedplayer.ui.theme.TextPrimary
 const val TAG_TIP_CLOSE = "tip_close"
 internal fun startTipTag(tip: StartTip) = "tip_${tip.name}"
 
-/** What someone who has marked nothing yet is told in the player. The web's is views/tip.js; change both. */
+/**
+ * What someone who has marked nothing yet is told in the player. The web's is views/tip.js; change both. The first
+ * tips, which point at a button and leave by themselves, are FirstTips.kt.
+ */
 internal enum class StartTip {
-    /** The first time a surah is on: one opened from the surah list, say. */
-    START,
-
     /** "Revise Learned Ayahs" with nothing to revise. */
     LEARNED,
 
@@ -45,7 +45,6 @@ internal enum class StartTip {
 
     val text: String
         get() = when (this) {
-            START -> tx("Mark the ayahs you know by heart, and this app will help you revise them.")
             LEARNED -> tx("Revising plays only the ayahs you have marked, and none are marked yet.")
             RECITE -> tx("To hide the words and recite from memory, mark the ayahs you know. Until then the words stay in sight.")
         }

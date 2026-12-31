@@ -89,8 +89,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         PlayerSettings.swipeToNavigate = enabled
     }
 
+    /** Turned on in Settings, it is chosen: the ayah no longer asks (`ui/TapMenu.kt`). */
     fun setTapToAdvance(enabled: Boolean) {
         PlayerSettings.tapToAdvance = enabled
+        if (enabled) PlayerSettings.tapAsks = false
     }
 
     /**
@@ -396,6 +398,36 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         PlayerSettings.repeatWord = false
         PlayerSettings.repeatMode = repeat
         applyModeChange(uiState.value.mode, repeat)
+    }
+
+    /** Plays [track], which was tapped, again and again. The sound may have gone on since. */
+    fun repeatAyah(track: AyahTrack) {
+        PlayerSettings.repeatWord = false
+        PlayerSettings.repeatMode = RepeatMode.AYAH
+        val mode = PlayerStateHolder.uiState.value.mode
+        PlayerStateHolder.updateMode(mode, RepeatMode.AYAH)
+        if (PlayerStateHolder.isServiceReady()) {
+            sendModeIntent(mode, RepeatMode.AYAH, track.surah, track.globalId, autoPlay = true, persistMode = false)
+        } else {
+            playWithService()
+        }
+    }
+
+    /** The surah from [track] on, without a repeat that would keep it at one ayah or word. */
+    fun playSurahOnFrom(track: AyahTrack) {
+        if (PlayerSettings.repeatWord || PlayerSettings.repeatMode == RepeatMode.AYAH) {
+            PlayerSettings.repeatWord = false
+            PlayerSettings.repeatMode = RepeatMode.OFF
+        }
+        playSurahFrom(track.surah, track.ayah)
+    }
+
+    /** Skip in the welcome: Al-Fatihah on screen, silent. The list may still be loading, and would take its place. */
+    fun openFatiha() {
+        viewModelScope.launch {
+            while (PlaylistStore.latest == null) delay(LIST_SETTLE_MS)
+            playSurahFrom(1, 1, persistMode = false, startPlayback = false)
+        }
     }
 
     private fun applyModeChange(mode: PlaybackMode, repeat: RepeatMode, play: Boolean = false) {

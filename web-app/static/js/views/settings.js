@@ -122,7 +122,9 @@ export function settingsView({ store, engine, server, params = [] }) {
       tx('Gestures'),
       tx('Swipe or tap on the player to move between ayahs.'),
       toggle('swipeToNavigate', tx('Swipe to navigate'), tx('Swipe left/right on the player to move between ayahs (or words).')),
-      toggle('tapToAdvance', tx('Tap to advance'), tx('Tap the player to move to the next ayah (or word).')),
+      toggle('tapToAdvance', tx('Tap to advance'), tx('Tap the player to move to the next ayah (or word). It asks first, until you choose to always do so.'), {
+        onTurnOn: () => { store.setSetting('tapAsks', false); return true; }, // turned on here, it is chosen
+      }),
     ),
     card(
       tx('Playback'),

@@ -51,10 +51,12 @@ object SurahNames {
 
     /** What a search for surahs finds: its number, or part of its name in either script. */
     fun matches(surah: Int, query: String): Boolean {
-        val q = query.trim()
+        val q = AyahRef.plain(query).trim()
         if (q.isEmpty() || surah.toString() == q || latin(surah).contains(q, ignoreCase = true)) return true
-        val typed = AyahRef.normaliseArabic(q)
-        return typed.any { it in '\u0621'..'\u06d3' } && AyahRef.normaliseArabic(arabic(surah)).contains(typed)
+        val typed = AyahRef.arabicLetters(q).removePrefix("سوره")
+        // As typed so far, too: "الب" is on its way to "البقرة".
+        return typed.any { it in '\u0621'..'\u06d3' } &&
+            (AyahRef.normaliseArabic(arabic(surah)).contains(AyahRef.normaliseArabic(q)) || AyahRef.arabicLetters(arabic(surah)).contains(typed))
     }
 
     fun label(surah: Int): String = "$surah · ${name(surah)}"

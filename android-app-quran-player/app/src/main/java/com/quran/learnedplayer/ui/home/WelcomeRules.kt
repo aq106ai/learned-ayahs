@@ -23,10 +23,10 @@ enum class GuidePage(val step: Int) {
 }
 
 /**
- * Where the guide leads: revising by listening or by reciting; the player, quietly; the surah
- * list, with nothing playing; or [STAY], where it was opened.
+ * Where the guide leads: revising by listening or by reciting; the player, quietly, on what was marked or on
+ * Al-Fatihah; the surah list, with nothing playing; or [STAY], where it was opened.
  */
-enum class GuideEnd { LISTEN, RECITE, PLAYER, SURAHS, STAY }
+enum class GuideEnd { LISTEN, RECITE, PLAYER, FATIHA, SURAHS, STAY }
 
 /** "What do you know by heart?": the four big choices. */
 enum class GuideChoice(range: IntRange) {
@@ -54,10 +54,10 @@ fun tapChoice(ids: List<Int>, learned: Set<Int>, had: Set<Int>, mine: List<Int>?
 
 /**
  * Where Skip leads, or Close in a guide opened again. On a first run: the player with something to revise,
- * else the surah list, with nothing playing. Opened again, it stays where it was.
+ * else on Al-Fatihah, with nothing playing. Opened again, it stays where it was.
  */
 fun skipEnd(firstRun: Boolean, learned: Set<Int>): GuideEnd = when {
     !firstRun -> GuideEnd.STAY
     learned.isNotEmpty() -> GuideEnd.PLAYER
-    else -> GuideEnd.SURAHS
+    else -> GuideEnd.FATIHA
 }

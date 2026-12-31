@@ -1419,7 +1419,7 @@ class PlaybackService : MediaSessionService() {
             player?.stop()
             wordUnavailable = true
             PlayerStateHolder.updateQueue(tracks, wordAyahIndex)
-            PlayerStateHolder.setError(tx("Word timing is unavailable for this ayah and reciter. Turn off Repeat word or choose Word clips."))
+            PlayerStateHolder.setError(tx("Word timing is unavailable for this ayah and reciter. Turn off Repeat word or turn on Recite individual words."))
             return
         }
         val textCount = quranData.contentWordCount(track.surah, track.ayah)

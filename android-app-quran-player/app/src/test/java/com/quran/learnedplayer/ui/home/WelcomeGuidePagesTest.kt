@@ -138,14 +138,14 @@ class WelcomeGuidePagesTest {
     }
 
     @Test
-    fun skip_leads_to_the_surah_list_and_after_a_choice_to_the_player() {
+    fun skip_leads_to_al_fatihah_and_after_a_choice_to_the_player() {
         show()
         compose.onNodeWithTag(TAG_GUIDE_SKIP).assertTextEquals("Skip")
         tap(TAG_GUIDE_SKIP, scroll = false)
         next()
         tap(guideChoiceTag(GuideChoice.FATIHA))
         tap(TAG_GUIDE_SKIP, scroll = false)
-        assertEquals(listOf("SURAHS", "PLAYER"), asked)
+        assertEquals(listOf("FATIHA", "PLAYER"), asked)
     }
 
     @Test

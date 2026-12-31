@@ -19,7 +19,10 @@ import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.player.PlayerViewModel
 import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_WHOLE_AYAH
-import com.quran.learnedplayer.ui.StartTip
+import com.quran.learnedplayer.ui.FirstTip
+import com.quran.learnedplayer.ui.TAG_PLAY_PAUSE
+import com.quran.learnedplayer.ui.firstTipTag
+import com.quran.learnedplayer.ui.playbackModeTag
 import com.quran.learnedplayer.ui.home.GuideChoice
 import com.quran.learnedplayer.ui.home.GuidePage
 import com.quran.learnedplayer.ui.home.TAG_ADD_BY_DESCRIPTION
@@ -37,13 +40,9 @@ import com.quran.learnedplayer.ui.home.TAG_MARK_WHOLE_QURAN_CONFIRM
 import com.quran.learnedplayer.ui.home.TAG_SURAH_LIST
 import com.quran.learnedplayer.ui.home.guideChoiceTag
 import com.quran.learnedplayer.ui.home.guidePageTag
-import com.quran.learnedplayer.ui.home.surahRowTag
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_APPLY
 import com.quran.learnedplayer.ui.settings.TAG_DESCRIPTION_FIELD
-import com.quran.learnedplayer.ui.startTipTag
-import com.quran.learnedplayer.ui.surah.TAG_BACK_TO_MAIN
-import com.quran.learnedplayer.ui.surah.ayahRowTag
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -138,26 +137,22 @@ class WelcomeGuideTest : BaseAppTest() {
     }
 
     @Test
-    fun skip_opens_the_surah_list_with_nothing_playing_and_nothing_marked() {
+    fun skip_opens_al_fatihah_with_nothing_playing_and_nothing_marked() {
         at(GuidePage.WHAT)
         composeRule.onNodeWithTag(TAG_GUIDE_SKIP).assertTextEquals("Skip")
         press(TAG_GUIDE_SKIP)
-        awaitTag(TAG_SURAH_LIST)
+        awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
         assertGuideOver()
-        composeRule.onNodeWithTag(TAG_SURAH_LIST).assertIsDisplayed()
+        composeRule.waitUntil(20_000) { PlayerStateHolder.uiState.value.currentTrack?.globalId == 1 }
+        assertEquals(PlaybackMode.FULL_SURAH, PlayerStateHolder.uiState.value.mode)
         assertFalse(listening())
         assertEquals(emptySet<Int>(), learned)
+        awaitTag(firstTipTag(FirstTip.RECITE))
 
-        // The player's first tip still comes with the first surah that is on.
-        press(surahRowTag(1))
-        awaitTag(ayahRowTag(1))
-        press(ayahRowTag(1))
+        press(TAG_PLAY_PAUSE)
         composeRule.waitUntil(20_000) { listening() }
-        assertFalse(PlayerSettings.seenStartTip)
-        press(TAG_BACK_TO_MAIN)
-        awaitTag(startTipTag(StartTip.START))
-
         // From there the guide opens at the question, and what is playing waits.
+        tapMenuItem(playbackModeTag(PlaybackMode.REVISE))
         press(TAG_CHOOSE_KNOWN)
         at(GuidePage.KNOW)
         composeRule.waitUntil(10_000) { !listening() }
@@ -166,7 +161,7 @@ class WelcomeGuideTest : BaseAppTest() {
         press(TAG_GUIDE_NEXT)
         press(TAG_GUIDE_LISTEN)
         assertRevising(7)
-        composeRule.onNodeWithTag(startTipTag(StartTip.START)).assertDoesNotExist()
+        FirstTip.entries.forEach { composeRule.onNodeWithTag(firstTipTag(it)).assertDoesNotExist() }
     }
 
     @Test

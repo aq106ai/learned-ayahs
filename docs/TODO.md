@@ -69,6 +69,15 @@ language-aware pickers. Do not promise every translation or recording worldwide.
 - [ ] Verify all 6,236 ayah mappings; test RTL/LTR layouts, long translations, large fonts,
   text-only sharing, export pagination, offline behavior and recording/timing alignment.
 
+## The player, for someone new (Android and web)
+
+- [ ] **Play a word when it is tapped in the ayah** (the owner's idea, put off on 2026-12-31 because it changes how every
+  tap on the ayah works). Today a tap asks what to do, or moves on once "always" is chosen (`views/tapMenu.js`,
+  `ui/TapMenu.kt`). To settle first: what a tap between the words does then; what plays for a word (the reciter's own
+  audio cut at the word, as Repeat: Word does, or the word's clip), also for the reciters without timings; whether what
+  was playing goes on after it; and that swipes, long ayahs that scroll, Recite & review's covered words and press and
+  hold stay as they are.
+
 ## Before releasing 1.12.1
 
 - [ ] On an Android device, run WordByWordTest, PlayerBackgroundTest and VideoExportTest using

@@ -2,6 +2,7 @@
 // surah list as a side panel. Port of ui/PlayerScreen.kt and ui/AyahTextSection.kt.
 
 import { append, dialog, formatTime, h, icon, toast } from '../lib/dom.js';
+import { onHold } from '../lib/hold.js';
 import {
   PlaybackMode,
   RepeatMode,
@@ -22,6 +23,8 @@ import { wordReader } from './wordReader.js';
 import { surahPanel } from './surahPanel.js';
 import { editPin, pinCard } from './pins.js';
 import { startTip } from './tip.js';
+import { pointingTips, swipeTip } from './firstTips.js';
+import { tapMenu } from './tapMenu.js';
 import { playerBackground } from './playerBackground.js';
 import { download } from './video.js';
 import { showTafsir } from './tafsir.js';
@@ -121,6 +124,25 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     } else if (event.type === 'click' && !menuEl.contains(event.target)) menuEl.open = false;
   };
   document.addEventListener('click', closeMenus);
+  /** The three dots' menu from the ayah itself: beside the pointer, or in its own place for a finger. */
+  function openMenu(at) {
+    if (menuSummary.getAttribute('aria-disabled') === 'true') return;
+    tips.stop();
+    menuEl.open = true;
+    menuSummary.focus({ preventScroll: true });
+    menuItems.classList.toggle('at-pointer', Boolean(at));
+    if (!at) return;
+    const from = menuEl.getBoundingClientRect();
+    const within = (value, size, room) => Math.max(8, Math.min(value, room - size - 8));
+    menuItems.style.left = `${within(at.x, menuItems.offsetWidth, document.documentElement.clientWidth) - from.left}px`;
+    menuItems.style.top = `${within(at.y, menuItems.offsetHeight, window.innerHeight) - from.top}px`;
+  }
+  menuEl.addEventListener('toggle', () => {
+    if (menuEl.open) { tips.stop(); return; }
+    menuItems.classList.remove('at-pointer');
+    menuItems.style.left = '';
+    menuItems.style.top = '';
+  });
   menuSummary.addEventListener('click', (e) => { if (menuSummary.getAttribute('aria-disabled') === 'true') e.preventDefault(); });
   document.addEventListener('keydown', closeMenus);
   const reciteBtn = h('button', { class: 'btn ghost icon-only', type: 'button', hidden: true, 'aria-label': tx('Recite & review'), title: tx('Recite & review'), 'data-testid': 'recite', onClick: () => (reciting ? reciting.back() : startReciting()) }, icon('mic'));
@@ -209,7 +231,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       return;
     }
     if (renderedKind === 'word') {
-      reader = wordReader({ engine, store });
+      reader = wordReader({ engine, store, busy: () => menuEl.open });
       readerEl.classList.remove('tap');
       readerHost.replaceChildren(reader.el);
     } else {
@@ -260,6 +282,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       if (reciting) reciting.keepInView();
       else readerEl.scrollTop = 0;
     });
+    requestAnimationFrame(offerSwipeTip); // after that frame: the ayah has its size
   }
   const readerResize = new ResizeObserver(fitAyah);
   readerResize.observe(readerEl);
@@ -270,8 +293,11 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   // Whole-ayah navigation uses a short swipe, as on Android. Only the paged word reader
   // uses a halfway threshold. Scrolling vertically or returning a drag is never a tap.
   let ayahDrag = null;
+  let tapped = null; // where a tap was that asks what to do
   readerEl.addEventListener('pointerdown', (e) => {
-    if (reader || reciting || e.button !== 0 || ayahDrag || e.target.closest('a, button')) return;
+    tapped = null;
+    // With the three dots open a tap only closes them.
+    if (reader || reciting || menuEl.open || e.button !== 0 || ayahDrag || e.target.closest('a, button')) return;
     ayahDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
   });
   readerEl.addEventListener('pointermove', (e) => {
@@ -289,14 +315,76 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     // (the footer's outer buttons then move by ayah).
     const step = (delta) => (delta > 0 ? engine.next() : engine.prev());
     if (Math.abs(dx) >= 56 && Math.abs(dx) > Math.abs(dy)) {
-      if (store.settings.swipeToNavigate) step(dx > 0 ? 1 : -1);
+      if (store.settings.swipeToNavigate) { swipe.close(); step(dx > 0 ? 1 : -1); }
     } else if (!moved && Math.hypot(dx, dy) <= 10 && store.settings.tapToAdvance) {
-      step(1);
+      if (store.settings.tapAsks) tapped = { x: e.clientX, y: e.clientY };
+      else step(1);
     }
+  });
+  // At the click, which comes last: a menu that is there before it could be what it lands on.
+  readerEl.addEventListener('click', () => {
+    if (tapped && engine.track && !reciting) askTap(tapped);
+    tapped = null;
   });
   const cancelAyahDrag = () => { ayahDrag = null; };
   readerEl.addEventListener('pointercancel', cancelAyahDrag);
   readerEl.addEventListener('pointerleave', cancelAyahDrag);
+  onHold(readerEl, {
+    // Text that is selected is there to be copied, with the browser's own menu.
+    allowed: (target) => Boolean(engine.track) && !reciting && !target.closest('a, button') && (getSelection()?.isCollapsed ?? true),
+    held: (at) => {
+      cancelAyahDrag();
+      reader?.letGo();
+      openMenu(at);
+    },
+  });
+
+  /** What the tap is for. The choices are about the ayah that was tapped, though the sound may have gone on. */
+  let asked = null;
+  function askTap(at) {
+    const { globalId, surah, ayah } = engine.track;
+    const still = () => engine.track?.globalId === globalId;
+    const word = engine.wordPlayback;
+    const onward = () => { if (still()) engine.next(); };
+    const repeating = engine.repeat === RepeatMode.AYAH && !engine.repeatWord;
+    asked?.close();
+    asked = tapMenu({
+      at,
+      title: `${surahName(surah)} · ${tx('Ayah {n}', { n: ayah })}`,
+      items: [
+        { label: word ? tx('Next word') : tx('Next ayah'), icon: 'next', testid: 'tap-next', act: onward },
+        repeating
+          ? { label: tx('Stop repeating this ayah'), icon: 'repeat', testid: 'tap-repeat', act: () => engine.setRepeat(RepeatMode.OFF) }
+          : {
+            label: tx('Play this ayah on repeat'), icon: 'repeat', testid: 'tap-repeat',
+            act: () => {
+              if (!still()) engine.playGlobal(globalId);
+              engine.setRepeat(RepeatMode.AYAH);
+              if (!engine.playingOrAboutTo) engine.play();
+            },
+          },
+        {
+          label: tx('Play the surah from this ayah'), icon: 'play', testid: 'tap-surah',
+          act: () => {
+            if (engine.repeat === RepeatMode.AYAH || engine.repeatWord) engine.setRepeat(RepeatMode.OFF);
+            engine.playSurahFrom(surah, ayah);
+          },
+        },
+        store.settings.recite && offersAyah(surah, ayah) ? {
+          label: tx('Recite & review'), icon: 'mic', testid: 'tap-recite',
+          act: () => {
+            if (!still()) engine.playGlobal(globalId, { autoplay: false });
+            startReciting();
+          },
+        } : undefined,
+        null,
+        {
+          label: word ? tx('Always go to the next word when I tap') : tx('Always go to the next ayah when I tap'),
+          icon: 'check', testid: 'tap-always', act: () => { store.setSetting('tapAsks', false); onward(); },
+        },
+      ].filter((item) => item !== undefined),
+    });
+  }
 
   // -- controls ----------------------------------------------------------------------------
 
@@ -310,6 +398,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   }
   function pinOrEdit() {
     const { globalId } = engine.track;
+    swipe.close(); // the pin's card comes up there
     const here = store.listPins(globalId);
     pins.close();
     if (here.length > 1) openSurahPanel({ onPinned: true });
@@ -361,7 +450,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   const more = h('div', { class: 'more', 'data-testid': 'more-controls' });
   const reciteHost = h('div', { class: 'recite-host', hidden: true });
   const reviewHost = h('div', { class: 'review-host', role: 'status', hidden: true });
-  // What someone who has marked nothing is told, once each (seenStartTip, seenReciteTip).
+  // What someone who has marked nothing is told of Recite & review, once (seenReciteTip), and of revising.
   const tip = startTip({
     onChoose: () => { reciting?.close(); guide('know'); },
     onClosed: (focused) => { if (focused) (reciting ?? playBtn).focus(); },
@@ -371,6 +460,34 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     store.setSetting(setting, true);
     tip.show(kind);
   }
+
+  // The first tips: at the microphone, then at Mark, for someone new who skipped the welcome or came by a link;
+  // and after those, or by itself for everybody else, the one about swiping.
+  const tips = pointingTips();
+  let swipeTurn = false;
+  const swipe = swipeTip({ room: () => readerEl.getBoundingClientRect().bottom - readerHost.getBoundingClientRect().bottom });
+  function offerSwipeTip() {
+    swipe.check();
+    if (!swipeTurn || disposed || store.settings.seenSwipeTip || !store.settings.swipeToNavigate) return;
+    if (renderedKind !== 'whole' || reciting || engine.introLabel || engine.wordPlayback || !engine.words.length || !pins.el.hidden) return;
+    if (swipe.show()) store.setSetting('seenSwipeTip', true);
+  }
+  const markLink = () => [...document.querySelectorAll('[data-testid=nav-surahs]')].find((link) => link.offsetParent);
+  function firstTips() {
+    const last = () => { swipeTurn = true; offerSwipeTip(); };
+    if (store.learned.size || store.settings.seenStartTip) { last(); return; }
+    store.setSetting('seenStartTip', true);
+    tips.run([
+      { testid: 'tip-recite-here', anchor: () => (reciteBtn.hidden || !reciteBtn.isConnected ? null : reciteBtn), side: () => 'below', text: tx('Recite aloud with this button, and the app helps you review your mistakes.') },
+      { testid: 'tip-mark-here', anchor: markLink, side: () => (markLink()?.closest('.tabbar') ? 'above' : 'beside'), text: tx('Mark the ayahs you have learned here. Then you can revise and review only those.') },
+    ], last);
+  }
+  // Not in a tab that nobody has looked at yet.
+  const whenSeen = () => {
+    if (document.visibilityState !== 'visible') return;
+    document.removeEventListener('visibilitychange', whenSeen);
+    firstTips();
+  };
 
   const controls = h(
     'div',
@@ -415,20 +532,18 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
           chip(s === 0 ? tx('Off') : `${s}s`, s === store.settings.revisionDelaySeconds, () => engine.setRevisionDelay(s), `delay-${s}`))),
       ));
     }
-    groups.push(h('label', { class: 'toggle-row' },
-      h('span', { class: 'text' },
-        h('strong', {}, tx('Word clips (Quran.com)')),
-        h('span', {}, clips ? tx('Each word from Quran.com, one at a time, in place of your reciter.') : tx('Off: your ayah reciter. On: each word from Quran.com, one at a time.')),
-      ),
-      h('input', { class: 'switch', type: 'checkbox', 'data-testid': 'word-clips', checked: clips, onChange: (e) => store.setSetting('useWordClips', e.target.checked) }),
-    ));
-    // Word clips are Quran.com's own recording, so there is no reciter to choose.
-    if (!clips) {
-      groups.push(h('div', {}, h('div', { class: 'label' }, tx('Reciter')),
-        h('select', { class: 'select', 'aria-label': tx('Reciter'), 'data-testid': 'player-reciter', onChange: (e) => store.setSetting('reciter', e.target.value) },
-          RECITERS.map((r) => h('option', { value: r.key, selected: r.key === store.settings.reciter }, r.displayName))),
+    // Word clips are a recording of their own (Quran.com's), so while they are on the reciter is not heard.
+    groups.push(
+      h('div', {}, h('div', { class: 'label' }, tx('Reciter')),
+        h('select', { class: 'select', 'aria-label': tx('Reciter'), 'data-testid': 'player-reciter', disabled: clips, onChange: (e) => store.setSetting('reciter', e.target.value) },
+          RECITERS.map((r) => h('option', { value: r.key, selected: r.key === store.settings.reciter }, r.displayName)))),
+      h('label', { class: 'toggle-row' },
+        h('span', { class: 'text' },
+          h('strong', {}, tx('Recite individual words')),
+          h('span', {}, tx('Turns off the reciter chosen above and plays only the words, one at a time.')),
+        ),
+        h('input', { class: 'switch', type: 'checkbox', 'data-testid': 'word-clips', checked: clips, onChange: (e) => store.setSetting('useWordClips', e.target.checked) }),
       ));
-    }
     more.replaceChildren(...groups);
   }
 
@@ -478,6 +593,9 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     if (!t || reciting || !store.settings.recite || !offersAyah(t.surah, t.ayah)) return;
     closePanel();
     pins.close();
+    tips.stop();
+    swipe.close();
+    asked?.close();
     engine.pause();
     reciting = recite({
       engine,
@@ -585,6 +703,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   /** `tabs` take the title's place; the title is then only for screen readers. */
   function openPanel(side, title, body, { tabs = null, under = null, foot = null } = {}) {
     closePanel();
+    tips.stop();
     panel = h('div', {},
       h('div', { class: 'scrim', onClick: closePanel }),
       h('aside', { class: `panel ${side}`, role: 'dialog', 'aria-label': title },
@@ -969,7 +1088,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
 
   // -- wiring ------------------------------------------------------------------------------
 
-  const el = h('div', { class: 'player' }, background.el, head, tip.el, reviewHost, readerEl, pins.el, controls);
+  const el = h('div', { class: 'player' }, background.el, head, tip.el, reviewHost, readerEl, swipe.el, pins.el, controls);
   // The scene on screen colours the whole app, dark or light as the theme says (sceneColours.js).
   // Here it only decides how see-through the bars and the card are.
   function markLightScene() {
@@ -1008,7 +1127,7 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     engine.on('tick', renderTick),
     store.on((what) => { if (what === 'mistakes') renderMenu(); }),
     store.on((what) => { if (what === 'pins' || what === 'all') { renderMenu(); renderPin(); } }),
-    store.on(() => { if (store.learned.size) tip.close(); }),
+    store.on(() => { if (store.learned.size) { tip.close(); tips.stop(); } }),
     store.on((what) => { if (what === 'settings' || what === 'all') {
       applyBackground();
       markLightScene(); // main.js has already re-applied the colours for a theme change
@@ -1028,7 +1147,12 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
   keepAwake();
   void go;
   // Not behind the welcome, which is on its way for someone new who did not come by a link.
-  if (engine.track && (store.settings.seenIntro || byLink)) tipOnce('start', 'seenStartTip');
+  if (engine.track && (store.settings.seenIntro || byLink)) {
+    document.addEventListener('visibilitychange', whenSeen);
+    requestAnimationFrame(() => { if (!disposed) whenSeen(); }); // once it is on the page, beside its buttons
+  }
+  const onGuide = () => { tips.stop(); asked?.close(); };
+  window.addEventListener('la:intro', onGuide);
 
   return {
     el,
@@ -1043,7 +1167,12 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
     destroy() {
       document.removeEventListener('click', closeMenus);
       document.removeEventListener('keydown', closeMenus);
+      document.removeEventListener('visibilitychange', whenSeen);
+      window.removeEventListener('la:intro', onGuide);
       disposed = true;
+      tips.destroy();
+      swipe.close();
+      asked?.close();
       pins.close();
       reciting?.close();
       closeListener(reciteShared);

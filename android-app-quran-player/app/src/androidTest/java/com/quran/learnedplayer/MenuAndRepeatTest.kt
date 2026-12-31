@@ -1,5 +1,7 @@
 package com.quran.learnedplayer
 
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -41,7 +43,7 @@ import org.junit.runner.RunWith
 /**
  * The three-dot menu's own choices and the footer's repeat row: word meanings on and off,
  * "Full Surah Mode" until the whole Qur'an is learned, Repeat as one choice of four (Word among them,
- * with the whole ayah still on screen), Word clips in place of the reciter, and the surah
+ * with the whole ayah still on screen), individual words in place of the reciter, and the surah
  * screen's play button.
  */
 @RunWith(AndroidJUnit4::class)
@@ -127,17 +129,17 @@ class MenuAndRepeatTest : BaseAppTest() {
     }
 
     @Test
-    fun word_clips_take_the_place_of_the_reciter() {
+    fun individual_words_turn_the_reciter_off() {
         awaitTag(TAG_EXPAND_PANEL)
         composeRule.onNodeWithTag(TAG_EXPAND_PANEL).performClick()
         awaitTag(TAG_PLAYER_RECITER)
         composeRule.onNodeWithTag(TAG_USE_WORD_CLIPS).performScrollTo().performClick()
         composeRule.waitUntil(5_000) { state().wordPlayback }
         assertTrue(PlayerSettings.useWordClips)
-        assertTrue(composeRule.onAllNodesWithTag(TAG_PLAYER_RECITER).fetchSemanticsNodes().isEmpty())
+        composeRule.onNodeWithTag(TAG_PLAYER_RECITER).assertIsNotEnabled()
         composeRule.onNodeWithTag(TAG_USE_WORD_CLIPS).performScrollTo().performClick()
         composeRule.waitUntil(5_000) { !state().wordPlayback }
-        awaitTag(TAG_PLAYER_RECITER)
+        composeRule.onNodeWithTag(TAG_PLAYER_RECITER).assertIsEnabled()
     }
 
     @Test

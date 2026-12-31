@@ -13,7 +13,8 @@ import { h } from '../lib/dom.js';
 
 import { tx } from '../core/i18n.js';
 import { setQuran } from './quranText.js';
-export function wordReader({ engine, store }) {
+/** `busy()`: a menu is open, and a tap only closes it. */
+export function wordReader({ engine, store, busy = () => false }) {
   const wordFileMode = () => engine.wordPlayback;
   let local = 0; // overlay position
   let followUntil = 0;
@@ -133,7 +134,7 @@ export function wordReader({ engine, store }) {
     else if (wordFileMode()) engine.loadWord(engine.wordIndex, { autoplay: true });
   }
   el.addEventListener('pointerdown', (e) => {
-    if (e.button !== 0 || drag) return;
+    if (e.button !== 0 || drag || busy()) return;
     settleToken++;
     drag = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
     stage.style.transform = '';
@@ -154,6 +155,10 @@ export function wordReader({ engine, store }) {
     if (stage.style.transform) snapHome();
   }
   el.addEventListener('pointercancel', cancelDrag);
+  /** Held rather than tapped (lib/hold.js): letting go is no tap. */
+  function letGo() {
+    if (drag) cancelDrag({ pointerId: drag.id });
+  }
   el.addEventListener('lostpointercapture', cancelDrag);
   el.addEventListener('pointerleave', (e) => {
     if (!el.hasPointerCapture?.(e.pointerId)) cancelDrag(e);
@@ -163,6 +168,7 @@ export function wordReader({ engine, store }) {
   return {
     el,
     step,
+    letGo,
     destroy() {
       settleToken++;
       drag = null;

@@ -82,14 +82,18 @@ tap_until() {
   fail "tapping '$1' never showed '$2'"
 }
 
-# Skip in the welcome opens the surah list, with nothing playing.
+# Skip in the welcome opens the player on Al-Fatihah, with nothing playing.
 tap_away "Skip"
-tap_until "Al-Fatihah" "Mark learned"
-tap "Mark learned" 300   # the ayah row beside ayah 1's mark button plays it
+tap "Play"
 
 # Android 14 prints "state=PLAYING(3)", older versions "state=3".
 playing() { adb shell dumpsys media_session | grep -qE "state=PlaybackState \{state=(3|PLAYING)"; }
-for _ in $(seq 1 45); do playing && break; sleep 1; done
+for i in $(seq 1 45); do
+  playing && break
+  # The tap can have landed while the screen was still settling.
+  if [ "$i" = 15 ] && on_screen "Play"; then tap "Play"; fi
+  sleep 1
+done
 playing || fail "recitation never started"
 echo "playing"
 

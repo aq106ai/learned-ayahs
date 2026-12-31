@@ -34,10 +34,10 @@ export function tapChoice(ids, { learned, had, mine }) {
 
 /**
  * Where Skip leads, or Close in a guide opened again. On a first run: 'player' with something to revise (a
- * list can come with an account), else 'surahs', the surah list with nothing playing. Opened again, it stays
- * where it was (null).
+ * list can come with an account), else 'fatiha', the player on Al-Fatihah with nothing playing. Opened again,
+ * it stays where it was (null).
  */
 export function skipEnd({ firstRun, learned }) {
   if (!firstRun) return null;
-  return learned.size ? 'player' : 'surahs';
+  return learned.size ? 'player' : 'fatiha';
 }

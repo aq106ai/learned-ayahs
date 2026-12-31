@@ -22,15 +22,13 @@ import com.quran.learnedplayer.ui.playbackModeTag
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
 import com.quran.learnedplayer.ui.startTipTag
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** What the player tells someone who has marked nothing: once each, and never over the ayah. */
+/** What the player answers someone who has marked nothing. The first tips are FirstStepsFlowTest's. */
 @RunWith(AndroidJUnit4::class)
 class StartTipTest : BaseAppTest() {
     override fun beforeLaunch() {
-        PlayerSettings.seenStartTip = false
         PlayerSettings.seenReciteTip = false
     }
 
@@ -40,7 +38,6 @@ class StartTipTest : BaseAppTest() {
         gone()
         composeRule.waitUntil(20_000) { PlaylistStore.latest != null }
         composeRule.activityRule.scenario.onActivity { ViewModelProvider(it)[PlayerViewModel::class.java].playSurahFrom(1, 1, persistMode = false) }
-        awaitTag(startTipTag(StartTip.START))
         awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
     }
 
@@ -49,19 +46,6 @@ class StartTipTest : BaseAppTest() {
         composeRule.waitForIdle()
     }
     private fun gone() = StartTip.entries.forEach { composeRule.onNodeWithTag(startTipTag(it)).assertDoesNotExist() }
-
-    @Test
-    fun the_first_tip_makes_room_for_the_ayah_and_does_not_come_back() {
-        surahOn()
-        val tip = composeRule.onNodeWithTag(startTipTag(StartTip.START)).fetchSemanticsNode().boundsInRoot
-        val ayah = composeRule.onNodeWithTag(TAG_FULLSCREEN_WHOLE_AYAH).fetchSemanticsNode().boundsInRoot
-        assertTrue("$tip over $ayah", tip.bottom <= ayah.top)
-        press(TAG_TIP_CLOSE)
-        gone()
-        composeRule.activityRule.scenario.recreate()
-        awaitTag(TAG_FULLSCREEN_WHOLE_AYAH)
-        gone()
-    }
 
     @Test
     fun revising_with_nothing_marked_says_why_it_cannot_and_the_surah_stays() {

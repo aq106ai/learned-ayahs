@@ -225,7 +225,7 @@ fun SettingsScreen(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(tx("Tap to advance"), style = MaterialTheme.typography.bodyMedium)
                     Text(
-                        text = tx("Tap the player to move to the next ayah."),
+                        text = tx("Tap the player to move to the next ayah (or word). It asks first, until you choose to always do so."),
                         style = MaterialTheme.typography.bodySmall,
                         color = TextMuted,
                     )

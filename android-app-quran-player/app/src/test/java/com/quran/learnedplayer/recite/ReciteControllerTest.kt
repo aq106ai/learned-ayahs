@@ -1457,6 +1457,27 @@ class ReciteControllerTest {
         assertEquals(setOf(1, 3), mistakes.list.value.map { it.word }.toSet())
     }
 
+    /** The judge finds no end for a last word that was something else: what follows is heard afresh, not from there. */
+    @Test fun nothing_is_heard_twice_after_a_last_word_was_passed_over() {
+        for ((repeat, until, expected) in listOf(
+            Triple(ReciteRepeat.AYAH, ReciteUntil.STOP, 0),
+            Triple(ReciteRepeat.AYAH, ReciteUntil.CLEAN, 0), // a word passed over is a mistake: the same ayah again
+            Triple(ReciteRepeat.SURAH, ReciteUntil.STOP, 1),
+        )) {
+            repeat(repeat, until)
+            listening()
+            engine.update("CCCM", mistake(3), endFrame = -1)
+            clips.end()
+            repeat(2) { engine.update("---M", mistake(3), endFrame = -1); if (phase == RecitePhase.CORRECTING) clips.end() }
+            assertEquals(RecitePhase.LISTENING, phase)
+            assertEquals(queue[expected], ui.track)
+            assertEquals(0, engine.turn.from)
+            assertEquals(null, engine.turn.after)
+            assertEquals(setOf(3), mistakes.list.value.map { it.word }.toSet())
+            recite.close()
+        }
+    }
+
     @Test fun a_surah_goes_round_until_one_whole_pass_is_clean_and_then_on() {
         tracks = queue + trackOf(84, 1)
         repeat(ReciteRepeat.SURAH, ReciteUntil.CLEAN)

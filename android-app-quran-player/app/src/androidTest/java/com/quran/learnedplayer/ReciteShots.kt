@@ -41,6 +41,7 @@ import java.io.File
 class ReciteShots : BaseAppTest() {
     private val engines = mutableListOf<FakeEngine>()
     private val clips = FakeClips()
+    private val mic = FakeMicrophone()
     private var modelHere = false
     private val args = InstrumentationRegistry.getArguments()
     private val id = AyahMapping.surahAyahToGlobal(67, 1)
@@ -49,6 +50,7 @@ class ReciteShots : BaseAppTest() {
 
     override fun beforeLaunch() {
         PlayerSettings.lastGlobalId = id
+        PlayerSettings.reciteOptions = ReciteOptions()
         val lang = args.getString("lang") ?: "en"
         PlayerSettings.uiLanguage = lang
         UiStrings.use(InstrumentationRegistry.getInstrumentation().targetContext, lang)
@@ -56,7 +58,7 @@ class ReciteShots : BaseAppTest() {
         args.getString("scene")?.let { PlayerSettings.playerBackground = it }
         ReciteViewModel.partsForTest = { app ->
             ReciteParts(
-                AppPlayer(app), MistakesStore.of(app), MistakesStore.checksOf(app), clips, FakeMicrophone(),
+                AppPlayer(app), MistakesStore.of(app), MistakesStore.checksOf(app), clips, mic,
                 newEngine = { FakeEngine().also { engines += it } },
                 supported = { true }, online = { true }, modelIsHere = { modelHere }, download = {},
             )
@@ -73,6 +75,7 @@ class ReciteShots : BaseAppTest() {
         // The test holds the frame clock: move it along with real time, or the screen is an old one.
         repeat(8) {
             Thread.sleep(100)
+            composeRule.runOnUiThread { if (mic.openNow > 0) mic.say() } // silent, it would be taken for lost
             composeRule.mainClock.advanceTimeBy(100)
         }
         composeRule.waitForIdle()
@@ -112,7 +115,16 @@ class ReciteShots : BaseAppTest() {
         shot("2c-dimmed-with-translation")
         PlayerSettings.showAyahTranslation = false
         PlayerSettings.showWordTranslations = false
-        composeRule.runOnUiThread { ReciteOptions().let { PlayerSettings.reciteOptions = it } }
+        composeRule.onNodeWithTag(TAG_RECITE_OPTIONS).performClick()
+        for (tag in listOf(ReciteWords.HIDDEN, ReciteRepeat.AYAH, ReciteUntil.CLEAN)) composeRule.onNodeWithTag(reciteOptionTag(tag)).performScrollTo().performClick()
+        composeRule.onNodeWithTag(TAG_RECITE_OPTIONS_DONE).performClick()
+        repeat(3) {
+            hears { update("CCCCMCCCC", Act("mistake", 4)) }
+            composeRule.runOnUiThread { clips.end() }
+            hears { update("----CCCCC", Act("next")) }
+        }
+        hears { update("CCCC.....") }
+        shot("2d-three-tries")
         hears { update("CCCCMCC..", Act("mistake", 4)) }
         shot("3-correcting")
         composeRule.runOnUiThread { clips.end() }

@@ -629,10 +629,34 @@ export class PlayerEngine extends EventTarget {
 
   /** The ayah stepAyah(1) would go to, or null at the end of a list or the Qur'an, looping or not. */
   get following() {
-    if (this.index + 1 < this.queue.length) return this.queue[this.index + 1];
+    return this.queue[this.index + 1] ?? this.nextSurahStart;
+  }
+
+  /** The first ayah after this surah, likewise. */
+  get afterSurah() {
+    return this.queue.find((t) => t.globalId > this.track.globalId && t.surah !== this.track.surah) ?? this.nextSurahStart;
+  }
+
+  /** The ayahs of the surah on screen that are in the queue. */
+  get surahTracks() {
+    return this.queue.filter((t) => t.surah === this.track.surah);
+  }
+
+  get nextSurahStart() {
     if (this.mode !== PlaybackMode.FULL_SURAH || this.repeat === RepeatMode.SURAH) return null;
     const next = QueueBuilder.nextSurahAll(this.surah);
     return next > this.surah ? QueueBuilder.surahAllAyahs(next)[0] : null;
+  }
+
+  /** Shows one of those ayahs without playing it (Recite & review). */
+  moveTo(track) {
+    if (track.globalId === this.track?.globalId) return;
+    if (!this.queue.some((t) => t.globalId === track.globalId)) {
+      if (this.mode !== PlaybackMode.FULL_SURAH) return;
+      this.surah = track.surah;
+      this.queue = QueueBuilder.surahAllAyahs(track.surah);
+    }
+    this.loadIndex(this.queue.findIndex((t) => t.globalId === track.globalId), { autoplay: false, starting: false });
   }
 
   /** Word mode's "edge pages" and Android's skipAyah. */

@@ -59,6 +59,11 @@ object ReciteTexts {
         else -> tx("Part of this word sounded different from what was expected.")
     }
 
+    /** Said with the way on from an ayah or a surah that had a mistake in it every time. */
+    fun tries(options: ReciteOptions, n: Int) =
+        if (options.repeat == ReciteRepeat.AYAH) tx("You have recited this ayah {0} times. Try again, or go on to the next.", n)
+        else tx("You have recited this surah {0} times. Try again, or go on to the next.", n)
+
     /** Never says that mistakes were corrected while any word is still wrong or in doubt. */
     fun summary(marks: List<Mark?>, help: ReciteController.Help): String {
         fun has(r: WordResult) = marks.any { it?.result == r }

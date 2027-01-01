@@ -534,8 +534,9 @@ changes both apps; `ReciteDataTest` checks the pins and the word counts of all 6
 - The page follows the last *confirmed* word, not the first covered one: an unclear word can stay covered,
   and following it stopped a long ayah from scrolling. Once two later words are right it is uncovered as
   *not sure* (`unsure`), never as correct, and never noted as a mistake.
-- Covered if and only if the ayah is learned (`ReciteParts.isLearned`, `ReciteUi.reading`); otherwise its words are
+- Covered if and only if the ayah is learned and the words are not chosen to stay in sight (`ReciteParts.isLearned`, `ReciteUi.reading`); otherwise its words are
   dimmed (`toRead`) and read aloud, with nothing to tap and nothing noted as forgotten.
+- `ReciteOptions` (words dimmed, repeat) are in the panel; while they are open (`choosing`) no sound goes to the engine.
 - Tapping any covered word shows the next one (`askToPeek`; a screen reader finds one button, on the first of
   them). Back and the header's microphone show the marks first while reciting (`back()`), then leave.
 - `peek()` shows the next word at the student's request and notes it (`Reason.PEEKED`) at once, in the same turn.

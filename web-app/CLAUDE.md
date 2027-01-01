@@ -154,7 +154,7 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
 - **One way to end: Finish.** While reciting there is no Close: `back()` (Escape, the header's microphone;
   on Android also Back) shows the marks first, or a mistake not yet acted on would be lost. A second press
   leaves, and so does the first when nothing was recited.
-- **Covered if and only if the ayah is in the learned list** (`reading`, decided afresh for each ayah and each
+- **Covered if and only if the ayah is in the learned list** and the words are not chosen to stay in sight (`reading`, decided afresh for each ayah and each
   attempt). Another is read aloud: its words are dimmed (`.to-read`, on the page's own colour so that 4.5:1
   holds over any picture) until recited, there is no tip or look at the next word, and a word given to a
   reader who paused is not noted as forgotten. Everything else, mistakes included, is the same.
@@ -165,6 +165,14 @@ or the worker's messages changes both apps: run the Android unit tests too. Its 
 - **Whichever way it ends, `keepMistakes()`** puts what was already heard to be wrong in the list (`close()`,
   `message()`), but not the last word heard, which may have been cut short. `noteGiven()` does the same for a
   word that was given: it runs before every `given = -1`.
+- **The options** (`core/reciteOptions.js`, Android `recite/ReciteOptions.kt`; change both, with their tests) are in the
+  panel, not over it, so that the ayah shows what is being chosen. While they are open (`choosing`) no sound goes to
+  the engine, so the audio's clock stands still, and what was heard just before is acted on once they close. Left alone
+  they change nothing. Until the student stops is the default, until no mistakes is theirs to choose (the owner's choices).
+- A repeat goes on in the same engine session too. A time round has a mistake in it if a word was wrong, given or looked
+  at, or if it was begun from a later word; *not sure* is none. `pass` is this time round the surah, `tries` the times
+  round with a mistake. A surah on repeat skips the `UNAVAILABLE` ayahs. With a repeat on, a word wrong a third time is
+  passed over (`passOver()`) instead of ending it, because it may be the app that mishears.
 - The card that offers the list lies over the top of the ayah, never over the header (its microphone is the
   way out) or the results.
 - `peek()` uncovers the next word at the student's request and notes it at once, in the

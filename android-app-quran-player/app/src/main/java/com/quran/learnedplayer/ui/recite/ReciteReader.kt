@@ -5,12 +5,14 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,6 +46,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.quran.learnedplayer.recite.RecitePhase
@@ -117,7 +120,15 @@ private fun arabicNumber(n: Int) = n.toString().map { '٠' + (it - '0') }.joinTo
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, onPeek: () -> Unit, modifier: Modifier = Modifier) {
+fun ReciteReader(
+    ui: ReciteUi,
+    onSelect: (Int) -> Unit,
+    onPeek: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** Each word's meaning, and the ayah's, while the words are chosen to stay in sight: they would give a hidden one away. */
+    meanings: List<String?>? = null,
+    translation: (@Composable () -> Unit)? = null,
+) {
     BoxWithConstraints(modifier.testTag(TAG_RECITE_READER)) {
         val least = maxHeight
         key(ui.track.globalId) {
@@ -138,16 +149,19 @@ fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, onPeek: () -> Unit, modi
                 Modifier.verticalScroll(scroll).onPlaced { page[0] = it }.fillMaxWidth().heightIn(min = least).padding(horizontal = 16.dp, vertical = 24.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                        ui.words.forEachIndexed { i, word ->
-                            Word(
-                                ui, i, word, onSelect, onPeek,
-                                Modifier.onPlaced { places[i] = it },
-                            )
+                Column {
+                    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+                        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                            ui.words.forEachIndexed { i, word ->
+                                Word(
+                                    ui, i, word, meanings?.getOrNull(i), onSelect, onPeek,
+                                    Modifier.onPlaced { places[i] = it },
+                                )
+                            }
+                            QuranText(arabicNumber(ui.track.ayah), WORD_SIZE, Modifier.padding(horizontal = 5.dp))
                         }
-                        QuranText(arabicNumber(ui.track.ayah), WORD_SIZE, Modifier.padding(horizontal = 5.dp))
                     }
+                    translation?.invoke()
                 }
             }
         }
@@ -155,7 +169,7 @@ fun ReciteReader(ui: ReciteUi, onSelect: (Int) -> Unit, onPeek: () -> Unit, modi
 }
 
 @Composable
-private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, onPeek: () -> Unit, place: Modifier) {
+private fun Word(ui: ReciteUi, i: Int, word: String, meaning: String?, onSelect: (Int) -> Unit, onPeek: () -> Unit, place: Modifier) {
     val covered = i in ui.covered
     val mark = if (ui.phase == RecitePhase.RESULTS) ui.marks?.getOrNull(i) else null
     val shape = RoundedCornerShape(8.dp)
@@ -209,17 +223,23 @@ private fun Word(ui: ReciteUi, i: Int, word: String, onSelect: (Int) -> Unit, on
             )
             .padding(horizontal = 3.dp),
     ) {
-        QuranText(
-            word,
-            WORD_SIZE,
-            Modifier
-                .alpha(if (covered) 0f else 1f)
-                .then(if (label != null) Modifier.clearAndSetSemantics {} else Modifier),
-            color = when {
-                i in ui.toRead -> toReadColour(currentPalette)
-                mark?.result == WordResult.NOT_REACHED -> TextMuted
-                else -> TextPrimary
-            },
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            QuranText(
+                word,
+                WORD_SIZE,
+                Modifier
+                    .alpha(if (covered) 0f else 1f)
+                    .then(if (label != null) Modifier.clearAndSetSemantics {} else Modifier),
+                color = when {
+                    i in ui.toRead -> toReadColour(currentPalette)
+                    mark?.result == WordResult.NOT_REACHED -> TextMuted
+                    else -> TextPrimary
+                },
+            )
+            if (meaning != null) Text(
+                meaning, style = MaterialTheme.typography.labelSmall, color = TextMuted, textAlign = TextAlign.Center,
+                modifier = Modifier.widthIn(max = 120.dp).then(if (label != null) Modifier.clearAndSetSemantics {} else Modifier),
+            )
+        }
     }
 }

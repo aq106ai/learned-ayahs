@@ -9,6 +9,10 @@ import com.quran.learnedplayer.data.HiddenContent
 import com.quran.learnedplayer.data.Reciter
 import com.quran.learnedplayer.data.SurahNames
 import com.quran.learnedplayer.data.WordReciter
+import com.quran.learnedplayer.recite.ReciteOptions
+import com.quran.learnedplayer.recite.ReciteRepeat
+import com.quran.learnedplayer.recite.ReciteUntil
+import com.quran.learnedplayer.recite.ReciteWords
 import com.quran.learnedplayer.ui.theme.applyAppTheme
 import com.quran.learnedplayer.ui.theme.applyPlayerBackground
 import com.quran.learnedplayer.ui.theme.snapAppearance
@@ -166,6 +170,9 @@ object PlayerSettings {
     private const val KEY_TAP_TO_ADVANCE = "tap_to_advance"
     private const val KEY_TAP_ASKS = "tap_asks"
     private const val KEY_RECITE = "recite"
+    private const val KEY_RECITE_WORDS = "recite_words"
+    private const val KEY_RECITE_REPEAT = "recite_repeat"
+    private const val KEY_RECITE_UNTIL = "recite_until"
     private const val KEY_MICROPHONE_REFUSED = "microphone_refused"
     private const val KEY_RECITE_TIPS = "recite_tips"
     private const val KEY_PLAYBACK_MODE = "playback_mode"
@@ -399,6 +406,25 @@ object PlayerSettings {
         set(value) {
             _recite.value = value
             prefs?.edit()?.putBoolean(KEY_RECITE, value)?.apply()
+        }
+
+    /** Chosen in Recite & review's own panel. A value it does not know is the one from before there was a choice. */
+    var reciteOptions: ReciteOptions
+        get() {
+            val plain = ReciteOptions()
+            fun saved(key: String) = prefs?.getString(key, null)
+            return ReciteOptions(
+                words = ReciteWords.entries.find { it.name == saved(KEY_RECITE_WORDS) } ?: plain.words,
+                repeat = ReciteRepeat.entries.find { it.name == saved(KEY_RECITE_REPEAT) } ?: plain.repeat,
+                until = ReciteUntil.entries.find { it.name == saved(KEY_RECITE_UNTIL) } ?: plain.until,
+            )
+        }
+        set(value) {
+            prefs?.edit()
+                ?.putString(KEY_RECITE_WORDS, value.words.name)
+                ?.putString(KEY_RECITE_REPEAT, value.repeat.name)
+                ?.putString(KEY_RECITE_UNTIL, value.until.name)
+                ?.apply()
         }
 
     /** How often Recite & review has said how to see the next word (ReciteController). */

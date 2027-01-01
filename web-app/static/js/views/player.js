@@ -652,6 +652,8 @@ export function playerView({ store, engine, server, go, guide, byLink = false })
       mistakes: () => store.mistakes.length,
       checks: () => store.checks.length,
       isLearned: (id) => store.learned.has(id),
+      options: () => store.settings,
+      setOption: (key, value) => store.setSetting(key, value),
       onMistake: ({ id, word, kind, wav, again }) => {
         const key = mistakeKey(id, word);
         const listed = store.mistakes.find((m) => m.id === id && m.word === word);

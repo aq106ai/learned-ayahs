@@ -264,7 +264,7 @@ private fun WholeAyahReader(
  * the main thread: the first call reads the whole edition, or downloads it.
  */
 @Composable
-private fun rememberAyahTranslation(state: PlayerUiState): String? {
+internal fun rememberAyahTranslation(state: PlayerUiState): String? {
     val show by PlayerSettings.showAyahTranslationFlow.collectAsState()
     val edition by PlayerSettings.translationEditionFlow.collectAsState()
     val track = state.currentTrack
@@ -282,7 +282,7 @@ private fun rememberAyahTranslation(state: PlayerUiState): String? {
 }
 
 @Composable
-private fun AyahTranslation(text: String, fontScale: Float = 1f) {
+internal fun AyahTranslation(text: String, fontScale: Float = 1f) {
     Text(
         text = text,
         color = TextPrimary.copy(alpha = 0.92f),

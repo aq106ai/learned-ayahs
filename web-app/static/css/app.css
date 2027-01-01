@@ -1942,6 +1942,32 @@ details.group summary::-webkit-details-marker {
 .recite-foot .btn.primary:hover {
   background: var(--accent-2);
 }
+/* The options, beside Finish, and a way on when every try had a mistake in it. */
+.recite-foot .icon-only {
+  min-width: 48px;
+  width: 48px;
+  padding: 0;
+}
+.recite-foot.three .btn:not(.icon-only, .recite-peek) {
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+.recite-option {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  width: 100%;
+  max-width: 420px;
+  text-align: start;
+}
+.recite-option .label {
+  font-weight: 600;
+}
+.recite-option .chip {
+  min-height: 40px;
+}
 /* The two ways on from the results: side by side, or one above the other when large text needs it. */
 .recite-foot :is(.wide, .narrow) {
   min-height: 56px;

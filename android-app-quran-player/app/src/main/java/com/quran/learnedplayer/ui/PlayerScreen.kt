@@ -117,8 +117,11 @@ import com.quran.learnedplayer.ui.common.SidePanelEdge
 import com.quran.learnedplayer.ui.home.ChooseButton
 import com.quran.learnedplayer.ui.player.BackgroundSheet
 import com.quran.learnedplayer.ui.player.ShareDialog
+import com.quran.learnedplayer.recite.ReciteController
 import com.quran.learnedplayer.recite.ReciteTexts
+import com.quran.learnedplayer.recite.ReciteUi
 import com.quran.learnedplayer.recite.ReciteViewModel
+import com.quran.learnedplayer.recite.ReciteWords
 import com.quran.learnedplayer.ui.recite.MistakesPanel
 import com.quran.learnedplayer.ui.recite.ReciteLifecycle
 import com.quran.learnedplayer.ui.recite.RecitePanel
@@ -429,7 +432,7 @@ fun PlayerScreen(
                         // screen and shows above the controls instead.
                         state.error != null && state.tracks.isEmpty() -> CenteredMessage { ErrorContent(state, onBrowseSurahs) }
                         state.tracks.isEmpty() -> CenteredMessage { EmptyContent(onChoose, onBrowseSurahs) }
-                        reciting != null -> ReciteReader(reciting!!, onSelect = recite::select, onPeek = recite::peek, modifier = Modifier.fillMaxSize())
+                        reciting != null -> Reciting(reciting!!, recite, state)
                         else -> AyahReaderContent(
                             state = state,
                             wordByWord = wordByWord,
@@ -1201,4 +1204,18 @@ private fun ModeChip(
             )
         }
     }
+}
+
+/** The ayah being recited, with the translations the player shows when its words are chosen to stay in sight. */
+@Composable
+private fun Reciting(ui: ReciteUi, recite: ReciteController, state: PlayerUiState) {
+    val inSight = ui.options.words == ReciteWords.DIMMED && state.currentTrack?.globalId == ui.track.globalId
+    val withMeanings by PlayerSettings.showWordTranslationsFlow.collectAsState()
+    val translation = if (inSight) rememberAyahTranslation(state) else null
+    val meanings = state.ayahWords.filter { !it.isEnd }.map { it.translation }
+    ReciteReader(
+        ui, onSelect = recite::select, onPeek = recite::peek, modifier = Modifier.fillMaxSize(),
+        meanings = meanings.takeIf { inSight && withMeanings && it.size == ui.words.size },
+        translation = translation?.let { { AyahTranslation(it) } },
+    )
 }

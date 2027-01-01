@@ -84,6 +84,10 @@ covered, and each word is uncovered as it is heard.
 - **If you are stuck for seven seconds**, the next word is played, and it listens on from there. After
   the second time for the same word it stops. To see it sooner, tap the covered
   words. It is kept under Mistakes to review.
+- **Options**, beside Finish. **Words** are hidden, or dimmed: in sight until you recite them, with the
+  translation you have chosen. **Repeat** keeps you on the ayah, or goes round its surah, until you stop or
+  until there are no mistakes (a word you looked at or were given counts as one, a word that was not clear does
+  not). After three tries there is a button to go on. It does not listen while they are open.
 - **When you press Finish**, each word is marked **correct**, **mistake**, **not reached** or **not sure**.
   It also stops at the end of your list, or when nothing is heard for a while.
 - **Mistakes to review**, in the results and the player's menu, lists the words that were wrong or

@@ -39,8 +39,11 @@ import androidx.compose.material.icons.filled.Headphones
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -82,6 +85,10 @@ import com.quran.learnedplayer.player.PlayerSettings
 import com.quran.learnedplayer.recite.Mark
 import com.quran.learnedplayer.recite.ReciteController
 import com.quran.learnedplayer.recite.ReciteModel
+import com.quran.learnedplayer.recite.ReciteOptions
+import com.quran.learnedplayer.recite.ReciteRepeat
+import com.quran.learnedplayer.recite.ReciteUntil
+import com.quran.learnedplayer.recite.ReciteWords
 import com.quran.learnedplayer.recite.RecitePhase
 import com.quran.learnedplayer.recite.ReciteTexts
 import com.quran.learnedplayer.recite.ReciteUi
@@ -115,6 +122,11 @@ const val TAG_RECITE_FROM = "recite_from"
 const val TAG_RECITE_AGAIN = "recite_again"
 const val TAG_RECITE_NEXT = "recite_next"
 const val TAG_RECITE_MISTAKES = "recite_mistakes"
+const val TAG_RECITE_OPTIONS = "recite_options"
+const val TAG_RECITE_OPTIONS_DONE = "recite_options_done"
+const val TAG_RECITE_TRIES = "recite_tries"
+const val TAG_RECITE_ONWARD = "recite_onward"
+fun reciteOptionTag(choice: Enum<*>) = "recite_option_${choice.javaClass.simpleName}_${choice.name}"
 
 /**
  * Ties a recitation to the player's screen: it stops when the app is out of sight and is gone, with
@@ -201,7 +213,7 @@ private fun Said(ui: ReciteUi, controller: ReciteController, mistakes: Int, chec
         Box(Modifier.padding(horizontal = clear).heightIn(min = if (steady) twoLines else 30.dp), contentAlignment = Alignment.Center) {
             // One node for as long as the panel is up, or screen readers would miss its changes.
             Text(
-                ui.status,
+                if (ui.choosing) tx("Options") else ui.status,
                 style = style,
                 fontWeight = FontWeight.SemiBold,
                 textAlign = TextAlign.Center,
@@ -214,6 +226,11 @@ private fun Said(ui: ReciteUi, controller: ReciteController, mistakes: Int, chec
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
+            if (ui.choosing) {
+                Options(ui.options, controller::choose)
+                return@Column
+            }
+            ui.tries?.let { Small(ReciteTexts.tries(ui.options, it), Modifier.testTag(TAG_RECITE_TRIES)) }
             ui.note?.let { Small(it, Modifier.testTag(TAG_RECITE_NOTE)) }
             when (ui.phase) {
                 RecitePhase.CONSENT -> Consent()
@@ -271,6 +288,46 @@ private fun Listening(ui: ReciteUi, controller: ReciteController) {
             tx("Stuck? Tap the covered words to see the next one."),
             Modifier.alpha(if (ui.tip == Tip.DONE) 0f else 1f).clearAndSetSemantics { if (ui.tip == Tip.SHOWN) testTag = TAG_RECITE_TIP },
         )
+    }
+}
+
+/** In the panel and not over it, so that hidden and dimmed can be seen on the ayah while choosing. */
+@Composable
+private fun Options(now: ReciteOptions, choose: (ReciteOptions) -> Unit) {
+    OptionRow(
+        tx("Words"), now.words, listOf(ReciteWords.HIDDEN to tx("Hidden"), ReciteWords.DIMMED to tx("Dimmed")),
+    ) { choose(now.copy(words = it)) }
+    OptionRow(
+        tx("Repeat"), now.repeat, listOf(ReciteRepeat.OFF to tx("Off"), ReciteRepeat.AYAH to tx("Ayah"), ReciteRepeat.SURAH to tx("Surah")),
+    ) { choose(now.copy(repeat = it)) }
+    if (now.repeat != ReciteRepeat.OFF) OptionRow(
+        tx("Repeat until"), now.until, listOf(ReciteUntil.STOP to tx("I stop"), ReciteUntil.CLEAN to tx("No mistakes")),
+    ) { choose(now.copy(until = it)) }
+    Small(tx("Not listening while the options are open."))
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun <T : Enum<T>> OptionRow(label: String, now: T, choices: List<Pair<T, String>>, choose: (T) -> Unit) {
+    FlowRow(
+        Modifier.widthIn(max = 420.dp).fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = TextPrimary, modifier = Modifier.align(Alignment.CenterVertically).padding(end = 12.dp))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            choices.forEach { (choice, text) ->
+                FilterChip(
+                    selected = choice == now,
+                    onClick = { choose(choice) },
+                    label = { Text(text) },
+                    modifier = Modifier.testTag(reciteOptionTag(choice)),
+                    colors = FilterChipDefaults.filterChipColors(
+                        containerColor = Border, labelColor = TextPrimary, selectedContainerColor = AccentGreen, selectedLabelColor = OnAccentGreen,
+                    ),
+                )
+            }
+        }
     }
 }
 
@@ -335,11 +392,25 @@ private fun Actions(ui: ReciteUi, controller: ReciteController) {
             RecitePhase.READY -> Main(tx("Start reciting"), Icons.Filled.Mic, TAG_RECITE_START, Alone, controller::beginNow)
             // One place throughout.
             RecitePhase.STARTING, RecitePhase.LISTENING, RecitePhase.CORRECTING, RecitePhase.CHECKING -> {
+                if (ui.choosing) return@Box Main(tx("Done"), null, TAG_RECITE_OPTIONS_DONE, Alone, controller::closeOptions)
                 val label = tx("Finish and see your marks")
-                Plain(
-                    tx("Finish"), Icons.Filled.Stop, TAG_RECITE_STOP, Alone.semantics { contentDescription = label },
-                    enabled = reciting, onClick = settled(controller::stop),
-                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    IconButton(controller::openOptions, Modifier.size(48.dp).testTag(TAG_RECITE_OPTIONS), enabled = reciting) {
+                        Icon(Icons.Filled.Tune, contentDescription = tx("Options"), tint = TextPrimary.copy(alpha = if (reciting) 1f else 0.45f))
+                    }
+                    val finish: @Composable (Modifier) -> Unit = {
+                        Plain(
+                            tx("Finish"), Icons.Filled.Stop, TAG_RECITE_STOP, it.semantics { contentDescription = label },
+                            enabled = reciting, onClick = settled(controller::stop),
+                        )
+                    }
+                    if (ui.tries == null) finish(Alone)
+                    else Two(
+                        finish,
+                        { Plain(if (ui.options.repeat == ReciteRepeat.AYAH) tx("Next ayah") else tx("Next surah"), null, TAG_RECITE_ONWARD, it, onClick = settled(controller::leaveBehind)) },
+                        least = 228.dp, split = 1f, gap = 8.dp,
+                    )
+                }
             }
             RecitePhase.RESULTS -> Two(
                 { Main(tx("Try again"), Icons.Filled.Refresh, TAG_RECITE_AGAIN, it, settled(controller::tryAgain)) },

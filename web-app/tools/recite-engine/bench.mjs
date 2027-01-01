@@ -451,15 +451,17 @@ function liveReport(clips) {
   return table(rows);
 }
 
-/** Whole passages, [surah, first, last], and the silence between their ayahs in ms. */
-const RUNS = [[74, 1, 25, 100], [83, 1, 20, 100], [19, 1, 12, 700], [89, 1, 20, 0]];
+/** Whole passages, [surah, first, last], the silence between their ayahs in ms, and how often they are recited over. */
+const RUNS = [[74, 1, 25, 100], [83, 1, 20, 100], [19, 1, 12, 700], [89, 1, 20, 0], [112, 1, 4, 100, 8], [83, 1, 1, 100, 15], [67, 1, 2, 700, 6]];
+const ayahsOf = ([, first, last, , times = 1]) => Array.from({ length: times }, () => Array.from({ length: last - first + 1 }, (_, i) => first + i)).flat();
 
 /** The recordings joined up, with the silence at their ends cut away, and when each ayah ends. */
-async function joined(reciter, [surah, first, last, gap]) {
+async function joined(reciter, passage) {
+  const [surah, , , gap] = passage;
   const { folder } = RECITERS.find((r) => r.key === reciter);
   const parts = [silence(500)];
   const ends = [];
-  for (let ayah = first; ayah <= last; ayah++) {
+  for (const ayah of ayahsOf(passage)) {
     const path = audioPath(folder, file(`${surah}:${ayah}`));
     await download(`${REMOTE.everyayah}/${folder}/${file(`${surah}:${ayah}`)}`, path);
     const pcm = await decode(path);
@@ -477,11 +479,12 @@ async function run(tier, reciter, passage) {
   const { createTilawa } = await import('@tilawa/core/node');
   const { audio, ends } = await joined(reciter, passage);
   const session = (await createTilawa({ ...ENGINE, tier })).startMemorization({ surah, fromAyah: first, toAyah: Math.min(last, first + 9) });
-  const out = { ayahs: last - first + 1, done: 0, unsure: 0, late: [], stopped: null };
-  let ayah = first;
+  const ayahs = ayahsOf(passage);
+  const out = { ayahs: ayahs.length, done: 0, unsure: 0, late: [], stopped: null };
+  let ayah = ayahs[0];
   let since = -1;
   let previous = '';
-  for (let i = 0; i < audio.length && ayah <= last; i += 1365) {
+  for (let i = 0; i < audio.length && out.done < ayahs.length; i += 1365) {
     await session.pushAudio(audio.slice(i, i + 1365), RATE);
     const heard = session.evidence().flatMap((e) => e.phonemes).filter((x) => x.start > since);
     const final = heard.findLast((x) => x.p !== '|');
@@ -493,10 +496,10 @@ async function run(tier, reciter, passage) {
     if (did.type !== 'next') { out.stopped = `${surah}:${ayah} ${did.type}${did.word === undefined ? '' : ` at word ${did.word + 1}`}`; break; }
     out.done++;
     out.unsure += judged.words.filter((w) => w.result !== WordResult.CORRECT).length;
-    out.late.push(session.now() - ends[ayah - first]);
+    out.late.push(session.now() - ends[out.done - 1]);
     since = judged.endFrame;
     previous = words.map((w) => w.p).join('');
-    ayah++;
+    ayah = ayahs[out.done];
   }
   return out;
 }
@@ -594,11 +597,11 @@ if (args.run) {
   const done = await pool(jobs.map(({ tier, reciter, n }) => () => child(['--run', `${tier} ${reciter} ${n}`])), Number(args.jobs));
   const rows = [['Model', 'Passage', 'Silence between ayahs', 'Ayahs gone through', 'Words "not sure"', 'On to the next, after the ayah ended (median, latest)', 'Stopped at']];
   for (const tier of args.tiers.split(',')) {
-    RUNS.forEach(([surah, first, last, gap], n) => {
+    RUNS.forEach(([surah, first, last, gap, times = 1], n) => {
       const mine = done.filter((_, i) => jobs[i].tier === tier && jobs[i].n === n);
       const sum = (key) => mine.reduce((t, d) => t + d[key], 0);
       const late = mine.flatMap((d) => d.late).sort((a, b) => a - b);
-      rows.push([tier, `${surah}:${first}-${last}`, `${gap / 1000} s`, `${sum('done')}/${sum('ayahs')}`, sum('unsure'), `${(late[late.length >> 1] / 1000).toFixed(1)} s, ${(late.at(-1) / 1000).toFixed(1)} s`, mine.flatMap((d, i) => (d.stopped ? [`${d.stopped} (${args.reciters.split(',')[i]})`] : [])).join(', ') || '-']);
+      rows.push([tier, `${surah}:${first}-${last}${times > 1 ? `, ${times} times` : ''}`, `${gap / 1000} s`, `${sum('done')}/${sum('ayahs')}`, sum('unsure'), `${(late[late.length >> 1] / 1000).toFixed(1)} s, ${(late.at(-1) / 1000).toFixed(1)} s`, mine.flatMap((d, i) => (d.stopped ? [`${d.stopped} (${args.reciters.split(',')[i]})`] : [])).join(', ') || '-']);
     });
   }
   console.log(table(rows));

@@ -42,6 +42,7 @@ class ReciteControllerTest {
     private lateinit var checks: MistakesStore
     private lateinit var recite: ReciteController
     private var tipsSeen = 0
+    private var options = ReciteOptions()
     private var learned: (Int) -> Boolean = { true }
 
     /** Three ayahs of four words each. */
@@ -52,6 +53,7 @@ class ReciteControllerTest {
         var pauses = 0
         override var isPlaying = false
         override val following get() = tracks.getOrNull(tracks.indexOf(at) + 1)
+        override fun around(track: AyahTrack) = Around(tracks.filter { it.surah == track.surah }, following, tracks.firstOrNull { it.globalId > track.globalId && it.surah != track.surah })
         override fun words(surah: Int, ayah: Int) = List(4) { "w$ayah.$it" }
         override fun moveTo(track: AyahTrack) {
             recite.playerChanged(at.globalId, isPlaying) // an opening clip cut short is told before the ayah changes
@@ -73,7 +75,7 @@ class ReciteControllerTest {
                 player, mistakes, checks, clips, mic,
                 newEngine = { FakeEngine().also { engines += it; it.prepareEngine() } },
                 supported = { supported }, online = { online }, modelIsHere = { modelHere }, download = { download(it) },
-                tipsSeen = ::tipsSeen, isLearned = { learned(it) },
+                tipsSeen = ::tipsSeen, isLearned = { learned(it) }, options = ::options,
             ),
             scope,
         )
@@ -1281,5 +1283,216 @@ class ReciteControllerTest {
         assertEquals(RecitePhase.LISTENING, phase)
         recite.clearMistakes()
         assertTrue(mistakes.list.value.isEmpty())
+    }
+
+    // -- options --------------------------------------------------------------------------------
+
+    private fun repeat(repeat: ReciteRepeat, until: ReciteUntil = ReciteUntil.STOP) { options = ReciteOptions(repeat = repeat, until = until) }
+
+    /** Three words right, the third wrong: played, recited again and right. */
+    private fun correctedAyah() {
+        engine.update("CCMC", mistake(2))
+        clips.end()
+        engine.update("--CC", next)
+    }
+
+    @Test fun while_the_options_are_open_nothing_is_listened_to_and_it_goes_on_from_the_same_word() {
+        listening()
+        engine.update("CC..")
+        mic.say()
+        val heard = engine.turn.samples
+        recite.openOptions()
+        assertTrue(ui.choosing)
+        repeat(100) { mic.say() }
+        assertEquals(heard, engine.turn.samples)
+        // What was said just before is heard late, and only acted on afterwards.
+        engine.update("CC..", paused(2))
+        assertEquals(RecitePhase.LISTENING, phase)
+        recite.peek()
+        assertTrue(ui.peeked.isEmpty())
+        recite.back()
+        assertFalse(ui.choosing)
+        assertEquals(RecitePhase.LISTENING, phase)
+        assertEquals(1, engine.turns.size)
+        assertEquals(setOf(2, 3), ui.covered)
+        mic.say()
+        assertTrue(engine.turn.samples > heard)
+        engine.update("CCCC", next)
+        assertEquals(queue[1], ui.track)
+    }
+
+    @Test fun options_opened_while_a_word_plays_stay_open_and_the_end_of_the_sound_closes_them() {
+        listening()
+        engine.update("CCMC", mistake(2))
+        recite.openOptions()
+        clips.end()
+        assertTrue(ui.choosing)
+        assertEquals(RecitePhase.LISTENING, phase)
+        mic.lose()
+        assertFalse(ui.choosing)
+        assertEquals(RecitePhase.CHECKING, phase)
+        assertEquals(0, mic.openNow)
+    }
+
+    /** With the microphone still giving sound, as it does; else the watch for a lost one ends it. */
+    private fun leave(ms: Long) = repeat((ms / 1000).toInt()) { scope.advanceTimeBy(1000); mic.say(10) }
+
+    @Test fun options_left_open_do_not_keep_the_microphone() {
+        listening()
+        recite.openOptions()
+        leave(ReciteController.OPTIONS_MS - 2000)
+        assertTrue(ui.choosing)
+        recite.closeOptions()
+        leave(5000)
+        assertEquals(RecitePhase.LISTENING, phase)
+        recite.openOptions()
+        leave(ReciteController.OPTIONS_MS + 1000)
+        assertEquals(RecitePhase.MESSAGE, phase)
+        assertEquals("idle", ui.problem)
+        assertEquals(0, mic.openNow)
+    }
+
+    @Test fun options_left_open_show_the_marks_of_what_was_recited() {
+        listening()
+        engine.update("CC..")
+        recite.openOptions()
+        leave(ReciteController.OPTIONS_MS + 1000)
+        assertEquals(RecitePhase.CHECKING, phase)
+        assertFalse(ui.choosing)
+        engine.done("CC..")
+        assertEquals(RecitePhase.RESULTS, phase)
+        assertEquals(0, mic.openNow)
+    }
+
+    @Test fun dimmed_words_stay_in_sight_and_mistakes_are_kept_all_the_same() {
+        listening()
+        recite.openOptions()
+        recite.choose(options.copy(words = ReciteWords.DIMMED))
+        recite.closeOptions()
+        assertEquals(ReciteWords.DIMMED, options.words)
+        assertTrue(ui.covered.isEmpty())
+        assertEquals(setOf(0, 1, 2, 3), ui.toRead)
+        engine.update("CMCC", mistake(1))
+        assertEquals(listOf(1), mistakes.list.value.map { it.word })
+        clips.end()
+        recite.openOptions()
+        recite.choose(options.copy(words = ReciteWords.HIDDEN))
+        assertEquals(setOf(2, 3), ui.covered)
+    }
+
+    @Test fun an_ayah_repeats_in_the_same_session_until_stopped() {
+        repeat(ReciteRepeat.AYAH)
+        listening()
+        repeat(5) { n ->
+            engine.update("CCCC", next, endFrame = 50 + n)
+            assertEquals(queue[0], ui.track)
+            assertEquals(50 + n, engine.turn.after)
+            assertEquals(setOf(0, 1, 2, 3), ui.covered)
+            assertNull(ui.tries)
+        }
+        assertEquals(1, mic.opened)
+        recite.stop()
+        engine.done("....", heardAny = false)
+        assertEquals(RecitePhase.RESULTS, phase)
+        assertEquals("CCCC", marks())
+        assertEquals(queue[0], player.at)
+    }
+
+    @Test fun no_mistakes_repeats_after_a_word_corrected_looked_at_or_given_but_not_after_an_unclear_one() {
+        repeat(ReciteRepeat.AYAH, ReciteUntil.CLEAN)
+        listening()
+        correctedAyah()
+        assertEquals(queue[0], ui.track)
+        mic.say(800) // a tap right after the ayah before would not count
+        recite.peek()
+        engine.update("CCCC", next)
+        assertEquals(1, mistakes.list.value.count { it.kind == Reason.PEEKED })
+        assertEquals(queue[0], ui.track)
+        engine.update("CC..", paused(2))
+        clips.end()
+        engine.update("--CC", next)
+        assertEquals(queue[0], ui.track)
+        engine.update("C?CC", next)
+        assertEquals(queue[1], ui.track)
+    }
+
+    @Test fun after_three_tries_there_is_a_way_on() {
+        repeat(ReciteRepeat.AYAH, ReciteUntil.CLEAN)
+        listening()
+        repeat(2) { correctedAyah() }
+        assertNull(ui.tries)
+        recite.leaveBehind()
+        assertEquals(queue[0], ui.track)
+        correctedAyah()
+        assertEquals(3, ui.tries)
+        engine.update("CM..")
+        recite.leaveBehind()
+        assertEquals(queue[1], ui.track)
+        assertEquals(queue[1], player.at)
+        assertEquals(RecitePhase.LISTENING, phase)
+        assertNull(engine.turn.after)
+        assertNull(ui.tries)
+        assertEquals(1, mic.openNow)
+    }
+
+    @Test fun a_word_that_stays_wrong_is_passed_over_when_something_repeats() {
+        repeat(ReciteRepeat.AYAH)
+        listening()
+        engine.update("CMCC", mistake(1))
+        clips.end()
+        repeat(2) { n ->
+            engine.update("-MCC", mistake(1))
+            assertEquals(if (n == 0) "83:1:1" else "83:1:2", clips.played.last())
+            clips.end()
+        }
+        assertEquals(2, engine.turn.from)
+        engine.update("--CC", next)
+        assertEquals(RecitePhase.LISTENING, phase)
+        assertEquals(queue[0], ui.track)
+        // The last word of the ayah has none after it: round again.
+        engine.update("CCCM", mistake(3))
+        clips.end()
+        repeat(2) { engine.update("---M", mistake(3)); if (phase == RecitePhase.CORRECTING) clips.end() }
+        assertEquals(setOf(0, 1, 2, 3), ui.covered)
+        assertEquals(setOf(1, 3), mistakes.list.value.map { it.word }.toSet())
+    }
+
+    @Test fun a_surah_goes_round_until_one_whole_pass_is_clean_and_then_on() {
+        tracks = queue + trackOf(84, 1)
+        repeat(ReciteRepeat.SURAH, ReciteUntil.CLEAN)
+        listening(2)
+        fun pass(vararg expected: Int) = expected.forEach { engine.update("CCCC", next); assertEquals(it, ui.track.ayah) }
+        pass(3, 1) // begun at the second: not a whole one
+        correctedAyah()
+        assertEquals(2, ui.track.ayah)
+        pass(3, 1, 2, 3)
+        assertEquals(83, ui.track.surah)
+        engine.update("CCCC", next)
+        assertEquals(trackOf(84, 1), ui.track)
+        assertEquals(trackOf(84, 1), player.at)
+    }
+
+    @Test fun a_surah_on_repeat_gets_past_an_ayah_that_cannot_be_recited() {
+        tracks = (5..7).map { trackOf(8, it) }
+        repeat(ReciteRepeat.SURAH)
+        player.at = tracks[0]
+        recite.start(player.at)
+        engine.update("CCCC", next)
+        assertEquals(7, ui.track.ayah)
+        engine.update("CCCC", next)
+        assertEquals(5, ui.track.ayah)
+        recite.stop()
+        engine.done("....", heardAny = false)
+        assertEquals(7, ui.track.ayah)
+        assertEquals(tracks[2], player.at)
+    }
+
+    @Test fun reciting_from_a_later_word_is_not_the_whole_ayah() {
+        repeat(ReciteRepeat.AYAH, ReciteUntil.CLEAN)
+        recite.start(queue[0], from = 2)
+        engine.update("--CC", next)
+        assertEquals(queue[0], ui.track)
+        engine.update("CCCC", next)
+        assertEquals(queue[1], ui.track)
     }
 }

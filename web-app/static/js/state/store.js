@@ -62,6 +62,10 @@ export const DEFAULT_SETTINGS = Object.freeze({
   // Recite & review, web only: shows the microphone button. Nothing is downloaded, and no
   // microphone opened, until it is pressed and the student agrees.
   recite: true,
+  // Its options (core/reciteOptions.js), chosen in its panel.
+  reciteWords: 'HIDDEN',
+  reciteRepeat: 'OFF',
+  reciteUntil: 'STOP',
   // Onboarding
   seenIntro: false,
   // The one-time tips: for someone with nothing marked, at the microphone and at Mark (views/firstTips.js) and

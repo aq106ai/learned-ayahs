@@ -27,8 +27,12 @@ import com.quran.learnedplayer.recite.FakeEngine
 import com.quran.learnedplayer.recite.FakeMicrophone
 import com.quran.learnedplayer.recite.MistakesStore
 import com.quran.learnedplayer.recite.Reason
+import com.quran.learnedplayer.recite.ReciteOptions
 import com.quran.learnedplayer.recite.ReciteParts
+import com.quran.learnedplayer.recite.ReciteRepeat
+import com.quran.learnedplayer.recite.ReciteUntil
 import com.quran.learnedplayer.recite.ReciteViewModel
+import com.quran.learnedplayer.recite.ReciteWords
 import com.quran.learnedplayer.recite.trackOf
 import com.quran.learnedplayer.service.PlayerStateHolder
 import com.quran.learnedplayer.ui.TAG_FULLSCREEN_NEXT
@@ -51,6 +55,9 @@ import com.quran.learnedplayer.ui.recite.TAG_RECITE_DOWNLOAD
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_FROM
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_HEAR
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_NEXT
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_ONWARD
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_OPTIONS
+import com.quran.learnedplayer.ui.recite.TAG_RECITE_OPTIONS_DONE
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_PANEL
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_START
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_STATUS
@@ -58,6 +65,7 @@ import com.quran.learnedplayer.ui.recite.TAG_RECITE_AGAIN
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_STOP
 import com.quran.learnedplayer.ui.recite.TAG_RECITE_TIP
 import com.quran.learnedplayer.ui.recite.reciteCoveredTag
+import com.quran.learnedplayer.ui.recite.reciteOptionTag
 import com.quran.learnedplayer.ui.recite.reciteWordTag
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -82,6 +90,7 @@ class ReciteTest : BaseAppTest() {
     override fun beforeLaunch() {
         PlayerSettings.lastGlobalId = id(112, 1)
         PlayerSettings.reciteTips = 0
+        PlayerSettings.reciteOptions = ReciteOptions()
         ReciteViewModel.partsForTest = { app ->
             ReciteParts(
                 AppPlayer(app), MistakesStore.of(app), MistakesStore.checksOf(app), clips, mic,
@@ -388,5 +397,44 @@ class ReciteTest : BaseAppTest() {
         assertTrue(SemanticsActions.OnClick in node.config)
         tap(TAG_RECITE_CLOSE)
         awaitTag(TAG_FULLSCREEN_NEXT)
+    }
+
+    @Test fun the_options_show_on_the_ayah_while_choosing_and_back_leaves_only_them() {
+        tap(TAG_RECITE)
+        awaitTag(reciteCoveredTag(0))
+        tap(TAG_RECITE_OPTIONS)
+        assertFalse(exists(TAG_RECITE_STOP))
+        assertFalse(exists(reciteOptionTag(ReciteUntil.STOP)))
+        tapInPanel(reciteOptionTag(ReciteWords.DIMMED))
+        awaitTag(reciteWordTag(0))
+        assertFalse(exists(reciteCoveredTag(0)))
+        tapInPanel(reciteOptionTag(ReciteRepeat.AYAH))
+        composeRule.onNodeWithTag(reciteOptionTag(ReciteUntil.STOP)).assertIsSelected()
+        tapInPanel(reciteOptionTag(ReciteUntil.CLEAN))
+        composeRule.runOnUiThread { mic.say() }
+        assertEquals(0, engine.turn.samples)
+        Espresso.pressBack()
+        awaitTag(TAG_RECITE_STOP)
+        assertEquals(ReciteOptions(ReciteWords.DIMMED, ReciteRepeat.AYAH, ReciteUntil.CLEAN), PlayerSettings.reciteOptions)
+        composeRule.runOnUiThread { mic.say() }
+        assertTrue(engine.turn.samples > 0)
+    }
+
+    @Test fun after_three_tries_with_a_mistake_there_is_a_button_to_go_on() {
+        PlayerSettings.reciteOptions = ReciteOptions(repeat = ReciteRepeat.AYAH, until = ReciteUntil.CLEAN)
+        tap(TAG_RECITE)
+        awaitTag(reciteCoveredTag(0))
+        repeat(3) {
+            assertFalse(exists(TAG_RECITE_ONWARD))
+            composeRule.runOnUiThread { engine.update("CCMC", Act("mistake", 2)) }
+            composeRule.runOnUiThread { clips.end() }
+            composeRule.runOnUiThread { engine.update("--CC", Act("next")) }
+            composeRule.waitForIdle()
+            assertEquals(1, PlayerStateHolder.uiState.value.currentTrack?.ayah)
+        }
+        choose(TAG_RECITE_ONWARD)
+        assertEquals(2, PlayerStateHolder.uiState.value.currentTrack?.ayah)
+        awaitTag(reciteCoveredTag(1))
+        assertFalse(exists(TAG_RECITE_ONWARD))
     }
 }

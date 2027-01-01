@@ -72,12 +72,26 @@ class AppPlayer(context: Context) : RecitePlayer {
     override val following: AyahTrack?
         get() {
             val state = PlayerStateHolder.uiState.value
-            state.tracks.getOrNull(state.currentIndex + 1)?.let { return it }
-            if (state.mode != PlaybackMode.FULL_SURAH || state.repeatMode == RepeatMode.SURAH) return null
-            val surah = state.currentTrack?.surah ?: return null
-            val next = QueueBuilder.nextSurahAll(surah)
-            return if (next > surah) QueueBuilder.surahAllAyahs(next).first() else null
+            return state.tracks.getOrNull(state.currentIndex + 1) ?: nextSurah()
         }
+
+    /** The first ayah of the next surah, when the player would go on to it. */
+    private fun nextSurah(): AyahTrack? {
+        val state = PlayerStateHolder.uiState.value
+        if (state.mode != PlaybackMode.FULL_SURAH || state.repeatMode == RepeatMode.SURAH) return null
+        val surah = state.currentTrack?.surah ?: return null
+        val next = QueueBuilder.nextSurahAll(surah)
+        return if (next > surah) QueueBuilder.surahAllAyahs(next).first() else null
+    }
+
+    override fun around(track: AyahTrack): Around {
+        val tracks = PlayerStateHolder.uiState.value.tracks
+        return Around(
+            surah = tracks.filter { it.surah == track.surah },
+            following = following,
+            beyond = tracks.firstOrNull { it.globalId > track.globalId && it.surah != track.surah } ?: nextSurah(),
+        )
+    }
 
     override val isPlaying get() = PlayerStateHolder.uiState.value.isPlaying
 

@@ -3943,5 +3943,90 @@
   "ur": "ترجمہ اور الفاظ کے معانی بھی اسی زبان میں ہو جاتے ہیں (عربی میں نہیں دکھائے جاتے)۔ نیچے آپ دوسرے چن سکتے ہیں۔",
   "ar": "تتبعها الترجمة ومعاني الكلمات (ولا تظهر مع العربية). ويمكنك اختيار غيرها أدناه.",
   "id": "Terjemahan dan arti kata mengikutinya (bahasa Arab tidak menampilkannya). Anda dapat memilih yang lain di bawah."
+ },
+ "Options": {
+  "ur": "اختیارات",
+  "ar": "الخيارات",
+  "id": "Pilihan"
+ },
+ "Words": {
+  "ur": "الفاظ",
+  "ar": "الكلمات",
+  "id": "Kata"
+ },
+ "Hidden": {
+  "ur": "چھپے ہوئے",
+  "ar": "مخفية",
+  "id": "Tersembunyi"
+ },
+ "Dimmed": {
+  "ur": "مدھم",
+  "ar": "باهتة",
+  "id": "Redup"
+ },
+ "Repeat until": {
+  "ur": "کب تک دہرائیں",
+  "ar": "التكرار حتى",
+  "id": "Ulangi sampai"
+ },
+ "I stop": {
+  "ur": "جب تک میں نہ روکوں",
+  "ar": "أوقفه بنفسي",
+  "id": "Saya berhenti"
+ },
+ "No mistakes": {
+  "ur": "جب تک غلطی رہے",
+  "ar": "تخلو من الأخطاء",
+  "id": "Tanpa kesalahan"
+ },
+ "Next surah": {
+  "ur": "اگلی سورت",
+  "ar": "السورة التالية",
+  "id": "Surah berikutnya"
+ },
+ "Not listening while the options are open.": {
+  "ur": "جب تک اختیارات کھلے ہیں، ایپ سن نہیں رہی۔",
+  "ar": "لا يستمع التطبيق ما دامت الخيارات مفتوحة.",
+  "id": "Tidak mendengarkan selama pilihan terbuka."
+ },
+ "Ready. The words stay in sight, dimmed until you recite them.": {
+  "ur": "تیار۔ الفاظ نظر آتے رہیں گے، اور جب تک آپ انہیں نہ پڑھیں مدھم رہیں گے۔",
+  "ar": "جاهز. تبقى الكلمات ظاهرة، باهتةً حتى تتلوها.",
+  "id": "Siap. Kata-katanya tetap terlihat, redup sampai Anda membacanya."
+ },
+ "Leave that word for now. Listen to the next one, then go on from it.": {
+  "ur": "اس لفظ کو ابھی رہنے دیں۔ اگلا لفظ سنیں، پھر وہیں سے آگے پڑھیں۔",
+  "ar": "اترك تلك الكلمة الآن. استمع إلى التي تليها، ثم أكمل منها.",
+  "id": "Tinggalkan dulu kata itu. Dengarkan kata berikutnya, lalu lanjutkan dari sana."
+ },
+ "Ayah {n}, once more": {
+  "ur": "آیت {n}، ایک بار پھر",
+  "ar": "الآية {n}، مرة أخرى",
+  "id": "Ayat {n}, sekali lagi"
+ },
+ "Ayah {0}, once more": {
+  "ur": "آیت {0}، ایک بار پھر",
+  "ar": "الآية {0}، مرة أخرى",
+  "id": "Ayat {0}, sekali lagi"
+ },
+ "You have recited this ayah {n} times. Try again, or go on to the next.": {
+  "ur": "آپ یہ آیت {n} بار پڑھ چکے ہیں۔ دوبارہ کوشش کریں، یا اگلی پر جائیں۔",
+  "ar": "تلوت هذه الآية {n} مرات. حاول مجددًا، أو انتقل إلى التالية.",
+  "id": "Anda sudah membaca ayat ini {n} kali. Coba lagi, atau lanjut ke ayat berikutnya."
+ },
+ "You have recited this ayah {0} times. Try again, or go on to the next.": {
+  "ur": "آپ یہ آیت {0} بار پڑھ چکے ہیں۔ دوبارہ کوشش کریں، یا اگلی پر جائیں۔",
+  "ar": "تلوت هذه الآية {0} مرات. حاول مجددًا، أو انتقل إلى التالية.",
+  "id": "Anda sudah membaca ayat ini {0} kali. Coba lagi, atau lanjut ke ayat berikutnya."
+ },
+ "You have recited this surah {n} times. Try again, or go on to the next.": {
+  "ur": "آپ یہ سورت {n} بار پڑھ چکے ہیں۔ دوبارہ کوشش کریں، یا اگلی پر جائیں۔",
+  "ar": "تلوت هذه السورة {n} مرات. حاول مجددًا، أو انتقل إلى التالية.",
+  "id": "Anda sudah membaca surah ini {n} kali. Coba lagi, atau lanjut ke surah berikutnya."
+ },
+ "You have recited this surah {0} times. Try again, or go on to the next.": {
+  "ur": "آپ یہ سورت {0} بار پڑھ چکے ہیں۔ دوبارہ کوشش کریں، یا اگلی پر جائیں۔",
+  "ar": "تلوت هذه السورة {0} مرات. حاول مجددًا، أو انتقل إلى التالية.",
+  "id": "Anda sudah membaca surah ini {0} kali. Coba lagi, atau lanjut ke surah berikutnya."
  }
 }

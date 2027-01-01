@@ -39,6 +39,10 @@ Notable changes to the Learned Ayahs Android app and web app. The format follows
 - **The first Play starts at once.** It used to save up to three audio files first, and on a slow connection it seemed to do nothing. The sound is now streamed straight away, the Play button shows a ring while it loads, and the files are saved for offline use after that.
 
 ### Added (both apps)
+- **Options in Recite & review**, in a button beside Finish. They are remembered, and if you leave them alone nothing changes.
+  - **Words**: hidden, as before, or **dimmed**, so that they stay in sight until you recite them, with the translation you have chosen.
+  - **Repeat** the ayah or its surah, until you stop, or until there are no mistakes. A word you looked at or were given counts as one; a word that was not clear does not. After three tries you can go on instead.
+  - With a repeat on, a word that stays wrong after it was played twice no longer ends the reciting: it is kept under Mistakes to review, and you go on from the next word.
 - **Pins, in place of bookmarks.** **Pin this ayah**, among the options of the ayah or in the player's three dots, pins the ayah you are on, and a pin then shows beside its name; tap it to change it. Give the pin a name, or leave it and it shows its ayah. When you get further, pin the new ayah and choose the pin that should come along: it moves there. You can have as many as you like, two on one ayah too.
   - The **Pinned** tab of the surah list has them all, and is there only when you have pinned something. The pencil beside a pin changes its name, moves it to any ayah or removes it, and a removed pin can be put back with **Undo**.
   - **Your bookmarks are pins now.** None is lost, and files exported before still bring theirs.

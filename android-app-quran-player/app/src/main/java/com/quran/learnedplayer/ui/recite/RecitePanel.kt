@@ -380,7 +380,7 @@ private fun Actions(ui: ReciteUi, controller: ReciteController) {
     val context = LocalContext.current
     // Buttons change under the finger: a second tap on one is not a choice of the next.
     val reciting = ui.phase == RecitePhase.LISTENING || ui.phase == RecitePhase.CORRECTING
-    val since = remember(if (reciting) RecitePhase.LISTENING else ui.phase) { SystemClock.uptimeMillis() }
+    val since = remember(if (reciting) RecitePhase.LISTENING else ui.phase, ui.choosing) { SystemClock.uptimeMillis() }
     fun settled(go: () -> Unit): () -> Unit = { if (SystemClock.uptimeMillis() - since >= SETTLE_MS) go() }
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         when (ui.phase) {

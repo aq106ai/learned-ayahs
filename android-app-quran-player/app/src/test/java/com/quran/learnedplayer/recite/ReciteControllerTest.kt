@@ -1334,6 +1334,36 @@ class ReciteControllerTest {
         assertEquals(0, mic.openNow)
     }
 
+    /** With the microphone still giving sound, as it does; else the watch for a lost one ends it. */
+    private fun leave(ms: Long) = repeat((ms / 1000).toInt()) { scope.advanceTimeBy(1000); mic.say(10) }
+
+    @Test fun options_left_open_do_not_keep_the_microphone() {
+        listening()
+        recite.openOptions()
+        leave(ReciteController.OPTIONS_MS - 2000)
+        assertTrue(ui.choosing)
+        recite.closeOptions()
+        leave(5000)
+        assertEquals(RecitePhase.LISTENING, phase)
+        recite.openOptions()
+        leave(ReciteController.OPTIONS_MS + 1000)
+        assertEquals(RecitePhase.MESSAGE, phase)
+        assertEquals("idle", ui.problem)
+        assertEquals(0, mic.openNow)
+    }
+
+    @Test fun options_left_open_show_the_marks_of_what_was_recited() {
+        listening()
+        engine.update("CC..")
+        recite.openOptions()
+        leave(ReciteController.OPTIONS_MS + 1000)
+        assertEquals(RecitePhase.CHECKING, phase)
+        assertFalse(ui.choosing)
+        engine.done("CC..")
+        assertEquals(RecitePhase.RESULTS, phase)
+        assertEquals(0, mic.openNow)
+    }
+
     @Test fun dimmed_words_stay_in_sight_and_mistakes_are_kept_all_the_same() {
         listening()
         recite.openOptions()

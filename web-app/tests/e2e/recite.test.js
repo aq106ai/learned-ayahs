@@ -1154,6 +1154,27 @@ test('while the options are open nothing is listened to, and it goes on from the
   assert.deepEqual(open.errors, []);
 });
 
+test('options left open do not keep the microphone, and a second tap on Done is not Finish', async () => {
+  const { page } = await player({ init: () => { const real = window.setTimeout; window.setTimeout = (f, ms, ...a) => real(f, ms === 120_000 ? 2500 : ms, ...a); } });
+  await listen(page);
+  await say(page, sounds('112:1', 0, 3));
+  await page.waitForSelector('[data-index="1"]:not(.covered)');
+  await page.click('[data-testid=recite-options]');
+  const done = await page.locator('[data-testid=recite-options-done]').boundingBox();
+  await page.click('[data-testid=recite-options-done]');
+  const finish = await page.locator('[data-testid=recite-stop]').boundingBox();
+  const x = Math.max(done.x, finish.x) + 10; // where both are
+  assert.ok(x < Math.min(done.x + done.width, finish.x + finish.width));
+  await page.mouse.click(x, finish.y + finish.height / 2);
+  await page.waitForTimeout(300);
+  assert.equal(await panel(page).getAttribute('data-phase'), 'listening');
+  await page.waitForTimeout(2600);
+  assert.equal(await panel(page).getAttribute('data-phase'), 'listening', 'closed in time');
+  await page.click('[data-testid=recite-options]');
+  await phase(page, 'results');
+  assert.equal(await micOpen(page), false);
+});
+
 test('the words can stay in sight, with the translation, and the choice is remembered', async () => {
   const { page } = await player({ settings: { showAyahTranslation: true } });
   await listen(page);

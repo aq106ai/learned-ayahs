@@ -404,6 +404,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         private var carried = false // this ayah was reached by reciting, not chosen
         private var lastAyah: String? = null // how the ayah before went
         private var choosing = false // the options are open, and nothing is listened to
+        private var optionsLeft: Job? = null
         private var partway = start > 0 // begun from a later word, which is not the whole ayah
         private var helped = false // a word of this ayah was given, dimmed or not
         private var onceMore = false // this is the ayah just recited, once more
@@ -848,8 +849,19 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         fun choosing(on: Boolean) {
             if (on == choosing || (on && phase != RecitePhase.LISTENING && phase != RecitePhase.CORRECTING)) return
             choosing = on
+            optionsLeft?.cancel()
+            if (on) optionsLeft = scope.launch {
+                delay(OPTIONS_MS)
+                leftOpen()
+            }
             if (!on && phase == RecitePhase.LISTENING) status = listeningPrompt().also { prompt = it }
             publish()
+        }
+
+        /** The options were opened and forgotten: the microphone may not stay on for that. */
+        private fun leftOpen() {
+            if (!choosing || closed) return
+            if (marksSoFar()) stop() else message("idle")
         }
 
         fun choose(options: ReciteOptions) {
@@ -949,9 +961,11 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
         /** First out of the options. Then, while reciting, first the marks, as Finish. With nothing to mark, or pressed again, out. */
         fun back() {
             if (choosing) return choosing(false)
-            val something = judged?.marks?.let(::begun) == true || marks?.let(::begun) == true || (carried && before != null) || behind
-            if (something && (phase == RecitePhase.LISTENING || phase == RecitePhase.CORRECTING)) stop() else close()
+            if (marksSoFar() && (phase == RecitePhase.LISTENING || phase == RecitePhase.CORRECTING)) stop() else close()
         }
+
+        private fun marksSoFar() =
+            judged?.marks?.let(::begun) == true || marks?.let(::begun) == true || (carried && before != null) || behind
 
         private fun finish() {
             if (phase != RecitePhase.LISTENING) return
@@ -1116,6 +1130,7 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             turn = null
             releaseMic()
             parts.clips.stop()
+            optionsLeft?.cancel()
             download?.cancel()
             _progress.value = null
             if (current === this) {
@@ -1153,6 +1168,9 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
 
         /** Samples ignored after the app has played something: 0.3 s. */
         const val ECHO = RECITE_RATE * 3 / 10
+
+        /** Nothing is listened to while the options are open, so no silence ends it: this does. */
+        const val OPTIONS_MS = 120_000L
 
         /** In the background this long, the engine's memory is given back. */
         const val IDLE_MS = 60_000L

@@ -45,6 +45,8 @@ const FRAME_MS = 40;
 const DOUBLE_TAP_MS = 700;
 /** Buttons change under the finger: a second tap on one is not a choice of the next. */
 export const SETTLE_MS = 600;
+/** Nothing is listened to while the options are open, so no silence ends it: this does. */
+const OPTIONS_MS = 120_000;
 /** How to see the next word is said this many times, or until the student has done it. */
 const TIP_TIMES = 3;
 const TIP_KEY = 'la.reciteTips';
@@ -196,6 +198,7 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onCheck = (
   let before = null; // that ayah and its marks, for a student who stops right after it
   let beginning = false;
   let choosing = false; // the options are open, and nothing is listened to
+  let optionsTimer = 0;
   let redraw = () => {}; // what the panel shows but for them
   const offers = (t) => offersAyah(t.surah, t.ayah);
   let partway = from > 0; // begun from a later word, which is not the whole ayah
@@ -272,10 +275,21 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onCheck = (
   function choosingNow(on) {
     if (on === choosing || (on && !['listening', 'correcting'].includes(phase))) return;
     choosing = on;
+    clearTimeout(optionsTimer);
+    if (on) optionsTimer = setTimeout(leftOpen, OPTIONS_MS);
+    settle(); // Finish comes up where Done was
     if (on) drawOptions();
     else redraw();
     paint();
     (on ? foot.querySelector('[data-testid=recite-options-done]') : foot.querySelector('[data-testid=recite-options]'))?.focus({ preventScroll: true });
+  }
+
+  /** The options were opened and forgotten: the microphone may not stay on for that. */
+  function leftOpen() {
+    if (!choosing || closed) return;
+    if (!marksSoFar()) message('idle', begin);
+    else if (phase === 'correcting') leaveWord();
+    else finish();
   }
 
   function choose(key, value) {
@@ -961,14 +975,17 @@ export function recite({ engine, shared, onClose, onNext, onMistake, onCheck = (
    */
   function back() {
     if (choosing) { choosingNow(false); return; }
-    const marks = (judged && begun(judged.words)) || (words && begun(words)) || (carried && before) || behind;
+    const marks = marksSoFar();
     if (phase === 'listening' && marks) finish();
     else if (phase === 'correcting' && marks) leaveWord();
     else close();
   }
 
+  const marksSoFar = () => (judged && begun(judged.words)) || (words && begun(words)) || (carried && before) || behind;
+
   function close() {
     if (closed) return;
+    clearTimeout(optionsTimer);
     keepMistakes();
     closed = true;
     document.removeEventListener('visibilitychange', onHidden);

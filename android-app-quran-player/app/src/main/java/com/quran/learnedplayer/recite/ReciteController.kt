@@ -798,7 +798,8 @@ class ReciteController(private val parts: ReciteParts, private val scope: Corout
             lastAyah = "${tx("Ayah {0}", track.ayah)}: ${ReciteTexts.summary(all, help)}"
             noteGiven()
             noteChecks(all)
-            val after = judged!!.endFrame
+            // -1: its last word was not heard to end (passed over). Carrying on from there would hear all of it again.
+            val after = judged!!.endFrame.takeIf { it >= 0 }
             before = Before(track, texts, all, help)
             val bySurah = options.repeat == ReciteRepeat.SURAH
             val round = bySurah && next.surah == track.surah && next.globalId <= track.globalId

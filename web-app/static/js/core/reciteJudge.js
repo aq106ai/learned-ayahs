@@ -201,6 +201,14 @@ const EXTRA = 4; // in a stretch of extra speech
 const LEAP = 5; // over whole words that were not said
 
 /**
+ * What may still be heard of the ayah recited just before, once the next one's turn has begun (judge's `previous`).
+ * All of it, because a student may say it again first. Of the same ayah once more only its last word: with all of
+ * it, a word left out would look like the ayah before, and going back a word like an ayah not begun. With less,
+ * saying that last word again and then pausing would be a mistake in the first.
+ */
+export const saidBefore = (words, again) => (again ? words.slice(-1) : words).map((w) => w.p).join('');
+
+/**
  * @param {{p: string, conf?: number}[]} heard the engine's sounds in order ("|" is ignored)
  * @param {{p: string, forms?: string[]}[]} words the ayah's expected words (wordsOf)
  * @param {{from?: number, previous?: string, gap?: number, preceding?: string}} options from: the word the student

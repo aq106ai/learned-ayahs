@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TUNING, check, confirmed, judge, nextToShow, saidAround, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
+import { TUNING, check, confirmed, judge, nextToShow, saidAround, saidBefore, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
 import { ENGINE_VERSION, MODELS, UNAVAILABLE } from '../../static/js/core/reciteEngine.js';
 import { quranText } from './helpers.js';
 
@@ -26,6 +26,25 @@ test('check() gives the same answers as the Python it was ported from', () => {
   const cases = file('fixtures/recite_check.json');
   assert.equal(cases.length, 300);
   for (const c of cases) assert.deepEqual(check(c.heard, c.words), [c.bad, c.reached], c.heard);
+});
+
+test('an ayah that comes round again is judged as strictly, and as kindly, as the first time', () => {
+  for (const ref of ['74:46', '112:1', '67:1', '55:13']) {
+    const words = wordsFor(ref);
+    const again = { previous: saidBefore(words, true), gap: 5 };
+    const marks = (list) => results(judge(said(list), words, again));
+    assert.equal(marks(words), '✓'.repeat(words.length), ref);
+    assert.ok(marks(words.filter((_, i) => i !== 1)).includes('✗'), `${ref} without its second word`);
+    assert.equal(marks([words.at(-1), ...words]), '✓'.repeat(words.length), `${ref} after its last word once more`);
+    assert.equal(marks([...words.slice(0, 2), ...words]), '✓'.repeat(words.length), `${ref} begun twice`);
+    assert.ok(!marks([words.at(-1)]).includes('✗'), `${ref}: its last word once more, and a pause`);
+  }
+});
+
+test('after another ayah, saying all of that one again first is no mistake', () => {
+  const [before, words] = [wordsFor('112:1'), wordsFor('112:2')];
+  assert.equal(saidBefore(before, false), before.map((w) => w.p).join(''));
+  assert.equal(results(judge(said([...before, ...words]), words, { previous: saidBefore(before, false), gap: 30 })), '✓'.repeat(words.length));
 });
 
 test('a clean recitation is correct throughout', () => {

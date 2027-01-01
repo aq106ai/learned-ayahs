@@ -36,7 +36,7 @@ import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { TUNING, WordResult, check, judge, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
+import { TUNING, WordResult, check, judge, saidBefore, whatNow, wordsOf } from '../../static/js/core/reciteJudge.js';
 import { ENGINE_VERSION, MODELS, UNAVAILABLE } from '../../static/js/core/reciteEngine.js';
 import { RECITERS, REMOTE } from '../../static/js/core/reciters.js';
 
@@ -498,7 +498,7 @@ async function run(tier, reciter, passage) {
     out.unsure += judged.words.filter((w) => w.result !== WordResult.CORRECT).length;
     out.late.push(session.now() - ends[out.done - 1]);
     since = judged.endFrame;
-    previous = words.map((w) => w.p).join('');
+    previous = saidBefore(words, ayahs[out.done] === ayah);
     ayah = ayahs[out.done];
   }
   return out;

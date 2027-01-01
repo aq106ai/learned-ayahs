@@ -11,7 +11,7 @@
 // Nothing here sends audio anywhere. The engine's own usage counts are switched off (telemetry).
 
 import { cacheStorage, createTilawa } from '../lib/recite/tilawa.js';
-import { confirmed, judge, wordsOf } from '../core/reciteJudge.js';
+import { confirmed, judge, saidBefore, wordsOf } from '../core/reciteJudge.js';
 import { MODEL_CACHE } from '../core/reciteEngine.js';
 
 const asset = (name) => new URL(`../lib/recite/${name}`, import.meta.url).href;
@@ -96,7 +96,7 @@ function start({ id, surah, ayah, from, after = null }) {
     since: before ? after : -1, // the frame this turn comes after
     past: before?.past ?? 0, // how much of the session's record lies before it
     preceding: (ayahs.get(`${surah}:${ayah - 1}`)?.p ?? '').replaceAll('|', ''),
-    previous: before ? before.words.map((w) => w.p).join('') : '',
+    previous: before ? saidBefore(before.words, before.surah === surah && before.ayah === ayah) : '',
     hint: -1,
     count: -1,
     judged: null,

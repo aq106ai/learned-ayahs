@@ -29,7 +29,7 @@ test('check() gives the same answers as the Python it was ported from', () => {
 });
 
 test('an ayah that comes round again is judged as strictly, and as kindly, as the first time', () => {
-  for (const ref of ['74:42', '74:46', '112:1', '67:1']) {
+  for (const ref of ['74:46', '112:1', '67:1', '55:13']) {
     const words = wordsFor(ref);
     const again = { previous: saidBefore(words, true), gap: 5 };
     const marks = (list) => results(judge(said(list), words, again));
@@ -37,6 +37,7 @@ test('an ayah that comes round again is judged as strictly, and as kindly, as th
     assert.ok(marks(words.filter((_, i) => i !== 1)).includes('✗'), `${ref} without its second word`);
     assert.equal(marks([words.at(-1), ...words]), '✓'.repeat(words.length), `${ref} after its last word once more`);
     assert.equal(marks([...words.slice(0, 2), ...words]), '✓'.repeat(words.length), `${ref} begun twice`);
+    assert.ok(!marks([words.at(-1)]).includes('✗'), `${ref}: its last word once more, and a pause`);
   }
 });
 
